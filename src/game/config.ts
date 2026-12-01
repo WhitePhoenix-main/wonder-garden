@@ -84,16 +84,18 @@ function validateIsland(id:IslandId): void {
   reserve(island.plotOrigin.x, island.plotOrigin.y, island.plotWidth, island.plotHeight, 'plot area')
   const structures = new Set(island.structures.map(item => item.id))
   requireConfig(structures.size === island.structures.length, 'structure ids')
-  for (const key of id === 'green' ? ['greenhouse', 'stall', 'pond', 'reserve'] : ['pond']) {
+  for (const key of id === 'green' ? ['greenhouse', 'stall', 'reserve'] : ['pond']) {
     requireConfig(structures.has(key), `structure ${key}`)
   }
   for (const {x, y, width, height, id} of island.structures) reserve(x, y, width, height, id)
   requireConfig(new Set(island.decorSlots.map(item => item.id)).size === island.decorSlots.length, 'decor slot ids')
   for (const {x, y, id} of island.decorSlots) reserve(x, y, 1, 1, id)
   for (const {x, y} of island.paths) reserve(x, y, 1, 1, 'path')
-  requireConfig(island.paths.some(p => p.x === island.bridge.x && p.y === island.bridge.y)
-    && island.bridge.direction === 'south' && island.bridge.y === island.height - 1
-    && island.bridge.state === 'broken', 'bridge')
+  const { bridge } = island
+  const atEdge = bridge.direction === 'east' && bridge.x === island.width - 1 ||
+    bridge.direction === 'south' && bridge.y === island.height - 1
+  requireConfig(atEdge && bridge.state === 'broken' &&
+    island.paths.some(p => p.x === bridge.x && p.y === bridge.y), 'bridge')
 
   const start = new Set(island.startOpen)
   requireConfig(start.size > 0 && start.size === island.startOpen.length, 'startOpen count')

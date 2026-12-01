@@ -2,68 +2,86 @@ import Phaser from 'phaser'
 import { isSpecies, speciesInfo } from '../game/config'
 import type { IslandId } from '../game/model'
 import type { World, WorldView } from '../runtime/presentation'
-import { halfHeight, halfWidth, islandForPlot, islandFromView, iso, mapFor, plotPosition, type Point } from './geometry'
+import { greenFogLabel, shoreArtScale, shorePoint, islandForPlot, islandFromView, mapFor, plotPosition, structurePosition, type Point } from './geometry'
 import { IslandScene } from './IslandScene'
 import { bindInput } from './input'
+import { missingArt } from './art'
+import { boundGardenFocus, gardenBridgeFrame, gardenFrame, gardenPanelFrame, mobileGardenLayout } from './framing'
 
 type Targets=Pick<import('../runtime/presentation').UI,'pick'|'pickDecor'|'nursery'|'market'|'bridge'|'helper'|'inspect'>
-function frameFor(id:IslandId) {
-  const map = mapFor(id)
-  const groundHeight = (map.width + map.height) * halfHeight
-  return {
-    center: {x:(map.width - map.height) * halfWidth / 2, y:groundHeight / 2 + 14},
-    width: (map.width + map.height) * halfWidth,
-    height: groundHeight + 267
-  }
-}
-
-export function createWorld(host: HTMLElement, targets:Targets): World {
+export function createWorld(host: HTMLElement, targets:Targets, onLoad:(progress:number|null,error?:boolean)=>void): World {
   let view: WorldView | null = null
   let current: IslandScene | null = null
   let removeInput: (() => void) | undefined
-  const initialMagnification = host.clientWidth <= 600 ? 1.45 : 1
-  const cameras = {
-    green:{focus:frameFor('green').center, magnification:initialMagnification},
-    valley:{focus:frameFor('valley').center, magnification:initialMagnification}
+  const measure = () => ({ width: Math.max(1,host.clientWidth), height: Math.max(1,host.clientHeight) })
+  let size = measure()
+  const pixelRatio=()=>Math.min(2,Math.max(1,window.devicePixelRatio || 1))
+  let renderScale=pixelRatio()
+  const renderSize=()=>({width:Math.round(size.width*renderScale),height:Math.round(size.height*renderScale)})
+  const cssZoom=(camera:Phaser.Cameras.Scene2D.Camera)=>({
+    zoomX:camera.zoomX/renderScale,zoomY:camera.zoomY/renderScale,
+  })
+  function resizeCanvas(game:Phaser.Game) {
+    const render=renderSize()
+    if (game.scale.width!==render.width || game.scale.height!==render.height) game.scale.resize(render.width,render.height)
+    game.canvas.style.width=`${size.width}px`
+    game.canvas.style.height=`${size.height}px`
   }
+  const cameraState = () => ({focus:{x:0,y:0},magnification:1,atHome:true,shore:0})
+  const cameras = {green:cameraState(),valley:cameraState()}
+  let buildCamera = cameraState()
+  let plotCamera: ReturnType<typeof cameraState>|null = null
+  let panelEdge: number|null = null
+  let building = false
   let islandId:IslandId = 'green'
+  const activeCamera = () => building ? buildCamera : plotCamera ?? cameras[islandId]
   const updateCamera = (): void => {
     if (!current) return
-    const {center,width,height} = frameFor(islandId)
-    const {focus,magnification} = cameras[islandId]
+    const panelFrame = panelEdge!==null ? gardenPanelFrame(size,panelEdge) : null
+    const frame = panelFrame ?? gardenFrame(islandId,size,building)
+    const lens = activeCamera()
     const camera = current.cameras.main
-    const baseZoom = Math.min(camera.width / (width + 38), camera.height / height)
-    const zoom = baseZoom * magnification
-    const horizontalRange = Math.max(width * 0.12, width / 2 - camera.width / (zoom * 3.5))
-    const verticalRange = Math.max(height * 0.12, height / 2 - camera.height / (zoom * 3.5))
-    focus.x = Phaser.Math.Clamp(focus.x, center.x - horizontalRange, center.x + horizontalRange)
-    focus.y = Phaser.Math.Clamp(focus.y, center.y - verticalRange, center.y + verticalRange)
-    camera.setZoom(zoom).centerOn(focus.x, focus.y)
+    const zoomX = frame.zoomX * lens.magnification
+    const zoomY = frame.zoomY * lens.magnification
+    lens.focus = boundGardenFocus(islandId,lens.atHome ? frame.center : lens.focus,size,zoomX,building,panelFrame?.center)
+    camera.setZoom(zoomX*renderScale,zoomY*renderScale).centerOn(lens.focus.x,lens.focus.y)
+    current.shoreTarget=islandId==='green' && !building && !plotCamera ? lens.shore : 0
+    const style=host.parentElement?.style
+    if (style) {
+      style.setProperty('--horizon-opacity',String(current.shoreTarget))
+      style.setProperty('--mist-play-state',current.shoreTarget>0 ? 'running' : 'paused')
+      style.setProperty('--shore-sign-width',`${259*shoreArtScale*zoomX}px`)
+      style.setProperty('--shore-x',`${size.width/2+(greenFogLabel.x-lens.focus.x)*zoomX}px`)
+      style.setProperty('--shore-y',`${size.height/2+(greenFogLabel.y-lens.focus.y)*zoomY}px`)
+      style.setProperty('--shore-caption-opacity',String(Phaser.Math.Clamp((current.shoreTarget-.28)/.72,0,1)))
+      style.setProperty('--shore-caption-visibility',current.shoreTarget>.28 ? 'visible' : 'hidden')
+    }
   }
 
   function changeZoom(factor: number, from: Point, to = from): void {
     if (!current || !Number.isFinite(factor)) return
-    const viewCamera = cameras[islandId]
+    const viewCamera = activeCamera()
     const {focus,magnification} = viewCamera
     const camera = current.cameras.main
-    const old = camera.zoom
-    const halfX = camera.width / 2
-    const halfY = camera.height / 2
+    const {zoomX,zoomY} = cssZoom(camera)
+    const halfX = size.width / 2
+    const halfY = size.height / 2
     const target = Phaser.Math.Clamp(magnification * factor, 0.72, 3.4)
-    const next = old * target / magnification
-    focus.x += (from.x - halfX) / old - (to.x - halfX) / next
-    focus.y += (from.y - halfY) / old - (to.y - halfY) / next
+    const factorBack = magnification / target
+    focus.x += ((from.x - halfX) - (to.x - halfX)*factorBack) / zoomX
+    focus.y += ((from.y - halfY) - (to.y - halfY)*factorBack) / zoomY
     viewCamera.magnification = target
+    viewCamera.atHome = false
     updateCamera()
   }
 
   function projectBounds(point: Point, width: number, top: number, bottom: number): DOMRect | null {
     if (!current) return null
     const camera = current.cameras.main
-    const {focus} = cameras[islandId]
+    const {focus} = activeCamera()
     const canvas = game.canvas.getBoundingClientRect()
-    const scaleX = camera.zoom * canvas.width / camera.width
-    const scaleY = camera.zoom * canvas.height / camera.height
+    const scaleX = camera.zoomX * canvas.width / camera.width
+    const scaleY = camera.zoomY * canvas.height / camera.height
     const centerX = canvas.left + canvas.width / 2 + (point.x - focus.x) * scaleX
     const centerY = canvas.top + canvas.height / 2 + (point.y - focus.y) * scaleY
     const left = Math.max(canvas.left, centerX - width * scaleX / 2)
@@ -75,45 +93,64 @@ export function createWorld(host: HTMLElement, targets:Targets): World {
   }
 
   class WorldScene extends IslandScene {
+    preload() {
+      this.load.on(Phaser.Loader.Events.PROGRESS,onProgress)
+      this.load.once(Phaser.Loader.Events.COMPLETE,() => this.load.off(Phaser.Loader.Events.PROGRESS,onProgress))
+      super.preload()
+    }
+
     create() {
+      const missing = missingArt(this)
+      if (missing.length) {
+        console.error('Missing garden textures',missing)
+        onLoad(null,true)
+        return
+      }
       super.create()
       current = this
-      if (this.game.scale.width !== size.width || this.game.scale.height !== size.height) {
-        this.game.scale.resize(size.width,size.height)
-      }
+      this.renderScale=renderScale
+      resizeCanvas(this.game)
+      this.setMobileLayout(mobileGardenLayout(size))
       updateCamera()
       removeInput = bindInput(this.game.canvas, {
         size: () => size,
         view: () => view,
+        blocked: () => host.inert,
         toWorld: point => {
-          const camera = this.cameras.main
-          const {focus} = cameras[islandId]
+          const {zoomX,zoomY}=cssZoom(this.cameras.main)
+          const {focus} = activeCamera()
           return {
-            x: focus.x + (point.x - camera.width / 2) / camera.zoom,
-            y: focus.y + (point.y - camera.height / 2) / camera.zoom
+            x: focus.x + (point.x - size.width / 2) / zoomX,
+            y: focus.y + (point.y - size.height / 2) / zoomY
           }
         },
+        markerMetrics: () => this.markerMetrics(),
         zoom: changeZoom,
         pan: delta => {
-          const zoom = this.cameras.main.zoom
-          const {focus} = cameras[islandId]
-          focus.x -= delta.x / zoom
-          focus.y -= delta.y / zoom
+          const {zoomX,zoomY} = cssZoom(this.cameras.main)
+          const lens = activeCamera()
+          const {focus} = lens
+          lens.atHome = false
+          focus.x -= delta.x / zoomX
+          focus.y -= delta.y / zoomY
+          if (islandId==='green' && delta.x!==0) {
+            const offset=focus.x-gardenFrame('green',size).center.x
+            lens.shore=Phaser.Math.SmoothStep(offset,4,125)
+          }
           updateCamera()
         },
         ...targets,
         objectAt:point=>this.hitObject(point)
       })
       if (view) this.paint(view)
+      onLoad(null)
     }
   }
 
-  const measure = () => ({ width: Math.max(1,host.clientWidth), height: Math.max(1,host.clientHeight) })
-  let size = measure()
+  const onProgress = (progress:number) => onLoad(progress)
   const game = new Phaser.Game({
     type: Phaser.AUTO,
-    width: size.width,
-    height: size.height,
+    ...renderSize(),
     parent: host,
     transparent: true,
     render: { antialias: true },
@@ -122,19 +159,40 @@ export function createWorld(host: HTMLElement, targets:Targets): World {
     banner: false,
     scene: WorldScene,
   })
-  const observer = new ResizeObserver(() => {
+  const resize = () => {
     const next = measure()
-    if (size.width === next.width && size.height === next.height) return
+    const nextScale=pixelRatio()
+    if (size.width===next.width && size.height===next.height && renderScale===nextScale) return
     size = next
+    renderScale=nextScale
     if (game.isBooted) {
-      game.scale.resize(size.width,size.height)
+      resizeCanvas(game)
+      if (current) current.renderScale=renderScale
       updateCamera()
+      current?.setMobileLayout(mobileGardenLayout(size))
     }
-  })
+  }
+  const observer = new ResizeObserver(resize)
   observer.observe(host)
+  window.addEventListener('resize',resize)
   return {
+    focusBridge() {
+      if (islandId!=='green') return
+      const frame=gardenFrame('green',size)
+      const portrait=frame.portrait
+      const zoom=portrait ? Math.min(size.width/(550*shoreArtScale),size.height/(1000*shoreArtScale)) : frame.zoomX
+      const focus=portrait ? shorePoint(265,565) : gardenBridgeFrame(size).focus
+      Object.assign(cameras.green,{atHome:false,shore:1,magnification:zoom/frame.zoomX,focus})
+      updateCamera()
+    },
     effects(events) {
       if (events.some(e=>e.startsWith('RecipeRevealed:'))) current?.celebrate()
+      if (events.includes('BridgeRestored') && islandId==='green') {
+        const {focus,magnification}=gardenBridgeFrame(size)
+        Object.assign(cameras.green,{atHome:false,shore:1,magnification,focus})
+        updateCamera()
+        current?.beginBridgeRepair()
+      }
       for (const event of events) {
         const [type, plot, species, count] = event.split(':')
         if (type === 'HelperHarvested' || type==='HelperCleaned' || type==='HelperReplanted') current?.flyToPlot(Number(plot))
@@ -151,8 +209,13 @@ export function createWorld(host: HTMLElement, targets:Targets): World {
     render(next) {
       view = next
       const nextIsland = islandFromView(next)
-      if (nextIsland !== islandId) {
+      if (nextIsland==='green' && islandId!==nextIsland) cameras.green=cameraState()
+      if (nextIsland !== islandId || next.decorEditing!==building) {
+        panelEdge = null
+        plotCamera = null
         islandId = nextIsland
+        building = next.decorEditing
+        if (building) buildCamera = cameraState()
         updateCamera()
       }
       current?.paint(next)
@@ -160,28 +223,64 @@ export function createWorld(host: HTMLElement, targets:Targets): World {
     plotBounds(index) {
       const plot = view?.state.plots[index]
       if (!plot || islandForPlot(index) !== islandId) return null
-      return projectBounds(plotPosition(index), 110, plot.plant ? 79 : 32, 34)
+      return projectBounds(plotPosition(index), islandId==='green' ? 144 : 110, current?.plotPlantHeight(plot) ?? 32, 36)
     },
     structureBounds(id) {
       const map = mapFor(islandId)
       const key = id === 'market' ? 'stall' : id === 'nursery' ? 'greenhouse' : id
       const structure = map.structures.find(item => item.id === key)
       if (!structure) return null
-      const center = iso(structure.x + (structure.width - 1) / 2, structure.y + (structure.height - 1) / 2)
-      return projectBounds(center, 160, 118, 22)
+      return projectBounds(structurePosition(islandId,structure),190,145,22)
     },
     focusPlot(index) {
-      if (!view?.state.plots[index] || islandForPlot(index) !== islandId) return
+      const plot = view?.state.plots[index]
+      if (!plot || islandForPlot(index) !== islandId) return
       const point = plotPosition(index)
-      const bounds = projectBounds(point, 110, 79, 34)
-      if (bounds && bounds.top > 95 && bounds.bottom < innerHeight - 240 &&
-          bounds.left > 12 && bounds.right < innerWidth - 12) return
-      cameras[islandId].focus = {x:point.x,y:point.y - 30}
+      const bounds = projectBounds(point,110,current?.plotPlantHeight(plot) ?? 32,34)
+      const {portrait} = gardenFrame(islandId,size,building)
+      const coveredByTip = bounds && (portrait
+        ? bounds.bottom>size.height-230
+        : bounds.left<235 && bounds.bottom>size.height-220)
+      if (bounds && !coveredByTip && bounds.top>62 && bounds.bottom<size.height-72 &&
+          bounds.left>2 && bounds.right<size.width-2) return
+      const lens = activeCamera()
+      lens.atHome = false
+      lens.focus = {x:point.x,y:point.y + (size.height<500 ? 2 : 34)}
+      updateCamera()
+    },
+    revealPlot(index,panel,hud=0) {
+      const above = gardenFrame(islandId,size).portrait
+      const open = index!==null && panel!==undefined && islandId==='green' && !building
+      const nextEdge = open && !above && panel.left>0 ? panel.left : null
+      if (open !== (plotCamera!==null) || nextEdge!==panelEdge) {
+        panelEdge=nextEdge
+        const home = cameras[islandId]
+        plotCamera=!open ? null : above ? {...home,focus:{...home.focus}} : cameraState()
+        updateCamera()
+      }
+      if (index===null || !panel || !current || !view?.state.plots[index] || islandForPlot(index) !== islandId) return
+      const camera = current.cameras.main
+      const lens = activeCamera()
+      const pos = plotPosition(index)
+      const {zoomX,zoomY} = cssZoom(camera)
+      const x = (pos.x-lens.focus.x)*zoomX + size.width/2
+      const y = (pos.y-lens.focus.y)*zoomY + size.height/2
+      const marginX = (islandId==='green' ? 64 : 46)*zoomX
+      const marginTop = (view.state.plots[index].plant ? 70 : 30)*zoomY
+      const right = above ? size.width-9 : panel.left-12
+      const bottom = above ? panel.top-10 : size.height-72
+      const nextX = Phaser.Math.Clamp(x,marginX+8,Math.max(marginX+8,right-marginX))
+      const nextY = Phaser.Math.Clamp(y,hud+marginTop+6,Math.max(hud+marginTop+6,bottom-28*zoomY))
+      if (nextX===x && nextY===y) return
+      lens.atHome = false
+      lens.focus = {x:lens.focus.x+(x-nextX)/zoomX,y:lens.focus.y+(y-nextY)/zoomY}
       updateCamera()
     },
     center() {
-      cameras[islandId].focus = frameFor(islandId).center
-      cameras[islandId].magnification = 1
+      const lens = activeCamera()
+      lens.shore = 0
+      lens.atHome = true
+      lens.magnification = 1
       updateCamera()
     },
     zoom(delta) {
@@ -190,6 +289,7 @@ export function createWorld(host: HTMLElement, targets:Targets): World {
     destroy() {
       removeInput?.()
       observer.disconnect()
+      window.removeEventListener('resize',resize)
       game.destroy(true)
       current = null
     },

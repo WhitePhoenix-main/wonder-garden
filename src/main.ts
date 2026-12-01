@@ -15,7 +15,7 @@ const storage = createPersistence(() => window.localStorage, saveKey)
 const audio = gardenAudio()
 
 let speed = 1
-const view: WorldView = { state:storage.load(), started:storage.hasGarden, menu:true, shovel:false, mode:'garden', selected:null, moveFrom:null, decorEditing:false, decorPreview:null }
+const view: WorldView = { state:storage.load(), started:storage.hasGarden, loading:{progress:null,error:false}, menu:true, shovel:false, mode:'garden', selected:null, moveFrom:null, decorEditing:false, decorPreview:null }
 beginObservation(view.state)
 const prefKey = debug ? 'wonder-garden.dev.preferences' : 'wonder-garden.preferences'
 try {
@@ -34,9 +34,13 @@ function savePreferences() {
   } catch { /* In-memory preferences remain active. */ }
 }
 let ui: UI
-const world = createWorld(document.querySelector<HTMLElement>('#world')!,{
+const worldHost = document.querySelector<HTMLElement>('#world')!
+const world = createWorld(worldHost,{
   pick:index=>ui.pick(index),pickDecor:slot=>ui.pickDecor(slot),inspect:index=>ui.inspect(index),
   nursery:()=>ui.nursery(),market:()=>ui.market(),bridge:()=>ui.bridge(),helper:()=>ui.helper()
+},(progress,error=false) => {
+  view.loading = progress === null && !error ? undefined : {progress,error}
+  ui.render(view,storage.warning)
 })
 function render() {
   document.documentElement.lang = view.state.lang
@@ -72,14 +76,27 @@ const clock = createClock(seconds => {
 let lastSaveTime = view.state.playTime
 ui = createUI(document.querySelector<HTMLElement>('#ui')!, {
   command,
-  enter() { view.started=true; view.menu=false; resume(); render() },
+  blockWorldInput(blocked) { worldHost.inert = blocked },
+  enter() {
+    if (!view.started) {
+      view.started = true
+      view.state.passive.checkpoint = Date.now()
+      storage.save(view.state)
+    }
+    view.menu = false
+    world.center()
+    resume()
+    render()
+  },
   menu() { pause(); view.menu=true; render() },
   select(index) { view.selected = index; render() },
   center: () => world.center(),
   zoom: delta => world.zoom(delta),
   worldTutorialBounds: index => world.plotBounds(index),
   worldStructureBounds: id => world.structureBounds(id),
+  focusBridge: () => world.focusBridge(),
   focusTutorialPlot: index => world.focusPlot(index),
+  revealPlot: (index,panel,hud) => world.revealPlot(index,panel,hud),
   changeView(patch) {
     Object.assign(view,patch)
     if (typeof patch.showIndicators==='boolean') savePreferences()
@@ -110,6 +127,7 @@ ui = createUI(document.querySelector<HTMLElement>('#ui')!, {
     clock.reset()
     view.state.passive.checkpoint=Date.now()
     storage.reset(view.state)
+    view.started = true
     world.center()
     render()
   }

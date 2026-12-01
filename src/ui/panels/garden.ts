@@ -2,6 +2,7 @@ import { decorIds, type DecorType, type GameState } from '../../game/model'
 import { balance, decorInfo, island, valley } from '../../game/config'
 import { decorationAt, harmony } from '../../game/decor'
 import { journal } from '../../game/journal'
+import { gardenCopy } from '../../runtime/garden-copy'
 
 export type DecorChoice = {newType:DecorType} | {id:number}
 export const gardenWords = {
@@ -97,6 +98,7 @@ export function journalPanel(state:GameState, chapter:number|null):string {
 
 export function decorPanel(state:GameState, slotId:string|null, choice:DecorChoice|null):string {
   const w = gardenWords[state.lang]
+  const copy = gardenCopy[state.lang]
   const name = (id:DecorType) => state.lang === 'ru' ? decorInfo[id].nameRu : decorInfo[id].nameEn
   const occupant = slotId === null ? undefined : decorationAt(state,slotId)
   const item = choice && 'id' in choice ? state.decorations.find(d=>d.id===choice.id) : undefined
@@ -119,7 +121,8 @@ export function decorPanel(state:GameState, slotId:string|null, choice:DecorChoi
       ${name(d.type)} #${d.id} · ${slot ? location(slot.x,slot.y) : w.saved}</button>`
   }).join('')
   const purchase = newType ? decorInfo[newType].cost : 0
-  return `<h2>${w.decor}</h2><p>${w.choose}</p>
+  return `<h2>${copy.buildMode}</h2><p>${slotId===null ? copy.buildTarget : w.choose}</p>
+    <button type="button" data-action="exit-build">${copy.cancel}</button>
     <div class="decor-slots">${slotButtons}</div>
     ${confirm && type ? `<div class="hint" data-decor-preview>
       <strong>${name(type)}</strong>

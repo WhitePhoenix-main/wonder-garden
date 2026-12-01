@@ -3,21 +3,35 @@ import Phaser from 'phaser'
 import { adjacent, plotCount, recipes } from '../game/config'
 import { auraBonus, isRecipeActive, researchDirections, secondsLeft, isRecipeRevealed } from '../game/queries'
 import { decorationAt } from '../game/decor'
-import { rarities, type IslandId, type Plant } from '../game/model'
+import { rarities, type IslandId } from '../game/model'
 import type { WorldView } from '../runtime/presentation'
-import { buildArt } from './art'
-import { firstPlot, halfHeight, halfWidth, islandForPlot, islandFromView, iso, mapFor, plotPosition,
+import { buildArt, preloadArt, soilOffset, spriteOffset, spriteTop } from './art'
+import { plantTexture } from './art/growth'
+import { bridgeLandings, decorPosition, firstPlot, greenBed, greenBridge, greenHelper, greenStatusOffset, halfHeight, halfWidth, harvestMarker, harvestMarkerRadius, islandForPlot,
+  greenGround, islandFromView, iso, mapFor, plotAt, plotPosition, structurePosition,
   type Point } from './geometry'
+import { composeValleyShore, composeGardenDecor, layPath } from './scenery'
+import { GardenBadge } from './garden-badge'
+import { GardenBridge } from './garden-bridge'
+import type { MobileGardenLayout } from './framing'
 
 interface CellArt {
   countdown:string
-  timer: Phaser.GameObjects.Text
-  level: Phaser.GameObjects.Text
-  rarity: Phaser.GameObjects.Text
-  policy: Phaser.GameObjects.Text
+  previousPlant?: number|null
+  previousReady?: boolean
+  previousLevel?: number
+  timer: GardenBadge
+  level: GardenBadge
+  rarity: GardenBadge
+  policy: GardenBadge
+  protection: GardenBadge
+  harvest: Phaser.GameObjects.Container
+  lock: Phaser.GameObjects.Image
   bed: Phaser.GameObjects.Image
-  obstacle: Phaser.GameObjects.Image
+  bedShadow: Phaser.GameObjects.Image|null
+  terrain: Phaser.GameObjects.Image[]
   plant: Phaser.GameObjects.Image
+  overlay: Phaser.GameObjects.Image
 }
 
 const grades = ['', 'I', 'II', 'III', 'IV', 'V']
@@ -30,13 +44,6 @@ const policyBadges = {
   support: {symbol:'+',color:'#3f608d'},
 }
 
-function plantTexture(plant: Plant): string {
-  if (!plant.lives) return 'stage_withered'
-  if (plant.readySince !== null) return `plant_${plant.species}_ripe`
-  if (plant.mature) return `plant_${plant.species}_adult`
-  return plant.progress < 0.22 ? 'stage_seed' : 'stage_sprout'
-}
-
 function outline(layer: Phaser.GameObjects.Graphics, point: Point, color: number,
   alpha: number, fill: number, size = 0.91): void {
   const w = halfWidth * size
@@ -47,18 +54,38 @@ function outline(layer: Phaser.GameObjects.Graphics, point: Point, color: number
   layer.lineStyle(2.8, color, alpha).strokePoints(shape, true)
 }
 
+// Display sizes measured against the illustrated beds; growth still selects each stage.
+const gardenPlantScales:Readonly<Record<string,number>> = {
+  plant_strawberry_ripe:.64, plant_radish_ripe:.78, stage_withered:.74,
+}
+
 export class IslandScene extends Phaser.Scene {
+  renderScale = 1
+  private layout:MobileGardenLayout|null = null
+  private get mobileLayout() { return this.islandId==='green' ? this.layout : null }
+
+  setMobileLayout(layout:MobileGardenLayout|null) {
+    this.layout=layout
+  }
+
   hitObject(point:Point):'helper'|'market'|'nursery'|'bridge'|null {
-    if (this.helper?.visible && this.helper.getBounds().contains(point.x,point.y)) return 'helper'
-    const above=(image:Phaser.GameObjects.Image|null,halfWidth:number,height:number)=>
-      image && Math.abs(point.x-image.x)<halfWidth && point.y<image.y && point.y>image.y-height
-    if (above(this.greenhouse,78,110)) return 'nursery'
-    if (above(this.stall,80,105)) return 'market'
-    if (above(this.bridge,32,25)) return 'bridge'
+    const above=(image:Phaser.GameObjects.Image|null,halfWidth:number,height:number,foot=0)=>
+      image?.visible && Math.abs(point.x-image.x)<=halfWidth && point.y<=image.y+foot && point.y>=image.y-height
+    if (above(this.helper,36,116,11)) return 'helper'
+    if (above(this.greenhouse,113,153)) return 'nursery'
+    if (above(this.stall,98,142)) return 'market'
+    if (this.islandId === 'green' && Math.abs(point.x-greenBridge.x)<71 &&
+        Math.abs(point.y-greenBridge.y)<42) return 'bridge'
+    if (this.gardenBridge?.hitsBrokenLanding(point.x,point.y)) return 'bridge'
+    if (this.bridgeRepaired) {
+      const {near,far}=bridgeLandings
+      const along=(point.x-near.x)/(far.x-near.x)
+      if (along>=0 && along<=.89+.11*this.shoreOpacity && Math.abs(point.y-near.y-along*(far.y-near.y))<22) return 'bridge'
+    }
+    if (above(this.valleyBridge,32,25)) return 'bridge'
     return null
   }
   private islandId:IslandId = 'green'
-  private selectedPlot:number|null=null
   private cells: CellArt[] = []
   private decorations = new Map<string,Phaser.GameObjects.Image>()
   private sparks!: Phaser.GameObjects.Graphics
@@ -66,18 +93,31 @@ export class IslandScene extends Phaser.Scene {
   private pollenLinks:{from:Point;to:Point}[]=[]
   private pollenWasVisible=false
   private readonly reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
-  private harvestEffects = new Map<number,{age:number; text:Phaser.GameObjects.Text; stationary:boolean}>()
+  private harvestEffects = new Map<number,{age:number; text:GardenBadge; stationary:boolean}>()
   private lastPaint = ''
   private highlights!: Phaser.GameObjects.Graphics
   private markers!: Phaser.GameObjects.Graphics
   private stall:Phaser.GameObjects.Image|null = null
   private helper!: Phaser.GameObjects.Image
+  private helperShadow:Phaser.GameObjects.Image|null = null
+  private stallShadow:Phaser.GameObjects.Image|null = null
+  private greenhouseShadow:Phaser.GameObjects.Image|null = null
+  private foliage:Phaser.GameObjects.Image[] = []
+  private shoreMist:Phaser.GameObjects.Image|null = null
+  private mistHomeX=0
   private home:Point = {x:0,y:0}
   private greenhouse:Phaser.GameObjects.Image|null = null
-  private greenhouseLevel:Phaser.GameObjects.Text|null = null
-  private stallLevel:Phaser.GameObjects.Text|null = null
-  private bridge!: Phaser.GameObjects.Image
+  private valleyBridge: Phaser.GameObjects.Image|null = null
+  private gardenBridge: GardenBridge|null = null
+  private bridgeRepaired = false
+  shoreTarget=0
+  private shoreOpacity=0
+  private shoreScenery: Phaser.GameObjects.Container|null = null
   private art!: ReturnType<typeof buildArt>
+
+  preload(): void {
+    preloadArt(this)
+  }
 
   create(): void {
     this.art = buildArt(this)
@@ -89,74 +129,100 @@ export class IslandScene extends Phaser.Scene {
     const offset = firstPlot(this.islandId)
     const inValley = this.islandId === 'valley'
     const { place } = this.art
-    for (const [x, y, scale] of [[-454,105,1.0],[557,99,0.76],[112,763,1.38],[-470,526,0.66],[569,480,1.08]]) {
-      place('cloud',{ x,y },-12).setScale(scale)
-    }
-    place('island_base',{x:0,y:0},-10)
-    const paths = new Set(map.paths.map(p => `${p.x},${p.y}`))
-    for (let y = 0; y < map.height; y++) {
-      for (let x = 0; x < map.width; x++) {
-        const kind = paths.has(`${x},${y}`) ? 'path_straight' : inValley ? 'valley_grass' : 'grass'
-        const variant = (x * x + y * 5 + x * y + 1) % 3 + 1
-        place(`${kind}_${variant}`,iso(x,y),-8)
+    if (inValley) {
+      for (const [x,y,scale] of [[-454,95,1.1],[641,70,.91],[112,763,1.38],[-470,526,0.85],[650,568,1.08]]) {
+        place('cloud',{ x,y },-12,scale)
       }
+      place('island_base',iso(-.5,-.5),-10)
+      for (let y = 0; y < map.height; y++) {
+        for (let x = 0; x < map.width; x++) {
+          const variant = (x*x+y*5+x*y+1)%3+1
+          place(`valley_grass_${variant}`,iso(x,y),-8)
+        }
+      }
+      layPath(place,map.paths)
+    } else {
+      place('flowering_island',greenGround,-10)
+      this.foliage=composeGardenDecor(place)
     }
+    const bedScale = inValley ? .91 : greenBed.scale
     for (let i = 0; i < map.plotHeight * map.plotWidth; i++) {
-      const pos = plotPosition(offset + i)
-      const obstacle = ['rock','weeds','stump','weeds','rock','stump'][i % 6]
+      const index = offset+i
+      const pos = plotPosition(index)
+      const obstacle = inValley ? ['rock','weeds','stump','weeds','rock','stump'][i%6] : 'rock'
+      const plant = place('stage_seed',pos,pos.y+i/1000+.1)
+      const terrain = inValley
+        ? [place(`obstacle_${obstacle}`,pos,pos.y,.58).setTint(0xc3b69a)]
+        : []
+      const level=this.label(pos.x,pos.y+(inValley?22:30),'#582803','#ffe6b6')
       this.cells.push({
         countdown:'',
-        level:this.label(pos.x,pos.y+23,'#f4e9bf','#594937'),
-        timer:this.label(pos.x,pos.y-73,'#fffbed','#385748'),
-        rarity:this.label(pos.x-31,pos.y-24,'#fffbed',rarityColor[0]),
-        policy:this.label(pos.x+24,pos.y+12,'#fffbed',policyBadges.manual.color),
-        bed: place('bed_1',pos,-6),
-        obstacle: place(`obstacle_${obstacle}`,pos,pos.y + i / 1000),
-        plant: place('stage_seed',pos,pos.y + i / 1000 + 0.1),
+        level,
+        timer:inValley ? this.label(pos.x,pos.y-66,'#582803','#fff2da')
+          : new GardenBadge(this,pos.x+greenStatusOffset(index,index%4===3 ? 18 : 13),pos.y-23,'#542222','#fff2da',17,true,true),
+        rarity:this.label(pos.x-(inValley?31:46),pos.y-20,'#fffbed',rarityColor[0]),
+        policy:this.label(pos.x+(inValley?24:38),pos.y+24,'#fffbed',policyBadges.manual.color),
+        protection:this.label(pos.x-(inValley?26:42),pos.y+21,'#fffbed','#536543'),
+        harvest:this.harvestBadge(index),
+        lock:place(inValley?'marker_lock':'s05_ref_bed_lock',{x:pos.x,y:pos.y-(inValley?4:8)},907),
+        bed: place('bed_1',pos,pos.y-.1,bedScale),
+        bedShadow:inValley ? null : place('shadow_diamond',pos,-1),
+        terrain,
+        plant,
+        overlay: place('tile_selected',pos,pos.y,inValley?1:1.11).setVisible(false),
       })
     }
     for (const structure of map.structures) {
-      const pos = iso(structure.x + (structure.width - 1) / 2, structure.y + (structure.height - 1) / 2)
-      const depth = pos.y + 2 * halfHeight
+      const pos = structurePosition(this.islandId,structure)
+      const depth = pos.y
       if (structure.id === 'greenhouse') {
-        this.greenhouse = place('greenhouse_ruined',pos,depth)
-        this.greenhouseLevel = this.label(pos.x,pos.y-151,'#fffbed','#426d53')
+        if (!inValley) this.greenhouseShadow=place('shadow_round',pos,-2).setAngle(-7)
+        this.greenhouse = inValley ? place('greenhouse_ruined',pos,depth,.84)
+          : place('greenhouse_ruined_mirror',pos,depth)
       }
       if (structure.id === 'stall') {
-        this.stall = place('stall_basic',pos,depth)
-        this.stallLevel = this.label(pos.x,pos.y-146,'#fffbed','#855e39')
+        if (!inValley) this.stallShadow=place('shadow_round',pos,-2).setAngle(10)
+        this.stall = inValley ? place('stall_basic',pos,depth,.87)
+          : place('flower_stall',pos,depth)
       }
       if (structure.id === 'pond') place('pond',pos,-5)
     }
     const bridge = iso(map.bridge.x,map.bridge.y)
-    this.bridge = place('bridge_broken',bridge, bridge.y+30)
-    this.home = this.stall ? {x:this.stall.x+76,y:this.stall.y+24} : iso(map.bridge.x+1,map.bridge.y-1)
-    this.helper = place('helper_leaf_1',this.home,900).setVisible(false)
-    const trees = inValley
-      ? [[0.4,0.3,0.86],[8.6,0.4,0.91],[0.45,6.45,0.68],[9.1,6.9,0.8]]
-      : [[0.27,0.22,0.94],[2.1,0.13,0.70],[8.62,0.57,0.97],[9.2,2.2,0.86],[0.41,6.53,0.80],[8.92,6.98,0.95],[7.32,7.10,0.64]]
-    const flowerPatches = inValley
-      ? [[1,0],[3,0],[4,0],[7,0],[7,1],[8,1],[9,2],[8,3],[4,4],[5,4],[9,5],[1,6],[7,6],[1,7],[7,7]]
-      : [[1,0],[4,0],[7,0],[8,1],[8,2],[9,3],[8,6],[9,7],[5,7],[1,6],[0,7],[1,1],[7,7]]
-    const reserved = (x:number,y:number) => {
-      const gx = Math.round(x), gy = Math.round(y)
-      const {plotOrigin, plotWidth, plotHeight} = map
-      return paths.has(`${gx},${gy}`) || map.decorSlots.some(p => p.x === gx && p.y === gy) ||
-        map.structures.some(p => gx >= p.x && gx < p.x + p.width && gy >= p.y && gy < p.y + p.height) ||
-        gx >= plotOrigin.x && gx < plotOrigin.x + plotWidth && gy >= plotOrigin.y && gy < plotOrigin.y + plotHeight
+    if (inValley) {
+      this.valleyBridge = place('bridge_repaired',bridge,bridge.y+30)
+    } else {
+      const {bank,mist}=composeValleyShore(place)
+      this.shoreMist=mist
+      this.mistHomeX=mist.x
+      this.shoreScenery = this.add.container(0,0,[bank,mist]).setDepth(-12).setVisible(false)
+      this.gardenBridge = new GardenBridge(place)
     }
-    for (const [x,y,scale] of trees) {
-      if (inValley && reserved(x,y)) continue
-      const pos = iso(x,y)
-      place('garden_tree',pos,pos.y + 0.45).setScale(scale)
-    }
-    for (const [x,y] of flowerPatches) {
-      if (inValley && reserved(x,y)) continue
-      const pos = iso(x,y)
-      place(`wildflowers_${(x+y)%2+1}`,pos,pos.y - 1)
+    this.home = inValley ? iso(map.bridge.x+1,map.bridge.y-1) : greenHelper
+    this.helper = place(inValley?'helper_leaf_1':'flower_helper',this.home,900,1).setVisible(false)
+    if (!inValley) this.helperShadow=place('shadow_round',this.home,-1).setVisible(false)
+    if (inValley) {
+      const paths = new Set(map.paths.map(p=>p.x+','+p.y))
+      const plants = [[.4,.3,.86],[8.6,.4,.91],[.45,6.45,.68],[9.1,6.9,.8]]
+      const flowers = [[1,0],[3,0],[4,0],[7,0],[7,1],[8,1],[9,2],[8,3],[4,4],[5,4],[9,5],[1,6],[7,6],[1,7],[7,7]]
+      const reserved = (x:number,y:number) => {
+        const gx = Math.round(x), gy = Math.round(y)
+        return paths.has(gx+','+gy) || plotAt(iso(x,y),'valley')!==null ||
+          map.decorSlots.some(slot=>slot.x===gx && slot.y===gy) ||
+          map.structures.some(p=>gx>=p.x && gx<p.x+p.width && gy>=p.y && gy<p.y+p.height)
+      }
+      for (const [x,y,scale] of plants) {
+        if (reserved(x,y)) continue
+        const pos = iso(x,y)
+        place('garden_tree',pos,pos.y+.45,scale)
+      }
+      for (const [i,[x,y]] of flowers.entries()) {
+        if (reserved(x,y)) continue
+        const pos = iso(x,y)
+        place(i%2 ? 'wildflowers_1' : 'wildflowers_2',pos,pos.y-1)
+      }
     }
     for (const slot of map.decorSlots) {
-      const pos = iso(slot.x,slot.y)
+      const pos = decorPosition(this.islandId,slot)
       this.decorations.set(slot.id,place('decor_bench',pos,pos.y + 3).setVisible(false))
     }
     this.sparks = this.add.graphics().setDepth(901)
@@ -175,14 +241,47 @@ export class IslandScene extends Phaser.Scene {
     this.pollenLinks=[]
     this.pollenWasVisible=false
     this.stall = this.greenhouse = null
-    this.stallLevel = this.greenhouseLevel = null
+    this.helperShadow=this.greenhouseShadow=this.stallShadow=null
+    this.valleyBridge = this.gardenBridge = null
+    this.bridgeRepaired = false
+    this.shoreOpacity=0
+    this.shoreScenery = null
+    this.shoreMist=null
+    this.foliage=[]
     this.lastPaint = ''
     this.composeIsland()
   }
 
   private label(x:number,y:number,color:string,backgroundColor:string) {
-    return this.add.text(x,y,'',{fontFamily:'Arial',fontSize:'13px',fontStyle:'bold',color,
-      backgroundColor,padding:{x:3,y:1}}).setOrigin(.5).setResolution(2).setDepth(910)
+    return new GardenBadge(this,x,y,color,backgroundColor)
+  }
+
+  private harvestBadge(index:number) {
+    const marker = harvestMarker(index)
+    if (this.islandId==='green') {
+      const fruit=this.art.place('flower_harvest',{x:0,y:0},0)
+      return this.add.container(marker.x,marker.y,[fruit]).setDepth(908).setVisible(false)
+    }
+    const radius = harvestMarkerRadius(this.islandId)
+    const plate = this.add.graphics()
+      .fillStyle(0x784713,.4).fillCircle(0,2,radius)
+      .fillStyle(0xffefcf,1).fillCircle(0,0,radius)
+      .lineStyle(1.6,0xc67b2d).strokeCircle(0,0,radius-.5)
+    const icon = this.art.place('marker_harvest',{x:0,y:0},0,1)
+    return this.add.container(marker.x,marker.y,[plate,icon]).setDepth(908).setVisible(false)
+  }
+
+  markerScale() {
+    const {zoomX,zoomY} = this.cameras.main
+    return Math.sqrt(zoomY/zoomX)
+  }
+
+  markerMetrics() { return {scale:this.markerScale(),mobile:!!this.mobileLayout} }
+
+  plotPlantHeight(plot:WorldView['state']['plots'][number]) {
+    if (!plot.plant) return 32
+    if (this.islandId==='valley') return 79
+    return Math.max(50,-spriteTop(plantTexture(plot.plant))-soilOffset(plot.level).y*greenBed.scale)
   }
 
   celebrate() {
@@ -190,10 +289,13 @@ export class IslandScene extends Phaser.Scene {
       this.tweens.add({targets:this.greenhouse,alpha:.35,yoyo:true,repeat:2,duration:400})
   }
 
+  beginBridgeRepair() { this.gardenBridge?.beginRepair() }
+
   flyToPlot(index:number): void {
     if (islandForPlot(index) !== this.islandId) return
     const pos = plotPosition(index)
     const x = pos.x + 24, y = pos.y - 16
+    this.helperShadow?.setDepth(pos.y+.05)
     this.tweens.killTweensOf(this.helper)
     if (this.reducedMotion.matches) this.helper.setPosition(x,y)
     else this.tweens.add({ targets:this.helper, x, y, duration:360, ease:'Sine.easeOut' })
@@ -204,22 +306,43 @@ export class IslandScene extends Phaser.Scene {
     const point = plotPosition(index)
     this.harvestEffects.get(index)?.text.destroy()
     const text = this.label(point.x,point.y-84,'#fff4c8','#385748').setDepth(920)
-    text.setText(message).setScale(1/this.cameras.main.zoom)
+    const {zoomX,zoomY} = this.cameras.main
+    text.setText(message).setScale(this.renderScale/zoomX,this.renderScale/zoomY)
     this.harvestEffects.set(index,{age:0,text,stationary:this.reducedMotion.matches})
   }
 
   update(time:number, dt:number) {
-    const scale=1/this.cameras.main.zoom
-    const offset = firstPlot(this.islandId)
-    this.greenhouseLevel?.setScale(scale*.81)
-    this.stallLevel?.setScale(scale*.81)
-    this.cells.forEach((cell,i)=>{
-      cell.level.setScale(scale*.74)
-      cell.policy.setScale(scale*.72)
-      cell.rarity.setScale(scale*.72)
-      cell.timer.setScale(scale*(scale>1.8 ? .86 : 1))
-      const text=scale>2.7 && offset+i!==this.selectedPlot ? '•' : cell.countdown
-      if (cell.timer.text!==text) cell.timer.setText(text)
+    const still=this.reducedMotion.matches
+    if (this.helper.visible) {
+      const breath=still ? 0 : Math.sin(time*2*Math.PI/4700)
+      this.art.setScale(this.helper,1-.003*breath,1+.009*breath)
+      this.helperShadow?.setPosition(this.helper.x+3,this.helper.y+1)
+    }
+    this.foliage.forEach((leaves,i)=>{
+      leaves.angle=still ? 0 : 1.15*Math.sin(time*2*Math.PI/(7100+650*i)+1.4*i)
+    })
+    const camera = this.cameras.main
+    const circular = this.markerScale()
+    const scale=this.renderScale/Math.sqrt(camera.zoomX*camera.zoomY)
+    if (this.gardenBridge) {
+      const difference=this.shoreTarget-this.shoreOpacity
+      this.shoreOpacity=this.reducedMotion.matches || Math.abs(difference)<.005
+        ? this.shoreTarget : this.shoreOpacity+difference*(1-Math.exp(-dt/105))
+      this.shoreScenery?.setVisible(this.shoreOpacity>0).setAlpha(this.shoreOpacity)
+      if (this.shoreMist && this.shoreOpacity>0)
+        this.shoreMist.x=this.mistHomeX+(still ? 0 : 16*Math.sin(time*2*Math.PI/36000))
+      this.gardenBridge.render(this.bridgeRepaired,this.shoreOpacity,dt,this.reducedMotion.matches)
+    }
+    const markerScale = Math.min(scale,1/.57)
+    const badgeScale = (badge:GardenBadge,size:number) => badge.setScale(size*circular,size/circular)
+    this.cells.forEach(cell=>{
+      cell.harvest.setScale(circular,1/circular)
+      badgeScale(cell.level,this.islandId==='green' ? Math.max(.96,.68*scale) : markerScale*.96)
+      badgeScale(cell.policy,markerScale*.67)
+      badgeScale(cell.rarity,markerScale*.66)
+      badgeScale(cell.protection,markerScale*.71)
+      badgeScale(cell.timer,this.islandId==='green' ? Math.max(1,.64*scale) : markerScale*.88)
+      if (cell.timer.text!==cell.countdown) cell.timer.setText(cell.countdown)
     })
     if (this.pollenLinks.length || this.pollenWasVisible) {
       this.pollen.clear()
@@ -262,6 +385,7 @@ export class IslandScene extends Phaser.Scene {
 
   paint({ state, sunflower, shovel, selected, moveFrom, mode, decorEditing, decorPreview, showIndicators=true }: WorldView): void {
     const activeIsland = islandFromView({state})
+    const green=activeIsland==='green'
     if (activeIsland !== this.islandId) this.switchIsland(activeIsland)
     const map = mapFor(activeIsland)
     const offset = firstPlot(activeIsland)
@@ -273,16 +397,23 @@ export class IslandScene extends Phaser.Scene {
         p.plant && plantTexture(p.plant)])])
     if (key === this.lastPaint) return
     this.lastPaint = key
-    this.selectedPlot = selected
-    if (this.stall) this.art.setTexture(this.stall,state.stallLevel >= 2 ? 'stall_auto' : 'stall_basic')
-    this.stallLevel?.setText(grades[state.stallLevel])
-    this.greenhouseLevel?.setVisible(isRecipeRevealed(state)).setText(grades[state.greenhouseLevel])
-    this.art.setTexture(this.bridge,bridgeRepaired ? 'bridge_repaired' : 'bridge_broken')
-    if (state.helperLevel) {
-      if (!this.helper.visible) this.helper.setPosition(this.home.x,this.home.y)
-      this.art.setTexture(this.helper,'helper_leaf_' + state.helperLevel)
+    if (this.stall) {
+      this.art.setTexture(this.stall,green
+        ? (state.stallLevel>=2 ? 'stall_auto_mirror' : 'flower_stall')
+        : (state.stallLevel>=2 ? 'stall_auto' : 'stall_basic'))
+    }
+    this.bridgeRepaired=green && bridgeRepaired
+    const guiding = green && !state.tutorialSkipped
+    if (state.helperLevel || guiding) {
+      if (!this.helper.visible) {
+        this.helper.setPosition(this.home.x,this.home.y)
+        this.helperShadow?.setDepth(-1)
+      }
+      const level=state.helperLevel || 1
+      this.art.setTexture(this.helper,green && level===1 ? 'flower_helper' : 'helper_leaf_'+level)
     } else if (this.helper.visible) this.tweens.killTweensOf(this.helper)
-    this.helper.setVisible(state.helperLevel > 0)
+    this.helper.setVisible(state.helperLevel>0 || guiding)
+    this.helperShadow?.setVisible(this.helper.visible).setDisplaySize(this.helper.displayWidth*.67,17)
     this.highlights.clear()
     this.markers.clear()
     this.pollenLinks=[]
@@ -293,67 +424,111 @@ export class IslandScene extends Phaser.Scene {
       const type = preview ?? item?.type
       image.setVisible(!!type).setAlpha(preview ? .67 : 1)
       if (type) this.art.setTexture(image,'decor_' + type)
-      if (decorEditing || !type && state.planted.some(id=>recipes.some(recipe=>recipe.result===id))) {
-        outline(this.highlights,iso(slot.x,slot.y),0xfce5a8,0.76,preview ? .45 : .14)
+      if (decorEditing) {
+        outline(this.highlights,decorPosition(activeIsland,slot),0xb6f859,.96,.36,1)
       }
     }
-    if (this.greenhouse) this.art.setTexture(this.greenhouse,
-      isRecipeRevealed(state) ? 'greenhouse_restored' : 'greenhouse_ruined')
+    if (this.greenhouse) {
+      const restored=isRecipeRevealed(state)
+      if (green) this.art.setTexture(this.greenhouse,!restored ? 'greenhouse_ruined_mirror'
+        : state.greenhouseLevel>=3 ? 'greenhouse_level_3_mirror' : 'flower_greenhouse')
+      else this.art.setTexture(this.greenhouse,restored?'greenhouse_restored':'greenhouse_ruined')
+    }
+    for (const [building,shadow] of [[this.greenhouse,this.greenhouseShadow],[this.stall,this.stallShadow]]) {
+      if (building && shadow) {
+        const width=building.displayWidth
+        shadow.setDisplaySize(width*1.04,width*.22)
+          .setPosition(building.x+5,building.y+6)
+      }
+    }
     plots.forEach((plot,local) => {
       const i = offset + local
       const cell = this.cells[local]
       const pos = plotPosition(i)
       const plant=plot.plant
+      const contextual=showIndicators && (selected===i || moveFrom===i || mode==='breed')
+      const texture=plant && plantTexture(plant)
       const isProtected=plant && (state.protectedPlants.includes(plant.id) || protectedProfile(state,plant.species,plant))
-      const remaining=plant?.lives ? `${plant.lives}/${plant.maxLives}` : ''
       const supported=selected===i && (auraBonus(state,i,'growth') || auraBonus(state,i,'price') || auraBonus(state,i,'propagation'))
-      const conflict=showIndicators && plant?.lives && !plant.pollination && researchDirections(state,i).length>1
+      const conflict=contextual && plant?.lives && !plant.pollination && researchDirections(state,i).length>1
       const status=plant?.lives===0 ? '×' : plant?.pollination ? '✧' : conflict ? '↯' :
         supported ? '+' : !plant && plot.policy?.replant ? '↻' : ''
-      cell.level.setVisible(plot.open).setText([grades[plot.level],isProtected ? '◆' : '',status,remaining].filter(Boolean).join(' · '))
-        .setBackgroundColor(plant?.lives===1 ? '#825a23' : '#594937')
+      cell.level.setVisible(plot.open && (!green || plot.level>3)).setText(grades[plot.level])
+        .setBackgroundColor(plant?.lives===1 ? '#ffd486' : '#ffe6b6')
+        .setY(pos.y+(green ? 29 : 22))
+      cell.protection.setVisible(contextual && !!isProtected).setText('◆')
       const policy = policyBadges[plot.policy?.mode ?? 'manual']
-      cell.policy.setVisible(showIndicators && plot.open && (policy!==policyBadges.manual || selected===i))
-        .setText(policy.symbol).setBackgroundColor(policy.color)
-      cell.countdown=secondsLeft(state,i)+(state.lang==='ru'?' с':' s')
-      cell.timer.setVisible(!!plot.plant?.lives && plot.plant.readySince===null)
-      if (shovel && plot.plant || !state.tutorialSkipped && !shovel && mode==='garden' && plot.plant?.readySince!=null &&
-        (!state.sold || isRecipeActive(state,i,recipes.find(r=>r.result==='solar_strawberry')!))) {
-        outline(this.highlights,pos,0xffdf85,1,.34)
-      }
-      cell.bed.setVisible(plot.open)
-      cell.obstacle.setVisible(!plot.open)
+      cell.policy.setVisible(contextual && plot.open && (policy!==policyBadges.manual || !!status))
+        .setText(status || policy.symbol).setBackgroundColor(policy.color)
+      const seconds = secondsLeft(state,i)
+      cell.countdown=`${green?'':'◷ '}${Math.floor(seconds/60).toString().padStart(2,'0')}:${(seconds%60).toString().padStart(2,'0')}`
+      cell.timer.setVisible(!!plant?.lives && plant.readySince===null)
+      const tutorialHighlight = !state.tutorialSkipped && !shovel && mode==='garden' && plant?.readySince!=null &&
+        (!state.sold || isRecipeActive(state,i,recipes.find(r=>r.result==='solar_strawberry')!))
+      cell.bed.setTint(plot.open || activeIsland==='green' ? 0xffffff : 0xb3a393)
+      cell.lock.setVisible(!plot.open && !green)
+      for (const stone of cell.terrain) stone.setVisible(!plot.open)
       cell.plant.setVisible(plot.plant !== null)
-      if (plot.open) this.art.setTexture(cell.bed,`bed_${plot.level}`)
-      if (plot.plant) {
-        this.art.setTexture(cell.plant,plantTexture(plot.plant))
-        const rank = rarities.indexOf(plot.plant.rarity)
-        cell.rarity.setVisible(rank > 0 || selected === i).setText(grades[rank+1]).setBackgroundColor(rarityColor[rank])
+      if (green) {
+        const frame = plot.open ? ['','flower_wood','flower_iron','flower_stone'][plot.level] : 'flower_locked'
+        this.art.setTexture(cell.bed,frame ?? `bed_${plot.level}`)
+        this.art.setScale(cell.bed,frame ? (plot.open && plot.level===3 ? 1.02 : 1) : greenBed.scale)
+      } else if (plot.open) {
+        this.art.setTexture(cell.bed,`bed_${plot.level}`)
+      }
+      if (cell.bedShadow) {
+        const width=cell.bed.displayWidth
+        const height=width*.54
+        cell.bedShadow.setDisplaySize(width*1.14,height)
+          .setPosition(pos.x+5,cell.bed.getBottomCenter().y-height*.31)
+      }
+      if (plant && texture) {
+        const soil = soilOffset(plot.level)
+        const artOffset = green ? spriteOffset(texture) : {x:0,y:0}
+        const scale = green ? greenBed.scale : 1
+        cell.plant.setPosition(pos.x+soil.x*scale+artOffset.x,pos.y+soil.y*scale+artOffset.y)
+        this.art.setTexture(cell.plant,green && texture==='plant_sunflower_ripe' ? 'flower_sunflower' : texture)
+        this.art.setScale(cell.plant,green ? (gardenPlantScales[texture] ?? 1) : 1)
+        const rank = rarities.indexOf(plant.rarity)
+        cell.rarity.setVisible(contextual).setText(grades[rank+1]).setBackgroundColor(rarityColor[rank])
       } else {
         cell.rarity.setVisible(false)
       }
-      if (showIndicators && plant?.pollination && plant.lives>0) {
+      if (contextual && plant?.pollination && plant.lives>0) {
         this.markers.lineStyle(1.6,0xffe7ad,.85)
         for (const [x,y,r] of [[-18,-43,2],[8,-57,3],[19,-35,2]]) {
           this.markers.strokeCircle(pos.x+x,pos.y+y,r)
         }
       }
 
-      if (mode === 'build' && state.sold && !plot.open && adjacent(i).some(j => state.plots[j].open)) {
-        outline(this.highlights,pos,0xf7d79d,0.9,0.20)
+      const canExpand = mode === 'build' && state.sold && !plot.open && adjacent(i).some(j => state.plots[j].open)
+      const canMove = mode === 'build' && moveFrom !== null && plot.open && i !== moveFrom
+      const overlay = i === selected || i === moveFrom ? (mode === 'breed' ? 'tile_donor' : 'tile_selected') :
+        tutorialHighlight || shovel && plant || canExpand ? 'tile_selected' : canMove ? 'tile_valid' : null
+      const showGlow=overlay!==null && !cell.overlay.visible
+      cell.overlay.setVisible(overlay!==null)
+      if (overlay) {
+        this.art.setTexture(cell.overlay,overlay)
+        this.art.setScale(cell.overlay,green ? 1.09 : 1)
       }
-      if (mode === 'build' && moveFrom !== null && plot.open && i !== moveFrom) {
-        outline(this.highlights,pos,0xcde2ae,0.81,0.19)
+      const ready = !!plant?.lives && plant.readySince !== null
+      cell.harvest.setVisible(ready)
+      if (!this.reducedMotion.matches) {
+        if (cell.previousPlant!==undefined && plant && cell.previousPlant!==plant.id) this.fadeIn(cell.plant)
+        if (cell.previousReady===false && ready) this.fadeIn(cell.harvest)
+        if (green && cell.previousLevel!==undefined && cell.previousLevel!==plot.level) this.fadeIn(cell.bed)
+        if (showGlow) this.fadeIn(cell.overlay)
       }
-      if (i === selected || i === moveFrom) {
-        outline(this.highlights,pos,mode === 'breed' ? 0xead4fc : 0xffedac,1,0.25,0.985)
-      }
-      if (plot.plant?.readySince !== null && plot.plant) {
-        this.markers.fillStyle(0x385749,0.92).fillCircle(pos.x+27,pos.y-47,12)
-        this.markers.fillStyle(0xffe8a7,0.98).fillCircle(pos.x+27,pos.y-52,1.9)
-        this.markers.fillRoundedRect(pos.x+25.5,pos.y-48,3,8,1.5)
-      }
+      cell.previousPlant=plant?.id ?? null
+      cell.previousReady=ready
+      cell.previousLevel=plot.level
     })
+    if (selected!==null && islandForPlot(selected)===activeIsland) {
+      const p = plotPosition(selected)
+      const scale = activeIsland==='green' ? greenBed.scale : 1
+      outline(this.markers,{x:p.x,y:p.y-7},0xffc231,.88,.04,.94*scale)
+      outline(this.markers,{x:p.x,y:p.y-7},0xfff3b2,1,0,.88*scale)
+    }
     if (showIndicators && selected!==null && islandForPlot(selected)===activeIsland) {
       const mother=state.plots[selected]?.plant
       const neighbors=adjacent(selected)
@@ -374,5 +549,11 @@ export class IslandScene extends Phaser.Scene {
     }
     const plotsObstructed = mode === 'build' || mode === 'breed'
     this.greenhouse?.setAlpha(plotsObstructed ? 0.68 : 1)
+  }
+
+  private fadeIn(target:Phaser.GameObjects.Image|Phaser.GameObjects.Container):void {
+    this.tweens.killTweensOf(target)
+    target.setAlpha(.65)
+    this.tweens.add({targets:target,alpha:1,duration:180,ease:'Sine.easeOut'})
   }
 }

@@ -9,13 +9,15 @@ import { speciesIds } from '../game/config'
 import { harvestSaleValue, seedSaleValue } from '../game/trade'
 import { plotCount, plotIndices } from '../game/config'
 import type { Mode, UI, UIActions, WorldView } from '../runtime/presentation'
+import { gardenCopy } from '../runtime/garden-copy'
 import { alpha } from './alpha'
 import { plantingIssue } from '../game/queries'
 import { bedLevels, speciesInfo } from '../game/config'
 import { canRecoverGarden, canReplace, expansionCost } from '../game/queries'
 import { extractionYield, groupedSaleIssue, marketFruitSalePlan, marketSeedStock, quickSaleEligible, readyFruitSalePlan, readyFruitSaleValue, seedSaleIssue, trade } from '../game/trade'
 import type { DecorChoice } from './panels/garden'
-import { uiMarkup, type RepeatChoice, type CollectionFilter, type Overlay } from './render'
+import { uiMarkup, type BedTab, type RepeatChoice, type CollectionFilter, type Overlay } from './render'
+import { settingsTabs, type SettingsTab } from './menu'
 import { plantName, words } from './strings'
 import { evolutionErrors } from './panels/evolution'
 import type { MarketSort } from './panels/market'
@@ -23,11 +25,17 @@ import { templateDetails } from './panels/automation'
 import { plotModes } from '../game/model'
 import { productionAction } from './panels/production'
 import { createTutorialOverlay } from './tutorial'
+import { createCaptionInkAlignment } from './caption-ink'
+import { decorUnlocked } from '../game/decor'
 import './ui.css'
+import './visual.css'
+import './menu.css'
+import './garden.css'
 
 export function createUI(host: HTMLElement, actions: UIActions): UI {
   let view: WorldView
   const tutorialOverlay = createTutorialOverlay(host,actions)
+  const alignButtonCaptions = createCaptionInkAlignment(host)
   let warning: string | null = null
   let chosen: Species|null = null
   let stock:Profile|undefined
@@ -44,8 +52,16 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
   let notice = ''
   let last = ''
   let pressing = false
+  let releasePress:number|undefined
+  let centerTouch:{id:number;x:number;y:number}|null=null
+  let touchOrigin:Element|null=null
   let returnId: number | null = null
   let overlay: Overlay|null = null
+  let inspecting = false
+  let bedTab: BedTab = 'plant'
+  let settings: SettingsTab|null = null
+  let resetFrom: 'new-game'|'reset'|'enter'|null = null
+  let resetting = false
   let marketKind:MarketKind|'orders'|'stall'='fruit'
   let marketSort:MarketSort='price'
   let crossParents:number[]=[]
@@ -75,8 +91,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     actions.decorPreview(overlay === 'decor', slot && type ? {slot,type} : null)
   }
   function pickDecor(id:string) {
-    if (view.menu) return
-    if (overlay !== 'decor') { closePanels(); overlay='decor' }
+    if (view.menu || settings || overlay!=='decor' || !decorUnlocked(view.state)) return
     slot = id
     updateDecor()
     draw()
@@ -86,6 +101,34 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     slot = null
     decorChoice = null
   }
+
+  function showOverlay(next:Overlay|null) {
+    const wasEditing = view.decorEditing
+    closePanels()
+    overlay = next
+    inspecting = false
+    if (wasEditing || next==='decor') updateDecor()
+    else draw()
+  }
+
+  function mode(next:Mode, shovel=false, index:number|null=null) {
+    if (overlay) showOverlay(null)
+    stock=undefined; chosen=null; repeatPlanting=false; returnId=null; confirmId=null; notice=''
+    inspecting=false
+    bedTab='plant'
+    actions.changeView({mode:next,sunflower:false,selected:index,moveFrom:null,shovel})
+  }
+
+  function exposeSelection() {
+    const panel = host.querySelector('.plot-context')
+    const hud = host.querySelector('.s05-hud')
+    if (!panel || !hud || view.selected===null) {
+      actions.revealPlot?.(null)
+      return
+    }
+    actions.revealPlot?.(view.selected,panel.getBoundingClientRect(),hud.getBoundingClientRect().bottom)
+  }
+  window.addEventListener('resize',()=>requestAnimationFrame(()=>requestAnimationFrame(exposeSelection)))
 
   function showRewards(events:string[]) {
     const harvest=events.find(e=>e.startsWith('Harvested:'))?.split(':')
@@ -114,6 +157,14 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       !window.confirm(view.state.lang==='ru'?'Последний сбор. Собрать урожай и потерять этот экземпляр?':'Final harvest. Harvest and lose this specimen?')) return
     const coins=view.state.coins
     const result = actions.command(command)
+    if (result.ok && result.events.includes('BridgeRestored')) {
+      lastHarvest=null
+      mode('garden')
+      notice=gardenCopy[view.state.lang].restored
+      draw()
+      host.querySelector<HTMLElement>('.modes [data-action="islands"]')?.focus({preventScroll:true})
+      return
+    }
     if (result.ok && result.events.length) {
       lastHarvest=command.type==='harvest' && plant && result.events.includes('Withered') ?
         {plot:command.plot,species:plant.species,profile:canonical(plant)} : null
@@ -150,15 +201,25 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     }
     const html = uiMarkup(view,{repeat,statsWindow,statsByVolume,
       inventoryFilter,inventoryTab,inventorySort,inventoryAmounts,inventoryMinimum,inventoryDetail,crossParents,inventorySelected,favoriteOnly,inventorySearch,inventoryPage,marketKind,marketSort,
-      stock,repeatPlanting,cornerPlanted,firstSeeds,discoveryRarity:discoverySpecies===firstSeeds[0] ? discoveryRarity : null,branch,confirmId,overlay, warning, notice, chosen, returnId, collectionFilter, entry, chapter, slot, decorChoice
+      stock,repeatPlanting,cornerPlanted,firstSeeds,discoveryRarity:discoverySpecies===firstSeeds[0] ? discoveryRarity : null,branch,confirmId,overlay,settings,resetOpen:!!resetFrom,warning,notice,chosen,returnId,collectionFilter,entry,chapter,slot,decorChoice,
+      bedTab,inspecting
     })
-    if (html === last) return
+    actions.blockWorldInput?.(view.menu || !!view.loading || !!settings || !!resetFrom)
+    if (html === last) {
+      tutorialOverlay.render(view)
+      return
+    }
     const active = document.activeElement as HTMLElement | null
     const caret=active instanceof HTMLInputElement && active.type==='search' ? active.selectionStart : null
     const focusData=active ? JSON.stringify({...active.dataset}) : ''
-    const context = overlay ?? view.mode
+    const context = overlay ?? `${view.mode}:${view.selected}:${bedTab}`
+    const contextChanged = panelKey !== context
     const scroll = panelKey === context ? host.querySelector('.context-inner')?.scrollTop ?? 0 : 0
+    const settingsScroll = host.querySelector('.settings-scroll:not([hidden])')
+    const settingsTop = settingsScroll?.getAttribute('aria-labelledby') === `settings-tab-${settings}` ? settingsScroll?.scrollTop ?? 0 : 0
     const quickActionsOpen=host.querySelector<HTMLDetailsElement>('.quick-garden-actions')?.open ?? false
+    const previousCounters=new Map([...host.querySelectorAll<HTMLElement>('[data-counter]')]
+      .map(counter=>[counter.dataset.counter,counter.textContent]))
     const guideOpen=host.querySelector<HTMLDetailsElement>('.guide-chapters')?.open ?? false
     const guideSections=[...host.querySelectorAll<HTMLDetailsElement>('.guide-chapters > details')].map(detail=>detail.open)
     const openPlotDetails=new Set([...host.querySelectorAll<HTMLDetailsElement>('details[data-plot-details][open]')]
@@ -170,9 +231,14 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     }))
     panelKey = context
     host.innerHTML = html
+    alignButtonCaptions()
     tutorialOverlay.render(view)
     const quickActions=host.querySelector<HTMLDetailsElement>('.quick-garden-actions')
     if (quickActions) quickActions.open=quickActionsOpen
+    for (const counter of host.querySelectorAll<HTMLElement>('[data-counter]')) {
+      const previous=previousCounters.get(counter.dataset.counter)
+      if (previous!==undefined && previous!==counter.textContent) counter.classList.add('counter-updated')
+    }
     const guide=host.querySelector<HTMLDetailsElement>('.guide-chapters')
     if (guide) guide.open=guideOpen
     host.querySelectorAll<HTMLDetailsElement>('.guide-chapters > details').forEach((detail,index)=>{detail.open=guideSections[index]??false})
@@ -185,21 +251,109 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     }
     const inner = host.querySelector<HTMLElement>('.context-inner')
     if (inner) inner.scrollTop = scroll
+    if (contextChanged) exposeSelection()
+    const nextSettingsScroll = host.querySelector<HTMLElement>('.settings-scroll:not([hidden])')
+    if (nextSettingsScroll) nextSettingsScroll.scrollTop = settingsTop
     if (active && focusData!=='{}' && !document.body.contains(active)) {
-      const candidate = [...host.querySelectorAll<HTMLElement>('button[data-action],input,select')]
-        .find(el=>Object.entries(active.dataset).every(([key,value])=> key==='max' || el.dataset[key]===value))
+      const focusScope = host.querySelector('.reset-panel') ?? host.querySelector('.settings-panel') ?? host
+      const candidate = [...focusScope.querySelectorAll<HTMLElement>('button[data-action],input,select,summary[data-focus]')]
+        .find(el=>!el.closest('[inert]') && Object.entries(active.dataset).every(([key,value])=> key==='max' || el.dataset[key]===value))
       candidate?.focus({preventScroll:true})
       if (caret!==null && candidate instanceof HTMLInputElement && candidate.type==='search') candidate.setSelectionRange(caret,caret)
     }
     last = html
   }
-  host.addEventListener('pointerdown', () => { pressing = true })
-  window.addEventListener('pointerup', () => {
-    if (!pressing) return
-    pressing = false
-    window.setTimeout(draw, 0)
+
+  function closeSettings() {
+    settings = null
+    draw()
+    host.querySelector<HTMLElement>('[data-action="settings"]')?.focus({preventScroll:true})
+  }
+
+  function closeReset() {
+    const from = resetFrom
+    resetFrom = null
+    draw()
+    host.querySelector<HTMLElement>(`[data-action="${from}"]`)?.focus({preventScroll:true})
+  }
+
+  function selectSettingsTab(tab:SettingsTab) {
+    settings = tab
+    draw()
+    host.querySelector<HTMLElement>(`#settings-tab-${tab}`)?.focus({preventScroll:true})
+  }
+
+  document.addEventListener('keydown', event => {
+    if (!settings && !resetFrom) {
+      const quick=host.querySelector<HTMLDetailsElement>('.quick-garden-actions[open]')
+      if (event.key==='Escape' && quick) {
+        event.preventDefault()
+        quick.open=false
+        quick.querySelector('summary')?.focus({preventScroll:true})
+        return
+      }
+      if (event.key==='Escape' && view && !view.menu && !view.loading &&
+        (overlay || inspecting || view.selected!==null || view.mode!=='garden' || view.shovel)) {
+        event.preventDefault()
+        if (overlay) showOverlay(null)
+        else mode('garden')
+        host.querySelector<HTMLElement>('[data-action="garden-home"]')?.focus({preventScroll:true})
+      }
+      return
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      if (resetFrom) closeReset()
+      else closeSettings()
+      return
+    }
+    const dialog = host.querySelector(resetFrom ? '.reset-panel' : '.settings-panel')
+    if (!dialog) return
+    const active = document.activeElement
+    if (event.key === 'Tab') {
+      const controls = [...dialog.querySelectorAll<HTMLElement>('button:not([tabindex="-1"]):not(:disabled),select:not(:disabled),summary')]
+        .filter(element => element.getClientRects().length > 0)
+      const edge = event.shiftKey ? controls.at(-1) : controls[0]
+      if (!dialog.contains(active) || active === (event.shiftKey ? controls[0] : controls.at(-1))) {
+        event.preventDefault()
+        edge?.focus()
+      }
+      return
+    }
+    if (!settings || active?.getAttribute('role') !== 'tab') return
+    const index = settingsTabs.indexOf(settings)
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? settingsTabs.length - 1 :
+      ['ArrowRight','ArrowDown'].includes(event.key) ? (index + 1) % settingsTabs.length :
+      ['ArrowLeft','ArrowUp'].includes(event.key) ? (index - 1 + settingsTabs.length) % settingsTabs.length : null
+    if (next !== null) {
+      event.preventDefault()
+      selectSettingsTab(settingsTabs[next])
+    }
   })
-  window.addEventListener('pointercancel', () => { pressing = false; draw() })
+  host.addEventListener('pointerdown', event => {
+    window.clearTimeout(releasePress)
+    pressing = true
+    if (event.pointerType==='touch' && event.target instanceof Element) {
+      touchOrigin=event.target.closest('button,summary,label') ?? event.target
+      if (touchOrigin.matches('[data-action="center"]')) centerTouch={id:event.pointerId,x:event.clientX,y:event.clientY}
+    }
+  })
+  window.addEventListener('pointerdown',event=>{
+    if (event.pointerType==='touch') touchOrigin=null
+    const quick=host.querySelector<HTMLDetailsElement>('.quick-garden-actions[open]')
+    if (quick && event.target instanceof Node && !quick.contains(event.target)) quick.open=false
+  },{capture:true})
+  window.addEventListener('pointerup', event => {
+    if (centerTouch?.id===event.pointerId) {
+      const from = centerTouch
+      centerTouch = null
+      if ((event.target as Element).closest('[data-action="center"]') &&
+          Math.hypot(event.clientX-from.x,event.clientY-from.y)<8) actions.center()
+    }
+    if (!pressing) return
+    releasePress = window.setTimeout(() => { pressing = false; draw() },event.pointerType==='touch' ? 160 : 0)
+  })
+  window.addEventListener('pointercancel', () => { touchOrigin=null; centerTouch=null; pressing=false; draw() })
   host.addEventListener('input', event=>{
     const input=event.target as HTMLInputElement
     if (!input.matches('[data-inventory-search]')) return
@@ -209,6 +363,8 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
   })
   host.addEventListener('change', event => {
     const target=event.target as HTMLSelectElement|HTMLInputElement
+    if (target.closest('[inert]')) return
+    if (target.matches('[data-setting-language]')) return run({type:'language',lang:target.value==='en'?'en':'ru'})
     if (target.matches('[data-inventory-amount]')) {
       const input=target as HTMLInputElement
       inventoryAmounts[input.dataset.key!]=Math.max(1,Math.min(Number(input.max),Math.floor(Number(input.value)||1)))
@@ -242,6 +398,13 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     draw()
   })
   host.addEventListener('click', event => {
+    // A canvas tap can open a panel beneath the touch before Chrome dispatches the click.
+    if (event instanceof PointerEvent && event.pointerType==='touch' && !touchOrigin?.contains(event.target as Node)) {
+      event.preventDefault()
+      return
+    }
+    pressing = false
+    if ((event.target as Element).closest('[inert]')) return
     const target = (event.target as Element).closest<HTMLButtonElement>('button[data-action]')
     if (!view) return
     if (!target) {
@@ -254,11 +417,33 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       return
     }
     const action = target.dataset.action, selected = view.selected, plot = selected === null ? null : view.state.plots[selected]
-    const mode=(next:Mode, shovel=false, index:number|null=null)=>{
-      closePanels(); stock=undefined; chosen=null; repeatPlanting=false; returnId=null; confirmId=null; notice=''
-      updateDecor()
-      actions.changeView({mode:next,sunflower:false,selected:index,moveFrom:null,shovel})
+    const quick=target.closest<HTMLDetailsElement>('.quick-garden-actions')
+    if (quick) quick.open=false
+    if (action === 'retry-load') return location.reload()
+    if (action === 'cancel-reset') return closeReset()
+    if (action === 'settings') {
+      settings = 'general'
+      draw()
+      host.querySelector<HTMLElement>('#settings-tab-general')?.focus({preventScroll:true})
+      return
     }
+    if (action === 'close-settings') return closeSettings()
+    if (action === 'settings-tab') return selectSettingsTab(target.dataset.tab as SettingsTab)
+    if (action==='garden-home') return mode('garden')
+    if (action==='islands') return showOverlay(overlay==='bridge' ? null : 'bridge')
+    if (action==='inspect-mode') {
+      const next = !inspecting
+      mode('garden')
+      inspecting=next
+      draw()
+      return
+    }
+    if (action==='bed-tab' && selected!==null && plot?.plant) {
+      bedTab=target.dataset.tab==='bed' ? 'bed' : 'plant'
+      draw()
+      return
+    }
+    if (action==='plant-selected' && selected!==null && plot?.open && !plot.plant) return mode('plant',false,selected)
     if (action==='gather-ready') return run({type:'gatherReady',island:view.state.activeIsland})
     if (action==='clear-withered') return run({type:'clearWithered',island:view.state.activeIsland})
     if (action==='sell-ready-fruit') return run({type:'sellReadyFruit'})
@@ -274,9 +459,9 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     if (action==='statistics') {overlay='statistics';draw();return}
     if (action==='stats-window') {statsWindow=target.dataset.window==='300'?300:60;draw();return}
     if (action==='stats-sort') {statsByVolume=!statsByVolume;draw();return}
-    if(action==='evolution') {overlay=overlay==='evolution'?null:'evolution';draw();return}
+    if(action==='evolution') return showOverlay(overlay==='evolution'?null:'evolution')
     if(action==='storage') {overlay='nursery';draw();return}
-    if(action==='market') {overlay=overlay==='market'?null:'market';draw();return}
+    if(action==='market') return showOverlay(overlay==='market'?null:'market')
     if(action==='market-product') {marketKind=target.dataset.kind as typeof marketKind;draw();return}
     if(action==='market-sort') {marketSort=target.dataset.sort==='value'?'value':'price';draw();return}
     if(action==='market-sell-species' || action==='market-sell-all') {
@@ -337,15 +522,14 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     if(action==='stall-upgrade') return run({type:'upgradeStall',target:Number(target.dataset.level)})
     if(action==='restore-bridge') return run({type:'restoreBridge'})
     if(action==='travel-green'||action==='travel-valley') {
-      closePanels()
-      actions.changeView({mode:'garden',selected:null,moveFrom:null})
+      mode('garden')
       return run({type:'travel',island:action==='travel-green'?'green':'valley'})
     }
     if(action==='order-complete'||action==='order-decline') {
       if(action==='order-decline' && !window.confirm(view.state.lang==='ru'?'Отказаться от заказа?':'Decline this order?'))return
       return run({type:action==='order-complete'?'fulfillOrder':'declineOrder',id:Number(target.dataset.id)})
     }
-    if(action==='inventory') {overlay=overlay==='inventory'?null:'inventory';draw();return}
+    if(action==='inventory') return showOverlay(overlay==='inventory'?null:'inventory')
     if(action==='research-batch') {
       const id=Number(target.dataset.id), batch=view.state.basket.find(item=>item.id===id)
       if (!batch) return
@@ -488,14 +672,36 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     if(action==='nursery-return'){mode('plant');returnId=Number(target.dataset.id);draw();return}
     if (action==='pick-bed') {controller.pick(Number(target.dataset.id));return}
     if (action==='inspect-bed') {controller.inspect(Number(target.dataset.id));return}
-    if (action==='enter') return actions.enter()
-    if (action==='menu') {mode('garden');actions.menu();return}
-    if (action==='new-game' || action==='reset') {
-      if (!window.confirm(t().confirmReset+' · '+view.state.planted.length+'/'+speciesIds.length+
-        ' · '+view.state.plots.slice(0,plotCount).filter(p=>p.open).length+'/'+plotCount)) return
+    const newOverProtected = action==='enter' && !view.started && (warning==='future' || warning==='damaged')
+    if (action==='enter' && !newOverProtected) {
+      if (view.menu && (view.started || warning!=='otherTab')) {
+        actions.enter()
+        host.querySelector<HTMLElement>('.top-actions [data-action="settings"]')?.focus({preventScroll:true})
+      }
+      return
+    }
+    if (action==='menu') {settings=null;mode('garden');actions.menu();return}
+    if (action==='new-game' || action==='reset' || newOverProtected) {
+      if (warning==='otherTab') return
+      resetFrom = newOverProtected ? 'enter' : action
+      draw()
+      host.querySelector<HTMLElement>('[data-action="cancel-reset"]')?.focus({preventScroll:true})
+      return
+    }
+    if (action==='confirm-reset') {
+      if (!resetFrom || resetting || warning==='otherTab') return
+      resetting = true
+      resetFrom=null
+      settings=null
       mode('garden');firstSeeds=[];cornerPlanted=false;branch=null;entry=null;chapter=null;collectionFilter='all'
       inventoryAmounts={}; inventoryDetail=null; inventoryFilter='all'; inventoryTab='harvest'
-      lastHarvest=null;actions.reset();actions.enter();return
+      lastHarvest=null
+      try {
+        actions.reset()
+        actions.enter()
+        host.querySelector<HTMLElement>('.top-actions [data-action="settings"]')?.focus({preventScroll:true})
+      } finally { resetting=false }
+      return
     }
     if (action==='shovel') {mode('garden',!view.shovel,view.shovel ? null : selected);return}
     if (action==='branch-seed') {mode('plant');chosen=target.dataset.seed as Species;stock=view.state.seeds[chosen]?common:view.state.variants.find(p=>p.species===chosen);actions.changeView({sunflower:chosen==='sunflower'});return}
@@ -523,18 +729,11 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     }
     if (action === 'filter') { collectionFilter = target.dataset.filter as typeof collectionFilter; entry = null; draw(); return }
     if (action === 'entry') { const id = target.dataset.entry as Species; entry = entry === id ? null : id; draw(); return }
-    if (action === 'helper' || action === 'collection' || action === 'settings' || action === 'journal' || action === 'decor') {
-      const nextOverlay = action === overlay ? null : action
-      closePanels()
-      overlay = nextOverlay
-      updateDecor()
-      return
+    if (action === 'helper' || action === 'collection' || action === 'journal' || action === 'decor') {
+      if (action==='decor' && !decorUnlocked(view.state)) return
+      return showOverlay(action === overlay ? null : action)
     }
-    if (action === 'close' && overlay) {
-      closePanels()
-      updateDecor()
-      return
-    }
+    if ((action==='close' && overlay) || action==='exit-build') return showOverlay(null)
     if (action === 'chapter') { chapter = Number(target.dataset.id); draw(); return }
     if (action === 'decor-slot') { if (target.dataset.id) pickDecor(target.dataset.id); return }
     if (action === 'decor-type') { decorChoice = {newType:target.dataset.id as DecorType}; updateDecor(); return }
@@ -581,16 +780,20 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     if (action === 'cancel-return') { returnId = null; draw(); return }
     if (action === 'return') { returnId = Number(target.dataset.id); draw(); return }
     if (action === 'sell') return run({type:'sell'})
-    if (action === 'language') return run({type:'language',lang:view.state.lang === 'ru' ? 'en' : 'ru'})
-    if (action === 'center') return actions.center()
+    if (action === 'center') {
+      if (!(event instanceof PointerEvent) || event.pointerType!=='touch') actions.center()
+      return
+    }
     if (action === 'zoomIn') return actions.zoom(1)
     if (action === 'zoomOut') return actions.zoom(-1)
-    if (action === 'close' || action === 'cancel') { chosen=null; stock=undefined; repeatPlanting=false; actions.changeView({mode:'garden',selected:null,moveFrom:null,shovel:false}); return }
+    if (action === 'close' || action === 'cancel') return mode('garden')
     if (action === 'move' && selected !== null) { actions.changeView({mode:'build',selected,moveFrom:selected}); return }
     if (action === 'bed-settings' && selected !== null) { actions.changeView({mode:'build',selected}); return }
     if (action === 'dig' && selected !== null) { actions.changeView({mode:'garden',selected,shovel:true}); return }
     if (selected === null || !plot) return
-    if(action==='plant-protect' && plot.plant) return run({type:'protectPlant',id:plot.plant.id,enabled:!view.state.protectedPlants.includes(plot.plant.id)})
+    if(action==='plant-protect' && plot.plant?.id===Number(target.dataset.id)) {
+      return run({type:'protectPlant',id:plot.plant.id,enabled:!view.state.protectedPlants.includes(plot.plant.id)})
+    }
     if(action==='plot-mode') return run({type:'plotTemplate',plots:[selected],mode:target.dataset.mode as PlotMode})
     if(action==='plot-harvest' || action==='plot-replant') {
       const policy={...(plot.policy ?? defaultPolicy)}
@@ -602,23 +805,38 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     if (action === 'emergencyRadish') return run({type:'emergencyRadish',plot:selected})
     if (action === 'clear' && !window.confirm(`${t().confirmClear} ${expansionCost(view.state)} ◈`)) return
     if(action==='harvest') return run({type:'harvest',plot:selected,expectedId:Number(target.dataset.id),cycle:Number(target.dataset.cycle)})
+    if(action==='cleanup') {
+      run({type:'cleanup',plot:selected,expectedId:Number(target.dataset.id)})
+      return
+    }
     if (action === 'clear' || action === 'upgrade') {
+      if (action==='upgrade' && (Number(target.dataset.plot)!==selected || Number(target.dataset.level)!==plot.level ||
+          target.dataset.plant!==String(plot.plant?.id ?? ''))) return
       run({type:action,plot:selected})
       if (action==='clear') actions.changeView({mode:'garden',selected:null})
       return
     }
   })
   const controller:UI = {
-    market(){if(view.menu || !tutorialOverlay.allowsPlot())return;closePanels();overlay='market';draw()},
-    bridge(){if(view.menu || !tutorialOverlay.allowsPlot())return;closePanels();overlay='bridge';draw()},
-    helper(){if(view.menu || !tutorialOverlay.allowsPlot())return;closePanels();overlay='helper';draw()},
-    inspect(index){if(view.menu || !tutorialOverlay.allowsPlot(index))return;closePanels();actions.changeView({mode:'garden',selected:index,shovel:false})},
-    nursery(){if(view.menu || !tutorialOverlay.allowsPlot())return;firstSeeds=[];if(view.state.pendingHybrid)actions.command({type:'dismissHybrid'});closePanels();overlay='evolution';updateDecor()},
+    market(){if(view.menu || settings || !tutorialOverlay.allowsPlot())return;showOverlay('market')},
+    bridge(){
+      if (view.menu || settings || !tutorialOverlay.allowsPlot()) return
+      showOverlay('bridge')
+      actions.focusBridge()
+    },
+    helper(){if(view.menu || settings || !tutorialOverlay.allowsPlot())return;showOverlay('helper')},
+    inspect(index) {
+      if (view.menu || settings || overlay || view.mode!=='garden' || view.shovel ||
+        !plotIndices(view.state.activeIsland).includes(index) || !tutorialOverlay.allowsPlot(index)) return
+      mode('garden',false,index)
+    },
+    nursery(){if(view.menu || settings || !tutorialOverlay.allowsPlot())return;firstSeeds=[];if(view.state.pendingHybrid)actions.command({type:'dismissHybrid'});showOverlay('evolution')},
     notify: showRewards,
     pickDecor,
     render(next, storageWarning) { view=next; firstSeeds=next.state.pendingHybrid?[next.state.pendingHybrid]:[];branch=next.state.tutorialBranch;warning=storageWarning; draw() },
     pick(index) {
-      if (!view || view.menu || overlay || !tutorialOverlay.allowsPlot(index)) return
+      if (!view || view.menu || settings || overlay || !tutorialOverlay.allowsPlot(index)) return
+      if (inspecting) { controller.inspect(index); return }
       confirmId=null
       if (view.shovel) { actions.select(index); return }
       const plot = view.state.plots[index]
@@ -662,6 +880,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
           }
         }
       }
+      if (view.mode==='garden') bedTab='plant'
       actions.select(index)
     }
   }
