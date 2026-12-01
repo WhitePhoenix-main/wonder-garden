@@ -8,6 +8,7 @@ import { negatives, rarities } from '../../game/model'
 import { describe, field } from '../specimens'
 import { plantName } from '../strings'
 import { marketWords } from './market'
+import { controlLabel, uiIcon } from '../art'
 
 const words = {
   ru: { title:'Развитие сада', greenhouse:'Селекционная теплица', level:'Уровень', improve:'Улучшить', parents:'Выберите два растения одного вида в питомнике', selected:'Выбрано', cross:'Начать эксперимент', waiting:'Осталось', collect:'Получить семя', island:'Территория', green:'Зелёный остров', valley:'Цветочная долина', bridge:'Восстановить мост', orders:'Заказы', complete:'Выполнить', decline:'Отказаться', empty:'Пока нет заказов', reward:'Награда', nursery:'Питомник', seconds:'с' },
@@ -50,7 +51,10 @@ export function evolutionPanel(state:GameState, parents:number[], section:'green
   if (section==='bridge') {
   html=`<h2>${w.island}</h2>`
   html+=button('travel-green',w.green, `aria-pressed="${state.activeIsland==='green'}"`)
-  html+=state.plots.length>plotCount ? button('travel-valley',w.valley,`aria-pressed="${state.activeIsland==='valley'}"`) : button('restore-bridge',w.bridge+' · '+evolution.bridge.cost+' ◈', '', !!bridgeIssue(state))
+  html+=state.plots.length>plotCount
+    ? button('travel-valley',uiIcon('islands')+controlLabel(w.valley),`class="primary" aria-pressed="${state.activeIsland==='valley'}"`)
+    : button('restore-bridge',uiIcon('coin')+controlLabel(`${w.bridge} · ${evolution.bridge.cost.toLocaleString(state.lang)}`),
+      'class="primary"',!!bridgeIssue(state))
   if(state.plots.length<=plotCount) {
     const bridge=evolution.bridge
     html+=`<p>${state.lang==='ru'?'Виды':'Species'} ${state.planted.length}/${bridge.species} · ${state.lang==='ru'?'Грядки':'Beds'} ${state.plots.filter(p=>p.open).length}/${bridge.plots} · ${state.lang==='ru'?'Гармония':'Harmony'} ${harmony(state,'green')}/${bridge.harmony}</p>`

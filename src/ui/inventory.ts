@@ -8,6 +8,8 @@ import { extractionYield, harvestSaleValue, readyFruitSaleValue, seedSaleValue }
 import type { GameState, Profile, Species } from '../game/model'
 import { describe, field, portrait } from './specimens'
 import { plantName } from './strings'
+import { decorUnlocked } from '../game/decor'
+import { gardenWords } from './panels/garden'
 
 export type InventoryTab = 'harvest' | 'seeds'
 export type InventorySort = 'species' | 'tier' | 'rarity' | 'value' | 'pollination' | 'quantity'
@@ -195,7 +197,7 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
       }).join('')}</tbody></table></div>`
     }
   }
-  return `<h2>${w.title}</h2><div class="book-filters">${tabs}${button('market',marketWords[s.lang].title)}</div>${tools}
+  return `<h2>${w.title}</h2><div class="book-filters">${tabs}${decorUnlocked(s) ? button('decor',gardenWords[s.lang].decor) : ''}${button('market',marketWords[s.lang].title)}</div>${tools}
     ${!s.tutorialSkipped && tab==='seeds' && s.variants.length ? `<p class="hint">${s.lang==='ru'?'Выберите два профиля одного вида для сравнения. Защита и резерв помогают сохранить ценные семена.':'Select two profiles of the same species to compare them. Protection and reserves keep valuable seeds safe.'}</p>`:''}
     ${tab==='seeds'?button('favorite-filter',bulkLabels.favorite,`aria-pressed="${favoriteOnly}"`):''}
     ${button('bulk-sell',bulkLabels.sell+' · '+selected.length,'',!selected.length)}

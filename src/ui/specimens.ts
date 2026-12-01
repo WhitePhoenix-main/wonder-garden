@@ -1,7 +1,6 @@
 import type { Lang, Profile, Species } from '../game/model'
-import { plant } from '../world/art/plants'
 import { common, plantStats, traits } from '../game/genetics'
-const portraits=new Map<Species,string>()
+import { uiArt } from './art'
 export const plantDescriptions:Record<Species,[string,string]>={
   radish:['Быстро созревает, даёт раннюю выручку и запас семян.','Ripens quickly and provides early coins and seed stock.'],
   strawberry:['Плодоносит повторно. Соседний подсолнечник или лунный цветок открывает один из двух гибридов.','Fruits repeatedly. A sunflower or moonflower neighbor unlocks one of two hybrids.'],
@@ -17,19 +16,11 @@ export const plantDescriptions:Record<Species,[string,string]>={
   star_orchid:['Многоразовый гибрид IV тира с ценным урожаем и собственными селекционными линиями.','A Tier IV hybrid with repeated high-value harvests and its own breeding lines.']
 }
 export function portrait(id:Species){
-  if(typeof document==='undefined')return ''
-  if(!portraits.has(id)){
-    const c=document.createElement('canvas')
-    c.width=110;c.height=110
-    const ctx=c.getContext('2d')!
-    ctx.translate(55,102);plant(ctx,id,true)
-    portraits.set(id,c.toDataURL())
-  }
-  return '<img width="68" height="68" alt="" src="'+portraits.get(id)+'">'
+  return `<img width="68" height="68" alt="" src="${uiArt}portrait_${id}.png">`
 }
 export const field={
- ru:{common:'Обычный',uncommon:'Необычный',rare:'Редкий',epic:'Эпический',legendary:'Легендарный',quality:'Высокое качество',stable:'Стабильное',aura:'Усиленная аура',hardy:'Долговечное',early:'Скороспелое',fruitful:'Плодовитое',unfruitful:'Малоплодное',seedy:'Семенное',fragile:'Недолговечное',slow:'Медлительное',small:'Мелкоплодное',sparse:'Малосемянное',lives:'Осталось сборов',fruits:'Плоды',seeds:'Собрать семена',cross:'Скрестить',stock:'Из запаса',buy:'Купить',speed:'Скорость роста',income:'Доходность',last:'После сбора растение увянет. Собрать плоды?',wilt:'Растение увяло.',miss:'Гибрид не получен.',green:'Открыть питомник',help:'Лопатой можно бесплатно убрать растение в теплицу и вернуть с тем же ростом, оставшимися сборами и чертами.',hybrid:'Посадить гибрид'},
- en:{common:'Common',uncommon:'Uncommon',rare:'Rare',epic:'Epic',legendary:'Legendary',quality:'Quality',stable:'Stable',aura:'Strong aura',hardy:'Long-lived',early:'Early',fruitful:'Fruitful',unfruitful:'Unfruitful',seedy:'Seedy',fragile:'Short-lived',slow:'Slow',small:'Small-fruited',sparse:'Sparse seeds',lives:'Harvests remaining',fruits:'Fruit',seeds:'Collect seeds',cross:'Cross',stock:'From stock',buy:'Buy',speed:'Growth speed',income:'Earnings',last:'This plant will wither. Collect its fruit?',wilt:'The plant withered.',miss:'No hybrid this time.',green:'Open nursery',help:'Use the shovel to store a plant for free. Return it later with its growth, remaining harvests and traits intact.',hybrid:'Plant hybrid'}
+ ru:{common:'Обычный',uncommon:'Необычный',rare:'Редкий',epic:'Эпический',legendary:'Легендарный',quality:'Высокое качество',stable:'Стабильное',aura:'Усиленная аура',hardy:'Долговечное',early:'Скороспелое',fruitful:'Плодовитое',unfruitful:'Малоплодное',seedy:'Семенное',fragile:'Недолговечное',slow:'Медлительное',small:'Мелкоплодное',sparse:'Малосемянное',lives:'Запас сборов',fruits:'Плоды',seeds:'Собрать семена',cross:'Скрестить',stock:'Из запаса',buy:'Купить',speed:'Скорость роста',income:'Доходность',last:'После сбора растение увянет. Собрать плоды?',wilt:'Растение увяло.',miss:'Гибрид не получен.',green:'Открыть питомник',help:'Лопатой можно бесплатно убрать растение в теплицу и вернуть с тем же ростом, оставшимися сборами и чертами.',hybrid:'Посадить гибрид'},
+ en:{common:'Common',uncommon:'Uncommon',rare:'Rare',epic:'Epic',legendary:'Legendary',quality:'Quality',stable:'Stable',aura:'Strong aura',hardy:'Long-lived',early:'Early',fruitful:'Fruitful',unfruitful:'Unfruitful',seedy:'Seedy',fragile:'Short-lived',slow:'Slow',small:'Small-fruited',sparse:'Sparse seeds',lives:'Harvest capacity',fruits:'Fruit',seeds:'Collect seeds',cross:'Cross',stock:'From stock',buy:'Buy',speed:'Growth speed',income:'Earnings',last:'This plant will wither. Collect its fruit?',wilt:'The plant withered.',miss:'No hybrid this time.',green:'Open nursery',help:'Use the shovel to store a plant for free. Return it later with its growth, remaining harvests and traits intact.',hybrid:'Plant hybrid'}
 }
 export function describe(lang:Lang,p:Profile){
   const w=field[lang]

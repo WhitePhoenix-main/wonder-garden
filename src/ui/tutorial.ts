@@ -7,12 +7,15 @@ export function createTutorialOverlay(host:HTMLElement, actions:UIActions) {
   let active = false
   let allowedElement:HTMLElement|null = null
   let allowedPlot = -1
+  let currentCard:HTMLElement|null = null
+  let currentSeed:HTMLElement|null = null
+  let currentPlot = -1
 
   function guard(event:Event) {
     if (!active) return
     const target = event.target instanceof HTMLElement ? event.target : null
     if (target?.closest('.tutorial-card') || allowedElement?.contains(target) ||
-        target?.closest('[data-action="close"]') ||
+        target?.closest('[data-action="close"],[data-action="settings"]') ||
         target?.closest<HTMLElement>(`[data-action="pick-bed"][data-id="${allowedPlot}"]`)) return
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -23,10 +26,7 @@ export function createTutorialOverlay(host:HTMLElement, actions:UIActions) {
   }, true)
 
   function render(view:WorldView) {
-    active = false
-    allowedElement = null
-    allowedPlot = -1
-    const tutorial = host.querySelector<HTMLElement>('.tutorial-card')
+    const tutorial = host.querySelector('.settings-panel') ? null : host.querySelector<HTMLElement>('.tutorial-card')
     const step = tutorial?.dataset.tutorialId
     const planting = step === 'first-plant' || step === 'second-plant'
     const harvesting = step === 'first-harvest' || step === 'second-harvest'
@@ -36,6 +36,14 @@ export function createTutorialOverlay(host:HTMLElement, actions:UIActions) {
       harvesting ? view.state.plots.findIndex(p=>p.plant?.readySince !== null && !!p.plant?.lives) :
       step === 'cleanup' ? view.state.plots.findIndex(p=>p.plant?.lives === 0) :
       research ? researchStatus(view.state,'solar_strawberry').activePlots.find(i=>plotIndices(view.state.activeIsland).includes(i) && view.state.plots[i]?.plant?.readySince != null) ?? -1 : -1
+    if (tutorial===currentCard && seed===currentSeed && plot===currentPlot) return
+    currentCard=tutorial
+    currentSeed=seed
+    currentPlot=plot
+    active=false
+    allowedElement=null
+    allowedPlot=-1
+    host.querySelector('.tutorial-world-ring')?.remove()
     if (!tutorial || plot < 0 && !seed) return
 
     const ring = document.createElement('div')

@@ -97,7 +97,7 @@ async function screenshot(size,label) {
 }
 async function menu() {
   await send('Page.navigate',{url:origin+'/?debug=1'})
-  await until(()=>read(`document.querySelector(".menu-card small")?.textContent?.includes("Alpha ${alpha10?'10':'09'}")`),'production menu')
+  await until(()=>read(`document.querySelector("${alpha10 ? '.menu-version' : '.menu-card small'}")?.textContent?.includes("Alpha ${alpha10?'10':'09'}")`),'production menu')
   assert.equal(await read('!!document.querySelector(".dev-panel")'),false)
 }
 async function enter() {
