@@ -1,5 +1,6 @@
 """Prepare the playable garden layers from the supplied 1672 x 941 artwork."""
 import argparse
+from io import BytesIO
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -39,18 +40,11 @@ def export(name, layer, box, alpha):
         radius=1.75 if name=="flowering-island" else 1.15
         edge=edge.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(radius))
     sprite.putalpha(edge)
-    if name in ("helper","stall"):
-        # A local contact shadow follows the sprite, including during a helper walk.
-        y,x=np.indices((sprite.height,sprite.width))
-        if name=="helper":
-            footprint=((x-67)/29)**2+((y-150)/5)**2
-        else:
-            baseline=157+.23*x
-            footprint=((x-116)/88)**4+((y-baseline)/6)**2
-        shadow=Image.new("RGBA",sprite.size,(59,49,26,0))
-        shadow.putalpha(Image.fromarray(np.uint8(95*np.exp(-footprint))))
-        sprite=Image.alpha_composite(shadow,sprite)
-    sprite.save(world / ("garden-" + name + ".webp"), lossless=True, method=5)
+    encoded=BytesIO()
+    sprite.save(encoded,format="WEBP",lossless=True,method=5)
+    target=world/("garden-"+name+".webp")
+    if not target.exists() or target.read_bytes()!=encoded.getvalue():
+        target.write_bytes(encoded.getvalue())
 
 def coords(data):
     return [tuple(map(int, pair.split(","))) for pair in data.split()]
@@ -179,13 +173,6 @@ rear_mask=Image.fromarray(np.uint8(255*rear_weight))
 rear_lawn=lawn.copy()
 rear_lawn.paste(rear,(0,0),rear)
 terrain.paste(rear_lawn,(0,0),rear_mask)
-# Complete the back stretch of the stone path under the freestanding props.
-for i,px in enumerate(range(401,1110,36)):
-    py=round(199+.00032*(px-720)**2)
-    stone=source.crop((667,195,705,216)).convert("RGBA")
-    stone.putalpha(mask(coords("668,205 673,201 686,198 696,198 702,201 702,207 698,211 687,214 675,213 669,211")).crop((667,195,705,216)))
-    stone=stone.rotate((720-px)*.031+(i%3-1)*3,Image.Resampling.BICUBIC)
-    terrain.paste(stone,(px-19,py-10),stone)
 # Continue the shore diagonally through the bridge landing. A feathered band
 # covers both the near post and the original deck right up to the silhouette.
 bank_weight=smooth((x-1143)/24)*smooth((y-438)/27)*smooth((588-y)/30)
@@ -232,7 +219,7 @@ if args.cliff_reference:
     cliff_rgb=np.asarray(cliff)[sample_y.astype(int),x]
     r,g,b=cliff_rgb.astype(int).transpose(2,0,1)
     sky_pixel=(b>r+22)&(b>g+3)
-    cliff_alpha=smooth((foot-y)/3)*np.where(sky_pixel,0,1)
+    cliff_alpha=smooth((foot-y)/3)*(1-sky_pixel*smooth((y-foot+27)/18))
     dock_edge=np.interp(y[:,0],[540,562,586,610,645],[1260,1255,1244,1233,1225])[:,None]
     cliff_alpha*=1-smooth((x-dock_edge)/3)*smooth((y-555)/15)
     # Above the dock the reusable terrain already follows the bank outline.
@@ -290,9 +277,27 @@ if args.cliff_reference:
     clear=255-np.asarray(Image.fromarray(obstruction).filter(ImageFilter.MaxFilter(13)))
     lane_alpha=np.minimum(np.asarray(steps.filter(ImageFilter.GaussianBlur(3))),clear)
     terrain.paste(cliff,mask=Image.fromarray(lane_alpha))
+    # These stretches pass behind movable props in the painting. Rebuild the
+    # whole lane on clean grass so a different nursery or helper cannot expose
+    # rectangular overlay edges or fragments of the original character.
+    arc=coords("299,476 286,451 278,423 278,391 282,357 294,325 311,304 339,284 369,265 402,247 437,232 473,222 510,216 548,211 586,207 624,204 662,202 700,201 738,202 776,204 814,207 852,211 890,216 928,222 966,229 1004,237 1041,246 1078,256 1114,270")
+    lane=Image.new("L",source.size)
+    brush=ImageDraw.Draw(lane)
+    brush.line(arc,fill=255,width=76,joint="curve")
+    brush.polygon(coords("279,347 303,302 353,292 397,323 405,362 400,430 378,459 312,467 279,439"),fill=255)
+    # Expand over the rear seam at the foot of the hedge.
+    brush.polygon(coords("362,197 413,185 540,178 675,169 810,168 954,179 1092,192 1114,224 1060,251 948,232 737,218 533,230 391,261"),fill=255)
+    terrain.paste(lawn,mask=lane.filter(ImageFilter.GaussianBlur(9)))
+    stone=cliff.crop((665,195,705,216)).convert("RGBA")
+    stone.putalpha(mask(coords("668,205 673,201 686,198 696,198 702,201 702,207 698,211 687,214 675,213 669,211")).crop((665,195,705,216)))
+    for i,(px,py) in enumerate(arc):
+        tile=stone.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if i%2 else stone
+        tile=tile.rotate(5*np.sin(i*2.1),Image.Resampling.BICUBIC)
+        terrain.paste(tile,(px-20,py-10),tile)
     # Anchor the actual cloud bank behind the landing. Reconstruct the sky
     # under the removable bridge from clear rows on either side of the span.
-    cloud_x=np.maximum(x,np.minimum(source.width-1,ledge[:,None]+16).astype(int))
+    sky_start=np.maximum(1300,ledge[:,None]+20).astype(int)
+    cloud_x=np.clip(sky_start+np.abs(x-sky_start),0,source.width-1)
     cloud_rgb=face_rgb[y,cloud_x].copy()
     t=smooth((y-477)/124)[:,:,None]
     clear_x=np.maximum(x,1296)
@@ -301,6 +306,7 @@ if args.cliff_reference:
     cloud_rgb=np.uint8(cloud_rgb*(1-cover[:,:,None])+under_span*cover[:,:,None])
     cloud=Image.fromarray(cloud_rgb).convert("RGBA")
     cloud_alpha=smooth((x-1120)/80)*smooth((1672-x)/72)*smooth((y-275)/74)*smooth((812-y)/58)
+    cloud_alpha*=smooth((x-ledge[:,None]+5)/46)
     cloud_alpha*=1-smooth((x-1568)/20)*(1-smooth((y-343)/15))
     cloud.putalpha(Image.fromarray(np.uint8(255*cloud_alpha)))
     cloud.crop((1120,275,1672,812)).save(world/"garden-dock-cloud.webp",lossless=True)
@@ -314,21 +320,32 @@ if args.cliff_reference:
     bank=bank.crop(bank_box).convert("RGBA")
     bank.putalpha(bank_shape.filter(ImageFilter.GaussianBlur(9)).crop(bank_box))
     bank.save(world/"garden-landing-path.webp",lossless=True)
-    # In the revealed view the painted eastern shelf projects farther down
-    # below the stairs. Register this facet at the near post, independently
-    # of the bridge and its repair state.
-    inner_shore=np.interp(y[:,0],[292,323,350,399,437,475,515,551,578,611,635,660,688,726,765,810],
-        [994,1008,1012,1004,950,938,953,982,991,980,953,889,817,794,771,747])[:,None]
-    outer_shore=np.interp(y[:,0],[292,340,400,458,518,560,606,652,695,735,775,810],
-        [1194,1185,1151,1118,1101,1111,1113,1101,1080,1052,1024,996])[:,None]
-    shelf_alpha=smooth((x-inner_shore)/13)*smooth((outer_shore+18-x)/17)
-    shelf_alpha*=smooth((y-292)/21)*smooth((813-y)/16)
-    bare=Image.new("L",source.size)
-    bare.paste(deck_alpha,bridge_box[:2])
-    shelf_alpha*=1-np.asarray(bare.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(2)))/255
-    shelf=shore.convert("RGBA")
-    shelf.putalpha(Image.fromarray(np.uint8(255*shelf_alpha)))
-    shelf.crop((745,292,1213,814)).save(world/"garden-revealed-cliff.webp",lossless=True)
+    # The first painting exposes the complete underside in front of the sky.
+    # Register it below the deep cliff with a smooth vertical displacement,
+    # retaining the original rock shapes, hanging leaves and cool shadows.
+    lift=np.interp(x[0],[0,210,405,530,740,946,1120,1260],[0,14,34,52,60,55,30,0])
+    original_y=np.clip(np.rint(y-lift),0,source.height-1).astype(int)
+    rough_bottom=np.interp(x[0],[0,65,180,300,415,515,630,755,884,1003,1085,1175,1232,1300],
+        [492,562,636,719,790,807,812,818,810,797,764,700,592,451])
+    original_y=np.clip(np.rint(original_y+.38*np.maximum(rough_bottom-original_y,0)),0,source.height-1).astype(int)
+    lower=rgb[original_y,x]
+    # Key only the exterior, connected to the bottom of the local contour.
+    # Dark blue rock faces and enclosed crevices belong to the island.
+    src_y=np.arange(source.height)[:,None]
+    exterior=(src_y>rough_bottom+17)|(src_y>=816)
+    sky_near_rim=(src_y>rough_bottom-48)&(rgb[:,:,2]>163)&(rgb[:,:,2]>rgb[:,:,0]+40)&(rgb[:,:,1]>rgb[:,:,0]+20)
+    outside=Image.fromarray(np.uint8(exterior|sky_near_rim)).copy()
+    ImageDraw.floodfill(outside,(700,source.height-1),2)
+    lower_mask=(np.asarray(outside)!=2)&~exterior
+    lower_alpha=lower_mask[original_y,x]
+    join=np.minimum(foot,rough_bottom+lift)-85
+    underside=smooth((y-join)/28)*smooth((x-349)/32)*smooth((1190-x)/48)
+    upper_a=(alpha/255)*(1-underside)
+    lower_a=lower_alpha*underside
+    total=upper_a+lower_a
+    colour=(np.asarray(terrain)*upper_a[:,:,None]+lower*lower_a[:,:,None])/np.maximum(total[:,:,None],.0001)
+    terrain=Image.fromarray(np.uint8(np.clip(colour,0,255)))
+    alpha=np.uint8(255*total)
     # Keep the original tall foliage between the two independent buildings.
     hedge_weight=smooth((x-678)/13)*smooth((861-x)/12)*smooth((194-y)/24)
     hedge_weight*=1-smooth((x-750)/12)*smooth((836-x)/10)*smooth((y-146)/8)
@@ -349,10 +366,36 @@ if args.cliff_reference:
         terrain.paste(Image.fromarray(crown),mask=Image.fromarray(np.uint8(255*opacity)))
         alpha=np.maximum(alpha,np.uint8(255*opacity))
 export("flowering-island",terrain,(0,72,1350,891 if args.cliff_reference else 819),Image.fromarray(alpha))
-for name,box,outline in [
-    ("sign-islet",(7,544,198,744),"9,651 20,629 47,606 44,578 59,560 78,559 82,546 117,546 128,557 134,578 151,579 162,597 168,620 189,634 196,662 184,679 179,703 158,716 139,723 99,735 63,742 38,724 26,697"),
-    ("tools-islet",(114,672,332,848),"116,770 121,750 149,724 170,708 189,696 205,704 218,698 208,683 217,677 231,671 245,674 254,685 269,677 265,699 264,711 284,710 302,726 311,742 328,764 322,789 303,804 286,821 266,840 226,846 190,832 174,823 147,817 138,793")]:
-    export(name,source,box,cut_sky(mask(coords(outline))))
+# Trace the visible rock contours directly from the deep-cliff painting.
+# The rock ends, the dangling vines and the detached chip have distinct masks.
+for name,box,outlines in [
+    ("sign-islet",(4,573,170,751),[
+        "34,616 37,602 36,597 47,596 49,589 60,589 59,579 77,574 91,581 94,587 112,587 116,592 115,605 118,613 115,620 131,616 138,620 133,629 149,630 145,642 156,644 156,651 164,656 167,673 163,681 159,684 157,701 150,713 142,722 130,725 122,730 113,730 105,736 97,738 88,734 82,738 72,736 65,739 56,735 48,730 41,723 34,718 26,716 21,707 16,697 12,693 10,676 6,670 9,655 13,646 5,643 14,636 11,630 25,632 25,623 34,627",
+        "14,673 23,681 24,701 22,719 19,726 16,709 17,694",
+        "33,690 42,700 45,719 43,738 39,748 36,734 38,724"]),
+    ("tools-islet",(103,695,281,856),[
+        "109,763 119,752 128,750 123,745 132,740 144,742 143,734 148,727 157,734 157,725 161,730 161,739 175,736 181,733 180,714 177,711 181,708 188,711 190,704 195,703 196,699 202,696 205,701 215,705 216,712 224,711 226,716 223,723 218,728 217,734 232,739 240,732 243,721 248,719 247,732 254,728 258,731 254,739 261,743 258,748 271,750 269,757 277,761 273,766 280,772 276,787 270,792 267,807 258,819 249,825 242,825 236,832 229,832 222,838 212,842 207,841 198,848 190,848 183,841 176,841 167,835 160,837 151,832 148,826 139,821 133,812 127,812 121,801 119,789 111,783 108,773",
+        "113,773 119,777 119,793 116,809 113,801 114,791",
+        "262,781 271,780 269,801 265,810 263,804",
+        "236,840 240,834 248,833 252,829 257,828 254,836 251,842 245,846 241,854 237,849"])]:
+    silhouette=Image.new("L",source.size)
+    for outline in outlines:
+        ImageDraw.Draw(silhouette).polygon(coords(outline),fill=255)
+    red,green,blue=np.asarray(cliff,dtype=int).transpose(2,0,1)
+    sky_edge=(blue>red+43)&(blue>163)&(green>red+18)
+    edge_band=np.asarray(silhouette.filter(ImageFilter.MinFilter(13)))==0
+    silhouette=Image.fromarray(np.where(edge_band&sky_edge,0,np.asarray(silhouette)).astype("uint8"))
+    export(name,cliff,box,silhouette.filter(ImageFilter.GaussianBlur(.65)))
+
+# A dense contact core and wider penumbra, rasterized only once per shape.
+for name in ("round","diamond"):
+    v,u=np.indices((96,192))
+    dx,dy=(u-95.5)/85,(v-47.5)/41
+    distance=np.hypot(dx,dy) if name=="round" else abs(dx)+abs(dy)
+    strength=.33*(1-smooth((distance-.14)/.98))+.18*(1-smooth((distance-.45)/.42))
+    shadow=Image.new("RGBA",(192,96),(55,40,25,0))
+    shadow.putalpha(Image.fromarray(np.uint8(255*strength)))
+    shadow.save(world/f"garden-shadow-{name}.webp",lossless=True)
 # UI icons sit on smooth vertical gradients. Sample each row at the outer edges.
 icons={"garden_sprout":(415,827,482,885),"menu_sprout":(27,25,89,80),"coin":(1194,18,1244,59),"basket":(1413,17,1464,62),"settings":(1602,17,1647,60),"genetics":(612,824,669,886),"market":(795,822,869,887),"greenhouse":(979,824,1063,887),"islands":(1169,824,1251,888),"inspect":(1603,201,1646,247),"shovel":(1604,120,1645,165),"interface":(28,110,59,138),"center":(1601,281,1648,329)}
 for name,box in icons.items():
@@ -385,8 +428,6 @@ if args.sky_reference:
         [(5,133),(111,133),(168,132),(156,148),(125,152),(91,177),(63,182),(40,204),(5,220)],
         [(520,4),(711,4),(710,24),(685,61),(660,68),(630,54),(598,61),(566,58),(550,39)],
         [(873,4),(930,4),(935,67),(1079,69),(1079,127),(1039,123),(1004,108),(963,102),(910,90),(877,70)],
-        [(4,615),(37,612),(67,637),(85,663),(105,676),(174,692),(245,683),(247,713),(246,751),(4,751)],
-        [(858,616),(910,584),(956,531),(994,489),(1079,487),(1079,646),(861,646)],
     ]
     matte=Image.new("L",crop.size)
     for points in windows: ImageDraw.Draw(matte).polygon(points,fill=255)

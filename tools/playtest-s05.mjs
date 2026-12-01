@@ -409,6 +409,22 @@ try {
     await wait(600)
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".shore-caption")).visibility'),'visible')
     await screenshot('cliff-shore')
+    const upgraded=referenceFixture()
+    upgraded.coins=100000
+    for (const target of [2,3]) {
+      command(upgraded,{type:'upgradeHelper',target})
+      command(upgraded,{type:'upgradeGreenhouse',target})
+    }
+    command(upgraded,{type:'upgradeStall',target:2})
+    upgraded.automation.enabled=true
+    upgraded.plots[12].level=5
+    assert.ok(parseSave(JSON.stringify(upgraded)),'Upgraded shadow fixture must be a valid save')
+    await load(upgraded)
+    await screenshot('shadows-upgraded-home')
+    await until(async()=>basketCount(await saved())>basketCount(upgraded),'upgraded helper harvest')
+    await wait(450)
+    await screenshot('shadows-helper-at-work')
+    checks.push('Upgraded buildings and helper movement after automatic harvest')
     assert.equal(errors.length,0,JSON.stringify(errors.slice(0,2)))
   } else if (stage02) {
     await stage02VisualMatrix({viewport,load,referenceFixture,fixture,newPlant,parseSave,basketCapacity,

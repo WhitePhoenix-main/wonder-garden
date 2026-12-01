@@ -8,7 +8,7 @@ import type { WorldView } from '../runtime/presentation'
 import { buildArt, preloadArt, soilOffset, spriteOffset, spriteTop } from './art'
 import { plantTexture } from './art/growth'
 import { bridgeLandings, decorPosition, firstPlot, greenBed, greenBridge, greenHelper, greenStatusOffset, halfHeight, halfWidth, harvestMarker, harvestMarkerRadius, islandForPlot,
-  gardenArtPoint, greenGround, islandFromView, iso, mapFor, plotAt, plotPosition, structurePosition,
+  greenGround, islandFromView, iso, mapFor, plotAt, plotPosition, structurePosition,
   type Point } from './geometry'
 import { composeValleyShore, composeGardenDecor, layPath } from './scenery'
 import { GardenBadge } from './garden-badge'
@@ -99,9 +99,11 @@ export class IslandScene extends Phaser.Scene {
   private markers!: Phaser.GameObjects.Graphics
   private stall:Phaser.GameObjects.Image|null = null
   private helper!: Phaser.GameObjects.Image
+  private helperShadow:Phaser.GameObjects.Image|null = null
+  private stallShadow:Phaser.GameObjects.Image|null = null
+  private greenhouseShadow:Phaser.GameObjects.Image|null = null
   private foliage:Phaser.GameObjects.Image[] = []
   private shoreMist:Phaser.GameObjects.Image|null = null
-  private shoreCliff:Phaser.GameObjects.Image|null = null
   private mistHomeX=0
   private home:Point = {x:0,y:0}
   private greenhouse:Phaser.GameObjects.Image|null = null
@@ -164,7 +166,7 @@ export class IslandScene extends Phaser.Scene {
         harvest:this.harvestBadge(index),
         lock:place(inValley?'marker_lock':'s05_ref_bed_lock',{x:pos.x,y:pos.y-(inValley?4:8)},907),
         bed: place('bed_1',pos,pos.y-.1,bedScale),
-        bedShadow:inValley ? null : place('s05_bed_shadow',pos,-1),
+        bedShadow:inValley ? null : place('shadow_diamond',pos,-1),
         terrain,
         plant,
         overlay: place('tile_selected',pos,pos.y,inValley?1:1.11).setVisible(false),
@@ -174,10 +176,12 @@ export class IslandScene extends Phaser.Scene {
       const pos = structurePosition(this.islandId,structure)
       const depth = pos.y
       if (structure.id === 'greenhouse') {
+        if (!inValley) this.greenhouseShadow=place('shadow_round',pos,-2).setAngle(-7)
         this.greenhouse = inValley ? place('greenhouse_ruined',pos,depth,.84)
           : place('greenhouse_ruined_mirror',pos,depth)
       }
       if (structure.id === 'stall') {
+        if (!inValley) this.stallShadow=place('shadow_round',pos,-2).setAngle(10)
         this.stall = inValley ? place('stall_basic',pos,depth,.87)
           : place('flower_stall',pos,depth)
       }
@@ -188,7 +192,6 @@ export class IslandScene extends Phaser.Scene {
       this.valleyBridge = place('bridge_repaired',bridge,bridge.y+30)
     } else {
       const {bank,mist}=composeValleyShore(place)
-      this.shoreCliff=place('revealed_cliff',gardenArtPoint(898,292),-8.5).setVisible(false)
       this.shoreMist=mist
       this.mistHomeX=mist.x
       this.shoreScenery = this.add.container(0,0,[bank,mist]).setDepth(-12).setVisible(false)
@@ -196,6 +199,7 @@ export class IslandScene extends Phaser.Scene {
     }
     this.home = inValley ? iso(map.bridge.x+1,map.bridge.y-1) : greenHelper
     this.helper = place(inValley?'helper_leaf_1':'flower_helper',this.home,900,1).setVisible(false)
+    if (!inValley) this.helperShadow=place('shadow_round',this.home,-1).setVisible(false)
     if (inValley) {
       const paths = new Set(map.paths.map(p=>p.x+','+p.y))
       const plants = [[.4,.3,.86],[8.6,.4,.91],[.45,6.45,.68],[9.1,6.9,.8]]
@@ -237,12 +241,12 @@ export class IslandScene extends Phaser.Scene {
     this.pollenLinks=[]
     this.pollenWasVisible=false
     this.stall = this.greenhouse = null
+    this.helperShadow=this.greenhouseShadow=this.stallShadow=null
     this.valleyBridge = this.gardenBridge = null
     this.bridgeRepaired = false
     this.shoreOpacity=0
     this.shoreScenery = null
     this.shoreMist=null
-    this.shoreCliff=null
     this.foliage=[]
     this.lastPaint = ''
     this.composeIsland()
@@ -291,6 +295,7 @@ export class IslandScene extends Phaser.Scene {
     if (islandForPlot(index) !== this.islandId) return
     const pos = plotPosition(index)
     const x = pos.x + 24, y = pos.y - 16
+    this.helperShadow?.setDepth(pos.y+.05)
     this.tweens.killTweensOf(this.helper)
     if (this.reducedMotion.matches) this.helper.setPosition(x,y)
     else this.tweens.add({ targets:this.helper, x, y, duration:360, ease:'Sine.easeOut' })
@@ -311,6 +316,7 @@ export class IslandScene extends Phaser.Scene {
     if (this.helper.visible) {
       const breath=still ? 0 : Math.sin(time*2*Math.PI/4700)
       this.art.setScale(this.helper,1-.003*breath,1+.009*breath)
+      this.helperShadow?.setPosition(this.helper.x+3,this.helper.y+1)
     }
     this.foliage.forEach((leaves,i)=>{
       leaves.angle=still ? 0 : 1.15*Math.sin(time*2*Math.PI/(7100+650*i)+1.4*i)
@@ -323,7 +329,6 @@ export class IslandScene extends Phaser.Scene {
       this.shoreOpacity=this.reducedMotion.matches || Math.abs(difference)<.005
         ? this.shoreTarget : this.shoreOpacity+difference*(1-Math.exp(-dt/105))
       this.shoreScenery?.setVisible(this.shoreOpacity>0).setAlpha(this.shoreOpacity)
-      this.shoreCliff?.setVisible(this.shoreOpacity>0).setAlpha(this.shoreOpacity)
       if (this.shoreMist && this.shoreOpacity>0)
         this.shoreMist.x=this.mistHomeX+(still ? 0 : 16*Math.sin(time*2*Math.PI/36000))
       this.gardenBridge.render(this.bridgeRepaired,this.shoreOpacity,dt,this.reducedMotion.matches)
@@ -400,11 +405,15 @@ export class IslandScene extends Phaser.Scene {
     this.bridgeRepaired=green && bridgeRepaired
     const guiding = green && !state.tutorialSkipped
     if (state.helperLevel || guiding) {
-      if (!this.helper.visible) this.helper.setPosition(this.home.x,this.home.y)
+      if (!this.helper.visible) {
+        this.helper.setPosition(this.home.x,this.home.y)
+        this.helperShadow?.setDepth(-1)
+      }
       const level=state.helperLevel || 1
       this.art.setTexture(this.helper,green && level===1 ? 'flower_helper' : 'helper_leaf_'+level)
     } else if (this.helper.visible) this.tweens.killTweensOf(this.helper)
     this.helper.setVisible(state.helperLevel>0 || guiding)
+    this.helperShadow?.setVisible(this.helper.visible).setDisplaySize(this.helper.displayWidth*.67,17)
     this.highlights.clear()
     this.markers.clear()
     this.pollenLinks=[]
@@ -424,6 +433,13 @@ export class IslandScene extends Phaser.Scene {
       if (green) this.art.setTexture(this.greenhouse,!restored ? 'greenhouse_ruined_mirror'
         : state.greenhouseLevel>=3 ? 'greenhouse_level_3_mirror' : 'flower_greenhouse')
       else this.art.setTexture(this.greenhouse,restored?'greenhouse_restored':'greenhouse_ruined')
+    }
+    for (const [building,shadow] of [[this.greenhouse,this.greenhouseShadow],[this.stall,this.stallShadow]]) {
+      if (building && shadow) {
+        const width=building.displayWidth
+        shadow.setDisplaySize(width*1.04,width*.22)
+          .setPosition(building.x+5,building.y+6)
+      }
     }
     plots.forEach((plot,local) => {
       const i = offset + local
@@ -461,7 +477,10 @@ export class IslandScene extends Phaser.Scene {
         this.art.setTexture(cell.bed,`bed_${plot.level}`)
       }
       if (cell.bedShadow) {
-        cell.bedShadow.setPosition(pos.x-1,pos.y+(plot.open ? 22 : 14))
+        const width=cell.bed.displayWidth
+        const height=width*.54
+        cell.bedShadow.setDisplaySize(width*1.14,height)
+          .setPosition(pos.x+5,cell.bed.getBottomCenter().y-height*.31)
       }
       if (plant && texture) {
         const soil = soilOffset(plot.level)

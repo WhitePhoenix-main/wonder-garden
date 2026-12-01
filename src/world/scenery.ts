@@ -6,8 +6,8 @@ const cellKey = ({x,y}: Point) => `${x},${y}`
 
 export function composeGardenDecor(place:Place) {
   place('dock_cloud',gardenArtPoint(1120,275),-13)
-  place('flower_sign',gardenArtPoint(7,574),-11,.84)
-  place('flower_tools',gardenArtPoint(103,695),-11,.84)
+  place('flower_sign',gardenArtPoint(4,573),-11)
+  place('flower_tools',gardenArtPoint(103,695),-11)
   return [
     place('leaves_west',gardenArtPoint(132,297),-9),
     place('leaves_north',gardenArtPoint(765,169),-9),
