@@ -24,7 +24,7 @@ import { automationPanel, automationWords, modeLabels, productionLabels } from '
 import { productionStatus } from '../game/automation'
 import { plantName, words } from './strings'
 import { loadingMarkup, menuMarkup, resetMarkup, settingsMarkup, type SettingsTab } from './menu'
-import { bedThumbnail, controlLabel, uiIcon, uiArt } from './art'
+import { bedThumbnail, controlLabel, uiIcon } from './art'
 import { gardenCopy } from '../runtime/garden-copy'
 
 export type Overlay = 'statistics' | 'nursery' | 'collection' | 'helper' | 'journal' | 'decor' | 'inventory' | 'evolution' | 'market' | 'bridge'
@@ -104,7 +104,7 @@ function gardenMarkup(view: WorldView, {
   const copy = gardenCopy[s.lang]
   const grades = ['', 'I', 'II', 'III', 'IV', 'V']
   const bedPreview=(level:BedLevel,withGrade=true) =>
-    bedThumbnail(level,withGrade?grades[level]:'',s.activeIsland==='green')
+    bedThumbnail(level,withGrade?grades[level]:'')
   const plantCard = !overlay && view.mode === 'garden' && !view.shovel && !!plot?.plant
   const bedTabs = plantCard ? `<div class="bed-tabs" role="group" aria-label="${w.plot} ${selected!+1}">${(['plant','bed'] as const).map(tab =>
     button('bed-tab',(tab==='plant' ? uiIcon('menu_sprout',true) : '')+controlLabel(tab==='plant'?copy.plantTab:copy.bedTab),
@@ -527,6 +527,8 @@ function gardenMarkup(view: WorldView, {
       </div>
       <div class="top-actions">${button('settings',uiIcon('settings',true),`aria-label="${w.settings}" title="${w.settings}" aria-expanded="${settingsOpen}"`)}</div>
     </header>
+    ${s.activeIsland==='green' && !panel && !settingsOpen && decorUnlocked(s) && view.mode==='garden' ?
+      button('decor',uiIcon('shovel',true)+controlLabel(s.lang==='ru'?'Кастомизация':'Customize'),'class="decor-sign"') : ''}
     <details class="goal-card quick-garden-actions"><summary data-focus="garden-quick" aria-label="${quickLabel}" title="${quickLabel}">${uiIcon('interface',true)}<span>${s.lang==='ru'?'Действия':'Actions'}</span></summary>
       <div class="quick-actions-content"><strong>${quickLabel}</strong>
       ${s.tutorialSkipped || s.sold ? `<div>${button('gather-ready',(s.lang==='ru'?'Собрать готовое':'Harvest ready')+' · '+gardenBatchTargets(s,s.activeIsland,'harvest').length,'',!gardenBatchTargets(s,s.activeIsland,'harvest').length)+button('clear-withered',(s.lang==='ru'?'Убрать засохшее':'Clear withered')+' · '+gardenBatchTargets(s,s.activeIsland,'cleanup').length,'',!gardenBatchTargets(s,s.activeIsland,'cleanup').length)+(readyFruitSaleValue(s)>0?button('sell-ready-fruit',(s.lang==='ru'?'Продать обычный урожай':'Sell ordinary harvest')+' · '+readyFruitSaleValue(s)+' ◈'):'')}</div>` : ''}
@@ -543,9 +545,7 @@ function gardenMarkup(view: WorldView, {
       ${tutorialBatch!==undefined ? button('research-batch',s.lang==='ru'?'Открыть партию':'Open harvest batch',`data-id="${tutorialBatch}" class="primary"`) : tutorial.target!=='none' && !tutorialInPanel ? button(tutorial.target,s.lang==='ru'?'Открыть':'Open','class="primary"') : ''}
       ${button('tutorial-next',tutorial.action?(s.lang==='ru'?'Пропустить подсказку':'Skip tip'):(s.lang==='ru'?'Понятно':'Got it'),`data-id="${tutorial.id}"`)}
       ${button('skip',s.lang==='ru'?'Пропустить обучение':'Skip tutorial')}</section>` : ''}
-    ${s.activeIsland==='green' ? `<div class="shore-caption">${s.lang==='ru'
-      ? `<img src="${uiArt}garden-shore-title.webp" alt="${copy.futureUpdates}" draggable="false">`
-      : `<img src="${uiArt}garden-shore-ornament.webp" alt="" draggable="false"><span>${copy.futureUpdates}</span>`}</div>` : ''}
+    ${s.activeIsland==='green' ? `<div class="shore-caption"><span>${copy.futureUpdates}</span></div>` : ''}
     ${!overlay ? `<div class="garden-tools">${button('shovel',uiIcon('shovel',true),`aria-label="${a.shovel}" title="${a.shovel}" aria-pressed="${view.shovel}"`)}
       ${button('inspect-mode',uiIcon('inspect',true),`aria-label="${copy.inspect}" title="${copy.inspect}" aria-pressed="${inspecting}"`)}
       ${panel ? '' : centerTool}</div>` : ''}

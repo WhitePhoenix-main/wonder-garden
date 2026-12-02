@@ -5,7 +5,7 @@
   background-position: left center;
   background-repeat: no-repeat;
   background-size: cover;
-  background-image: url('/art/cozy-premium/ui/garden-sky.webp');
+  background-image: linear-gradient(155deg,rgba(239,231,251,.24),rgba(255,235,229,.18)), url('/art/cozy-premium/ui/garden-sky.webp');
 }
 html:has(.garden-ui), body:has(.garden-ui), #app:has(.garden-ui) { overflow: clip; }
 
@@ -699,11 +699,12 @@ html:has(.garden-ui), body:has(.garden-ui), #app:has(.garden-ui) { overflow: cli
 
 .garden-ui .shore-caption {
   position: absolute;
-  left: var(--shore-x);
+  left: clamp(calc(var(--shore-sign-width) / 2 + 5px), var(--shore-x), calc(100% - var(--shore-sign-width) / 2 - 5px));
   top: var(--shore-y);
   transform: translate(-50%,-50%);
   width: var(--shore-sign-width);
-  aspect-ratio: 259 / 189;
+  aspect-ratio: 2.08;
+  background: radial-gradient(ellipse,rgba(244,239,250,.8) 12%,transparent 71%);
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -713,11 +714,20 @@ html:has(.garden-ui), body:has(.garden-ui), #app:has(.garden-ui) { overflow: cli
   opacity: var(--shore-caption-opacity,0);
   transition: opacity .24s ease;
 }
-.shore-caption img { display: block; width: 100%; grid-area: 1 / 1; }
+.shore-caption::before {
+  content: '';
+  position: absolute;
+  inset: -6% 6%;
+  background: url('/art/cozy-premium/ui/garden-shore-ornament.webp') center / 100% 100% no-repeat;
+  opacity: .84;
+}
 .shore-caption span {
-  grid-area: 1 / 1;
+  position: relative;
   max-width: 90%;
-  font: 800 calc(var(--shore-sign-width) * .145)/1.1 var(--s05-font);
+  color: #514561;
+  font: italic 600 clamp(14px,calc(var(--shore-sign-width) * .126),29px)/1.04 Georgia, 'Times New Roman', serif;
+  text-shadow: 0 1px 2px #fff9e6, 0 0 7px #fff;
+  text-wrap: balance;
 }
 @media (orientation: landscape) {
   #ui .garden-ui .bridge-context {
@@ -863,28 +873,54 @@ html:has(.garden-ui), body:has(.garden-ui), #app:has(.garden-ui) { overflow: cli
 }
 
 #world { isolation: isolate; }
+/* The same sky dissolves the distant end until the shore comes into view. */
 #world::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
   pointer-events: none;
-  background: #d7ddf4 url('/art/cozy-premium/world/garden-horizon-mist.webp')
-    var(--shore-x,0px) var(--shore-y,0px) / max(430px,calc(var(--shore-sign-width,215px) * 3.4)) auto repeat;
-  mask-image: linear-gradient(to right,transparent var(--shore-x,100%),
-    black calc(var(--shore-x,100%) + var(--shore-sign-width,215px) * 1.4));
+  z-index: 1;
+  background: inherit;
+  mask-image: linear-gradient(to right, transparent calc(var(--deck-end,100%) - var(--deck-fade-width,110px)), black var(--deck-end,100%));
+  opacity: var(--home-veil,0);
+  transition: opacity .24s ease;
+}
+#world::after {
+  z-index: 2;
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #e4e6f4 url('/art/cozy-premium/world/garden-horizon-mist.webp') center / cover;
+  mask-image: linear-gradient(to right, transparent calc(var(--deck-end,100%) + var(--shore-sign-width,215px) * .12), rgba(0,0,0,.62) var(--shore-x,100%),
+    black calc(var(--shore-x,100%) + var(--shore-sign-width,215px) * 1.1));
   opacity: var(--horizon-opacity,0);
   transition: opacity .24s ease;
-  animation: horizon-drift 23s ease-in-out infinite alternate;
-  animation-play-state: var(--mist-play-state,paused);
-}
-@keyframes horizon-drift {
-  to { background-position: calc(var(--shore-x,0px) + 18px) calc(var(--shore-y,0px) - 4px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #world::before { transition: none; animation: none; }
+  #world::before, #world::after { transition: none; }
 }
 
 @media (orientation: portrait) {
   #app:has(.garden-ui) #world { background-position: center; }
 }
+
+/* The customization sign follows its arch when the player drags or zooms. */
+#ui .garden-ui .decor-sign {
+  position: absolute;
+  left: var(--decor-sign-x);
+  top: var(--decor-sign-y);
+  transform: translate(-50%, -50%);
+  visibility: var(--decor-sign-visibility, hidden);
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 18px;
+  color: var(--s05-heading);
+  font-size: clamp(13px, 1.08vw, 18px);
+  pointer-events: auto;
+}
+.decor-sign .ui-icon { width: 23px; height: 23px; object-fit: contain; }

@@ -6,12 +6,13 @@ import { networkInterfaces } from 'node:os'
 const adjacentDist = new URL('./dist/',import.meta.url)
 const root = existsSync(new URL('index.html',adjacentDist)) ? adjacentDist : new URL('../dist/',import.meta.url)
 const port=Number(process.argv[2] ?? 4173)
-const mime={html:'text/html; charset=utf-8',svg:'image/svg+xml',js:'text/javascript',css:'text/css'}
+const mime={html:'text/html; charset=utf-8',svg:'image/svg+xml',js:'text/javascript',css:'text/css',json:'application/json',
+  png:'image/png',webp:'image/webp',ttf:'font/ttf'}
 const server=http.createServer(async(req,res)=>{
   try {
     const path=new URL(req.url,'http://localhost').pathname
     const file=path==='/' ? 'index.html' : path.slice(1)
-    if (!/^(index\.html|garden\.svg|assets\/[\w.-]+\.(js|css))$/.test(file)) {
+    if (!/^(index\.html|garden\.svg|assets\/[\w.-]+\.(js|css)|art\/(?:[\w-]+(?:\.[\w-]+)*\/)*[\w-]+\.(png|webp|svg|json|ttf))$/.test(file)) {
       res.writeHead(404).end();return
     }
     const body=await readFile(new URL(file,root))

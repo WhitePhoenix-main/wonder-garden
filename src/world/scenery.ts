@@ -1,18 +1,12 @@
 import type { buildArt } from './art'
-import { gardenArtPoint, shorePoint, iso, type Point } from './geometry'
+import { gardenArtPoint, bridgeLandings, iso, type Point } from './geometry'
 
 type Place = ReturnType<typeof buildArt>['place']
 const cellKey = ({x,y}: Point) => `${x},${y}`
 
 export function composeGardenDecor(place:Place) {
-  place('dock_cloud',gardenArtPoint(1120,275),-13)
-  place('flower_sign',gardenArtPoint(4,573),-11)
-  place('flower_tools',gardenArtPoint(103,695),-11)
-  return [
-    place('leaves_west',gardenArtPoint(132,297),-9),
-    place('leaves_north',gardenArtPoint(765,169),-9),
-    place('leaves_south',gardenArtPoint(563,752),-9),
-  ]
+  place('flower_sign',gardenArtPoint(2,639),-11)
+  place('flower_tools',gardenArtPoint(117,749),-11)
 }
 
 export function layPath(place: Place, cells: readonly Point[], offset = {x:0,y:0}, tint = 0xffffff): void {
@@ -34,7 +28,5 @@ export function layPath(place: Place, cells: readonly Point[], offset = {x:0,y:0
 }
 
 export function composeValleyShore(place:Place) {
-  const bank=place('landing_path',gardenArtPoint(1353,263),-12)
-  const mist=place('fog_soft',shorePoint(345,666),-12).setAlpha(.12)
-  return {bank,mist}
+  return place('valley_cliff',bridgeLandings.far,-12)
 }

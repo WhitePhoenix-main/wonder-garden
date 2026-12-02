@@ -69,6 +69,9 @@ export async function stage02VisualMatrix(browser) {
     assert.equal(repaired.coins, balance-evolution.bridge.cost)
     if (gardenV3) await screenshot('repair-animation-1366x768')
     await load(repaired)
+    // A real reload may show the offline harvest summary before the island menu.
+    const resume = '.return-report[open] button[type=submit]'
+    if (await evaluate(`!!document.querySelector(${JSON.stringify(resume)})`)) await click(resume)
     await action('islands')
     await action('travel-valley')
     assert.equal((await saved()).activeIsland,'valley')

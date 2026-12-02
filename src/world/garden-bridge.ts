@@ -1,27 +1,33 @@
 import type { buildArt } from './art'
-import { gardenArtPoint } from './geometry'
+import { bridgeLandings } from './geometry'
 
 type Place = ReturnType<typeof buildArt>['place']
 const repairDuration = 900
 
 export class GardenBridge {
-  private readonly brokenNear
-  private readonly brokenFar
-  private readonly mistDeck
-  private readonly intact
+  private readonly near
+  private readonly far
+  private readonly deck
+  private readonly farShadow
   private elapsed = repairDuration
-  private drawnProgress = -1
+  private lastProgress = -1
+  private shoreVisible = false
 
   constructor(place:Place) {
-    // Splintered boards face the gap. Both landings sit on the path endpoints.
-    this.brokenNear=place('bridge_near',gardenArtPoint(1198,530),430,.62)
-    this.brokenFar=place('bridge_far',gardenArtPoint(1387,546),430,.58)
-    this.mistDeck=place('flower_bridge_mist',gardenArtPoint(1163,462),431).setVisible(false)
-    this.intact=place('flower_bridge',gardenArtPoint(1164,461),431).setVisible(false)
+    // All the wood shares a single registration, including the splintered ends.
+    const anchor = bridgeLandings.near
+    this.near = place('garden_pier_near',anchor,430)
+    this.far = place('garden_pier_far',anchor,430).setVisible(false)
+    this.deck = place('flower_bridge',anchor,431).setVisible(false)
+    place('shadow_round',{x:anchor.x+1,y:anchor.y+1},429).setDisplaySize(39,14)
+    this.farShadow = place('shadow_round',bridgeLandings.far,429).setDisplaySize(38,14).setVisible(false)
+
   }
 
   hitsBrokenLanding(x:number,y:number) {
-    return [this.brokenNear,this.brokenFar].some(pier=>pier.visible && pier.alpha>.1 && pier.getBounds().contains(x,y))
+    const {near,far}=bridgeLandings
+    return this.near.visible && Math.abs(x-near.x-12)<35 && Math.abs(y-near.y)<30 ||
+      this.shoreVisible && this.far.visible && Math.abs(x-far.x+12)<35 && Math.abs(y-far.y)<30
   }
 
   beginRepair() { this.elapsed=0 }
@@ -29,18 +35,14 @@ export class GardenBridge {
   render(repaired:boolean,shoreOpacity:number,delta:number,reducedMotion:boolean) {
     this.elapsed=reducedMotion ? repairDuration : Math.min(repairDuration,this.elapsed+delta)
     const progress=repaired ? this.elapsed/repairDuration : 0
-    this.brokenFar.setVisible(shoreOpacity>0 && progress<1).setAlpha(shoreOpacity*Math.min(1,2*(1-progress)))
-    this.mistDeck.setVisible(progress>0 && shoreOpacity<1).setAlpha(1-shoreOpacity)
-    this.intact.setAlpha(shoreOpacity)
-    if (progress===this.drawnProgress) return
-    this.drawnProgress=progress
-    this.brokenNear.setVisible(progress<1).setAlpha(Math.max(0,1-2*progress))
-    this.intact.setVisible(progress>0)
-    if (progress>0) {
-      for (const deck of [this.intact,this.mistDeck]) {
-        const {width,height}=deck.frame
-        deck.setCrop(0,0,Math.round(width*progress),height)
-      }
-    }
+    this.shoreVisible=shoreOpacity>.1
+    this.far.setVisible(shoreOpacity>0 && progress<1).setAlpha(shoreOpacity)
+    this.farShadow.setVisible(shoreOpacity>0).setAlpha(shoreOpacity)
+    if (progress===this.lastProgress) return
+    this.lastProgress=progress
+    this.near.setVisible(progress<1)
+    this.deck.setVisible(progress>0)
+    if (progress===1) this.deck.setCrop()
+    else if (progress>0) this.deck.setCrop(0,0,Math.round(this.deck.width*progress),this.deck.height)
   }
 }
