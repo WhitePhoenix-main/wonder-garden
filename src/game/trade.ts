@@ -1,7 +1,7 @@
 import { measure } from './analytics'
 import { autoSellOffer, isHybrid, isSpecies } from './config'
-import { changeStock, common, hybridRarityOdds, inherit, nextRandom, profileKey, sameProfile, stockCount, validGenome } from './genetics'
-import { rarities, type Command, type GameState, type HarvestBatch, type HarvestLot, type Profile,
+import { changeStock, common, hybridRarityOdds, inherit, knowsProfile, nextRandom, profileKey, sameProfile, stockCount, validGenome } from './genetics'
+import { rarities, type BreedingOutcome, type Command, type GameState, type HarvestBatch, type HarvestLot, type Profile,
   type Result, type SeedPack, type Species } from './model'
 import { chance, snapshotRecipeId } from './queries'
 import { availableStock, hasOtherSource, lotSeedYield, productionTarget, protectedHarvest, protectedProfile } from './stock-policy'
@@ -155,6 +155,7 @@ function extract(state:GameState, batch:HarvestBatch, count:number):Result {
   const events = ['SeedsExtracted', 'OwnSeeds:' + yieldQuote.seeds]
   if (yieldQuote.seeds > 0) events.push('SeedPropagated:' + batch.species)
   const obtained:SeedPack[] = []
+  const breedingOutcomes:BreedingOutcome[] = []
   const add = (species:Species, genome:Profile, count:number) => {
     if (count === 0) return
     const existing = obtained.find(pack => pack.species === species && sameProfile(pack, genome))
@@ -169,15 +170,21 @@ function extract(state:GameState, batch:HarvestBatch, count:number):Result {
     const previous=history[recipeId]
     const record={attempts:Math.min(Number.MAX_SAFE_INTEGER,(previous?.attempts??0)+1),successes:previous?.successes??0}
     history[recipeId]=record
+    const donors=[snapshot.donor,...snapshot.supporting]
+    const parents=[batch.species,...donors.map(donor=>donor.species)]
     if (random() >= chance(breeding,result,recipeId)) {
+      breedingOutcomes.push({kind:'failed',parents,species:result})
       breeding.failures[result]++
       events.push('ExperimentFailed')
       return
     }
     const first = !breeding.revealed.includes(result)
-    const donors=[snapshot.donor,...snapshot.supporting]
     const guided=first && recipeId==='solar_strawberry:main'
     const genome=guided ? common : inherit(mother,snapshot.donor,random,result,undefined,hybridRarityOdds(mother,donors),snapshot.supporting)
+    const seen = knowsProfile(state,result,genome) ||
+      obtained.some(seed=>seed.species===result && sameProfile(seed,genome))
+    breedingOutcomes.push({kind:first?'discovery':seen?'known':'variation',parents,species:result,
+      seed:{species:result,...genome,count:1}})
     add(result, genome, 1)
     record.successes=Math.min(record.attempts,record.successes+1)
     breeding.failures[result] = 0
@@ -216,7 +223,7 @@ function extract(state:GameState, batch:HarvestBatch, count:number):Result {
   state.failures = breeding.failures
   state.research.recipes=history
   state.pendingHybrid = pendingHybrid
-  return {ok:true, events, obtained}
+  return {ok:true, events, obtained, ...(breedingOutcomes.length ? {breeding:breedingOutcomes} : {})}
 }
 
 export function seedSaleIssue(state:GameState,species:Species,profile:Profile,count:number):string|null {

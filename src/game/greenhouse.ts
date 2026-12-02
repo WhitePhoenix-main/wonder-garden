@@ -1,5 +1,5 @@
 import { evolution, speciesInfo } from './config'
-import { canonical, changeStock, inherit, nextRandom, rarityGuarantee, rarityOdds, stockCount } from './genetics'
+import { canonical, changeStock, inherit, knowsProfile, nextRandom, rarityGuarantee, rarityOdds, stockCount } from './genetics'
 import { rarities, type GameState, type Plant, type Result } from './model'
 
 export const greenhouseTime=(state:GameState)=>state.playTime+(state.passive?.labSeconds??0)
@@ -84,7 +84,10 @@ export function collectCross(state:GameState,id:number):Result {
   if (!cross) return {ok:false,reason:'itemChanged'}
   if (cross.readyAt>greenhouseTime(state)) return {ok:false,reason:'crossNotReady'}
   if (!Number.isSafeInteger(stockCount(state,cross.species,cross.profile)+1)) return {ok:false,reason:'invalidQuantity'}
+  const kind=knowsProfile(state,cross.species,cross.profile)?'known':'variation'
+  const seed={species:cross.species,...cross.profile,count:1}
   cross.collected=true
   changeStock(state,cross.species,cross.profile,1)
-  return {ok:true,events:['CrossCollected'],obtained:[{species:cross.species,...cross.profile,count:1}]}
+  return {ok:true,events:['CrossCollected'],obtained:[seed],
+    breeding:[{kind,parents:[cross.species,cross.species],species:cross.species,seed}]}
 }

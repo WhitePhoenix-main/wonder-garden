@@ -289,4 +289,11 @@ export type Command =
   | {type:'emergencyRadish'; plot:number}
   | {type:'sound'; muted:boolean}
   | {type:'sell'|'sellReadyFruit'} | {type:'language';lang:Lang}
-export type Result = {ok:true; events:string[]; obtained?:SeedPack[]} | {ok:false;reason:string}
+export interface BreedingOutcome {
+  kind: 'discovery' | 'variation' | 'known' | 'failed'
+  parents: Species[]
+  species: Species
+  seed?: SeedPack
+}
+
+export type Result = {ok:true; events:string[]; obtained?:SeedPack[]; breeding?:BreedingOutcome[]} | {ok:false;reason:string}

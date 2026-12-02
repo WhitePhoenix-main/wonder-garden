@@ -7,7 +7,7 @@ import type { GameState, Profile } from '../src/game/model'
 import { newPlant } from '../src/game/state'
 import { unlockProduction } from '../src/game/nursery'
 import { parseSave } from '../src/persistence/migration'
-import { evolutionPanel } from '../src/ui/panels/evolution'
+import { greenhousePanel } from '../src/ui/panels/evolution'
 import { commit, reject } from './helpers'
 
 const epic:Profile={rarity:'epic',plus:['early','seedy'],minus:'small'}
@@ -42,10 +42,10 @@ it('spends a shared Legendary guarantee at payment and conceals it while the exp
   commit(state,{type:'startCross',parents:[a.id,b.id]})
   expect(state.crosses[0].profile.rarity).toBe('legendary')
   expect(state.rarityProgress[key]).toBeUndefined()
-  const beforeReady=evolutionPanel(state,[c.id,d.id])
+  const beforeReady=greenhousePanel(state,[c.id,d.id])[1]
   expect(beforeReady).toContain('Показаны базовые шансы')
-  expect(beforeReady).toContain('Легендарный 5%')
-  expect(beforeReady).not.toContain('Легендарный 100%')
+  expect(beforeReady).toMatch(/Легендарный<b>5\s*%/)
+  expect(beforeReady).not.toMatch(/Легендарный<b>100\s*%/)
   state=resume(state)
   expect(crossingQuote(state,c,d).weights).toEqual([0,0,25,70,5])
   commit(state,{type:'startCross',parents:[c.id,d.id]})

@@ -1,5 +1,5 @@
 import { measure, observeDraft, commitObservation } from './analytics'
-import type { BedLevel, Command, GameState, IslandId, Result } from './model'
+import type { BedLevel, BreedingOutcome, Command, GameState, IslandId, Result } from './model'
 import { adjacent, autoSellOffer, basketLevels, bedLevels, helperLevels, isHybrid, plotCount, speciesIds, speciesInfo } from './config'
 import { canRecoverGarden, chooseResearchDirection, chooseResearchDonor, gardenBatchTargets, plantingIssue, removalIssue, expansionCost } from './queries'
 import { decorate } from './decor'
@@ -65,6 +65,7 @@ function apply(state:GameState,command:Command):Result {
       const scratch=structuredClone(state)
       observeDraft(state,scratch)
       const events:string[]=[]
+      const breeding:BreedingOutcome[]=[]
       const obtained:NonNullable<Extract<Result,{ok:true}>['obtained']>=[]
       for (const item of command.commands) {
         if (!['plant','extractSeeds','sellHarvest','sellSeeds'].includes(item.type)) return failure('invalidQuantity')
@@ -82,10 +83,11 @@ function apply(state:GameState,command:Command):Result {
         if (!result.ok) return result
         events.push(...result.events)
         if (result.obtained) obtained.push(...result.obtained)
+        if (result.breeding) breeding.push(...result.breeding)
       }
       Object.assign(state,scratch)
       commitObservation(state,scratch)
-      return {ok:true,events,obtained}
+      return {ok:true,events,obtained,...(breeding.length ? {breeding} : {})}
     }
     case 'upgradeGreenhouse': case 'upgradeStall':
     case 'startCross': case 'collectCross': case 'startClone': case 'collectClone': case 'fulfillOrder': case 'declineOrder':

@@ -98,8 +98,8 @@ export function gardenHint(state:GameState):string {
   if (!revealed) {
     const progress=researchStatus(state,'solar_strawberry').progress
     if (!progress.unlocked) return state.lang==='ru'
-      ? `Для первого гибрида изучите ${progress.current.species}/${progress.required.species} природных видов и откройте ${progress.current.plots}/${progress.required.plots} грядок. Подробности в альманахе.`
-      : `For the first hybrid, study ${progress.current.species}/${progress.required.species} natural species and open ${progress.current.plots}/${progress.required.plots} beds. See the almanac for details.`
+      ? `Для первого гибрида изучите ${progress.current.species}/${progress.required.species} природных видов и откройте ${progress.current.plots}/${progress.required.plots} грядок. Подробности в «Генетике».`
+      : `For the first hybrid, study ${progress.current.species}/${progress.required.species} natural species and open ${progress.current.plots}/${progress.required.plots} beds. See Genetics for details.`
   }
   const has=(species:string)=>state.plots.some(p=>p.plant?.lives && p.plant.species===species)
   const seed = revealed ? 'solar_strawberry' : !has('strawberry') ? 'strawberry' :
@@ -124,7 +124,7 @@ export function gardenHint(state:GameState):string {
 export interface TutorialStep {
   id:string
   text:string
-  target:'market'|'inventory'|'collection'|'evolution'|'helper'|'none'
+  target:'market'|'inventory'|'collection'|'genetics'|'evolution'|'helper'|'none'
   action:boolean
 }
 
@@ -149,20 +149,20 @@ export function tutorialStep(state:GameState):TutorialStep|null {
     say('plant-stock',state.firstExtraction && !state.firstSeedPlanting && (Object.values(state.seeds).some(Boolean)||state.variants.length>0),'none','Нажмите любую пустую грядку и выберите семена из запаса.','Tap any empty bed and choose seeds from your stock.'),
     say('regrowth',state.planted.includes('strawberry'),'none','Клубника плодоносит несколько раз. Каждый сбор расходует один цикл, затем ягоды созревают снова.','Strawberries fruit several times. Each harvest uses one cycle before the berries regrow.',false),
     say('expansion',state.sold && solar.progress.current.plots<solar.progress.required.plots,'none','Нажмите соседний закрытый участок, чтобы посмотреть стоимость расчистки. Выберите любую подходящую грядку.','Tap an adjacent blocked plot to see its clearing cost. Choose whichever plot suits your garden.'),
-    say('research',state.firstSeedPlanting && !state.planted.includes('solar_strawberry') && solar.stage!=='fruit' && solar.stage!=='seed','collection','В альманахе изучите первое скрещивание. Растения-соседи должны касаться сторонами, диагональ не считается.','Study the first cross in the almanac. Plants must share an edge; diagonals do not count.',false),
-    say('pollination',solar.stage==='active','collection','Подсолнечник опыляет клубнику. Когда она созреет, соберите ягоды с неё. Если растение не видно, откройте альманах.','Sunflowers pollinate strawberries. Harvest the strawberry when ripe. If it is out of view, open the almanac.'),
-    say('pollinated-fruit',solar.stage==='fruit','collection','Соберите семена из опылённой партии клубники. В альманахе можно открыть эту партию.','Extract seeds from the pollinated strawberry batch. Open it from the almanac.'),
+    say('research',state.firstSeedPlanting && !state.planted.includes('solar_strawberry') && solar.stage!=='fruit' && solar.stage!=='seed','genetics','В «Генетике» изучите первое скрещивание. Растения-соседи должны касаться сторонами, диагональ не считается.','Study the first cross in Genetics. Plants must share an edge; diagonals do not count.',false),
+    say('pollination',solar.stage==='active','genetics','Подсолнечник опыляет клубнику. Когда она созреет, соберите ягоды с неё. Если растение не видно, откройте «Генетику».','Sunflowers pollinate strawberries. Harvest the strawberry when ripe. If it is out of view, open Genetics.'),
+    say('pollinated-fruit',solar.stage==='fruit','genetics','Соберите семена из опылённой партии клубники. В «Генетике» можно открыть эту партию.','Extract seeds from the pollinated strawberry batch. Open it from Genetics.'),
     say('hybrid-seed',solar.stage==='seed','none','Вы получили семя нового вида. Посадите его на свободной грядке.','You found a new species. Plant its seed in an empty bed.'),
     say('magic-tier',solar.stage==='studied','collection','Солнечная клубника открывает Тир II. У гибридов свои ауры, урожай и роли в следующих опытах.','Sunberry opens Tier II. Hybrids bring their own auras, yields, and roles in later crosses.',false),
     say('storage',state.revealed.length>0,'evolution','В питомнике можно сохранить живое растение. Оно сохраняет геном, запас сборов и стадию роста.','Store a living plant in the greenhouse nursery to preserve its genome, remaining harvests, and growth.',false),
     say('helper',state.helperLevel>0,'helper','Листик собирает урожай. Со II уровня он также убирает засохшие растения.','Leafy harvests crops. At level II he also clears withered plants.',false),
     say('replant',state.helperLevel>=evolution.helperReplantLevel,'helper','Листик может пересаживать выбранный профиль. Семена защищённых профилей и резервы сохраняются.','Leafy can replant a chosen profile while respecting protected seeds and reserves.',false),
-    say('advanced-research',Object.values(state.research.combinations).some(reaction=>reaction==='resonance'),'collection','Резонанс подсказывает совместимость. Если направлений несколько, выберите цель в карточке матери.','Resonance reveals compatibility. When several directions are available, choose one on the mother plant.',false),
+    say('advanced-research',Object.values(state.research.combinations).some(reaction=>reaction==='resonance'),'genetics','Резонанс подсказывает совместимость. Если направлений несколько, выберите цель в карточке матери.','Resonance reveals compatibility. When several directions are available, choose one on the mother plant.',false),
     say('donor-choice',state.plots.some(plot=>Object.keys(plot.plant?.researchDonors??{}).length>0),'none','Выбранный донор передаёт признаки при следующем опылении. Уже опылённый урожай хранит прежних родителей.','The selected donor contributes traits at the next pollination. An existing pollinated harvest keeps its original parents.',false),
     say('nursery-storage',state.passive.beds.some(bed=>bed.assignment!==null),'evolution','Питомник расходует семена и хранит урожай в пределах вместимости.','The nursery consumes seeds and stores harvests up to its capacity.',false),
     say('plot-cleared',state.plots.slice(0,plotCount).filter(p=>p.open).length>4,'none','Расчищенная грядка расширяет сад. Выбирайте, что выращивать на новом месте.','A cleared bed expands your garden. Choose what to grow there.',false),
     say('bed-upgraded',state.plots.some(p=>p.open && p.level>1),'none','Улучшенная грядка ускоряет рост и позволяет выращивать более сложные гибриды.','An upgraded bed speeds growth and supports more advanced hybrids.',false),
-    say('symbiosis',Object.keys(state.research.combinations).some(reactionHasSymbiosis),'collection','Соседние растения могут помогать друг другу своими аурами. Посмотрите сочетания в журнале совместимости.','Neighboring plants can help each other with auras. Check combinations in the compatibility journal.',false),
+    say('symbiosis',Object.keys(state.research.combinations).some(reactionHasSymbiosis),'genetics','Соседние растения могут помогать друг другу своими аурами. Посмотрите сочетания в журнале совместимости.','Neighboring plants can help each other with auras. Check combinations in the compatibility journal.',false),
     say('uncommon',profiles.some(p=>p.rarity==='uncommon'),'inventory','Необычная редкость относится к экземпляру, а не к ботаническому тиру вида.','Uncommon rarity belongs to a specimen, while botanical tier belongs to the species.',false),
     say('assignment',state.helperLevel>0 && state.plots.some(p=>p.policy && p.policy.mode!=='manual'),'helper','Назначенная грядка следует выбранному режиму. Листик учитывает защиту и резервы семян.','An assigned bed follows its selected mode. Leafy respects protection and seed reserves.',false),
     say('repeat-harvest',live.some(p=>p.lives>0 && p.lives<p.maxLives),'none','После сбора многоразовое растение снова растёт. Каждый сбор расходует один из оставшихся циклов.','After harvest, a multi-harvest plant grows again. Each harvest consumes one remaining cycle.',false),
