@@ -17,13 +17,13 @@ export function gardenFrame(island: IslandId, {width,height}: Viewport, building
     // Fit the staggered field while retaining the proportions of the terrain and sprites.
     const cropDesktop = !mobile && !building && width>=901 && width/height<1366/768
     const landscapeScale = Math.min(width/844,height/390)
-    const zoomX = portrait ? (building ? Math.min(width/1060,height/660) : Math.min(width/622,height/840)) :
-      short ? (building ? Math.max(width/1410,Math.min(width/1330,height/712)) : .53*landscapeScale) :
+    const zoomX = portrait ? (building ? Math.min(width/1060,height/660) : Math.min(width/656,height/840)) :
+      short ? (building ? Math.max(width/1410,Math.min(width/1330,height/712)) : .61*landscapeScale) :
       cropDesktop ? Math.min(width/1095,height/768) : Math.min(width/1366,height/768)
     return {
       center: {
         x:portrait ? (building ? -63 : -103) : cropDesktop ? -732+width/(2*zoomX) : -49,
-        y:portrait ? (building ? 383 : 374) : short && !building ? 359 : 384,
+        y:portrait ? (building ? 383 : 374) : short && !building ? 333 : 384,
       },
       zoomX,zoomY:zoomX,
       portrait,
@@ -68,21 +68,20 @@ export function gardenPanelFrame(size:Viewport,panelLeft:number) {
 
 export function gardenBridgeFrame(size:Viewport) {
   const frame=gardenFrame('green',size)
-  const {near,far}=bridgeLandings
-  const magnification=Math.min(1,size.width/(420*frame.zoomX))
-  const zoomX=frame.zoomX*magnification
+  // The crossing is a horizontal pan on the same camera plane as the beds.
   const focus=boundGardenFocus('green',{
-    x:size.width>=1100 ? far.x-size.width*.245/zoomX : (near.x+far.x)/2,
-    y:frame.portrait?(near.y+far.y)/2:frame.center.y,
-  },size,zoomX)
-  return {focus,zoomX,zoomY:frame.zoomY*magnification,magnification}
+    x:bridgeLandings.far.x-size.width*.16/frame.zoomX,
+    y:frame.center.y,
+  },size,frame.zoomX)
+  return {focus,zoomX:frame.zoomX,zoomY:frame.zoomY,magnification:1}
+
 }
 
 export function boundGardenFocus(island: IslandId, point: Point, {width,height}: Viewport, zoom: number, building = false,
   panelCenter?:Point): Point {
   const {center,portrait} = gardenFrame(island,{width,height},building)
   const half = width / (2*zoom)
-  const bridgeFocus=width>=1100 ? bridgeLandings.far.x-width*.245/zoom : bridgeLandings.far.x
+  const bridgeFocus=width>=1100 ? bridgeLandings.far.x-width*.16/zoom : bridgeLandings.far.x
   const right = island === 'green' ? Math.max(bridgeFocus,panelCenter?.x ?? center.x,greenTeaserEast-half) : center.x+310
   const left = center.x-(portrait ? 375 : 180)
   const x = Math.min(right,Math.max(left,point.x))

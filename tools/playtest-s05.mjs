@@ -324,7 +324,39 @@ function referenceFixture() {
 try {
   await mkdir(output,{recursive:true})
   for (const domain of ['Page','Runtime','Network']) await send(domain+'.enable')
-  if (visualMode==='reference-artboard') {
+  if (visualMode==='garden-states') {
+    await viewport(1366,768,false)
+    const start=initialState(73)
+    await load(start)
+    await screenshot('tutorial-guide')
+    start.tutorialSkipped=true
+    await load(start)
+    await screenshot('before-hiring')
+    const state=referenceFixture()
+    state.coins=100000
+    for (const [i,id] of speciesIds.entries()) {
+      state.plots[i].open=true
+      state.plots[i].level=i%5+1
+      const plant=newPlant(state.nextId++,id)
+      Object.assign(plant,{mature:true,progress:1,readySince:0})
+      state.plots[i].plant=plant
+    }
+    state.planted=[...speciesIds]
+    state.revealed=speciesIds.filter(id=>speciesInfo[id].generation>0)
+    for (let level=1;level<=5;level++) {
+      if (level>1) for (const type of ['upgradeHelper','upgradeGreenhouse','upgradeStall']) {
+        command(state,{type,target:level})
+      }
+      assert.ok(parseSave(JSON.stringify(state)))
+      await load(state)
+      await wait(400)
+      const live=await saved()
+      for (const key of ['greenhouseLevel','stallLevel','helperLevel']) assert.equal(live[key],level)
+      await screenshot('level-'+level)
+      checks.push('Greenhouse, stall and helper level '+level)
+    }
+    assert.equal(errors.length,0,JSON.stringify(errors.slice(0,2)))
+  } else if (visualMode==='reference-artboard') {
     for (const [label,w,h,mobile] of [['artboard',1672,941,false],['sky-reference',1082,761,false],['desktop',1366,768,false],['portrait',390,844,true],['landscape',844,390,true]]) {
       await viewport(w,h,mobile)
       await load(referenceFixture())
@@ -333,7 +365,12 @@ try {
       }
       const captionVisible=()=>evaluate('getComputedStyle(document.querySelector(".shore-caption")).visibility==="visible"')
       assert.equal(await captionVisible(),false)
-      assert.equal(await evaluate('!!document.querySelector(".garden-customization")'),false)
+      if (label==='artboard' || label==='desktop') {
+        await click('.decor-sign')
+        assert.equal(await evaluate('document.querySelectorAll("[data-action=decor-slot]").length'),4)
+        await action('exit-build')
+        await action('center')
+      }
       await screenshot(label)
       if (label==='artboard') {
         await canvasTap(project(bridgeLandings.far))
@@ -346,12 +383,16 @@ try {
         await action('close')
         await action('center')
       }
-      if (label==='portrait' || label==='artboard') {
+      if (['desktop','portrait','landscape'].includes(label)) {
+        for (let i=0;i<16;i++) await visibility(project(plotPosition(i)))
+        checks.push(label+' 16 accessible plot centres')
+      }
+      if (['portrait','artboard','desktop','landscape'].includes(label)) {
         for (let i=0;i<(mobile?3:1);i++) await drag({x:w*.78,y:h*.59},{x:w*.23,y:h*.59})
         await wait(550)
         assert.ok(await captionVisible())
         await screenshot(label+'-shore')
-        if (mobile) {
+        if (label==='portrait') {
           const frame=gardenFrame('green',metrics)
           const pan=boundGardenFocus('green',{x:10000,y:frame.center.y},metrics,frame.zoomX)
           await canvasTap({x:w/2+(bridgeLandings.far.x-pan.x)*frame.zoomX,
@@ -404,8 +445,10 @@ try {
     garden.plots.push(...repaired.plots.slice(garden.plots.length))
     await viewport(1672,941,false)
     await load(garden)
+    await wait(900)
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".shore-caption")).visibility'),'hidden')
     await screenshot('cliff-home')
-    await drag({x:1260,y:500},{x:1060,y:500})
+    await drag({x:1260,y:500},{x:1170,y:500})
     await wait(600)
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".shore-caption")).visibility'),'visible')
     await screenshot('cliff-shore')

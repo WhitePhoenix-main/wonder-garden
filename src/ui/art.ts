@@ -23,11 +23,7 @@ export const controlLabel = (text:string) => `<span class="s05-control-label">${
 // The DOM previews share the bed textures used by the world renderer.
 const beds = [[3,1562,1462,2004],[3,1562,1722,2004],[4,2,2,1952],[4,262,2,1952],[4,522,2,1952]]
 
-export function bedThumbnail(level:number, grade = '', green = false): string {
-  const illustrated = ['','wood-bed','iron-bed','stone-bed'][level]
-  if (green && illustrated) {
-    return `<span class="bed-thumb" data-bed-level="${level}" aria-hidden="true" style="--bed-thumb:url('${worldArt}garden-${illustrated}.webp');--bed-thumb-size:contain;--bed-thumb-position:center"></span>`
-  }
+export function bedThumbnail(level:number, grade = ''): string {
   const caption=grade ? `<span class="bed-thumb-grade">${grade}</span>` : ''
   const [atlas,x,y,height] = beds[level-1]
   const file=`wg-atlas-0${atlas}.png`

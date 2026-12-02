@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import { isSpecies, speciesInfo } from '../game/config'
 import type { IslandId } from '../game/model'
 import type { World, WorldView } from '../runtime/presentation'
-import { greenFogLabel, shoreArtScale, shorePoint, islandForPlot, islandFromView, mapFor, plotPosition, structurePosition, type Point } from './geometry'
+import { bridgeLandings, greenDecorSign, greenFogLabel, islandForPlot, islandFromView, mapFor, plotPosition, structurePosition, type Point } from './geometry'
 import { IslandScene } from './IslandScene'
 import { bindInput } from './input'
 import { missingArt } from './art'
@@ -48,9 +48,17 @@ export function createWorld(host: HTMLElement, targets:Targets, onLoad:(progress
     current.shoreTarget=islandId==='green' && !building && !plotCamera ? lens.shore : 0
     const style=host.parentElement?.style
     if (style) {
+      const signX=size.width/2+(greenDecorSign.x-lens.focus.x)*zoomX
+      const signY=size.height/2+(greenDecorSign.y-lens.focus.y)*zoomY
+      style.setProperty('--decor-sign-x',signX+'px')
+      style.setProperty('--decor-sign-y',signY+'px')
+      style.setProperty('--decor-sign-visibility',signX>83 && signX<size.width-83 && signY>88 && signY<size.height-100 ? 'visible' : 'hidden')
+      const farX=size.width/2+(bridgeLandings.far.x-lens.focus.x)*zoomX
+      style.setProperty('--deck-end',farX+'px')
+      style.setProperty('--deck-fade-width',110*zoomX+'px')
+      style.setProperty('--home-veil',String(islandId==='green' ? 1-current.shoreTarget : 0))
       style.setProperty('--horizon-opacity',String(current.shoreTarget))
-      style.setProperty('--mist-play-state',current.shoreTarget>0 ? 'running' : 'paused')
-      style.setProperty('--shore-sign-width',`${259*shoreArtScale*zoomX}px`)
+      style.setProperty('--shore-sign-width',`${Phaser.Math.Clamp(183*zoomX,114,234)}px`)
       style.setProperty('--shore-x',`${size.width/2+(greenFogLabel.x-lens.focus.x)*zoomX}px`)
       style.setProperty('--shore-y',`${size.height/2+(greenFogLabel.y-lens.focus.y)*zoomY}px`)
       style.setProperty('--shore-caption-opacity',String(Phaser.Math.Clamp((current.shoreTarget-.28)/.72,0,1)))
@@ -135,7 +143,7 @@ export function createWorld(host: HTMLElement, targets:Targets, onLoad:(progress
           focus.y -= delta.y / zoomY
           if (islandId==='green' && delta.x!==0) {
             const offset=focus.x-gardenFrame('green',size).center.x
-            lens.shore=Phaser.Math.SmoothStep(offset,4,125)
+            lens.shore=Phaser.Math.SmoothStep(offset,4,61)
           }
           updateCamera()
         },
@@ -178,11 +186,8 @@ export function createWorld(host: HTMLElement, targets:Targets, onLoad:(progress
   return {
     focusBridge() {
       if (islandId!=='green') return
-      const frame=gardenFrame('green',size)
-      const portrait=frame.portrait
-      const zoom=portrait ? Math.min(size.width/(550*shoreArtScale),size.height/(1000*shoreArtScale)) : frame.zoomX
-      const focus=portrait ? shorePoint(265,565) : gardenBridgeFrame(size).focus
-      Object.assign(cameras.green,{atHome:false,shore:1,magnification:zoom/frame.zoomX,focus})
+      const {focus,magnification}=gardenBridgeFrame(size)
+      Object.assign(cameras.green,{atHome:false,shore:1,magnification,focus})
       updateCamera()
     },
     effects(events) {

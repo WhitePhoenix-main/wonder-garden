@@ -16,19 +16,15 @@ export const greenGround=gardenArtPoint(0,72)
 export const greenBed = {x:-301.5,y:226,stepX:134,stepY:80.75,scale:1.04,halfWidth:64,halfHeight:38}
 const greenRowStart = (row:number) => greenBed.x+(row%2===0 ? -1 : 1)*greenBed.stepX/4
 export const greenFieldWidth = (island.plotWidth-.5)*greenBed.stepX+2*greenBed.halfWidth
-export const greenBridge = {x:238,y:430}
-export const greenShore = gardenArtPoint(1400,548)
+export const greenBridge = gardenArtPoint(1232,491)
+export const greenShore = gardenArtPoint(1470,491)
 export const greenTeaserEast = 792
-// Register the far post at (81, 672) in the 562 x 1033 shore artwork.
-export const shoreArtScale=.58
-export function shorePoint(x:number,y:number):Point {
-  return {x:greenShore.x+(x-81)*shoreArtScale,y:greenShore.y+(y-672)*shoreArtScale}
-}
-export const greenFogLabel=shorePoint(177.5,396.5)
+export const greenFogLabel={x:greenShore.x+170,y:greenShore.y-83}
+export const greenDecorSign = gardenArtPoint(190,497)
 export const greenHelper = gardenArtPoint(344.5,451)
 
 export const bridgeLandings = {
-  near:gardenArtPoint(1180,538), far:greenShore,
+  near:greenBridge, far:greenShore,
 }
 const greenStructures = {
   greenhouse:gardenArtPoint(512,205),
@@ -36,7 +32,7 @@ const greenStructures = {
 }
 const greenSlots: Readonly<Record<string,Point>> = {
   southwest:{x:-446,y:230}, southeast:{x:-389,y:459},
-  northwest:{x:314,y:246}, northeast:{x:302,y:369},
+  northwest:gardenArtPoint(1172,324), northeast:gardenArtPoint(1140,438),
 }
 
 export const mapFor = (id: IslandId) => id === 'valley' ? valley : island

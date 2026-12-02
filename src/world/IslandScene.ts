@@ -54,9 +54,9 @@ function outline(layer: Phaser.GameObjects.Graphics, point: Point, color: number
   layer.lineStyle(2.8, color, alpha).strokePoints(shape, true)
 }
 
-// Display sizes measured against the illustrated beds; growth still selects each stage.
-const gardenPlantScales:Readonly<Record<string,number>> = {
-  plant_strawberry_ripe:.64, plant_radish_ripe:.78, stage_withered:.74,
+// Keep each silhouette inside the vertical spacing between staggered rows.
+function gardenPlantScale(texture:string) {
+  return Math.min(1, (greenBed.stepY - 5) / Math.max(1,-spriteTop(texture)))
 }
 
 export class IslandScene extends Phaser.Scene {
@@ -102,9 +102,6 @@ export class IslandScene extends Phaser.Scene {
   private helperShadow:Phaser.GameObjects.Image|null = null
   private stallShadow:Phaser.GameObjects.Image|null = null
   private greenhouseShadow:Phaser.GameObjects.Image|null = null
-  private foliage:Phaser.GameObjects.Image[] = []
-  private shoreMist:Phaser.GameObjects.Image|null = null
-  private mistHomeX=0
   private home:Point = {x:0,y:0}
   private greenhouse:Phaser.GameObjects.Image|null = null
   private valleyBridge: Phaser.GameObjects.Image|null = null
@@ -112,7 +109,7 @@ export class IslandScene extends Phaser.Scene {
   private bridgeRepaired = false
   shoreTarget=0
   private shoreOpacity=0
-  private shoreScenery: Phaser.GameObjects.Container|null = null
+  private shoreScenery: Phaser.GameObjects.Image|null = null
   private art!: ReturnType<typeof buildArt>
 
   preload(): void {
@@ -143,7 +140,7 @@ export class IslandScene extends Phaser.Scene {
       layPath(place,map.paths)
     } else {
       place('flowering_island',greenGround,-10)
-      this.foliage=composeGardenDecor(place)
+      composeGardenDecor(place)
     }
     const bedScale = inValley ? .91 : greenBed.scale
     for (let i = 0; i < map.plotHeight * map.plotWidth; i++) {
@@ -164,9 +161,9 @@ export class IslandScene extends Phaser.Scene {
         policy:this.label(pos.x+(inValley?24:38),pos.y+24,'#fffbed',policyBadges.manual.color),
         protection:this.label(pos.x-(inValley?26:42),pos.y+21,'#fffbed','#536543'),
         harvest:this.harvestBadge(index),
-        lock:place(inValley?'marker_lock':'s05_ref_bed_lock',{x:pos.x,y:pos.y-(inValley?4:8)},907),
+        lock:place('marker_lock',{x:pos.x,y:pos.y-(inValley?4:8)},907),
         bed: place('bed_1',pos,pos.y-.1,bedScale),
-        bedShadow:inValley ? null : place('shadow_diamond',pos,-1),
+        bedShadow:inValley ? null : place('contact_bed_1',pos,-1,bedScale),
         terrain,
         plant,
         overlay: place('tile_selected',pos,pos.y,inValley?1:1.11).setVisible(false),
@@ -176,12 +173,12 @@ export class IslandScene extends Phaser.Scene {
       const pos = structurePosition(this.islandId,structure)
       const depth = pos.y
       if (structure.id === 'greenhouse') {
-        if (!inValley) this.greenhouseShadow=place('shadow_round',pos,-2).setAngle(-7)
+        if (!inValley) this.greenhouseShadow=place('contact_greenhouse_ruined_mirror',pos,-2)
         this.greenhouse = inValley ? place('greenhouse_ruined',pos,depth,.84)
           : place('greenhouse_ruined_mirror',pos,depth)
       }
       if (structure.id === 'stall') {
-        if (!inValley) this.stallShadow=place('shadow_round',pos,-2).setAngle(10)
+        if (!inValley) this.stallShadow=place('contact_flower_stall',pos,-2)
         this.stall = inValley ? place('stall_basic',pos,depth,.87)
           : place('flower_stall',pos,depth)
       }
@@ -191,10 +188,7 @@ export class IslandScene extends Phaser.Scene {
     if (inValley) {
       this.valleyBridge = place('bridge_repaired',bridge,bridge.y+30)
     } else {
-      const {bank,mist}=composeValleyShore(place)
-      this.shoreMist=mist
-      this.mistHomeX=mist.x
-      this.shoreScenery = this.add.container(0,0,[bank,mist]).setDepth(-12).setVisible(false)
+      this.shoreScenery=composeValleyShore(place).setVisible(false)
       this.gardenBridge = new GardenBridge(place)
     }
     this.home = inValley ? iso(map.bridge.x+1,map.bridge.y-1) : greenHelper
@@ -246,8 +240,6 @@ export class IslandScene extends Phaser.Scene {
     this.bridgeRepaired = false
     this.shoreOpacity=0
     this.shoreScenery = null
-    this.shoreMist=null
-    this.foliage=[]
     this.lastPaint = ''
     this.composeIsland()
   }
@@ -281,7 +273,8 @@ export class IslandScene extends Phaser.Scene {
   plotPlantHeight(plot:WorldView['state']['plots'][number]) {
     if (!plot.plant) return 32
     if (this.islandId==='valley') return 79
-    return Math.max(50,-spriteTop(plantTexture(plot.plant))-soilOffset(plot.level).y*greenBed.scale)
+    const texture=plantTexture(plot.plant)
+    return Math.max(50,-spriteTop(texture)*gardenPlantScale(texture)-soilOffset(plot.level).y*greenBed.scale)
   }
 
   celebrate() {
@@ -318,9 +311,6 @@ export class IslandScene extends Phaser.Scene {
       this.art.setScale(this.helper,1-.003*breath,1+.009*breath)
       this.helperShadow?.setPosition(this.helper.x+3,this.helper.y+1)
     }
-    this.foliage.forEach((leaves,i)=>{
-      leaves.angle=still ? 0 : 1.15*Math.sin(time*2*Math.PI/(7100+650*i)+1.4*i)
-    })
     const camera = this.cameras.main
     const circular = this.markerScale()
     const scale=this.renderScale/Math.sqrt(camera.zoomX*camera.zoomY)
@@ -329,8 +319,6 @@ export class IslandScene extends Phaser.Scene {
       this.shoreOpacity=this.reducedMotion.matches || Math.abs(difference)<.005
         ? this.shoreTarget : this.shoreOpacity+difference*(1-Math.exp(-dt/105))
       this.shoreScenery?.setVisible(this.shoreOpacity>0).setAlpha(this.shoreOpacity)
-      if (this.shoreMist && this.shoreOpacity>0)
-        this.shoreMist.x=this.mistHomeX+(still ? 0 : 16*Math.sin(time*2*Math.PI/36000))
       this.gardenBridge.render(this.bridgeRepaired,this.shoreOpacity,dt,this.reducedMotion.matches)
     }
     const markerScale = Math.min(scale,1/.57)
@@ -398,9 +386,11 @@ export class IslandScene extends Phaser.Scene {
     if (key === this.lastPaint) return
     this.lastPaint = key
     if (this.stall) {
-      this.art.setTexture(this.stall,green
+      const frame=green
         ? (state.stallLevel>=2 ? 'stall_auto_mirror' : 'flower_stall')
-        : (state.stallLevel>=2 ? 'stall_auto' : 'stall_basic'))
+        : (state.stallLevel>=2 ? 'stall_auto' : 'stall_basic')
+      this.art.setTexture(this.stall,frame)
+      if (this.stallShadow) this.art.setTexture(this.stallShadow,'contact_'+frame)
     }
     this.bridgeRepaired=green && bridgeRepaired
     const guiding = green && !state.tutorialSkipped
@@ -430,16 +420,11 @@ export class IslandScene extends Phaser.Scene {
     }
     if (this.greenhouse) {
       const restored=isRecipeRevealed(state)
-      if (green) this.art.setTexture(this.greenhouse,!restored ? 'greenhouse_ruined_mirror'
+      const frame=green ? (!restored ? 'greenhouse_ruined_mirror'
         : state.greenhouseLevel>=3 ? 'greenhouse_level_3_mirror' : 'flower_greenhouse')
-      else this.art.setTexture(this.greenhouse,restored?'greenhouse_restored':'greenhouse_ruined')
-    }
-    for (const [building,shadow] of [[this.greenhouse,this.greenhouseShadow],[this.stall,this.stallShadow]]) {
-      if (building && shadow) {
-        const width=building.displayWidth
-        shadow.setDisplaySize(width*1.04,width*.22)
-          .setPosition(building.x+5,building.y+6)
-      }
+        : (restored ? 'greenhouse_restored' : 'greenhouse_ruined')
+      this.art.setTexture(this.greenhouse,frame)
+      if (this.greenhouseShadow) this.art.setTexture(this.greenhouseShadow,'contact_'+frame)
     }
     plots.forEach((plot,local) => {
       const i = offset + local
@@ -453,7 +438,7 @@ export class IslandScene extends Phaser.Scene {
       const conflict=contextual && plant?.lives && !plant.pollination && researchDirections(state,i).length>1
       const status=plant?.lives===0 ? '×' : plant?.pollination ? '✧' : conflict ? '↯' :
         supported ? '+' : !plant && plot.policy?.replant ? '↻' : ''
-      cell.level.setVisible(plot.open && (!green || plot.level>3)).setText(grades[plot.level])
+      cell.level.setVisible(plot.open).setText(grades[plot.level])
         .setBackgroundColor(plant?.lives===1 ? '#ffd486' : '#ffe6b6')
         .setY(pos.y+(green ? 29 : 22))
       cell.protection.setVisible(contextual && !!isProtected).setText('◆')
@@ -465,30 +450,20 @@ export class IslandScene extends Phaser.Scene {
       cell.timer.setVisible(!!plant?.lives && plant.readySince===null)
       const tutorialHighlight = !state.tutorialSkipped && !shovel && mode==='garden' && plant?.readySince!=null &&
         (!state.sold || isRecipeActive(state,i,recipes.find(r=>r.result==='solar_strawberry')!))
-      cell.bed.setTint(plot.open || activeIsland==='green' ? 0xffffff : 0xb3a393)
-      cell.lock.setVisible(!plot.open && !green)
+      cell.bed.setTint(plot.open ? 0xffffff : 0xb3a393)
+      cell.lock.setVisible(!plot.open)
       for (const stone of cell.terrain) stone.setVisible(!plot.open)
       cell.plant.setVisible(plot.plant !== null)
-      if (green) {
-        const frame = plot.open ? ['','flower_wood','flower_iron','flower_stone'][plot.level] : 'flower_locked'
-        this.art.setTexture(cell.bed,frame ?? `bed_${plot.level}`)
-        this.art.setScale(cell.bed,frame ? (plot.open && plot.level===3 ? 1.02 : 1) : greenBed.scale)
-      } else if (plot.open) {
-        this.art.setTexture(cell.bed,`bed_${plot.level}`)
-      }
-      if (cell.bedShadow) {
-        const width=cell.bed.displayWidth
-        const height=width*.54
-        cell.bedShadow.setDisplaySize(width*1.14,height)
-          .setPosition(pos.x+5,cell.bed.getBottomCenter().y-height*.31)
-      }
+      const bedFrame=`bed_${plot.open ? plot.level : 1}`
+      if (green || plot.open) this.art.setTexture(cell.bed,bedFrame)
+      if (cell.bedShadow) this.art.setTexture(cell.bedShadow,'contact_'+bedFrame)
       if (plant && texture) {
         const soil = soilOffset(plot.level)
         const artOffset = green ? spriteOffset(texture) : {x:0,y:0}
         const scale = green ? greenBed.scale : 1
         cell.plant.setPosition(pos.x+soil.x*scale+artOffset.x,pos.y+soil.y*scale+artOffset.y)
-        this.art.setTexture(cell.plant,green && texture==='plant_sunflower_ripe' ? 'flower_sunflower' : texture)
-        this.art.setScale(cell.plant,green ? (gardenPlantScales[texture] ?? 1) : 1)
+        this.art.setTexture(cell.plant,texture)
+        this.art.setScale(cell.plant,green ? gardenPlantScale(texture) : 1)
         const rank = rarities.indexOf(plant.rarity)
         cell.rarity.setVisible(contextual).setText(grades[rank+1]).setBackgroundColor(rarityColor[rank])
       } else {
