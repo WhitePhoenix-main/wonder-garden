@@ -1,0 +1,548 @@
+.wg03 {
+  --ink: #412714;
+  --gold: #c58f45;
+  --parchment: #fff0cf;
+  --wood: #794828;
+  --olive: #4b641f;
+  --journal: url('/art/cozy-premium/stage03/journal.webp');
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  color: var(--ink);
+  background: #634426 url('/art/cozy-premium/stage03/greenhouse.webp') center / cover no-repeat;
+  font: 650 clamp(14px,1.14vw,17px)/1.3 Nunito, 'Segoe UI', sans-serif;
+  pointer-events: auto;
+  overflow: hidden;
+  isolation: isolate;
+}
+.wg03 h1, .wg03 h2, .wg03 h3 { font-family: Georgia,serif; font-weight: 700; line-height: 1.1; }
+.wg03 h1, .wg03 h2, .wg03 h3, .wg03 p { margin: 0; }
+.wg03 h2 { font-size: clamp(19px,1.8vw,28px); }
+.wg03 h3 { font-size: 1.12em; }
+.wg03 img { display: block; max-width: 100%; object-fit: contain; }
+.wg03 .ui-icon { width: 23px; height: 23px; flex: none; }
+.wg03 button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 5px 12px;
+  border: 1px solid #bc854c;
+  border-radius: 12px;
+  color: #482d19;
+  background: linear-gradient(180deg,#fff1ce,#f3d09a);
+  box-shadow: inset 0 0 0 2px #fff4d866,0 2px 0 #ab723c55;
+}
+.wg03 button:disabled { opacity: .66; }
+.wg03 button[aria-pressed="true"], .wg03 button[aria-current="page"] {
+  border-color: #b97c29;
+  background: radial-gradient(ellipse at 50% 30%,#fff5ce,#f8dea0 72%,#edbb58);
+  box-shadow: inset 0 0 0 2px #fff4cd,0 0 6px #f7c03583;
+}
+.wg03 .wg03-primary {
+  background: linear-gradient(#9fb63f,#68881e 53%,#45651c);
+  color: #fffae7;
+  border: 1px solid #536d20;
+  box-shadow: inset 0 0 0 2px #e6de87a6,0 3px 0 #694015,0 5px 8px #623b1640;
+  text-shadow: 0 1px 2px #38501c;
+  border-radius: 100px;
+  font-weight: 850;
+  padding-inline: 16px;
+}
+.wg03-hud {
+  z-index: 3;
+  display:flex;
+  align-items:flex-start;
+  justify-content: space-between;
+  padding: max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));
+  pointer-events: none;
+  min-height: 56px;
+}
+.wg03 .wg03-brand {
+  padding: 0 6px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color:#fff6d8;
+  font: 700 clamp(19px,2.1vw,30px)/.83 Georgia,serif;
+  text-align: left;
+  text-shadow: 0 2px 4px #302511,0 0 12px #291b0f;
+  pointer-events: auto;
+}
+.wg03-counters { display: flex; align-items: center; gap: clamp(4px,.75vw,12px); pointer-events: auto; }
+.wg03 .wg03-count {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 2px 10px 2px 4px;
+  border: 2px solid #e8b969;
+  border-radius: 100px;
+  color: #fff6db;
+  background: linear-gradient(#75522ddf,#3e3022f5);
+  box-shadow: 0 2px 4px #2b150c6e,inset 0 0 0 1px #fff4cb4d;
+  font-variant-numeric: tabular-nums;
+}
+.wg03 button.wg03-count { min-height: 44px; }
+.wg03 button.wg03-count[aria-pressed="true"] { color: #492d15; }
+.wg03-count .ui-icon { width: 29px; height: 29px; }
+.wg03 .wg03-settings, .wg03 .wg03-close {
+  width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border-width: 2px;
+}
+.wg03-layout {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: clamp(136px,14vw,210px) minmax(0,1fr);
+  padding: 0 4vw clamp(17px,4.7vh,46px) max(9px,env(safe-area-inset-left));
+  gap: clamp(2px,1vw,18px);
+}
+.wg03-nav {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: clamp(15px,4.6vh,36px);
+  padding: 5px;
+  border: 2px solid #daa267;
+  border-radius: 20px;
+  background: linear-gradient(120deg,#976240,#673d25 90%);
+  box-shadow: 0 5px 16px #2f1e1dc2,inset 0 0 0 2px #603c25;
+}
+.wg03-nav button {
+  justify-content: flex-start;
+  min-height: clamp(44px,7.25vh,62px);
+  padding-inline: clamp(4px,1.2vw,18px);
+  border: 1px solid transparent;
+  color: #fff0d3;
+  box-shadow: none;
+  background: transparent;
+  font-weight: 850;
+  text-align: left;
+  gap: 9px;
+}
+.wg03-nav button + button { border-top-color: #cc9b6b56; }
+.wg03-nav button[aria-current="page"] { color: #412712; }
+.wg03-nav img.ui-icon { width: clamp(22px,2.8vw,39px); height: clamp(22px,2.8vw,39px); }
+.wg03-main { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0,1fr); padding-top: clamp(30px,5vh,47px); }
+.wg03-sign {
+  position: absolute;
+  z-index: 2;
+  width: clamp(250px,29vw,420px);
+  height: clamp(66px,12vh,102px);
+  top: clamp(-43px,-5vh,-28px);
+  left: 50%;
+  transform: translateX(-50%);
+  display:flex;
+  gap: 8px;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding: 8px 26px 13px;
+  background: url('/art/cozy-premium/stage03/sign.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 1px #48280b57);
+  pointer-events:none;
+}
+.wg03-sign h1 { font-size: clamp(27px,3vw,48px); text-shadow: 0 1px #fff5d5; }
+.wg03-sign p { font-size: .95em; color: #684021; font-weight: 740; }
+.wg03-sign .ui-icon { width: clamp(28px,4vw,48px); height: clamp(28px,4vw,48px); }
+.wg03 .wg03-close { position: absolute; z-index: 4; top: 37px; right: 12px; }
+.wg03-tabs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin: 0 clamp(56px,8%,110px) -6px;
+}
+.wg03-tabs button,.wg03-subtabs button {
+  min-width: 44px;
+  border-radius: 13px 13px 4px 4px;
+  font-weight: 850;
+  padding-inline: clamp(6px,1.5vw,19px);
+}
+.wg03-tabs button .wg03-tier { font-size: 1em; background: none; color: inherit; padding: 0; border: 0; }
+.wg03-tabs button:has([data-tier="1"]):not([aria-pressed="true"]) { background: linear-gradient(#eef0a7,#c7d477); }
+.wg03-tabs button:has([data-tier="2"]):not([aria-pressed="true"]) { background: linear-gradient(#ffebaa,#f4c876); }
+.wg03-tabs button:has([data-tier="3"]):not([aria-pressed="true"]) { background: linear-gradient(#eadaf8,#c0a3e4); }
+.wg03-tabs button:has([data-tier="4"]):not([aria-pressed="true"]) { background: linear-gradient(#ffdcad,#eeb17b); }
+.wg03-book {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 3%;
+  padding: clamp(26px,4.9vh,48px) 7% clamp(31px,13vh,104px);
+  background: var(--journal) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 12px 10px #35220883);
+}
+.wg03-page, .wg03-stock-page {
+  display:flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height:0;
+  min-width:0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  gap: clamp(7px,1.2vh,13px);
+  padding: 2px 5px 5px;
+  scrollbar-width: thin;
+  scrollbar-color: #ba8c56 transparent;
+}
+.wg03-page > h2, .wg03-stock-detail > h2 { text-align: center; }
+.wg03-note, .wg03 .recipe-card, .wg03-record {
+  border: 1px solid #dcb987;
+  border-radius: 12px;
+  padding: 8px 11px;
+  background: #fae7ba8a;
+}
+.wg03 .recipe-card { display: grid; gap: 8px; }
+.wg03 summary { min-height: 44px; padding: 10px 4px; cursor: pointer; }
+.wg03 .book-filters { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+.wg03 .collection-matrix { overflow:auto; max-width: 100%; }
+.wg03 .wg03-page > button { align-self: center; }
+.wg03-selection-guide { display:grid; gap:8px; }
+.wg03-parents { display: grid; grid-template-columns: minmax(0,1fr) 24px minmax(0,1fr); align-items: center; gap: 3px; margin: 11px 1px 0; }
+.wg03-parents[data-parents="3"] { grid-template-columns: minmax(0,1fr) 18px repeat(2,minmax(0,1fr)); gap: 4px; }
+.wg03-parent {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  height: 100%;
+  gap: 6px;
+  padding: 23px 4px 10px;
+  border: 2px solid #d6ae77;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 3px #fff4d3,0 3px 4px #6c3e1427;
+  background: radial-gradient(ellipse at 50% 25%,#fff2cc,#f4dbab);
+}
+.wg03-parent > img, .wg03-parent > .wg03-mystery { width: clamp(70px,13.2vw,207px); height: clamp(62px,22vh,173px); }
+.wg03-parent .wg03-mystery img { height: 100%; width: 100%; }
+.wg03-ribbon {
+  position: absolute;
+  top: -11px;
+  padding: 2px 7px;
+  min-width: 78%;
+  color: #fff7db;
+  background: linear-gradient(#9bb247,#577827);
+  border: 1px solid #526922;
+  border-radius: 5px 5px 13px 13px;
+  box-shadow: inset 0 0 0 1px #bec971,0 2px 2px #77562261;
+  font-weight: 850;
+}
+.wg03-cross {
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  border: 1px solid #d2a66c;
+  background: #fff0cc;
+  box-shadow: 0 2px 1px #a66333;
+  border-radius: 10px;
+  font-size: 22px;
+  line-height: 1;
+  height: 28px;
+}
+.wg03-tier,.wg03-rarity {
+  display:inline-block;
+  align-self: center;
+  border: 1px solid #7a8a35;
+  border-radius: 12px;
+  padding: 1px 8px;
+  color: #fef8de;
+  background: linear-gradient(#93a73b,#627d26);
+  font-size: .78em;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.wg03-tier[data-tier="2"] { background: linear-gradient(#a7ac47,#718824); }
+.wg03-tier[data-tier="3"] { background: linear-gradient(#b68ed9,#8251ac); border-color:#8551ac; }
+.wg03-tier[data-tier="4"] { background: linear-gradient(#d5a249,#ae731e); border-color:#a37229; }
+.wg03-rarity { color: #553b20; background: #eed9b6; border-color:#c8ad83; }
+.wg03-rarity[data-rarity="uncommon"] { background:#d9e8a4; border-color:#a4b263; }
+.wg03-rarity[data-rarity="rare"] { background:#dfd3f8; border-color:#b196d5; }
+.wg03-rarity[data-rarity="epic"] { background:#f4cded; border-color:#c383b7; }
+.wg03-rarity[data-rarity="legendary"] { background:#ffe0a2; border-color:#d39743; }
+.wg03-parent-stock { display: inline-flex; align-items: center; gap: 4px; font-size: .82em; margin-top: auto; }
+.wg03-parent-stock .ui-icon { width: 18px; height: 18px; }
+.wg03-mystery { display: grid; place-items: center; position: relative; max-width: 100%; }
+.wg03-mystery img { width: 100%; height: 100%; filter: brightness(0) saturate(100%) invert(34%) sepia(43%) saturate(664%) hue-rotate(354deg) brightness(87%) contrast(84%); opacity:.80; }
+.wg03-mystery b { position: absolute; color:#fff2cc; font: 850 clamp(20px,4vw,52px)/1 Georgia,serif; text-shadow: 0 1px 2px #704d2a; }
+.wg03-preview {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  min-height: clamp(112px,24vh,198px);
+  border-radius: 48% 48% 12px 12px;
+  background: radial-gradient(ellipse,#fff5c3 2%,#ffe4a8b5 49%,transparent 73%);
+}
+.wg03-preview > img, .wg03-preview .wg03-mystery { width: clamp(103px,15vw,228px); height: clamp(88px,20vh,163px); }
+.wg03-preview > strong {
+  margin-top: -6px;
+  padding: 3px 14px;
+  border: 1px solid #c28a4d;
+  border-radius: 12px 12px 8px 8px;
+  background: linear-gradient(#ffe5a9,#f2c88a);
+  box-shadow: inset 0 0 0 2px #fff3cc;
+  font-family: Georgia,serif;
+}
+.wg03-odds { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+.wg03-odds > div {
+  display:grid;
+  align-content: center;
+  text-align:center;
+  justify-items:center;
+  padding: 7px 3px;
+  gap: 2px;
+  border: 1px solid #ddbc88;
+  border-radius: 12px;
+  background: #f9e4b7;
+  font-size: .83em;
+}
+.wg03-odds > div:first-child { background: #fff0b6; box-shadow: inset 0 0 0 2px #fffae0,0 0 6px #edb43881; }
+.wg03-odds b { color:#3f5b1c; font-size: 1.34em; }
+.wg03-odds .ui-icon { width: 20px; height: 20px; margin-inline: auto; }
+.wg03-recipe-list { display: grid; gap: 6px; }
+.wg03-recipe-list button { justify-content: flex-start; text-align:left; }
+.wg03-recipe-list button span:first-of-type { flex: 1; }
+.wg03-recipe-list small { display:block; font-size: .78em; opacity:.8; }
+.wg03-recipe-list button img { width: 34px; height: 34px; }
+.wg03-plant-grid, .wg03-stock-grid { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(4px,.5vw,8px); }
+.wg03-plant-grid button, .wg03-stock-grid button {
+  position:relative;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 2px 6px;
+  border-color:#dcbb89;
+  border-radius: 12px;
+  background: linear-gradient(#fff0cc,#f6dbab);
+  box-shadow: inset 0 0 0 2px #fff3d4a3;
+  line-height: 1.13;
+  overflow-wrap: anywhere;
+}
+.wg03-plant-grid button { min-height: clamp(65px,16.3vh,134px); font-size: .84em; }
+.wg03-plant-grid button > img, .wg03-plant-grid .wg03-mystery { width: 87%; height: clamp(34px,10.7vh,89px); }
+.wg03-plant-grid .wg03-mystery b { font-size: clamp(16px,2vw,31px); }
+.wg03-studied { position:absolute; top:2px; right:3px; color:#fffadb; font-style:normal; background:#668522; border-radius:50%; padding: 0 4px; }
+.wg03-collection-total { text-align: center; font-size: .9em; }
+.wg03-specimen { display:grid; grid-template-columns: minmax(0,48%) minmax(0,1fr); gap:8px; align-items:center; }
+.wg03-specimen > img, .wg03-specimen > .wg03-mystery { width:100%; height: clamp(88px,23vh,190px); }
+.wg03-specimen p { margin-top: 7px; }
+.wg03-subtabs { display:flex; gap:4px; flex-wrap:wrap; }
+.wg03-subtabs button { flex:1 1 auto; }
+.wg03-metrics { margin:0; border:1px solid #ddb783; border-radius:13px; overflow:hidden; background:#fae3b46b; }
+.wg03-metrics > div { display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); gap:4px; align-items:center; padding:5px 8px; }
+.wg03-metrics > div + div { border-top: 1px solid #d3a66d56; }
+.wg03-metrics dt,.wg03-metrics dd { display:flex; align-items:center; gap:5px; margin:0; font-size:.88em; }
+.wg03-metrics dd { justify-content: space-between; }
+.wg03-metrics meter { min-width: 0; width: 100%; height: 17px; }
+.wg03-metrics b { min-width: 3.65em; text-align:right; white-space:nowrap; }
+.wg03-metrics meter::-webkit-meter-bar { background:#e6c699; border:1px solid #c5a16b; }
+.wg03-metrics meter::-webkit-meter-optimum-value { background:linear-gradient(#c0d95b,#829e30); border-radius:10px; }
+.wg03-traits { display:flex; flex-wrap:wrap; gap:4px; }
+.wg03-traits span { padding:3px 7px; border:1px solid #bec47c; border-radius:12px; background:#e0e5ab; color:#3f5324; font-size:.82em; }
+.wg03-traits span[data-negative] { border-color:#d9a590; background:#f3cbb6; color:#742d25; }
+.wg03-rarity-status { grid-template-columns: repeat(auto-fit,minmax(80px,1fr)); }
+.wg03-record p { margin-top: 5px; }
+.wg03-record ul { margin: 5px 0; padding-left:20px; }
+.wg03-inventory {
+  display:grid;
+  grid-template-columns: minmax(0,1.45fr) minmax(0,1fr);
+  min-height:0;
+  gap: 9px;
+  padding: 0 1% 2%;
+  align-items: stretch;
+}
+.wg03-stock-page {
+  padding: clamp(11px,2vh,21px);
+  border: 4px double #b87942;
+  border-radius: 24px 22px 19px 21px;
+  background: radial-gradient(ellipse at 50% 30%,#fff0ce,#f2d4a2 86%,#d19d62);
+  box-shadow: inset 0 0 0 4px #fcdfab,inset 0 0 18px #a6662d5a,0 7px 0 #76442a,0 13px 15px #47261178;
+}
+.wg03-stock-filters, .wg03-stock-links { display:flex; flex-wrap:wrap; align-items:center; gap:3px; }
+.wg03-stock-filters button { padding-inline:6px; min-width:44px; }
+.wg03-stock-detail { display:grid; gap:8px; }
+.wg03-stock-detail .inventory-actions button { min-width:44px; flex-grow:1; }
+.wg03-stock-detail .inventory-actions details { flex-basis:100%; }
+.wg03-stock-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.wg03-stock-grid .wg03-stock-tile { min-height:84px; font-size:.79em; }
+.wg03-stock-art { position:relative; width:94%; aspect-ratio:1.04; display:grid; place-items:center; }
+.wg03-inventory[data-stock-tab="seeds"] .wg03-stock-art {
+  background:url('/art/cozy-premium/stage03/seed-packet.webp') center / auto 100% no-repeat;
+}
+.wg03-stock-art img { width:83%; height:83%; min-height: 23px; }
+.wg03-inventory[data-stock-tab="seeds"] .wg03-stock-art img { width:72%; height:72%; padding-top: 4px; }
+.wg03-stock-art b { position:absolute; right:0; bottom:0; padding:1px 5px; border-radius:12px; background:#ffe5ae; border:1px solid #dbb984; font-size:1.1em; }
+.wg03-stock-options { background:#f6dfaeb5; border:1px solid #dbb783; border-radius:11px; padding:0 6px; }
+.wg03-stock-options[open] { padding-bottom:7px; }
+.wg03-stock-options button { margin:3px 3px 0 0; }
+.wg03 .inventory-tools { grid-template-columns: repeat(auto-fit,minmax(105px,1fr)); }
+.wg03 .inventory-tools :is(input,select) { background:#fff1d2; color:#553617; }
+.wg03 .inventory-quantity { grid-template-columns: 44px minmax(44px,72px) minmax(30px,1fr) 44px auto; }
+.wg03 .inventory-quantity label { display:flex; align-items:center; gap:4px; min-width:0; }
+.wg03 .inventory-quantity input { min-width:0; width:min(100%,4rem); background:#fff8df; border:1px solid #bd8f55; border-radius:8px; color:var(--ink); }
+.wg03-empty { padding:20px 10px; text-align:center; }
+.wg03-notice { position:absolute; z-index:6; bottom:12px; left:50%; transform:translateX(-50%); width:max-content; max-width: calc(100% - 24px); pointer-events:none;
+  color:#412714; background:#ffedc9; border:1px solid #be904b; border-radius:12px; padding:8px 14px; box-shadow:0 2px 8px #482f1370; }
+.wg03 .tutorial-card { top:auto; bottom:13px; background:#fff0ca; z-index:5; }
+.wg03 .warning { position:absolute; bottom:7px; right:12px; z-index:7; }
+.wg03 .wg03-record[aria-pressed="true"] { background:#fff2c5; }
+.wg03-lab-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.wg03 .wg03-lab-cards button { padding:5px; min-width:0; justify-content:flex-start; text-align:left; }
+.wg03-lab-cards img { flex:none; height:40px; width:40px; }
+.wg03-lab-cards small { display:block; }
+.wg03-experiment { margin:0; border:1px solid #d4ae76; background:#fae5bb; }
+.wg03-experiment progress { width:100%; accent-color:#87a235; }
+.wg03-result-screen { display:grid; grid-template-rows:minmax(0,1fr); place-items:center; z-index:8; background: #281b12aa; }
+.wg03-result {
+  width:min(950px,calc(100vw - 24px));
+  max-height:calc(100dvh - 24px);
+  overflow:auto;
+  padding: 14px clamp(12px,3.8vw,50px) 22px;
+  border: 3px solid #e5b271;
+  border-radius: 22px;
+  box-shadow: 0 15px 48px #291b15;
+  text-align:center;
+  background: url('/art/cozy-premium/stage03/greenhouse.webp') center / cover;
+}
+.wg03-result .wg03-sign { position:relative; inset:auto; transform:none; margin:0 auto 8px; width:min(100%,540px); }
+.wg03-result .wg03-sign h1 { font-size: clamp(21px,3.3vw,43px); }
+.wg03-result-body { display:grid; grid-template-columns:minmax(72px,.48fr) minmax(130px,1.13fr) minmax(184px,1fr); gap:12px; align-items:center; }
+.wg03-result-body:not(:has(.wg03-result-parents)) { grid-template-columns:minmax(130px,1.13fr) minmax(184px,1fr); }
+.wg03-result-parents { display:grid; justify-items:center; gap:5px; }
+.wg03-result-parents h3,.wg03-result-parents figure,.wg03-result-facts {
+  border:1px solid #bf8a51;
+  border-radius:12px;
+  background: #ffedc6;
+  box-shadow: inset 0 0 0 2px #fff6db,0 3px 0 #ab773e70;
+}
+.wg03-result-parents h3 { padding:3px 7px; }
+.wg03-result-parents figure { margin:0; padding:3px; font-size:.74em; width:min(100%,95px); }
+.wg03-result-parents img { margin:auto; width:55px; height:55px; }
+.wg03-result-plant {
+  background: radial-gradient(ellipse,#fff0ad 4%,#ffd980df 30%,#ffc56842 62%,transparent 72%);
+  display:grid; justify-items:center; padding: 10px 4px; gap:6px;
+}
+.wg03-result-plant > img,.wg03-result-plant .wg03-mystery { width:min(100%,260px); height:clamp(115px,30vh,250px); filter:drop-shadow(0 3px 2px #593a1a78); }
+.wg03-result-plant h2 { padding:7px 13px; border-radius:13px; border:2px solid #c89655; background:#ffe7b7; box-shadow:inset 0 0 0 2px #fff4d2; }
+.wg03-result-facts { display:grid; gap:8px; padding:10px; }
+.wg03-result-facts h2 { font-size:1.16em; display:flex; gap:4px; align-items:center; justify-content:center; }
+.wg03-result-actions { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-top:14px; }
+.wg03-result[data-result-kind="failed"] .wg03-result-plant { background:radial-gradient(ellipse,#f4d197bb,transparent 71%); }
+#ui .garden-ui .modes { grid-template-columns: repeat(6,minmax(0,1fr)); }
+#ui .garden-ui .modes .s05-control-label { font-size:clamp(10px,1.42vw,25px); }
+@media (min-width: 1100px) and (min-height: 620px) {
+  #ui .garden-ui .modes { width: min(70vw,1010px); }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .wg03 { font-size:13px; }
+  .wg03-hud { min-height: 51px; }
+  .wg03-layout { grid-template-columns: 110px minmax(0,1fr); gap:3px; }
+  .wg03-nav { margin-top: 6px; }
+  .wg03-nav button { gap:3px; padding-inline:3px; }
+  .wg03-main { padding-top:14px; }
+  .wg03-sign { top:-47px; height:66px; width:250px; }
+  .wg03-sign h1 { font-size:27px; }
+  .wg03 .wg03-close { top:15px; right:4px; }
+  .wg03-book { padding-top:17px; padding-bottom:28px; }
+  .wg03-tabs button { padding-inline:7px; }
+  .wg03-tabs .ui-icon { width:18px; height:18px; }
+  .wg03-inventory { padding-inline:5px; }
+  .wg03-stock-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .wg03-parent { padding-top:18px; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-page { gap:5px; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-preview { min-height:71px; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-preview > :is(img,.wg03-mystery) { height:54px; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-note { padding:4px 6px; font-size:.89em; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-odds > div { padding:4px 1px; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-odds .ui-icon { display:none; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-parent > :is(img,.wg03-mystery) { height:64px; }
+  .wg03-metrics > div { padding:3px 5px; }
+  .wg03-metrics .ui-icon { width:17px; height:17px; }
+}
+@media (orientation: portrait), (max-width: 560px) {
+  .wg03 { font-size:14px; background-position:43% center; }
+  .wg03-hud { padding-inline:9px; }
+  .wg03-layout { display:flex; flex-direction:column-reverse; gap:4px; padding: 0 7px max(5px,env(safe-area-inset-bottom)); }
+  .wg03-main {
+    display:block;
+    flex:1 1 0;
+    overflow:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    padding: 0 0 9px;
+  }
+  .wg03-main .wg03-sign { position:relative; inset:auto; transform:none; margin: 0 auto -2px; height:73px; width:min(82%,335px); }
+  .wg03-sign h1 { font-size:31px; }
+  .wg03 .wg03-close { position:absolute; top:14px; right:1px; }
+  .wg03-nav { flex:none; align-self:stretch; flex-direction:row; margin:0; border-radius:15px; padding:3px; }
+  .wg03-nav button {
+    flex:1 1 0;
+    min-width:0;
+    flex-direction:column;
+    justify-content:center;
+    padding:3px 1px;
+    min-height:49px;
+    gap:2px;
+    font-size:clamp(9px,2.7vw,12px);
+    text-align:center;
+    border-radius:10px;
+  }
+  .wg03-nav button + button { border-top-color:transparent; }
+  .wg03-nav img.ui-icon { width:25px; height:25px; }
+  .wg03-tabs { margin:0 7px -3px; gap:3px; }
+  .wg03-tabs button { flex:1 1 auto; padding:5px 3px; font-size:clamp(11px,3.12vw,14px); }
+  .wg03-tabs button .ui-icon { width:17px; height:17px; }
+  .wg03-book, .wg03-inventory { grid-template-columns:minmax(0,1fr); gap:11px; padding: 11px 9px; }
+  .wg03-book { border:4px double #b67d46; border-radius:17px;
+    background: linear-gradient(90deg,#f3d5a5,#fff0cf 6%,#ffedc8 94%,#f1d0a1); }
+  .wg03-page,.wg03-stock-page { overflow:visible; }
+  .wg03-page + .wg03-page { border-top:1px solid #d8ad78; padding-top:10px; }
+  .wg03-book[data-genetics-tab="selection"] > .wg03-page { display:contents; }
+  .wg03-book[data-genetics-tab="selection"] > .wg03-page > h2 { text-align:center; }
+  .wg03-book[data-genetics-tab="selection"] > .wg03-page > button { justify-self:center; }
+  .wg03-selection-status { order:1; }
+  .wg03-selection-guide { order:2; }
+  .wg03-parents { margin-top:6px; }
+  .wg03-parent { padding:15px 3px 7px; }
+  .wg03-parent > img,.wg03-parent > .wg03-mystery { height:86px; width:94px; }
+  .wg03-preview { min-height:104px; }
+  .wg03-preview > img,.wg03-preview > .wg03-mystery { height:78px; width:105px; }
+  .wg03-mystery b { font-size:38px; }
+  .wg03-preview strong { padding:2px 12px; }
+  .wg03-inventory { padding:0 1px 7px; }
+  .wg03-stock-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .wg03-plant-grid button { min-height:86px; }
+  .wg03-plant-grid button > img,.wg03-plant-grid button > .wg03-mystery { height:45px; }
+  .wg03-specimen > img,.wg03-specimen > .wg03-mystery { height:132px; }
+  .wg03 .tutorial-card { bottom:65px; left:10px; padding:8px; width:min(290px,calc(100% - 20px)); }
+  .wg03-notice { bottom:64px; }
+  .wg03-result { padding:9px; }
+  .wg03-result-body,.wg03-result-body:not(:has(.wg03-result-parents)) { grid-template-columns:minmax(0,1fr); gap:5px; }
+  .wg03-result-parents { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; }
+  .wg03-result-parents figure { width:auto; max-width:76px; }
+  .wg03-result-parents img { width:35px; height:35px; }
+  .wg03-result-plant > img,.wg03-result-plant .wg03-mystery { height:132px; }
+}
+.wg03 .wg03-tabs button:focus-visible, .wg03 .wg03-nav button:focus-visible { z-index: 3; }
+.wg03-empty-slot { width:100%; min-height:clamp(52px,13vh,106px); display:grid; place-items:center; opacity:.7; }
+.wg03-empty-slot .ui-icon { width:50px; height:50px; }
+.wg03 .wg03-experiment > header { margin-bottom:5px; }
+.wg03 .wg03-experiment .ui-icon { width:24px; height:24px; }
+.wg03 .wg03-experiment p { margin:5px 0; }
+.wg03-nav button img {
+  filter: brightness(0) saturate(100%) invert(91%) sepia(43%) saturate(702%) hue-rotate(312deg) brightness(109%) contrast(99%);
+}
+.wg03-nav button[aria-current="page"] img,
+.wg03-sign img[data-icon="genetics"], .wg03-tabs img[data-icon="genetics"] {
+  filter: brightness(0) saturate(100%) invert(29%) sepia(45%) saturate(651%) hue-rotate(352deg) brightness(91%) contrast(88%);
+}
+.wg03-nav img[data-icon="guide"] { padding: 3px; }

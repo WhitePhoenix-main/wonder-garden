@@ -4,6 +4,8 @@ import { speciesIds, speciesInfo } from '../game/config'
 import { marketQuote } from '../game/market'
 import { harvestUnitValue } from '../game/pricing'
 import { marketWords } from './panels/market'
+import { uiIcon } from './art'
+import { plantMetrics, rarityBadge, tierBadge, tierFilters, traitChips } from './panels/stage03'
 import { extractionYield, harvestSaleValue, readyFruitSaleValue, seedSaleValue } from '../game/trade'
 import type { GameState, Profile, Species } from '../game/model'
 import { describe, field, portrait } from './specimens'
@@ -56,6 +58,7 @@ const button = (action:string, label:string, attrs='', disabled=false) =>
 
 export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum, detail, selected, favoriteOnly, search, page}:InventoryView) {
   const w=inventoryWords[s.lang]
+  const ru=s.lang==='ru'
   const name=(id:Species)=>plantName(s.lang,id)
   const format = new Intl.NumberFormat(s.lang,{maximumFractionDigits:4})
   const amountFor=(key:string,count:number)=>Math.max(1,Math.min(count,amounts[key]??1))
@@ -70,8 +73,11 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
     </div>`
   }
   const details=(key:string, content:string) =>
-    button('inventory-detail',w.details,`data-key="${key}" aria-expanded="${detail===key}"`) + (detail===key ? content : '')
-  const tabs=(['harvest','seeds'] as const).map(t=>button('inventory-tab',w[t],`data-tab="${t}" aria-pressed="${tab===t}"`)).join('')
+    `<details data-stage-details="${key}"><summary>${w.details}</summary>${content}</details>`
+  const seedCount=Object.values(s.seeds).reduce((sum,count)=>sum+count,0)+s.variants.reduce((sum,pack)=>sum+pack.count,0)
+  const harvestCount=s.basket.reduce((sum,batch)=>sum+batch.count,0)
+  const tabs=(['seeds','harvest'] as const).map(t=>button('inventory-tab',
+    uiIcon(t==='seeds'?'seeds':'basket')+`${w[t]} (${t==='seeds'?seedCount:harvestCount})`,`data-tab="${t}" aria-pressed="${tab===t}"`)).join('')
   const bulkLabels=s.lang==='ru' ? {select:'Выбрать',sell:'Продать выбранное',extract:'Извлечь выбранное',favorite:'Избранное',compare:'Сравнение'} :
     {select:'Select',sell:'Sell selected',extract:'Extract selected',favorite:'Favorites',compare:'Comparison'}
   const sortOptions=sortFields.filter(v=>tab==='harvest'||v!=='pollination')
@@ -97,7 +103,16 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
     filter==='pollinated'&&pollinated || filter==='plain'&&!pollinated ||
     filter==='value'&&price>=minimum || filter==='quantity'&&count>=minimum)
   const rank=(p:Profile|null)=>p?['common','uncommon','rare','epic','legendary'].indexOf(p.rarity):-1
-  const header=(species:Species)=>`<header>${portrait(species)}<strong>${name(species)} · T${speciesInfo[species].generation+1}</strong></header>`
+  const header=(species:Species,profile:Profile|null)=>`<h2>${name(species)}</h2>
+    <div class="wg03-specimen">${portrait(species)}<div>
+      ${tierBadge(s.lang,speciesInfo[species].generation)} ${profile ? rarityBadge(s.lang,profile) : ''}
+      ${profile ? traitChips(s.lang,profile) : ''}</div></div>`
+  const tile=(key:string,species:Species,count:number,profile:Profile|null,body:string)=>({ key, body,
+    markup:(active:boolean)=>button('inventory-detail',
+      `<span class="wg03-stock-art">${portrait(species)}<b>×${count}</b></span><strong>${name(species)}</strong>
+        ${profile ? rarityBadge(s.lang,profile) : ''}`,
+      `data-key="${key}" aria-pressed="${active}" class="wg03-stock-tile"`)
+  })
   let pageNav=''
   function currentPage<T>(items:T[]):T[] {
     const pageSize=12
@@ -111,7 +126,7 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
     return items.slice(index*pageSize,(index+1)*pageSize)
   }
 
-  let cards:string[]
+  let cards:ReturnType<typeof tile>[]
   if (tab==='harvest') {
     const batches=s.basket.filter(b=>matches(b.species,b.profile,!!b.pollination,harvestUnitValue(b,s),b.count))
     batches.sort((a,b)=>sort==='tier'?speciesInfo[a.species].generation-speciesInfo[b.species].generation:
@@ -127,21 +142,21 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
       const origin=batch.profile ? describe(s.lang,batch.profile) : w.unknown
       const pollination=batch.pollination ? w.pollinated+' · '+name(batch.pollination.donor.species) : w.plain
       const locked=batch.profile && protectedProfile(s,batch.species,batch.profile)
-      const protection=batch.profile && (locked || detail===key) ? button('profile-protect',
+      const protection=batch.profile ? button('profile-protect',
         locked ? (s.lang==='ru'?'Снять защиту профиля':'Unprotect profile') : (s.lang==='ru'?'Защитить профиль':'Protect profile'),
         `data-seed="${batch.species}" data-profile='${JSON.stringify(batch.profile)}'`) : ''
-      return `<article class="inventory-card">${header(batch.species)}
+      return tile(key,batch.species,batch.count,batch.profile,`<article class="wg03-stock-detail">${header(batch.species,batch.profile)}
         ${button('inventory-select',bulkLabels.select,`data-key="${key}" aria-pressed="${selected.includes(key)}"`)}
         <p>${origin} · ${pollination}</p>
         <p>${format.format(harvestUnitValue(batch,s))} ◈ ${w.per} · ${marketWords[s.lang].title} ${marketQuote(s,batch.species,'fruit').pricePercent}%</p>
         ${controls(key,batch.count)}
         ${batch.profile ? `<p>${w.potential} ${yieldInfo.seeds}${yieldInfo.attempts ? ' · '+yieldInfo.attempts+' '+w.attempts : ''}</p>` : ''}
         <div class="inventory-actions">${button('inventory-sell-h',`${w.sell} · ${harvestSaleValue(batch,amount,s)} ◈`,attrs)}
-          ${batch.profile ? button('inventory-extract',w.extract,attrs,!yieldInfo.seeds&&!yieldInfo.attempts) : ''}
+          ${batch.profile ? button('inventory-extract',uiIcon('seeds')+w.extract,attrs+' class="wg03-primary"',!yieldInfo.seeds&&!yieldInfo.attempts) : ''}
           ${protection}
           ${details(key,`<p>${w.parents} · ${name(batch.species)} (${origin})${parents.map(p=>' · '+name(p.species)+' ('+describe(s.lang,p)+')').join('')}</p>`)}
         </div>
-      </article>`
+      </article>`)
     })
   } else {
     const packs=speciesIds.flatMap(species=>[{species,...common,count:s.seeds[species]},...s.variants.filter(v=>v.species===species)])
@@ -158,24 +173,25 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
       const stats=plantStats(pack.species,profile)
       const attrs=`data-seed="${pack.species}" data-profile='${JSON.stringify(profile)}'`
       const price=seedSaleValue(pack.species,profile,s)
-      return `<article class="inventory-card">${header(pack.species)}
-        ${button('inventory-select',bulkLabels.select,`data-key="${key}" aria-pressed="${selected.includes(key)}"`)}
-        <p>${describe(s.lang,profile)} · ${single?w.single:w.multi}</p>
-        <p>${w.growth} ${format.format(stats.growthSec)} ${s.lang==='ru'?'с':'s'} · ${price} ◈ ${w.per} · ${marketWords[s.lang].title} ${marketQuote(s,pack.species,'seed').pricePercent}%</p>
-        ${s.reserves[profileKey(pack.species,profile)] || s.reserves[pack.species] ?
-          '<p>'+(s.lang==='ru'?'Доступно с учётом резерва':'Available after reserves')+' · '+availableStock(s,pack.species,profile)+'</p>' : ''}
+      return tile(key,pack.species,pack.count,profile,`<article class="wg03-stock-detail">${header(pack.species,profile)}
+        ${plantMetrics(s.lang,pack.species,profile)}
+        <div class="inventory-actions">${button('inventory-plant',uiIcon('menu_sprout')+w.plant,attrs+' class="wg03-primary"')}
+          ${button('inventory-sell-s',`${w.sell} · ${price*amount} ◈`,`${attrs} data-key="${key}"`)}</div>
         ${controls(key,pack.count)}
-        <div class="inventory-actions">${button('inventory-plant',w.plant,attrs)}
-          ${button('profile-protect', protectedProfile(s,pack.species,profile) ? (s.lang==='ru'?'Снять защиту':'Unprotect') : (s.lang==='ru'?'Защитить':'Protect'),attrs)}
-          ${detail===key ? button('profile-favorite', s.favorites.includes(profileKey(pack.species,profile)) ? '★' : '☆',attrs+' aria-label="'+(s.lang==='ru'?'Избранное':'Favorite')+'"') : ''}
-          ${detail===key ? button('profile-reserve',(s.lang==='ru'?'Резерв':'Reserve')+' · '+(s.reserves[profileKey(pack.species,profile)] ?? 0),attrs) : ''}
-          ${detail===key ? button('species-reserve',(s.lang==='ru'?'Резерв вида':'Species reserve')+' · '+(s.reserves[pack.species] ?? 0),attrs) : ''}
-          ${button('inventory-sell-s',`${w.sell} · ${price*amount} ◈`,`${attrs} data-key="${key}"`)}
-          ${details(key,`<p>${w.fruits} ${stats.fruits.join('–')} · ${s.lang==='ru'?'Неурожай':'Crop failure'} ${stats.cropFailure}% · ${w.potential} ${stats.ownSeeds.join('–')} · ${w.lives} ${stats.maxLives}
-            ${single?'':' · '+w.regrow+' '+format.format(stats.regrowSec)+' '+(s.lang==='ru'?'с':'s')}</p>
+        <p>${single?w.single:w.multi} · ${price} ◈ ${w.per} · ${marketWords[s.lang].title} ${marketQuote(s,pack.species,'seed').pricePercent}%</p>
+        ${s.reserves[profileKey(pack.species,profile)] || s.reserves[pack.species] ?
+          '<p>'+(ru?'Доступно с учётом резерва':'Available after reserves')+' · '+availableStock(s,pack.species,profile)+'</p>' : ''}
+        <div class="inventory-actions">
+          ${button('inventory-select',bulkLabels.select,`data-key="${key}" aria-pressed="${selected.includes(key)}"`)}
+          ${button('profile-protect',protectedProfile(s,pack.species,profile) ? (ru?'Снять защиту':'Unprotect') : (ru?'Защитить':'Protect'),attrs)}
+          ${button('profile-favorite',s.favorites.includes(profileKey(pack.species,profile)) ? '★' : '☆',attrs+' aria-label="'+bulkLabels.favorite+'"')}
+          ${button('profile-reserve',(ru?'Резерв':'Reserve')+' · '+(s.reserves[profileKey(pack.species,profile)] ?? 0),attrs)}
+          ${button('species-reserve',(ru?'Резерв вида':'Species reserve')+' · '+(s.reserves[pack.species] ?? 0),attrs)}
+          ${details(key,`<p>${ru?'Неурожай':'Crop failure'} ${stats.cropFailure}% · ${w.lives} ${stats.maxLives}
+            ${single?'':' · '+w.regrow+' '+format.format(stats.regrowSec)+' '+(ru?'с':'s')}</p>
             ${profileAllowed(pack.species,profile)?'':`<p>${w.inactive}</p>`}`)}
         </div>
-      </article>`
+      </article>`)
     })
   }
   let comparison=''
@@ -197,12 +213,30 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
       }).join('')}</tbody></table></div>`
     }
   }
-  return `<h2>${w.title}</h2><div class="book-filters">${tabs}${decorUnlocked(s) ? button('decor',gardenWords[s.lang].decor) : ''}${button('market',marketWords[s.lang].title)}</div>${tools}
-    ${!s.tutorialSkipped && tab==='seeds' && s.variants.length ? `<p class="hint">${s.lang==='ru'?'Выберите два профиля одного вида для сравнения. Защита и резерв помогают сохранить ценные семена.':'Select two profiles of the same species to compare them. Protection and reserves keep valuable seeds safe.'}</p>`:''}
-    ${tab==='seeds'?button('favorite-filter',bulkLabels.favorite,`aria-pressed="${favoriteOnly}"`):''}
-    ${button('bulk-sell',bulkLabels.sell+' · '+selected.length,'',!selected.length)}
-    ${tab==='harvest'?button('bulk-sell-all',(s.lang==='ru'?'Продать обычный урожай':'Sell ordinary harvest')+' · '+readyFruitSaleValue(s)+' ◈','',!readyFruitSaleValue(s)):''}
-    ${tab==='harvest'?button('bulk-extract',bulkLabels.extract+' · '+selected.length,'',!selected.length):''}
-    ${tab==='seeds'?button('bulk-plant',s.lang==='ru'?'Посадить на пустые грядки':'Plant empty beds','',selected.length!==1):''}
-    ${comparison}${pageNav}${cards.join('')||`<p>${w.empty}</p>`}`
+  const active = cards.find(card=>card.key===detail) ?? cards[0]
+  const tier = filter.startsWith('tier') ? Number(filter.slice(4)) : 0
+  return `<div class="wg03-tabs">${tabs}</div><div class="wg03-inventory" data-stock-tab="${tab}">
+    <section class="wg03-stock-page" data-stage-scroll="left">
+      <div class="wg03-stock-filters">${tierFilters(s.lang,'inventory-tier',tier,w.all)}</div>
+      <details class="wg03-stock-options" data-stage-details="inventory-tools" ${search || numeric ? 'open' : ''}>
+        <summary>${ru?'Поиск и фильтры':'Search and filters'}</summary>${tools}
+        ${tab==='seeds'?button('favorite-filter',bulkLabels.favorite,`aria-pressed="${favoriteOnly}"`):''}
+      </details>
+      <div class="wg03-stock-grid">${cards.map(card=>card.markup(active?.key===card.key)).join('')}</div>
+      ${cards.length?'':`<p class="wg03-empty">${w.empty}</p>`}${pageNav}
+      <details class="wg03-stock-options" data-stage-details="inventory-bulk" ${selected.length?'open':''}>
+        <summary>${ru?'Групповые действия':'Bulk actions'}</summary>
+        ${button('bulk-sell',bulkLabels.sell+' · '+selected.length,'',!selected.length)}
+        ${tab==='harvest'?button('bulk-sell-all',(ru?'Продать обычный урожай':'Sell ordinary harvest')+' · '+readyFruitSaleValue(s)+' ◈','',!readyFruitSaleValue(s)):''}
+        ${tab==='harvest'?button('bulk-extract',bulkLabels.extract+' · '+selected.length,'',!selected.length):''}
+        ${tab==='seeds'?button('bulk-plant',ru?'Посадить на пустые грядки':'Plant empty beds','',selected.length!==1):''}
+        ${comparison}
+      </details>
+      <div class="wg03-stock-links">${decorUnlocked(s) ? button('decor',gardenWords[s.lang].decor) : ''}${button('market',marketWords[s.lang].title)}</div>
+    </section>
+    <section class="wg03-stock-page" data-stage-scroll="right">
+      ${active?.body ?? `<h2>${w[tab]}</h2><p>${tab==='harvest' ? (ru?'Соберите созревшие растения в саду.':'Harvest ripe plants in your garden.')
+        : (ru?'Извлеките семена из урожая или купите их при посадке.':'Extract seeds from your harvest or buy them when planting.')}</p>`}
+    </section>
+  </div>`
 }

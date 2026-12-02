@@ -56,7 +56,10 @@ it('requires a choice when the same parents lead to different hybrids and freeze
   const batch=state.basket[0]
   expect(batch.pollination).toMatchObject({recipeId,result:'moonberry'})
   state.failures.moonberry=breedingTier('moonberry').hardPity-1
-  expect(commit(state,{type:'extractSeeds',id:batch.id,count:1})).toContain('RecipeRevealed:moonberry')
+  expect(execute(state,{type:'extractSeeds',id:batch.id,count:1})).toMatchObject({
+    ok:true, events:expect.arrayContaining(['RecipeRevealed:moonberry']),
+    breeding:[{kind:'discovery',parents:['blueberry','moonflower'],species:'moonberry',seed:{species:'moonberry',count:1}}]
+  })
   expect(state.research.recipes[recipeId]).toEqual({attempts:1,successes:1})
   expect(state.failures.moonberry).toBe(0)
   expect(state.research.recipes['golden_flower:main']).toBeUndefined()

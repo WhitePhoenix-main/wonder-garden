@@ -123,6 +123,11 @@ export function inherit(a:Profile,b:Profile,random:()=>number,species?:Species,i
 export function stockCount(s:GameState,species:Species,p:Profile) {
   return sameProfile(p,common)?s.seeds[species]:s.variants.find(v=>v.species===species && sameProfile(v,p))?.count??0
 }
+export function knowsProfile(state:GameState,species:Species,profile:Profile):boolean {
+  return sameProfile(profile,common) || stockCount(state,species,profile)>0 ||
+    state.collection.some(row=>row.species===species && row.profiles.some(known=>sameProfile(known,profile)))
+}
+
 export function changeStock(s:GameState,species:Species,p:Profile,delta:number) {
   if(sameProfile(p,common)){s.seeds[species]+=delta;return}
   const pack=s.variants.find(v=>v.species===species && sameProfile(v,p))
