@@ -1344,6 +1344,7 @@
   background: #f8e2b9;
 }
 .wg03-dialog[data-dialog="parent"] .wg03-picker-grid {
+  grid-auto-rows: max-content;
   grid-template-columns: repeat(4,minmax(0,1fr));
 }
 
@@ -1770,5 +1771,19 @@
   .wg03-dialog[data-dialog="parent"] .wg03-picker-grid button {
     padding: 2px;
     gap: 1px;
+  }
+}
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape) {
+  .wg03-dialog[data-dialog="parent"] {
+    height: min(650px,86dvh);
+    grid-template-rows: auto auto auto minmax(0,1fr) auto;
+    overflow: hidden;
+    gap: 7px;
+  }
+  .wg03-dialog[data-dialog="parent"] .wg03-picker-grid {
+    align-content: start;
+    overflow: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
   }
 }
