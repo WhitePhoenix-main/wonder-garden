@@ -1707,6 +1707,7 @@
     padding-top: 4.7%;
     padding-bottom: 3.2%;
   }
+  .wg03-book[data-genetics-tab="selection"] .wg03-page:first-child { padding-top: 9px; }
   .wg03-book[data-genetics-tab="selection"] .wg03-odds > div { padding: 2px 3px; }
   .wg03-book[data-genetics-tab="selection"] .wg03-outcome-art { height: clamp(58px,19vh,82px); }
   .wg03-dialog:is([data-dialog="catalog"],[data-dialog="stock"]) {
