@@ -47,8 +47,8 @@ export function mysteryPortrait() {
   return `<span class="wg03-mystery" aria-hidden="true">${portrait('solar_strawberry')}<b>?</b></span>`
 }
 
-export function tierFilters(lang: Lang, action: string, tier: number, all: string) {
-  return [0,1,2,3,4].map(number => stageButton(action, number ? tierBadge(lang, number - 1) : all,
+export function tierFilters(lang: Lang, action: string, tier: number, all: string, compact=false) {
+  return [0,1,2,3,4].map(number => stageButton(action, number ? compact ? roman[number-1] : tierBadge(lang, number - 1) : all,
     `data-tier="${number}" aria-pressed="${tier === number}"`)).join('')
 }
 
@@ -68,24 +68,24 @@ export function stage03Shell(s: GameState, screen: Stage03Screen, content: strin
     ['collection','guide',labels.collection[0]],
     ['market','market',copy.market]
   ]
-  const gold=(key:string)=>`<img class="ui-icon" src="/art/cozy-premium/stage03/golden/${key}.webp" alt="">`
+  const gold=(key:string)=>`<img class="ui-icon${key==='coin-add'?' wg03-add':''}" src="/art/cozy-premium/stage03/golden/${key}.webp" alt="">`
   const bookNav=[['selection','breeding',ru?'Селекция':'Breeding'],['recipes','recipes',ru?'Рецепты':'Recipes'],['experiments','research',ru?'Исследования':'Research'],['garden','return',ru?'Вернуться в сад':'Return to garden']]
   return `<div class="wg03" data-stage-screen="${screen}">
     <header class="wg03-hud">
       <span class="wg03-xp" aria-disabled="true">${ru?'Опыт':'Experience'}</span>
       <div class="wg03-counters">
-        <span class="wg03-count" aria-label="${words[s.lang].coins}">${uiIcon('coin')}<b data-counter="coins">${s.coins.toLocaleString(s.lang)}</b>${gold('coin-add')}</span>
-        <span class="wg03-count" aria-label="${ru?'Кристаллы недоступны':'Crystals unavailable'}">${gold('crystal')} —</span><span class="wg03-count" title="${ru?'Гармония':'Harmony'}">${gold('leaf')}${harmony(s)}</span>
+        <span class="wg03-count wg03-resource wg03-coins" aria-label="${words[s.lang].coins}">${gold('coin')}<b data-counter="coins">${s.coins.toLocaleString(s.lang)}</b>${gold('coin-add')}</span>
+        <span class="wg03-count wg03-resource wg03-crystals" aria-label="${ru?'Кристаллы недоступны':'Crystals unavailable'}">${gold('crystal')} — ${gold('coin-add')}</span><span class="wg03-count wg03-resource wg03-leaves" title="${ru?'Гармония':'Harmony'}">${gold('leaf')}${harmony(s)}</span>
         ${stageButton('inventory',uiIcon('basket')+`<b data-counter="basket">${basketCount(s)}/${basketCapacity(s)}</b>`,
-          `class="wg03-count wg03-inventory-shortcut" aria-label="${labels.inventory[0]}" aria-pressed="${screen==='inventory'}"`)}
-        ${stageButton('settings',uiIcon('settings'),`class="wg03-settings" aria-label="${words[s.lang].settings}"`)}
+          `class="wg03-count wg03-inventory-shortcut wg03-extra" aria-label="${labels.inventory[0]}" aria-pressed="${screen==='inventory'}"`)}
+        ${stageButton('settings',uiIcon('settings'),`class="wg03-settings wg03-extra" aria-label="${words[s.lang].settings}"`)}
       </div>
     </header>
     <div class="wg03-layout">
       <nav class="wg03-nav" aria-label="${words[s.lang].title}">${screen==='genetics' ? bookNav.map(([id,key,label])=>stageButton(id==='garden'?'garden-home':'genetics-tab',gold('menu-'+key)+`<span>${label}</span>`,`data-tab="${id}" aria-current="${id===tab?'page':'false'}"`)).join('') : nav.map(([action,key,label]) =>
         stageButton(action,uiIcon(key)+`<span>${label}</span>`,`aria-current="${action===screen ? 'page' : 'false'}"`)).join('')}</nav>
       <main class="wg03-main" data-stage-scroll="main" aria-labelledby="wg03-title">
-        <div class="wg03-sign">${uiIcon(icon)}<div><h1 id="wg03-title">${title}</h1><p>${subtitle}</p></div></div>
+        <div class="wg03-sign">${screen==='genetics'?gold('genetics'):uiIcon(icon)}<div><h1 id="wg03-title">${title}</h1><p>${subtitle}</p></div></div>
         ${stageButton('close',uiIcon('close'),`class="wg03-close" aria-label="${words[s.lang].close}"`)}
         ${content}
       </main>

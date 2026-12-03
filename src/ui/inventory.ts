@@ -160,8 +160,13 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
       const stats=plantStats(pack.species,profile)
       const attrs=`data-seed="${pack.species}" data-profile='${JSON.stringify(profile)}'`
       const price=seedSaleValue(pack.species,profile,s)
-      return tile(key,pack.species,pack.count,profile,`<article class="wg03-stock-detail">${header(pack.species,profile)}
-        ${plantMetrics(s.lang,pack.species,profile)}
+      return tile(key,pack.species,pack.count,profile,`<article class="wg03-stock-detail">
+        <h2>${name(pack.species)}</h2>
+        <div class="wg03-seed-specimen"><span class="wg03-stock-art">${portrait(pack.species)}</span>
+          <div>${tierBadge(s.lang,speciesInfo[pack.species].generation)} ${rarityBadge(s.lang,profile)}
+          <p>${ru?'В наличии':'In stock'}</p><strong>×${pack.count}</strong></div>
+        </div>
+        ${plantMetrics(s.lang,pack.species,profile)}${traitChips(s.lang,profile)}
         <div class="inventory-actions">${button('inventory-plant',uiIcon('menu_sprout')+w.plant,attrs+' class="wg03-primary"')}
           ${button('inventory-sell-s',`${w.sell} · ${price*amount} ◈`,`${attrs} data-key="${key}"`)}</div>
         ${controls(key,pack.count)}
@@ -202,16 +207,16 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
   }
   const active = cards.find(card=>card.key===detail) ?? cards[0]
   const total=tab==='seeds'?seedCount:harvestCount
-  const quick=tab==='seeds' ? tierFilters(s.lang,'inventory-tier',tier,w.all) : ['all','pollinated','plain'].map(v=>button('harvest-filter',w[v as 'all'|'pollinated'|'plain'],`data-filter="${v}" aria-pressed="${v===filter}"`)).join('')
+  const quick=tab==='seeds' ? tierFilters(s.lang,'inventory-tier',tier,w.all,true) : ['all','pollinated','plain'].map(v=>button('harvest-filter',w[v as 'all'|'pollinated'|'plain'],`data-filter="${v}" aria-pressed="${v===filter}"`)).join('')
   const emptyLabel=total ? (ru?'Ничего не найдено':'No results found') : tab==='seeds' ? (ru?'Семян пока нет':'No seeds yet') : (ru?'Урожая пока нет':'No harvest yet')
   return `<div class="wg03-tabs">${tabs}</div><div class="wg03-inventory" data-stock-tab="${tab}" data-empty="${!cards.length}">
     <section class="wg03-stock-page" data-stage-scroll="left">
       <div class="wg03-stock-filters">${quick}${button('stock-filters',ru?'Фильтры':'Filters')}</div>
       <label class="wg03-stock-search">${ru?'Поиск':'Search'}<input data-inventory-search type="search" value="${safeSearch}"></label>
       <div class="wg03-stock-grid">${cards.map(card=>card.markup(active?.key===card.key)).join('')}</div>
-      ${cards.length?'':`<section class="wg03-empty"><img src="/art/cozy-premium/stage03/${total?'journal':'seed-packet'}.webp" alt=""><h2>${emptyLabel}</h2>
+      ${cards.length?'':`<section class="wg03-empty"><img src="/art/cozy-premium/stage03/${total?'golden/menu-research':'seed-packet'}.webp" alt=""><h2>${emptyLabel}</h2>
       <p>${total?(ru?'Попробуйте другие фильтры или запрос.':'Try another filter or search.') : tab==='harvest'?(ru?'Соберите созревшие растения в саду.':'Harvest ripe plants in your garden.'):(ru?'Извлеките семена из урожая.':'Extract seeds from your harvest.')}</p>
-      ${total?button('stock-reset',ru?'Сбросить фильтры':'Reset filters'):button('garden-home',ru?'В сад':'To garden','class="wg03-primary"')}</section>`}${pageNav}
+      ${total?button('stock-reset',ru?'Сбросить фильтры':'Reset filters','class="wg03-primary"'):button('garden-home',ru?'Перейти в сад':'Go to garden','class="wg03-primary"')}</section>`}${pageNav}
       <details class="wg03-stock-options" data-stage-details="inventory-bulk" ${selected.length?'open':''}>
         <summary>${ru?'Групповые действия':'Bulk actions'}</summary>
         ${button('bulk-sell',bulkLabels.sell+' · '+selected.length,'',!selected.length)}

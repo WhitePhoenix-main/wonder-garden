@@ -57,6 +57,7 @@ export async function stage03BookMatrix({viewport,load,fixture,newPlant,action,c
     await screenshot('recipe-'+tag)
     await action('genetics-recipe','[data-id="moonberry:main"]')
     await screenshot('hidden-'+tag)
+    await action('garden-home')
     await action('inventory')
     await action('inventory-tab','[data-tab="harvest"]')
     await screenshot('harvest-'+tag)

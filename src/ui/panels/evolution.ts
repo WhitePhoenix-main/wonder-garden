@@ -73,12 +73,9 @@ export function greenhousePanel(state:GameState, parents:number[]):[string,strin
   controls+=`<p>${ru?'Свободные слоты':'Free slots'} · ${slots}/${evolution.crossSlots[level-1]}</p>
     <div class="wg03-parents">${parentSlot(0)}<span class="wg03-cross" aria-hidden="true">×</span>${parentSlot(1)}</div>
     <p>${w.parents}</p>`
-  if(candidates.length) controls+=`<div class="wg03-lab-cards">${candidates.map(plant=>button('cross-parent',
-    portrait(plant.species)+`<span>${name(plant.species)} #${plant.id}<small>${describe(state.lang,plant)}</small></span>`,
-    `data-id="${plant.id}" aria-pressed="${selected.some(p=>p.id===plant.id)}"`,isBusy(state,plant.id))).join('')}</div>`
+  if(experiment)controls+=`<p class="wg03-lab-quote">${uiIcon('coin')}${experiment.cost} ${ru?'монет':'coins'} · ${experiment.seconds} ${w.seconds}</p>`
+  controls+=button('cross-start',w.cross,'class="wg03-primary"',!experiment || slots<=0 || state.coins<experiment.cost)
   if (first && second && !experiment) controls+=`<p class="wg03-note">${ru?'Выберите экземпляры одного вида.':'Choose specimens of the same species.'}</p>`
-  controls+=button('cross-start',uiIcon('genetics')+w.cross+(experiment?` · ${experiment.cost} ◈`:''),
-    'class="wg03-primary"',!experiment || slots<=0 || state.coins<experiment.cost)
   if(slots<=0)controls+=`<p>${evolutionErrors[state.lang].crossSlotsFull}</p>`
   else if(experiment && state.coins<experiment.cost)controls+=`<p>${ru?'Недостаточно монет':'Insufficient coins'}</p>`
   if(candidates.some(p=>isBusy(state,p.id)))controls+=`<p>${evolutionErrors[state.lang].parentsBusy}</p>`
@@ -87,6 +84,10 @@ export function greenhousePanel(state:GameState, parents:number[]):[string,strin
     controls+=level>=3 ? button('clone-start',cloneLabel+' · '+clone.cost+' ◈ · '+clone.seconds+' '+w.seconds,
       `data-id="${first.id}"`,slots<=0 || state.coins<clone.cost) : `<p>${cloneLabel} · ${w.level} III</p>`
   }
+
+  if(candidates.length) controls+=`<div class="wg03-lab-cards">${candidates.map(plant=>button('cross-parent',
+    portrait(plant.species)+`<span>${name(plant.species)} #${plant.id}<small>${describe(state.lang,plant)}</small></span>`,
+    `data-id="${plant.id}" aria-pressed="${selected.some(p=>p.id===plant.id)}"`,isBusy(state,plant.id))).join('')}</div>`
 
   let results=''
   if (experiment) {
@@ -108,6 +109,9 @@ export function greenhousePanel(state:GameState, parents:number[]):[string,strin
       results+=`<p>#${parent.id} · ${describe(state.lang,parent)} · ${stats.growthSec.toFixed(1)} ${w.seconds} · ${ru?'Осталось сборов':'Harvests remaining'} ${parent.lives}/${stats.maxLives}</p>`
     }
   }
+  if(results)results=`<details data-stage-details="lab-forecast"><summary>${ru?'Прогноз редкости':'Rarity forecast'}</summary>${results}</details>`
+  const forecast=results
+  results=''
   const time=greenhouseTime(state)
   const progress=(operation:{startsAt:number;readyAt:number})=>{
     const remain=Math.ceil(operation.readyAt-time)
@@ -127,7 +131,7 @@ export function greenhousePanel(state:GameState, parents:number[]):[string,strin
   const history=state.crosses.filter(c=>c.collected).slice(-20).reverse()
   results+=`<details data-stage-details="lab-history"><summary>${ru?'История опытов':'Experiment history'}</summary>
     ${history.length?'':`<p>${ru?'История пока пуста':'No completed experiments yet'}</p>`}${history.map(c=>`<article class="inventory-card wg03-experiment"><p>#${c.id} · ${name(c.species)}</p>${crossResult(state,c)}</article>`).join('')}</details>`
-  return [controls,results]
+  return [controls,results+forecast]
 }
 
 export function evolutionPanel(state:GameState, section:'bridge'|'orders'|'stall') {

@@ -24,7 +24,7 @@ export function bookDialog(s:GameState,d:BookDialog) {
   if(d.kind==='parent'){
     title=ru?'Выберите растение':'Choose a plant'
     const ids=speciesIds.filter(id=>visibleSpecies(s,id)&&(!d.tier||speciesInfo[id].generation+1===d.tier))
-    body=`<p>${ru?'Родитель':'Parent'} ${d.slot?'B':'A'}</p><div class="book-filters">${tierFilters(s.lang,'draft-tier',d.tier,ru?'Все':'All')}</div>
+    body=`<p>${ru?'Родитель':'Parent'} ${d.slot?'B':'A'}</p><div class="dialog-tiers">${tierFilters(s.lang,'draft-tier',d.tier,ru?'Все':'All')}</div>
       <div class="wg03-picker-grid">${ids.map(id=>btn('draft-parent',portrait(id)+name(id)+tierBadge(s.lang,speciesInfo[id].generation),`data-seed="${id}" aria-pressed="${d.draft===id}"`)).join('')}</div>
       ${ids.length?'':ru?'Нет подходящих растений':'No matching plants'}`
     actions=cancel+btn('parent-apply',ru?'Выбрать':'Select','class="wg03-primary"',!d.draft||!ids.includes(d.draft))
@@ -58,17 +58,17 @@ export function bookDialog(s:GameState,d:BookDialog) {
   } else if(d.kind==='catalog'||d.kind==='stock'){
     const filters=d.filters
     title=ru?'Фильтры':'Filters'
-    const opts=(key:string,values:string[],labels:string[],selected:string)=>`<div class="book-filters">${values.map((v,i)=>btn('draft-option',labels[i],`data-field="${key}" data-value="${v}" aria-pressed="${v===selected}"`)).join('')}</div>`
-    body=`<h3>${ru?'Тир':'Tier'}</h3><div class="book-filters">${tierFilters(s.lang,'draft-tier',filters.tier,ru?'Все':'All')}</div>
-      <h3>${ru?'Редкость':'Rarity'}</h3>${opts('rarity',['all',...rarities],[ru?'Все':'All',...rarities.map(r=>f[r])],filters.rarity)}`
-    if(d.kind==='catalog')body+=`<h3>${ru?'Статус открытия':'Discovery status'}</h3><div class="book-filters">${(['opened','locked'] as const).map((key,i)=>btn('draft-toggle',[ru?'Открытые':'Unlocked',ru?'Закрытые':'Locked'][i],`data-field="${key}" aria-pressed="${d.filters[key]}"`)).join('')}</div>`
+    const opts=(key:string,values:string[],labels:string[],selected:string)=>`<div class="dialog-rarities">${values.map((v,i)=>btn('draft-option',`<img class="ui-icon" src="/art/cozy-premium/stage03/golden/crystal.webp" alt="">${labels[i]}`,`data-field="${key}" data-value="${v}" aria-pressed="${v===selected}"`)).join('')}</div>`
+    body=`<h3 class="dialog-label">${ru?'Тир':'Tier'}</h3><div class="dialog-tiers">${tierFilters(s.lang,'draft-tier',filters.tier,ru?'Все':'All')}</div>
+      <h3 class="dialog-label">${ru?'Редкость':'Rarity'}</h3>${opts('rarity',['all',...rarities],[ru?'Все':'All',...rarities.map(r=>f[r])],filters.rarity)}`
+    if(d.kind==='catalog')body+=`<h3 class="dialog-label">${ru?'Статус открытия':'Discovery status'}</h3><div class="dialog-status">${(['opened','locked'] as const).map((key,i)=>btn('draft-toggle',[ru?'Открытые':'Unlocked',ru?'Закрытые':'Locked'][i],`data-field="${key}" aria-pressed="${d.filters[key]}"`)).join('')}</div>`
     if(d.kind==='stock'){
       body+=inventoryFilterFields(s,d.seeds?'seeds':'harvest',d.filters.filter,d.filters.minimum,d.filters.sort)
       if(d.seeds)body+=btn('draft-favorite',ru?'Избранное':'Favorites',`aria-pressed="${d.filters.favorite}"`)
     }
     actions=btn('draft-reset',ru?'Сбросить':'Reset')+btn('filter-apply',ru?'Применить':'Apply','class="wg03-primary"')
   }
-  return `<div class="wg03 wg03-shade"><section class="wg03-dialog" role="dialog" aria-modal="true" aria-labelledby="book-dialog-title" data-stage-scroll="dialog">
+  return `<div class="wg03 wg03-shade"><section class="wg03-dialog" data-dialog="${d.kind}" role="dialog" aria-modal="true" aria-labelledby="book-dialog-title" data-stage-scroll="dialog">
     ${btn('dialog-close','×',`class="dialog-x" aria-label="${w.close}"`)}<h2 id="book-dialog-title">${title}</h2>${body}
     <footer>${actions}</footer></section></div>`
 }
