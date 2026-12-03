@@ -1,8 +1,9 @@
 import { breedingRecipes, speciesInfo } from '../../game/config'
+import { greenhouseTime } from '../../game/greenhouse'
 import { reactionHasSymbiosis, researchStatus } from '../../game/queries'
 import type { GameState, Species } from '../../game/model'
 import { uiIcon } from '../art'
-import { portrait } from '../specimens'
+import { portrait, describe } from '../specimens'
 import { plantName } from '../strings'
 import { greenhousePanel } from './evolution'
 import { recipeCard, resonanceNames } from './recipes'
@@ -10,86 +11,69 @@ import { mysteryPortrait, specimenName, stageButton, tierBadge } from './stage03
 
 export type GeneticsTab = 'selection' | 'recipes' | 'experiments'
 
-export function geneticsPanel(s: GameState, tab: GeneticsTab, recipeId: string, parents: number[]) {
+export function geneticsPanel(s: GameState, tab: GeneticsTab, recipeId: string, parents: number[], samples:readonly (Species|null)[]=[null,null]) {
   const ru = s.lang === 'ru'
   const name = (id: Species) => plantName(s.lang,id)
-  const routes = breedingRecipes.map(recipe => researchStatus(s, recipe.result, recipe.id))
-    .filter(status => !status.recipe.alternate || status.observed || status.labelKnown)
-  const status = routes.find(({recipe}) => recipe.id === recipeId) ?? routes[0]
-  const r = status.recipe
-  const hybridKnown = s.revealed.includes(r.result)
-  const routeTitle = status.labelKnown ? name(r.result) : status.observed
-    ? resonanceNames[r.result][ru?0:1] : ru ? 'Неизвестный вид' : 'Unknown species'
-  const tabs: [GeneticsTab,string,string][] = [
-    ['selection','menu_sprout',ru?'Селекция':'Breeding'],
-    ['recipes','guide',ru?'Рецепты':'Recipes'],
-    ['experiments','genetics',ru?'Опыты':'Experiments']
-  ]
-  const tabBar = `<div class="wg03-tabs">${tabs.map(([id,icon,label]) => stageButton('genetics-tab',uiIcon(icon)+label,
-    `data-tab="${id}" aria-pressed="${tab===id}"`)).join('')}</div>`
-  const book = (left:string,right:string) => `${tabBar}<div class="wg03-book" data-genetics-tab="${tab}">
+  const book = (left:string,right:string) => `<div class="wg03-book" data-genetics-tab="${tab}">
     <section class="wg03-page" data-stage-scroll="left">${left}</section>
     <section class="wg03-page" data-stage-scroll="right">${right}</section></div>`
   if (tab==='experiments') {
     const [controls,results]=greenhousePanel(s,parents)
-    return book(`<h2>${ru?'Генетические опыты':'Genetic experiments'}</h2>${controls}
+    const current=s.crosses.find(c=>!c.collected)
+    const lab=current ? `<h2>${ru?'Родители опыта':'Experiment parents'} #${current.id}</h2>
+      <div class="wg03-parents">${current.parentProfiles.map((p,i)=>`<article class="wg03-parent">
+        <b class="wg03-ribbon">${ru?'Родитель':'Parent'} ${i?'B':'A'}</b>${portrait(current.species)}
+        <strong>${name(current.species)} #${current.parents[i]}</strong><small>${describe(s.lang,p)}</small></article>`).join('<span class="wg03-cross">×</span>')}</div>
+      <details data-stage-details="lab-controls"><summary>${ru?'Новый опыт и улучшения':'New experiment and upgrades'}</summary>${controls}</details>`
+      : `<h2>${ru?'Новый эксперимент':'New experiment'}</h2>${controls}`
+    const heading=current ? (current.readyAt>greenhouseTime(s)?(ru?'Исследование в процессе':'Research in progress'):(ru?'Семя готово':'Seed ready')) : (ru?'Результаты опытов':'Experiment results')
+    return book(`${lab}
       ${stageButton('storage',uiIcon('greenhouse')+(ru?'Хранилище растений':'Stored plants'))}`,
-      `<h2>${ru?'Исследования':'Research'}</h2>${results}
+      `<h2>${heading}</h2>${results}
       <details data-stage-details="compatibility"><summary>${ru?'Журнал совместимости':'Compatibility journal'}</summary>${compatibility(s)}</details>`)
   }
   if (tab==='recipes') {
+    const routes = breedingRecipes.map(recipe => researchStatus(s,recipe.result,recipe.id))
+      .filter(status => !status.recipe.alternate || status.observed || status.labelKnown)
+    const status = routes.find(({recipe}) => recipe.id === recipeId) ?? routes[0]
+    const r = status.recipe
+    const routeTitle = status.labelKnown ? name(r.result) : status.observed
+      ? resonanceNames[r.result][ru?0:1] : ru ? 'Неизвестный вид' : 'Unknown species'
     return book(`<h2>${ru?'Рецепты гибридов':'Hybrid recipes'}</h2>
       <div class="wg03-recipe-list">${routes.map((item) => {
         const {recipe} = item
         const title = item.labelKnown ? name(recipe.result) : item.observed
           ? resonanceNames[recipe.result][ru?0:1] : ru?'Неизвестное направление':'Unknown route'
-        return stageButton('genetics-recipe',(s.revealed.includes(recipe.result) ? portrait(recipe.result) : uiIcon('lock'))+
+        return stageButton('genetics-recipe',(item.labelKnown ? portrait(recipe.result) : uiIcon('lock'))+
           `<span>${title}${recipe.alternate ? `<small>${ru?'Альтернативный рецепт':'Alternate recipe'}</small>` : ''}</span>`+
           tierBadge(s.lang,speciesInfo[recipe.result].generation),`data-id="${recipe.id}" aria-pressed="${r.id===recipe.id}"`)
       }).join('')}</div>`,
-      `<h2>${routeTitle}</h2>${recipeCard(s,r,null)}
+      `<h2>${routeTitle}</h2><div class="wg03-specimen">${status.labelKnown ? portrait(r.result) : mysteryPortrait()}${tierBadge(s.lang,speciesInfo[r.result].generation)}</div>${recipeCard(s,r,null)}
+      ${status.activePlots.length ? stageButton('genetics-plot',ru?'К грядке':'Go to bed',`data-id="${status.activePlots[0]}"`) : ''}
       ${stageButton('genetics-tab',uiIcon('continue')+(ru?'К селекции':'Open breeding'),`data-tab="selection" class="wg03-primary"`)}`)
   }
 
-  const sample = (species:Species, tag:string) => {
-    const known = status.labelKnown || status.observed || s.planted.includes(species)
-    return `<article class="wg03-parent">
-      <b class="wg03-ribbon">${tag}</b>${known ? specimenName(s.lang,species) : mysteryPortrait()+`<strong>???</strong>`}
-      ${known ? tierBadge(s.lang,speciesInfo[species].generation) : ''}
-      ${known ? `<span class="wg03-parent-stock">${uiIcon('continue')}${ru?'В саду':'In garden'} · ${s.plots.filter(p=>p.plant?.species===species && p.plant.lives).length}</span>` : ''}
-      </article>`
+  const label=ru?'Предпросмотр':'Preview'
+  const slot=(id:Species|null,index:number)=>{
+    const letter=index?'B':'A'
+    const tag=(ru?'Родитель ':'Parent ')+letter
+    const action=id ? (ru?'Заменить':'Replace') : (ru?'Выбрать':'Choose')
+    const profile=id && s.collection.find(row=>row.species===id)?.profile
+    return `<article class="wg03-parent"><b class="parent-tag" data-slot="${letter}">${tag}</b>
+      ${id ? '<span data-chosen>'+specimenName(s.lang,id)+'</span>'+tierBadge(s.lang,speciesInfo[id].generation) : '<span class="wg03-placeholder"><img src="/art/cozy-premium/stage03/golden/sprout.webp" alt=""></span><small>'+(ru?'Растение не выбрано':'No plant selected')+'</small>'}
+      ${id ? `<span class="wg03-parent-stock">${uiIcon('seeds')}${ru?'Семена':'Seeds'} · ${s.seeds[id]+s.variants.filter(p=>p.species===id).reduce((n,p)=>n+p.count,0)}</span>` : ''}
+      ${profile ? `<small>${describe(s.lang,profile)}</small>` : ''}
+      ${stageButton('parent-picker',action,`data-slot="${index}" aria-label="${action} · ${tag}"`)}
+    </article>`
   }
-  const plantPlot = status.activePlots[0]
-  const garden = stageButton('garden-home',uiIcon('continue')+(ru?'В сад':'To garden'),'class="wg03-primary"')
-  const action = status.batchId !== undefined
-    ? stageButton('research-batch',uiIcon('basket')+(ru?'Открыть опылённый урожай':'Open pollinated harvest'),`data-id="${status.batchId}" class="wg03-primary"`)
-    : plantPlot !== undefined
-      ? stageButton('genetics-plot',uiIcon('continue')+(ru?'Перейти к грядке':'Go to bed'),`data-id="${plantPlot}" class="wg03-primary"`)
-      : garden
-  const showChance = status.observed || status.labelKnown
-  const pct = new Intl.NumberFormat(s.lang,{style:'percent',maximumFractionDigits:1})
-  const chances = showChance ? `<div class="wg03-odds">
-    <div><span>${uiIcon('seeds')}${ru?'Семя гибрида':'Hybrid seed'}</span><b>${pct.format(status.chance)}</b></div>
-    <div><span>${ru?'Без гибрида':'No hybrid'}</span><b>${pct.format(1-status.chance)}</b></div>
-    <div><span>${ru?'До гарантии':'Until guarantee'}</span><b>${status.chance >= 1 ? 1 : Math.max(1,status.pity-status.failures)}</b></div>
-  </div>` : ''
-  const {tier,current,required,unlocked} = status.progress
-  const setup = status.labelKnown || status.observed ? `<p class="wg03-note">${ru?'Грядка матери':'Mother’s bed'} ≥ ${r.minBedLevel}
-    ${unlocked ? '' : `<br>${ru?'Требования тира':'Tier requirements'} ${tier} · ${ru?'Виды':'Species'} ${current.species}/${required.species} · ${ru?'Грядки':'Beds'} ${current.plots}/${required.plots}
-    · ${ru?'Теплица':'Greenhouse'} ${current.greenhouse}/${required.greenhouse}`}</p>` : ''
-  return book(`<h2>${ru?'Растения для опыления':'Plants for pollination'}</h2>
-    <div class="wg03-parents" data-parents="${r.neighbors.length+1}">${sample(r.primary,ru?'Мать':'Mother')}
-      <span class="wg03-cross" aria-hidden="true">×</span>
-      ${r.neighbors.map((id,i)=>sample(id,r.neighbors.length===1 ? (ru?'Донор':'Donor') : (ru?'Донор ':'Donor ')+(i+1))).join('')}</div>
-    <div class="wg03-selection-guide"><p class="wg03-note">${ru?'Посадите мать и доноров на соседние по стороне грядки. Опыление происходит автоматически.':'Plant the mother and donors in beds that share an edge. Pollination is automatic.'}</p>
-    ${setup}</div>`,
-    `<h2>${ru?'Возможный результат':'Possible outcome'}</h2>
-    <div class="wg03-preview">${hybridKnown ? portrait(r.result) : mysteryPortrait()}
-    <strong>${hybridKnown ? name(r.result) : ru?'Новый гибрид':'New hybrid'}</strong></div>
-    ${chances}<p class="wg03-note wg03-selection-status">${status.batchId!==undefined ? (ru?'Партия готова к извлечению семян.':'The batch is ready for seed extraction.')
-      : plantPlot!==undefined ? (ru?'Опыление активно. Соберите урожай с материнского растения.':'Pollination is active. Harvest the mother plant.')
-        : (ru?'Соберите урожай матери и извлеките семена из опылённой партии.':'Harvest the mother plant and extract seeds from the pollinated batch.')}</p>
-    ${action}`)
+  const ready=!!samples[0]&&!!samples[1]
+  return book(`<h2>${ru?'Выберите растения для скрещивания':'Choose parents for breeding'}</h2>
+    <div class="wg03-parents">${slot(samples[0],0)}<span class="wg03-cross">×</span>${slot(samples[1],1)}</div>`,
+    `<h2>${ru?'Возможный результат':'Possible outcome'}</h2><div class="wg03-preview wg03-outcome-art"><span aria-hidden="true">?</span><strong>${ru?'Новый гибрид':'New hybrid'}</strong></div>
+    ${ready?`<div class="wg03-forecast-title"><img src="/art/cozy-premium/stage03/golden/odds-clover.webp" alt=""><b>${ru?'Вероятности результата':'Outcome probabilities'}</b><small>${label}</small></div><div class="wg03-odds">${(ru?['Новый вид','Вариация вида','Один из родителей']:['New species','Variation','One parent']).map((v,i)=>`<div><img class="wg03-odds-icon" src="/art/cozy-premium/stage03/golden/${['hybrid-sprout','variation-sprout','seed'][i]}.webp" alt="">${v}<b>${[20,50,30][i]}%</b></div>`).join('')}</div>`:
+    `<p>${samples.some(Boolean)?(ru?'Выберите второго родителя.':'Choose the other parent.'):(ru?'Выберите двух родителей.':'Choose two parents.')}</p>`}
+    <div class="wg03-cross-actions">${stageButton('preview-cross',ru?'Скрестить':'Cross',`class="wg03-primary cross-cta" lang="${s.lang}"`,!ready)}
+    ${ready ? `<img src="/art/cozy-premium/stage03/golden/cross-seed-price.webp" alt="${ru?'1 семя + 1 семя':'1 seed + 1 seed'}">`:''}</div>`)
 }
 
 function compatibility(s: GameState) {

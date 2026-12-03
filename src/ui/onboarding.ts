@@ -98,8 +98,8 @@ export function gardenHint(state:GameState):string {
   if (!revealed) {
     const progress=researchStatus(state,'solar_strawberry').progress
     if (!progress.unlocked) return state.lang==='ru'
-      ? `Для первого гибрида изучите ${progress.current.species}/${progress.required.species} природных видов и откройте ${progress.current.plots}/${progress.required.plots} грядок. Подробности в «Генетике».`
-      : `For the first hybrid, study ${progress.current.species}/${progress.required.species} natural species and open ${progress.current.plots}/${progress.required.plots} beds. See Genetics for details.`
+      ? `Для первого гибрида изучите ${progress.current.species}/${progress.required.species} природных видов и откройте ${progress.current.plots}/${progress.required.plots} грядок. Подробности в «Генетика → Рецепты».`
+      : `For the first hybrid, study ${progress.current.species}/${progress.required.species} natural species and open ${progress.current.plots}/${progress.required.plots} beds. See Genetics → Recipes for details.`
   }
   const has=(species:string)=>state.plots.some(p=>p.plant?.lives && p.plant.species===species)
   const seed = revealed ? 'solar_strawberry' : !has('strawberry') ? 'strawberry' :
@@ -149,9 +149,9 @@ export function tutorialStep(state:GameState):TutorialStep|null {
     say('plant-stock',state.firstExtraction && !state.firstSeedPlanting && (Object.values(state.seeds).some(Boolean)||state.variants.length>0),'none','Нажмите любую пустую грядку и выберите семена из запаса.','Tap any empty bed and choose seeds from your stock.'),
     say('regrowth',state.planted.includes('strawberry'),'none','Клубника плодоносит несколько раз. Каждый сбор расходует один цикл, затем ягоды созревают снова.','Strawberries fruit several times. Each harvest uses one cycle before the berries regrow.',false),
     say('expansion',state.sold && solar.progress.current.plots<solar.progress.required.plots,'none','Нажмите соседний закрытый участок, чтобы посмотреть стоимость расчистки. Выберите любую подходящую грядку.','Tap an adjacent blocked plot to see its clearing cost. Choose whichever plot suits your garden.'),
-    say('research',state.firstSeedPlanting && !state.planted.includes('solar_strawberry') && solar.stage!=='fruit' && solar.stage!=='seed','genetics','В «Генетике» изучите первое скрещивание. Растения-соседи должны касаться сторонами, диагональ не считается.','Study the first cross in Genetics. Plants must share an edge; diagonals do not count.',false),
-    say('pollination',solar.stage==='active','genetics','Подсолнечник опыляет клубнику. Когда она созреет, соберите ягоды с неё. Если растение не видно, откройте «Генетику».','Sunflowers pollinate strawberries. Harvest the strawberry when ripe. If it is out of view, open Genetics.'),
-    say('pollinated-fruit',solar.stage==='fruit','genetics','Соберите семена из опылённой партии клубники. В «Генетике» можно открыть эту партию.','Extract seeds from the pollinated strawberry batch. Open it from Genetics.'),
+    say('research',state.firstSeedPlanting && !state.planted.includes('solar_strawberry') && solar.stage!=='fruit' && solar.stage!=='seed','genetics','Откройте первый рецепт в книге генетики. Растения-соседи должны касаться сторонами, диагональ не считается.','Open the first recipe in the genetics book. Plants must share an edge; diagonals do not count.',false),
+    say('pollination',solar.stage==='active','genetics','Подсолнечник опыляет клубнику. Когда она созреет, соберите ягоды с неё. Если растение не видно, откройте «Генетика → Рецепты».','Sunflowers pollinate strawberries. Harvest the strawberry when ripe. If it is out of view, open Genetics → Recipes.'),
+    say('pollinated-fruit',solar.stage==='fruit','genetics','Соберите семена из опылённой партии клубники. Откройте эту партию в «Генетика → Рецепты».','Extract seeds from the pollinated strawberry batch. Open it from Genetics → Recipes.'),
     say('hybrid-seed',solar.stage==='seed','none','Вы получили семя нового вида. Посадите его на свободной грядке.','You found a new species. Plant its seed in an empty bed.'),
     say('magic-tier',solar.stage==='studied','collection','Солнечная клубника открывает Тир II. У гибридов свои ауры, урожай и роли в следующих опытах.','Sunberry opens Tier II. Hybrids bring their own auras, yields, and roles in later crosses.',false),
     say('storage',state.revealed.length>0,'evolution','В питомнике можно сохранить живое растение. Оно сохраняет геном, запас сборов и стадию роста.','Store a living plant in the greenhouse nursery to preserve its genome, remaining harvests, and growth.',false),

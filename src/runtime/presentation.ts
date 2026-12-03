@@ -1,9 +1,10 @@
-import type { Command, DecorType, GameState, Result } from '../game/model'
+import type { Command, Species, Profile, DecorType, GameState, Result } from '../game/model'
 
 export type Mode = 'garden' | 'plant' | 'build' | 'breed'
 
 export interface WorldView {
   decorPreview: { slot:string; type:DecorType } | null
+  bedPicker?:{species:Species;profile:Profile}|null
   sunflower?:boolean
   showIndicators?:boolean
   loading?: {progress:number|null; error:boolean}
@@ -21,7 +22,7 @@ export interface UIActions {
   blockWorldInput?(blocked:boolean):void
   enter():void; menu():void
   command(cmd:Command):Result; select(index:number|null):void; center():void; zoom(delta:number):void; reset():void; exportSave():void; decorPreview(editing:boolean, preview:WorldView['decorPreview']):void;
-  changeView(view:Partial<Pick<WorldView,'sunflower'|'mode'|'moveFrom'|'selected'|'shovel'|'showIndicators'>>):void
+  changeView(view:Partial<Pick<WorldView,'bedPicker'|'sunflower'|'mode'|'moveFrom'|'selected'|'shovel'|'showIndicators'>>):void
   worldTutorialBounds(index:number):DOMRect|null
   worldStructureBounds(id:string):DOMRect|null
   focusBridge():void

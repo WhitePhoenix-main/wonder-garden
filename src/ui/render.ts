@@ -27,7 +27,7 @@ import { loadingMarkup, menuMarkup, resetMarkup, settingsMarkup, type SettingsTa
 import { bedThumbnail, controlLabel, uiIcon } from './art'
 import { gardenCopy } from '../runtime/garden-copy'
 import { geneticsPanel, type GeneticsTab } from './panels/genetics'
-import { almanacPanel, type AlmanacTab } from './panels/almanac'
+import { almanacPanel, type CatalogFilters, type AlmanacTab } from './panels/almanac'
 import { isStage03, stage03Shell } from './panels/stage03'
 import { breedingResult } from './panels/breeding-result'
 
@@ -35,7 +35,14 @@ export type Overlay = 'statistics' | 'nursery' | 'genetics' | 'collection' | 'he
 export type BedTab = 'plant' | 'bed'
 
 export interface RepeatChoice { plot:number; species:Species; profile?:Profile }
+import { stockPlantingIssue } from '../game/queries'
+import { bookDialog, type BookDialog } from './panels/book-dialog'
 interface PanelState {
+  dialog?:BookDialog|null
+  catalog?:CatalogFilters
+  samples?:readonly (Species|null)[]
+  stockTier?:number
+  stockRarity?:string
   bedTab: BedTab
   inspecting: boolean
   repeat:RepeatChoice|null
@@ -84,7 +91,7 @@ export function uiMarkup(view:WorldView, state:PanelState): string {
   const screen = view.menu ? menuMarkup(view,state.warning) : gardenMarkup(view,state)
   if (!state.settings && !state.resetOpen) {
     const outcome = view.menu ? '' : breedingResult(view.state,state.outcomes,view.state.pendingHybrid ?? undefined)
-    return outcome ? `<div inert>${screen}</div>${outcome}` : screen
+    return outcome ? `<div inert>${screen}</div>${outcome}` : state.dialog && !view.menu ? `<div inert>${screen}</div>${bookDialog(view.state,state.dialog)}` : screen
   }
   return `<div inert>${screen}</div>` +
     (state.settings ? settingsMarkup(view,state.settings,state.warning,state.resetOpen) : '') +
@@ -92,7 +99,7 @@ export function uiMarkup(view:WorldView, state:PanelState): string {
 }
 
 function gardenMarkup(view: WorldView, {
-  inventoryFilter, inventoryTab, inventorySort, inventoryAmounts, inventoryMinimum, inventoryDetail, bedTab, inspecting,
+  inventoryFilter, inventoryTab, inventorySort, inventoryAmounts, inventoryMinimum, inventoryDetail, bedTab, inspecting, catalog, samples, stockTier, stockRarity,
   statsWindow, statsByVolume, repeat, stock, repeatPlanting, cornerPlanted, branch, confirmId, overlay, settings, warning, notice, chosen, returnId, almanacTier, almanacTab, geneticsTab, geneticsRecipe, entry, chapter, slot, decorChoice, crossParents, inventorySelected, favoriteOnly, inventorySearch, inventoryPage, marketKind, marketSort
 }:PanelState):string {
   const settingsOpen = !!settings
@@ -184,9 +191,9 @@ function gardenMarkup(view: WorldView, {
     panel=`<h2>${s.lang==='ru'?'Рынок':'Market'}</h2><div class="book-filters">${sections.map(([id,label])=>button('market-product',label,`data-kind="${id}" aria-pressed="${marketKind===id}"`)).join('')}</div>`
     panel+=marketKind==='fruit' || marketKind==='seed' ? marketPanel(s,marketKind,marketSort) : evolutionPanel(s,marketKind)
   } else if (overlay==='genetics') {
-    panel=geneticsPanel(s,geneticsTab,geneticsRecipe,crossParents)
+    panel=geneticsPanel(s,geneticsTab,geneticsRecipe,crossParents,samples)
   } else if (overlay==='inventory') {
-    panel=inventoryPanel(s,{tab:inventoryTab,sort:inventorySort,amounts:inventoryAmounts,
+    panel=inventoryPanel(s,{tier:stockTier,rarity:stockRarity,tab:inventoryTab,sort:inventorySort,amounts:inventoryAmounts,
       filter:inventoryFilter,minimum:inventoryMinimum,detail:inventoryDetail,selected:inventorySelected,
       favoriteOnly,search:inventorySearch,page:inventoryPage})
   } else if (overlay==='nursery') {
@@ -204,7 +211,13 @@ function gardenMarkup(view: WorldView, {
   else if (decorOpen) panel = decorPanel(s,slot,decorChoice)
   else if (helperOpen) panel = automationPanel(s)
   else if (overlay==='collection') {
-    panel=almanacPanel(s,almanacTier,entry,almanacTab)
+    panel=almanacPanel(s,almanacTier,entry,almanacTab,catalog)
+  } else if (view.bedPicker) {
+    const {species,profile}=view.bedPicker
+    const hasBed=plotIndices(s.activeIsland).some(i=>!stockPlantingIssue(s,i,species,profile))
+    panel=`<h2>${s.lang==='ru'?'Выберите свободную грядку':'Choose a free bed'}</h2><div class="picker-seed"><span>${portrait(species)}</span>
+      <div><strong>${name(species)}</strong><p>${describe(s.lang,profile)} · ${s.lang==='ru'?'1 семя':'1 seed'}</p></div></div>
+      ${hasBed?'':`<p>${s.lang==='ru'?'Нет доступных грядок для этих семян.':'No beds available for these seeds.'}</p>`}${button('garden-home',w.cancel)}`
   } else if (view.mode === 'plant' && repeatPlanting && chosen && stock) {
     const ru=s.lang==='ru'
     panel=`<h2>${ru?'Последовательная посадка':'Repeat planting'}</h2>
@@ -446,7 +459,7 @@ function gardenMarkup(view: WorldView, {
       ${button('skip',s.lang==='ru'?'Пропустить обучение':'Skip tutorial')}</section>` : ''
   const noticeMarkup=warningText ? `<div class="warning" role="status">${warningText}</div>` : ''
   if (isStage03(overlay)) return stage03Shell(s,overlay,panel,noticeMarkup+tutorialMarkup+
-    (notice ? `<div class="wg03-notice" role="status">${notice}</div>` : ''))
+    (notice ? `<div class="wg03-notice" role="status">${notice}</div>` : ''),geneticsTab)
   return `<div class="garden-ui" data-guide="${guide ? guideAction : ''}" data-guide-seed="${guide && targetSeed ? targetSeed : ''}">
     <header class="topbar s05-hud">
       <div class="brand wg-panel"><span class="brand-mark">${uiIcon('menu_sprout',true)}</span><span>
@@ -470,7 +483,7 @@ function gardenMarkup(view: WorldView, {
         ${button('zoomOut','−',`aria-label="${w.zoomOut}" title="${w.zoomOut}"`)}</div>
       </div></details>
     ${panel ? `<aside aria-label="${contextLabel}" ${plantCard ? `data-plot-tab="${bedTab}"` : ''}
-      class="context${overlay && ['statistics','inventory','evolution','helper','market'].includes(overlay)?' inventory-context':''}${!overlay && selected!==null?' plot-context':''}${decorOpen?' build-context':''}${overlay==='bridge'?' bridge-context':''}">
+      class="context${view.bedPicker?' bed-picker-panel':''}${overlay && ['statistics','inventory','evolution','helper','market'].includes(overlay)?' inventory-context':''}${!overlay && selected!==null?' plot-context':''}${decorOpen?' build-context':''}${overlay==='bridge'?' bridge-context':''}">
       ${button('close',uiIcon('close'),`class="close" aria-label="${w.close}"`)}<div class="context-inner">${panel}</div></aside>` : ''}
     ${tutorialMarkup}
     ${s.activeIsland==='green' ? `<div class="shore-caption"><span>${copy.futureUpdates}</span></div>` : ''}

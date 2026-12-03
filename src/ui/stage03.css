@@ -546,3 +546,560 @@
   filter: brightness(0) saturate(100%) invert(29%) sepia(45%) saturate(651%) hue-rotate(352deg) brightness(91%) contrast(88%);
 }
 .wg03-nav img[data-icon="guide"] { padding: 3px; }
+
+@font-face {
+  font-family: WG Book;
+  src: url('/art/cozy-premium/fonts/literata-cyrillic-wght-normal.woff2');
+  font-weight: 100 900;
+  unicode-range: U+0400-052F;
+}
+@font-face {
+  font-family: WG Book;
+  src: url('/art/cozy-premium/fonts/literata-latin-wght-normal.woff2');
+  font-weight: 100 900;
+  unicode-range: U+0000-024F;
+}
+@font-face {
+  font-family: WG Journal;
+  src: url('/art/cozy-premium/fonts/roboto-condensed-cyrillic-wght-normal.woff2');
+  font-weight: 100 900;
+  unicode-range: U+0400-052F;
+}
+@font-face {
+  font-family: WG Journal;
+  src: url('/art/cozy-premium/fonts/roboto-condensed-latin-wght-normal.woff2');
+  font-weight: 100 900;
+  unicode-range: U+0000-024F;
+}
+.wg03 {
+  font-family: WG Journal,sans-serif;
+  background-image: url('/art/cozy-premium/stage03/golden/scene-foreground.webp'),url('/art/cozy-premium/stage03/golden/scene-background.webp');
+  background-size: cover,cover;
+}
+.wg03 h1,.wg03 h2,.wg03 h3 {
+  font-family: WG Book,Georgia,serif;
+}
+.wg03-hud {
+  align-items: center;
+}
+.wg03-counters .wg03-count {
+  min-width: 44px;
+}
+.wg03[data-stage-screen="genetics"] .wg03-main {
+  grid-template-rows: minmax(0,1fr);
+}
+.wg03-nav img[src*="/golden/"] {
+  filter: none!important;
+}
+.wg03-shade {
+  z-index: 15;
+  display: grid;
+  grid-template-rows: 1fr;
+  place-items: center;
+  padding: 12px;
+  background: rgba(38,23,12,.66);
+}
+.wg03-dialog {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  width: min(680px,100%);
+  border: 5px double #ae7036;
+  border-radius: 19px;
+  padding: 20px clamp(14px,3vw,48px);
+  background: radial-gradient(ellipse at center,#fff1ce,#f3d09a);
+  box-shadow: 0 6px 0 #644422,0 12px 40px #301c13aa;
+}
+.wg03-dialog h2 {
+  padding: 0 32px;
+}
+.wg03-dialog .dialog-x {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 44px;
+  border-radius: 50%;
+  font-size: 24px;
+}
+.wg03-dialog > img {
+  width: clamp(72px,12vw,160px);
+  height: auto;
+}
+.wg03-dialog footer,.wg03-cross-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.wg03-picker-grid,.wg03-progress-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 7px;
+}
+.wg03-picker-grid button,.wg03-progress-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7px;
+}
+.wg03-picker-grid img {
+  width: 100%;
+  height: clamp(54px,9vw,100px);
+}
+.wg03-dialog progress {
+  display: block;
+  width: 100%;
+  accent-color: #77962f;
+}
+.wg03 [aria-pressed=true]:is([data-action^="draft-"]) {
+  outline: 2px solid #627e26;
+}
+.wg03-cross-actions img {
+  width: clamp(80px,11vw,155px);
+}
+#ui .wg03 button.cross-cta[lang=ru] {
+  background: transparent url('/art/cozy-premium/stage03/golden/cross-button-ru.webp') center / 100% 100% no-repeat;
+  border: 0;
+  box-shadow: none;
+  text-shadow: none;
+  color: transparent;
+  width: clamp(112px,17vw,224px);
+  height: clamp(44px,6vw,67px);
+}
+.parent-tag {
+  background: linear-gradient(#a7b94c,#5a7826);
+  border-radius: 8px;
+  color: white;
+  padding: 3px 12px;
+}
+.wg03:lang(ru) .parent-tag {
+  width: 100%;
+  color: transparent;
+  background: transparent center/contain no-repeat;
+}
+.wg03:lang(ru) .parent-tag[data-slot=A] {
+  background-image: url('/art/cozy-premium/stage03/golden/parent-label-a.webp');
+}
+.wg03:lang(ru) .parent-tag[data-slot=B] {
+  background-image: url('/art/cozy-premium/stage03/golden/parent-label-b.webp');
+}
+.wg03-parent:has(.parent-tag) {
+  background: transparent url('/art/cozy-premium/stage03/golden/parent-frame.webp') center/100% 100%;
+  border: 0;
+  box-shadow: none;
+  padding-block: 12px;
+}
+.wg03-parent:has([data-chosen]) [data-action=parent-picker] {
+  background: transparent url('/art/cozy-premium/stage03/golden/parent-swap.webp') center/32px no-repeat;
+  color: transparent;
+  border: 0;
+  box-shadow: none;
+  position: absolute;
+  right: 2px;
+  top: 28px;
+  width: 44px;
+}
+@media (orientation:landscape) {
+  .wg03-book {
+    background: url('/art/cozy-premium/stage03/golden/binding.webp') center / 100% 100% no-repeat,url('/art/cozy-premium/stage03/golden/page-left.webp') center / 100% 100% no-repeat,url('/art/cozy-premium/stage03/golden/page-right.webp') center / 100% 100% no-repeat,url('/art/cozy-premium/stage03/golden/cover.webp') center/100% 100% no-repeat;
+    padding: clamp(35px,15vh,150px) 11% clamp(30px,12vh,115px);
+  }
+}
+@media (max-width:560px) {
+  .wg03-hud {
+    padding: 3px;
+    min-height: 48px;
+  }
+  .wg03-counters {
+    gap: 2px;
+  }
+  .wg03 .wg03-count {
+    gap: 1px;
+    padding: 1px 3px;
+  }
+  .wg03-count .ui-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .wg03-picker-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  .wg03-progress-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+.wg03-xp {
+  color: white;
+  text-shadow: 0 1px 2px #294023;
+  display: grid;
+  place-items: center;
+  padding-left: 9%;
+  height: 44px;
+  width: clamp(80px,13vw,205px);
+  background: url('/art/cozy-premium/stage03/golden/experience.webp') left center / 100% auto no-repeat;
+  padding-inline: 12px 0;
+}
+.wg03-count img[src$="coin-add.webp"] {
+  opacity: .55;
+  width: 20px;
+}
+.wg03-shade,.wg03-result-screen {
+  background-image: none;
+}
+.wg03-dialog h2 {
+  min-width: 60%;
+  padding: 14px 35px;
+  background: url('/art/cozy-premium/stage03/sign.webp') center/100% 100% no-repeat;
+}
+.wg03-dialog .dialog-x {
+  z-index: 1;
+}
+.wg03 .wg03-parent [data-chosen],.wg03-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  max-width: 100%;
+  pointer-events: none;
+}
+.wg03 .wg03-parent [data-chosen] img,.wg03-placeholder img {
+  width: clamp(65px,12vw,185px);
+  height: clamp(60px,19vh,174px);
+}
+.wg03-placeholder img {
+  opacity: .26;
+  filter: sepia(1);
+}
+.wg03 .wg03-parent button {
+  z-index: 1;
+  flex: none;
+}
+.wg03 .wg03-cloche {
+  width: min(100%,195px);
+  height: clamp(75px,18vh,170px);
+  margin: auto;
+}
+.wg03 .cross-cta:disabled {
+  filter: grayscale(.7);
+  opacity: .65;
+}
+.wg03-result {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  width: min(1300px,98vw);
+}
+.wg03-result-screen {
+  background: url('/art/cozy-premium/stage03/golden/scene-foreground.webp') center/cover, url('/art/cozy-premium/stage03/golden/scene-background.webp') center/cover;
+}
+@media (max-width:560px) {
+  .wg03-xp {
+    width: 65px;
+    font-size: 12px;
+  }
+  .wg03-count img[src$="coin-add.webp"] {
+    display: none;
+  }
+  .wg03 .wg03-parent [data-chosen] img,.wg03-placeholder img {
+    height: 70px;
+  }
+}
+.wg03 .wg03-outcome-art {
+  background: url('/art/cozy-premium/stage03/golden/outcome.webp') center / 100% 100% no-repeat;
+  min-height: 0;
+  aspect-ratio: 2.77;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.wg03-outcome-art > span {
+  color: #ffebc1;
+  font: 700 clamp(24px,4vw,60px)/1 WG Book,serif;
+  margin: auto;
+}
+.wg03 .wg03-outcome-art > strong {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0 10px 1%;
+  margin: 0;
+}
+.wg03-forecast-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wg03-forecast-title img,.wg03-odds-icon {
+  width: 24px;
+  height: 24px;
+}
+.wg03-forecast-title small {
+  margin-left: auto;
+  border: 1px solid #c4975a;
+  border-radius: 9px;
+  padding: 1px 5px;
+}
+.wg03 .parent-tag {
+  position: relative;
+  line-height: 1.2;
+}
+@media (orientation:portrait) {
+  .wg03-book {
+    border: 5px double #a66d33;
+    box-shadow: 0 2px 0 #f4c679,0 6px 0 #854620,inset 0 0 6px #b58b58;
+  }
+}
+.wg03-sowing {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+.wg03-sowing > div {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.wg03-sowing img {
+  width: min(100%,125px);
+  height: 90px;
+}
+.wg03-stock-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wg03-stock-search input {
+  min-height: 44px;
+  min-width: 0;
+  flex: 1;
+  background: #fff2d6;
+  color: var(--ink);
+}
+.wg03-dialog .inventory-tools {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(125px,1fr));
+  gap: 8px;
+  text-align: left;
+}
+.wg03-dialog select,.wg03-dialog input {
+  min-height: 44px;
+  width: 100%;
+  color: var(--ink);
+}
+.wg03-parent:has(.parent-tag) {
+  padding-top: clamp(28px,5vh,47px);
+}
+.wg03 .parent-tag {
+  position: absolute;
+  inset: 1% 15% auto;
+  display: grid;
+  place-items: center;
+  height: 8%;
+  min-height: 17px;
+  font-size: clamp(12px,1vw,17px);
+}
+.wg03:lang(ru) .parent-tag {
+  width: 70%;
+  padding: 0;
+}
+.wg03-parent:has([data-chosen]) [data-action=parent-picker] {
+  top: 10%;
+  right: 0;
+  background-size: 26px;
+}
+.wg03-result {
+  position: relative;
+}
+.wg03-result .dialog-x {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 3;
+  min-width: 44px;
+}
+@media (orientation:landscape) and (max-height:540px) {
+  .wg03-layout {
+    padding: 0 1vw 4px;
+    grid-template-columns: clamp(110px,14vw,145px) minmax(0,1fr);
+  }
+  .wg03 .wg03-nav button {
+    font-size: clamp(11px,1.55vw,14px);
+  }
+  .wg03 .wg03-nav img.ui-icon {
+    width: 19px;
+    height: 19px;
+  }
+  .wg03-main .wg03-sign {
+    left: 42%;
+    height: 62px;
+    width: clamp(165px,27vw,240px);
+  }
+  .wg03-main .wg03-sign h1 {
+    font-size: clamp(20px,3vw,26px);
+  }
+  .wg03-hud {
+    padding: 2px 6px;
+    min-height: 48px;
+  }
+  .wg03-hud .wg03-inventory-shortcut,.wg03-hud .wg03-settings {
+    position: absolute;
+    top: 3px;
+  }
+  .wg03-hud .wg03-inventory-shortcut {
+    left: calc(14vw + 8px);
+    padding: 2px 4px;
+  }
+  .wg03-hud .wg03-settings {
+    left: calc(14vw + 90px);
+  }
+  .wg03-hud .wg03-count .ui-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .wg03-count img[src$="coin-add.webp"] {
+    display: none;
+  }
+  .wg03[data-stage-screen="genetics"] .wg03-main {
+    padding-top: 0;
+  }
+  .wg03-book {
+    padding: clamp(34px,12vh,55px) 10% clamp(25px,10vh,38px);
+  }
+  .wg03-book[data-genetics-tab="selection"] {
+    gap: 5%;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-page {
+    gap: 2px;
+  }
+  .wg03-book[data-genetics-tab="selection"] h2 {
+    font: 750 clamp(14px,1.85vw,18px)/1.08 WG Journal,sans-serif;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-outcome-art {
+    height: clamp(54px,17vh,84px);
+    min-height: 0;
+    flex: none;
+    aspect-ratio: auto;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-parents {
+    margin: 4px 0;
+    align-items: stretch;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-cross {
+    align-self: center;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-parent {
+    gap: 3px;
+    height: auto;
+    padding-bottom: 5px;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-parent [data-chosen] img {
+    height: clamp(46px,16vh,72px);
+  }
+  .wg03-odds-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .wg03-forecast-title {
+    gap: 3px;
+  }
+  .wg03-forecast-title img {
+    width: 17px;
+    height: 17px;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-odds > div {
+    gap: 0;
+    padding: 2px;
+  }
+  .wg03-book .wg03-cross-actions {
+    margin-top: auto;
+    flex-wrap: nowrap;
+  }
+  .wg03-book .wg03-cross-actions .cross-cta {
+    width: 55%;
+    min-height: 44px;
+    height: 44px;
+  }
+  .wg03-book .wg03-cross-actions img {
+    width: 35%;
+  }
+}
+
+.wg03-inventory[data-empty="true"] { grid-template-columns: minmax(0,1fr); }
+.wg03-inventory[data-empty="true"] .wg03-stock-page:last-child { display: none; }
+.wg03-stock-page .wg03-empty {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 9px;
+}
+.wg03-empty > img { width: 90px; height: 82px; }
+.wg03-gene-card {
+  display: grid;
+  grid-template-columns: minmax(90px,1fr) minmax(0,2fr);
+  align-items: start;
+  gap: 15px;
+}
+.wg03-gene-card img { width: 100%; height: auto; }
+.wg03-gene-card section { display: grid; gap: 7px; }
+.wg03-dialog > .wg03-mystery { width: min(150px,40vw); }
+@media (orientation:portrait) {
+  .wg03-gene-card { grid-template-columns: 1fr; }
+  .wg03-gene-card img { width: 88px; margin: auto; }
+}
+
+@media (min-height: 580px) {
+  .wg03-result {
+    min-height: 88dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+  }
+  .wg03-result-plant > img {
+    width: min(100%,500px);
+    height: clamp(180px,46vh,490px);
+  }
+  .wg03-result-facts { padding: clamp(12px,2vw,32px); }
+  .wg03-result .wg03-sign { width: min(90%,650px); }
+}
+@media (orientation: portrait) and (min-height: 580px) {
+  .wg03-result-plant > img { width: min(75vw,325px); height: clamp(150px,27vh,325px); }
+  .wg03-result-body:not(:has(.wg03-result-parents)) { grid-template-columns: minmax(0,1fr); }
+}
+
+.garden-ui .bed-picker-panel {
+  background: linear-gradient(125deg,#fff1ce,#f3d09a);
+  border: 4px double #a56e35;
+  border-radius: 14px;
+}
+.bed-picker-panel .picker-seed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.picker-seed > span {
+  display: grid;
+  place-items: center;
+  width: 65px;
+  height: 65px;
+  background: url('/art/cozy-premium/stage03/seed-packet.webp') center / contain no-repeat;
+}
+.picker-seed img { width: 46px; height: 46px; }
+@media (orientation: landscape) {
+  .garden-ui .context.bed-picker-panel {
+    top: auto;
+    bottom: max(75px,15vh);
+    width: clamp(180px,23vw,340px);
+  }
+}

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'vite'
 import { gardenVisualMatrix } from './garden-visual-matrix.mjs'
+import { stage03BookMatrix, stage03GameFlows } from './stage03-book-matrix.mjs'
 import { stage02VisualMatrix } from './stage02-visual-matrix.mjs'
 
 const origin = process.argv[2] ?? 'http://127.0.0.1:4266'
@@ -12,7 +13,7 @@ const gardenV3 = visualMode==='garden-v3-before' || visualMode==='garden-v3-afte
 const sharedArt = visualMode==='stage02-shared-art'
 const stage02 = visualMode==='stage02-before' || visualMode==='stage02-after' || sharedArt || gardenV3
 const before = visualMode==='stage02-before' || visualMode==='garden-v3-before'
-const output = new URL(visualMode==='reference-artboard' ? '../test-results/garden-reference/' : gardenV3 ? `../test-results/garden-v3/${bridgeOnly?'bridge':before?'before':'after'}/` :
+const output = new URL(visualMode?.startsWith('stage03') ? `../test-results/${visualMode}/` : visualMode==='reference-artboard' ? '../test-results/garden-reference/' : gardenV3 ? `../test-results/garden-v3/${bridgeOnly?'bridge':before?'before':'after'}/` :
   stage02 ? `../test-results/stage02/${visualMode.slice(8)}/` :
   visualMode ? `../test-results/garden-visual-polish/${visualMode}/` : '../test-results/s05/',import.meta.url)
 const sourceRoot = before && process.env.WONDER_STAGE02_BASELINE_SOURCE
@@ -324,7 +325,13 @@ function referenceFixture() {
 try {
   await mkdir(output,{recursive:true})
   for (const domain of ['Page','Runtime','Network']) await send(domain+'.enable')
-  if (visualMode==='garden-states') {
+  if(visualMode==='stage03-flows'){
+    await stage03GameFlows({viewport,load,fixture,newPlant,action,click,escape,evaluate,saved,screenshot,checks,command,bed,until,execute,send,initialState,parseSave,bridgeFixture})
+    assert.equal(errors.length,0,JSON.stringify(errors.slice(0,3)))
+  } else if(visualMode==='stage03'){
+    await stage03BookMatrix({viewport,load,fixture,newPlant,action,click,escape,evaluate,saved,screenshot,checks,command,bed,until})
+    assert.equal(errors.length,0,JSON.stringify(errors.slice(0,3)))
+  } else if (visualMode==='garden-states') {
     await viewport(1366,768,false)
     const start=initialState(73)
     await load(start)

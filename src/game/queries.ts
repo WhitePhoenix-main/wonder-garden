@@ -3,7 +3,7 @@ import type { CompatibilityReaction, Experiment, Hybrid, IslandId, Plant, Pollin
 import { adjacent, auras, balance, basketLevels, bedLevels, breedingRecipe, breedingRecipes, breedingTier, evolution, island, isHybrid, isSpecies, plotCount, plotIndices, plotIsland, speciesInfo, valley } from './config'
 import { harvestSaleValue } from './pricing'
 import { harmonyGrowth } from './decor'
-import { hasOtherSource, isValuablePlant, protectedProfile } from './stock-policy'
+import { availableStock, hasOtherSource, isValuablePlant, protectedProfile } from './stock-policy'
 
 export function basketCapacity(state:Pick<GameState,'basketLevel'>):number {
   return basketLevels[state.basketLevel].capacity
@@ -313,6 +313,11 @@ export function plantingIssue(state:GameState, index:number, species:Species, re
   if (stock || isHybrid(species)) return stockCount(state,species,stock??common)>0 ? null : 'noSeeds'
   if (state.coins < (speciesInfo[species].seedPrice ?? 0)) return 'noCoins'
   return null
+}
+
+export function stockPlantingIssue(state:GameState,index:number,species:Species,profile:Profile) {
+  return plantingIssue(state,index,species,undefined,profile) ??
+    (protectedProfile(state,species,profile) ? 'protectedItem' : availableStock(state,species,profile)>0 ? null : 'seedReserved')
 }
 
 export function oldestReadyPlot(state: GameState): number|null {

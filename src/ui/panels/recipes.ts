@@ -51,7 +51,7 @@ export function recipeCard(s: GameState, r: Recipe, selected: number|null) {
     const clue = someKnown ? recipeHints[key][s.lang === 'ru' ? 0 : 1] : w.explore
     const stage = status.stage==='active' ? (s.lang==='ru'?'Опыление активно':'Pollination active') : status.stage==='fruit' ? (s.lang==='ru'?'Опылённый урожай в инвентаре':'Pollinated harvest in inventory') : ''
     const resonance=resonanceNames[r.result][s.lang==='ru'?0:1]
-    const odds=status.observed ? `<p>${s.lang==='ru'?'Следующая попытка':'Next attempt'} · ${Math.round(status.chance*100)}% · ${s.lang==='ru'?'Неудач':'Failures'} ${status.failures} · ${s.lang==='ru'?'До гарантии':'Until guarantee'} ${Math.max(1,status.pity-status.failures)}</p>` : ''
+    const odds=status.observed ? `<p>${s.lang==='ru'?'Следующая попытка':'Next attempt'} · ${Math.round(status.chance*100)}% · ${s.lang==='ru'?'Неудач':'Failures'} ${status.failures} · ${s.lang==='ru'?'До гарантии':'Until guarantee'} ${status.chance===1?1:Math.max(1,status.pity-status.failures)}</p>` : ''
     return `<section class="recipe-card"><h3>◇ · ${status.observed ? resonance : w.mystery}</h3><p>${clue}</p>${stage ? '<p>'+stage+'</p>' : ''}${odds}
       ${status.batchId!==undefined ? `<button type="button" data-action="research-batch" data-id="${status.batchId}">${s.lang==='ru'?'Открыть партию':'Open harvest batch'}</button>` : ''}</section>`
   }
@@ -70,6 +70,6 @@ export function recipeCard(s: GameState, r: Recipe, selected: number|null) {
     ${w.neighbors} · ${r.neighbors.map(id => name(id) + mark(neighbors.includes(id))).join(' + ')}<br>
     ${w.bed} ≥ ${r.minBedLevel}${mark(!!plot && plot.level >= r.minBedLevel)}</p>
     ${r.result==='solar_strawberry' && status.stage!=='studied' ? adjacencyDiagram(s.lang==='ru') : ''}
-    <p>${status.observed ? `<b>${Math.round(status.chance*100)}%</b> · ` : ''}${s.lang==='ru'?'Следующая попытка':'Next attempt'} · ${status.failures}/${status.pity} ${s.lang==='ru'?'неудач':'failures'} ${revealed?' · '+w.revealed:''}</p>
+    <p>${s.lang==='ru'?'Следующая попытка':'Next attempt'} · <b>${Math.round(status.chance*100)}%</b> · ${s.lang==='ru'?'До гарантии':'Until guarantee'} ${status.chance===1?1:Math.max(1,status.pity-status.failures)} ${revealed?' · '+w.revealed:''}</p>
     ${status.batchId!==undefined ? `<button type="button" data-action="research-batch" data-id="${status.batchId}">${s.lang==='ru'?'Открыть партию':'Open harvest batch'}</button>` : ''}</section>`
 }

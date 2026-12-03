@@ -1,3 +1,4 @@
+import { stockPlantingIssue } from '../game/queries'
 import { protectedProfile } from '../game/stock-policy'
 import Phaser from 'phaser'
 import { adjacent, plotCount, recipes } from '../game/config'
@@ -371,7 +372,7 @@ export class IslandScene extends Phaser.Scene {
     }
   }
 
-  paint({ state, sunflower, shovel, selected, moveFrom, mode, decorEditing, decorPreview, showIndicators=true }: WorldView): void {
+  paint({ state, bedPicker, sunflower, shovel, selected, moveFrom, mode, decorEditing, decorPreview, showIndicators=true }: WorldView): void {
     const activeIsland = islandFromView({state})
     const green=activeIsland==='green'
     if (activeIsland !== this.islandId) this.switchIsland(activeIsland)
@@ -379,7 +380,8 @@ export class IslandScene extends Phaser.Scene {
     const offset = firstPlot(activeIsland)
     const plots = state.plots.slice(offset, offset + this.cells.length)
     const bridgeRepaired = state.plots.length > plotCount
-    const key = JSON.stringify([state.lang,sunflower,shovel,state.tutorialSkipped,mode,selected,moveFrom,decorEditing,decorPreview,state.sold,state.autoSell,showIndicators,state.planted.length,
+    const eligible=bedPicker ? plots.map((_,i)=>!stockPlantingIssue(state,offset+i,bedPicker.species,bedPicker.profile)) : null
+    const key = JSON.stringify([eligible,state.lang,sunflower,shovel,state.tutorialSkipped,mode,selected,moveFrom,decorEditing,decorPreview,state.sold,state.autoSell,showIndicators,state.planted.length,
       state.protectedPlants,state.protectedProfiles,state.helperLevel,state.greenhouseLevel,state.stallLevel,isRecipeRevealed(state),bridgeRepaired,state.decorations,
       plots.map((p,i) => [secondsLeft(state,offset+i),p.open,p.level,p.policy?.mode,p.plant?.id,p.plant?.species,p.plant?.rarity,p.plant?.lives,p.plant?.pollination?.recipeId,p.plant?.pollination?.result,p.plant?.pollination?.donorIds,!!p.policy?.replant,
         p.plant && plantTexture(p.plant)])])
@@ -478,8 +480,9 @@ export class IslandScene extends Phaser.Scene {
 
       const canExpand = mode === 'build' && state.sold && !plot.open && adjacent(i).some(j => state.plots[j].open)
       const canMove = mode === 'build' && moveFrom !== null && plot.open && i !== moveFrom
-      const overlay = i === selected || i === moveFrom ? (mode === 'breed' ? 'tile_donor' : 'tile_selected') :
+      const overlay = eligible ? (eligible[local] ? 'tile_valid' : null) : i === selected || i === moveFrom ? (mode === 'breed' ? 'tile_donor' : 'tile_selected') :
         tutorialHighlight || shovel && plant || canExpand ? 'tile_selected' : canMove ? 'tile_valid' : null
+      if(eligible?.[local])outline(this.markers,{x:pos.x,y:pos.y-7},0xc5fd59,.95,.16,green ? greenBed.scale*.91 : .91)
       const showGlow=overlay!==null && !cell.overlay.visible
       cell.overlay.setVisible(overlay!==null)
       if (overlay) {

@@ -2,6 +2,7 @@ import { speciesInfo } from '../../game/config'
 import { common, plantStats, traits } from '../../game/genetics'
 import type { GameState, Lang, Profile, Species } from '../../game/model'
 import { basketCount, basketCapacity } from '../../game/queries'
+import { harmony } from '../../game/decor'
 import { gardenCopy } from '../../runtime/garden-copy'
 import { uiIcon } from '../art'
 import { field, portrait } from '../specimens'
@@ -51,7 +52,7 @@ export function tierFilters(lang: Lang, action: string, tier: number, all: strin
     `data-tier="${number}" aria-pressed="${tier === number}"`)).join('')
 }
 
-export function stage03Shell(s: GameState, screen: Stage03Screen, content: string, notices: string) {
+export function stage03Shell(s: GameState, screen: Stage03Screen, content: string, notices: string, tab='selection') {
   const ru = s.lang === 'ru'
   const copy = gardenCopy[s.lang]
   const labels = {
@@ -67,18 +68,21 @@ export function stage03Shell(s: GameState, screen: Stage03Screen, content: strin
     ['collection','guide',labels.collection[0]],
     ['market','market',copy.market]
   ]
+  const gold=(key:string)=>`<img class="ui-icon" src="/art/cozy-premium/stage03/golden/${key}.webp" alt="">`
+  const bookNav=[['selection','breeding',ru?'Селекция':'Breeding'],['recipes','recipes',ru?'Рецепты':'Recipes'],['experiments','research',ru?'Исследования':'Research'],['garden','return',ru?'Вернуться в сад':'Return to garden']]
   return `<div class="wg03" data-stage-screen="${screen}">
     <header class="wg03-hud">
-      ${stageButton('garden-home','Wonder<br>Garden',`class="wg03-brand" aria-label="${copy.garden}"`)}
+      <span class="wg03-xp" aria-disabled="true">${ru?'Опыт':'Experience'}</span>
       <div class="wg03-counters">
-        <span class="wg03-count" aria-label="${words[s.lang].coins}">${uiIcon('coin')}<b data-counter="coins">${s.coins.toLocaleString(s.lang)}</b></span>
+        <span class="wg03-count" aria-label="${words[s.lang].coins}">${uiIcon('coin')}<b data-counter="coins">${s.coins.toLocaleString(s.lang)}</b>${gold('coin-add')}</span>
+        <span class="wg03-count" aria-label="${ru?'Кристаллы недоступны':'Crystals unavailable'}">${gold('crystal')} —</span><span class="wg03-count" title="${ru?'Гармония':'Harmony'}">${gold('leaf')}${harmony(s)}</span>
         ${stageButton('inventory',uiIcon('basket')+`<b data-counter="basket">${basketCount(s)}/${basketCapacity(s)}</b>`,
-          `class="wg03-count" aria-label="${labels.inventory[0]}" aria-pressed="${screen==='inventory'}"`)}
+          `class="wg03-count wg03-inventory-shortcut" aria-label="${labels.inventory[0]}" aria-pressed="${screen==='inventory'}"`)}
         ${stageButton('settings',uiIcon('settings'),`class="wg03-settings" aria-label="${words[s.lang].settings}"`)}
       </div>
     </header>
     <div class="wg03-layout">
-      <nav class="wg03-nav" aria-label="${words[s.lang].title}">${nav.map(([action,key,label]) =>
+      <nav class="wg03-nav" aria-label="${words[s.lang].title}">${screen==='genetics' ? bookNav.map(([id,key,label])=>stageButton(id==='garden'?'garden-home':'genetics-tab',gold('menu-'+key)+`<span>${label}</span>`,`data-tab="${id}" aria-current="${id===tab?'page':'false'}"`)).join('') : nav.map(([action,key,label]) =>
         stageButton(action,uiIcon(key)+`<span>${label}</span>`,`aria-current="${action===screen ? 'page' : 'false'}"`)).join('')}</nav>
       <main class="wg03-main" data-stage-scroll="main" aria-labelledby="wg03-title">
         <div class="wg03-sign">${uiIcon(icon)}<div><h1 id="wg03-title">${title}</h1><p>${subtitle}</p></div></div>

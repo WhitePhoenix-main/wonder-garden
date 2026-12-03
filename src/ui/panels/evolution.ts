@@ -58,7 +58,7 @@ export function greenhousePanel(state:GameState, parents:number[]):[string,strin
   }
   if (level<2) return [controls+`<p class="wg03-note">${state.revealed.length ?
     (ru?'Улучшите теплицу до II уровня, чтобы начать опыты.':'Upgrade the greenhouse to level II to start experiments.') :
-    (ru?'Откройте первый гибрид, чтобы улучшить теплицу.':'Discover the first hybrid to upgrade the greenhouse.')}</p>`,'']
+    (ru?'Откройте первый гибрид, чтобы улучшить теплицу.':'Discover the first hybrid to upgrade the greenhouse.')}</p>`+button('cross-start',w.cross,'',true),`<p>${ru?'История пока пуста':'No completed experiments yet'}</p>`]
 
   const candidates=state.nursery.filter(p=>p.lives>0)
   const selected=parents.map(id=>candidates.find(p=>p.id===id && !isBusy(state,id))).filter(p=>p!==undefined)
@@ -79,6 +79,9 @@ export function greenhousePanel(state:GameState, parents:number[]):[string,strin
   if (first && second && !experiment) controls+=`<p class="wg03-note">${ru?'Выберите экземпляры одного вида.':'Choose specimens of the same species.'}</p>`
   controls+=button('cross-start',uiIcon('genetics')+w.cross+(experiment?` · ${experiment.cost} ◈`:''),
     'class="wg03-primary"',!experiment || slots<=0 || state.coins<experiment.cost)
+  if(slots<=0)controls+=`<p>${evolutionErrors[state.lang].crossSlotsFull}</p>`
+  else if(experiment && state.coins<experiment.cost)controls+=`<p>${ru?'Недостаточно монет':'Insufficient coins'}</p>`
+  if(candidates.some(p=>isBusy(state,p.id)))controls+=`<p>${evolutionErrors[state.lang].parentsBusy}</p>`
   if (selected.length===1 && canClone(first)) {
     const clone=evolution.cloning[speciesInfo[first.species].generation]
     controls+=level>=3 ? button('clone-start',cloneLabel+' · '+clone.cost+' ◈ · '+clone.seconds+' '+w.seconds,
@@ -115,15 +118,15 @@ export function greenhousePanel(state:GameState, parents:number[]):[string,strin
   if (active.length || state.clones.length) results+=`<h3>${ru?'Текущие опыты':'Active experiments'}</h3>`
   for(const cross of active){
     results+=`<article class="inventory-card wg03-experiment"><header>${portrait(cross.species)}<strong>${name(cross.species)} · #${cross.id}</strong></header>
-      ${cross.readyAt>time ? progress(cross) : `${crossResult(state,cross)}${button('cross-collect',w.collect,`data-id="${cross.id}" class="wg03-primary"`)}`}</article>`
+      ${cross.readyAt>time ? `<img class="wg03-cloche" src="/art/cozy-premium/stage03/research-cloche.png" alt="">${progress(cross)}<small aria-disabled="true">${ru?'Ускорение недоступно':'Boost unavailable'}</small>` : `<strong>${ru?'Готово':'Ready'}</strong>${crossResult(state,cross)}${button('cross-collect',w.collect,`data-id="${cross.id}" class="wg03-primary"`)}`}</article>`
   }
   for(const clone of state.clones){
     results+=`<article class="inventory-card wg03-experiment"><header>${portrait(clone.species)}<strong>${cloneLabel} · ${name(clone.species)}</strong></header>
       ${clone.readyAt>time ? progress(clone) : `<p>${describe(state.lang,clone.profile)}</p>${button('clone-collect',w.collect,`data-id="${clone.id}" class="wg03-primary"`)}`}</article>`
   }
   const history=state.crosses.filter(c=>c.collected).slice(-20).reverse()
-  if (history.length) results+=`<details data-stage-details="lab-history"><summary>${ru?'История опытов':'Experiment history'}</summary>
-    ${history.map(c=>`<article class="inventory-card wg03-experiment"><p>#${c.id} · ${name(c.species)}</p>${crossResult(state,c)}</article>`).join('')}</details>`
+  results+=`<details data-stage-details="lab-history"><summary>${ru?'История опытов':'Experiment history'}</summary>
+    ${history.length?'':`<p>${ru?'История пока пуста':'No completed experiments yet'}</p>`}${history.map(c=>`<article class="inventory-card wg03-experiment"><p>#${c.id} · ${name(c.species)}</p>${crossResult(state,c)}</article>`).join('')}</details>`
   return [controls,results]
 }
 

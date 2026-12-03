@@ -11,7 +11,7 @@ import { plotCount, plotIndices } from '../game/config'
 import type { Mode, UI, UIActions, WorldView } from '../runtime/presentation'
 import { gardenCopy } from '../runtime/garden-copy'
 import { alpha } from './alpha'
-import { plantingIssue } from '../game/queries'
+import { plantingIssue, stockPlantingIssue } from '../game/queries'
 import { bedLevels, speciesInfo } from '../game/config'
 import { canRecoverGarden, canReplace, expansionCost } from '../game/queries'
 import { extractionYield, groupedSaleIssue, marketFruitSalePlan, marketSeedStock, quickSaleEligible, readyFruitSalePlan, readyFruitSaleValue, seedSaleIssue, trade } from '../game/trade'
@@ -29,7 +29,8 @@ import { createCaptionInkAlignment } from './caption-ink'
 import { decorUnlocked } from '../game/decor'
 import { isStage03 } from './panels/stage03'
 import type { GeneticsTab } from './panels/genetics'
-import type { AlmanacTab } from './panels/almanac'
+import { catalogDefaults, visibleSpecies, type AlmanacTab } from './panels/almanac'
+import { type BookDialog, type StockFilters } from './panels/book-dialog'
 import './ui.css'
 import './visual.css'
 import './menu.css'
@@ -66,6 +67,12 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
   let resetting = false
   let marketKind:MarketKind|'orders'|'stall'='fruit'
   let marketSort:MarketSort='price'
+  let samples:[Species|null,Species|null]=[null,null]
+  let dialog:BookDialog|null=null
+  let dialogTrigger=''
+  let catalog=catalogDefaults()
+  let stockTier=0
+  let stockRarity:Rarity|'all'='all'
   let crossParents:number[]=[]
   let inventorySelected:string[]=[]
   let favoriteOnly=false
@@ -102,6 +109,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     draw()
   }
   function closePanels() {
+    dialog=null
     overlay = null
     slot = null
     decorChoice = null
@@ -111,6 +119,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     const wasEditing = view.decorEditing
     closePanels()
     overlay = next
+    if(view.bedPicker)actions.changeView({bedPicker:null,mode:'garden',selected:null})
     inspecting = false
     if (wasEditing || next==='decor') updateDecor()
     else draw()
@@ -121,7 +130,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     stock=undefined; chosen=null; repeatPlanting=false; returnId=null; confirmId=null; notice=''
     inspecting=false
     bedTab='plant'
-    actions.changeView({mode:next,sunflower:false,selected:index,moveFrom:null,shovel})
+    actions.changeView({mode:next,bedPicker:null,sunflower:false,selected:index,moveFrom:null,shovel})
   }
 
   function exposeSelection() {
@@ -200,12 +209,12 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       if (availableStock(view.state,repeat.species,common)) repeat={...repeat,profile:common}
       else repeat=speciesInfo[repeat.species].seedPrice===null ? null : {...repeat,profile:undefined}
     }
-    const html = uiMarkup(view,{repeat,statsWindow,statsByVolume,
+    const html = uiMarkup(view,{samples,dialog,catalog,stockTier,stockRarity,repeat,statsWindow,statsByVolume,
       inventoryFilter,inventoryTab,inventorySort,inventoryAmounts,inventoryMinimum,inventoryDetail,crossParents,inventorySelected,favoriteOnly,inventorySearch,inventoryPage,marketKind,marketSort,
       stock,repeatPlanting,cornerPlanted,outcomes,branch,confirmId,overlay,settings,resetOpen:!!resetFrom,warning,notice,chosen,returnId,almanacTier,almanacTab,geneticsTab,geneticsRecipe,entry,chapter,slot,decorChoice,
       bedTab,inspecting
     })
-    actions.blockWorldInput?.(view.menu || !!view.loading || !!settings || !!resetFrom || isStage03(overlay) || !!outcomes.length || !!view.state.pendingHybrid)
+    actions.blockWorldInput?.(view.menu || !!view.loading || !!dialog || !!settings || !!resetFrom || isStage03(overlay) || !!outcomes.length || !!view.state.pendingHybrid)
     if (html === last) {
       tutorialOverlay.render(view)
       return
@@ -276,6 +285,24 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     last = html
   }
 
+  function openDialog(next:BookDialog, trigger:string) {
+    dialog=next
+    dialogTrigger=trigger
+    draw()
+    host.querySelector<HTMLElement>('.wg03-dialog button')?.focus({preventScroll:true})
+  }
+  function closeDialog() {
+    dialog=null
+    draw()
+    if(dialogTrigger)host.querySelector<HTMLElement>(dialogTrigger)?.focus({preventScroll:true})
+  }
+  function resetStock() {
+    inventoryFilter='all';inventorySearch='';inventoryMinimum=1;favoriteOnly=false
+    stockTier=0;stockRarity='all';inventorySort='species';inventoryPage=0;inventoryDetail=null
+  }
+  function stockFilters():StockFilters {
+    return {tier:stockTier,rarity:stockRarity,sort:inventorySort,filter:inventoryFilter,search:inventorySearch,favorite:favoriteOnly,minimum:inventoryMinimum}
+  }
   function closeSettings() {
     settings = null
     draw()
@@ -310,14 +337,28 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     }
     if (!outcomes.length) notice=''
     draw()
+    if(next){
+      const selector=outcomes.length?'[data-focus-result]':overlay==='genetics'?'[data-stage-details="lab-history"] summary':overlay==='inventory'?'[data-action="inventory-detail"][aria-pressed="true"], [data-action="inventory-tab"][aria-pressed="true"]':'[data-action="garden-home"]'
+      host.querySelector<HTMLElement>(selector)?.focus({preventScroll:true})
+    }
   }
 
   document.addEventListener('keydown', event => {
+    const modal=host.querySelector<HTMLElement>('.wg03-result,.wg03-dialog')
+    if(modal && event.key==='Tab'){
+      const controls=[...modal.querySelectorAll<HTMLElement>('button:not(:disabled),input,select')]
+      if(!modal.contains(document.activeElement)||document.activeElement===(event.shiftKey?controls[0]:controls.at(-1))){
+        event.preventDefault()
+        const nextControl=event.shiftKey?controls.at(-1):controls[0]
+        nextControl?.focus()
+      }
+      return
+    }
+    if(dialog && !host.querySelector('.wg03-result') && event.key==='Escape'){event.preventDefault();closeDialog();return}
     const outcome=host.querySelector('.wg03-result')
     if (outcome && event.key==='Escape') {
       event.preventDefault()
       dismissResult(true)
-      host.querySelector<HTMLElement>('.wg03 [data-action="inventory"], .garden-ui [data-action="inventory"]')?.focus({preventScroll:true})
       return
     }
     if (!settings && !resetFrom) {
@@ -343,14 +384,14 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       else closeSettings()
       return
     }
-    const dialog = host.querySelector(resetFrom ? '.reset-panel' : '.settings-panel')
-    if (!dialog) return
+    const settingsDialog = host.querySelector(resetFrom ? '.reset-panel' : '.settings-panel')
+    if (!settingsDialog) return
     const active = document.activeElement
     if (event.key === 'Tab') {
-      const controls = [...dialog.querySelectorAll<HTMLElement>('button:not([tabindex="-1"]):not(:disabled),select:not(:disabled),summary')]
+      const controls = [...settingsDialog.querySelectorAll<HTMLElement>('button:not([tabindex="-1"]):not(:disabled),select:not(:disabled),summary')]
         .filter(element => element.getClientRects().length > 0)
       const edge = event.shiftKey ? controls.at(-1) : controls[0]
-      if (!dialog.contains(active) || active === (event.shiftKey ? controls[0] : controls.at(-1))) {
+      if (!settingsDialog.contains(active) || active === (event.shiftKey ? controls[0] : controls.at(-1))) {
         event.preventDefault()
         edge?.focus()
       }
@@ -425,12 +466,11 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       else policy.replant=target.value ? JSON.parse(target.value) as typeof policy.replant : null
       return run({type:'plotPolicy',plot:view.selected,policy})
     }
-    if (target.matches('[data-inventory-filter]')) inventoryFilter=target.value
-    else if (target.matches('[data-inventory-search]')) inventorySearch=target.value
-    else if (target.matches('[data-inventory-sort]')) inventorySort=target.value as InventorySort
-    else if (target.matches('[data-inventory-minimum]')) inventoryMinimum=Math.max(0,Number(target.value)||0)
+    if(dialog?.kind!=='stock')return
+    if (target.matches('[data-inventory-filter]')) dialog.filters.filter=target.value
+    else if (target.matches('[data-inventory-sort]')) dialog.filters.sort=target.value as InventorySort
+    else if (target.matches('[data-inventory-minimum]')) dialog.filters.minimum=Math.max(0,Number(target.value)||0)
     else return
-    inventoryPage=0
     draw()
   })
   host.addEventListener('click', event => {
@@ -465,6 +505,62 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     }
     if (action === 'close-settings') return closeSettings()
     if (action === 'settings-tab') return selectSettingsTab(target.dataset.tab as SettingsTab)
+    const trigger=`[data-action="${action}"]`
+    if(action==='dialog-close')return closeDialog()
+    if(action==='parent-picker'){
+      const slot=target.dataset.slot==='1'?1:0
+      return openDialog({kind:'parent',slot,tier:0,draft:samples[slot]},trigger+`[data-slot="${slot}"]`)
+    }
+    if(action==='draft-tier' && dialog){
+      const tier=Number(target.dataset.tier)
+      if(dialog.kind==='parent')dialog.tier=tier
+      if(dialog.kind==='stock'||dialog.kind==='catalog')dialog.filters.tier=tier
+      draw();return
+    }
+    if(action==='draft-parent'&&dialog?.kind==='parent'){dialog.draft=target.dataset.seed as Species;draw();return}
+    if(action==='parent-apply'&&dialog?.kind==='parent'&&dialog.draft&&visibleSpecies(view.state,dialog.draft)){
+      samples[dialog.slot]=dialog.draft
+      return closeDialog()
+    }
+    if(action==='preview-cross'&&samples.every(Boolean))return openDialog({kind:'preview'},trigger)
+    if(action==='stock-filters')return openDialog({kind:'stock',filters:stockFilters(),seeds:inventoryTab==='seeds'},trigger)
+    if(action==='catalog-filters')return openDialog({kind:'catalog',filters:{...catalog,tier:almanacTier}},trigger)
+    if(action==='catalog-progress')return openDialog({kind:'progress'},trigger)
+    if(action==='draft-option'&&(dialog?.kind==='catalog'||dialog?.kind==='stock')){
+      if(target.dataset.field==='rarity')dialog.filters.rarity=target.dataset.value as Rarity|'all'
+      draw();return
+    }
+    if(action==='draft-favorite'&&dialog?.kind==='stock'){dialog.filters.favorite=!dialog.filters.favorite;draw();return}
+    if(action==='draft-toggle'&&dialog?.kind==='catalog'){
+      const field=target.dataset.field==='opened'?'opened':'locked'
+      dialog.filters[field]=!dialog.filters[field];draw();return
+    }
+    if(action==='draft-reset'){
+      if(dialog?.kind==='catalog')dialog.filters=catalogDefaults()
+      if(dialog?.kind==='stock')dialog.filters={tier:0,rarity:'all',filter:'all',sort:'species',favorite:false,minimum:1,search:''}
+      draw();return
+    }
+    if(action==='filter-apply'){
+      if(dialog?.kind==='catalog'){catalog=dialog.filters;almanacTier=catalog.tier}
+      if(dialog?.kind==='stock'){
+        const f=dialog.filters
+        stockTier=f.tier;stockRarity=f.rarity;inventorySort=f.sort;inventoryFilter=f.filter
+        inventoryMinimum=f.minimum;favoriteOnly=f.favorite;inventorySearch=f.search;inventoryPage=0
+      }
+      return closeDialog()
+    }
+    if(action==='stock-reset'){resetStock();draw();return}
+    if(action==='catalog-reset'){catalog=catalogDefaults();almanacTier=0;draw();return}
+    if(action==='harvest-filter'){inventoryFilter=target.dataset.filter!;inventoryPage=0;draw();return}
+    if(action==='bed-picker'&&dialog?.kind==='plant'){
+      const {species,profile}=dialog
+      closePanels()
+      repeatPlanting=false;chosen=null;stock=undefined;notice='';inspecting=false;returnId=null
+      actions.changeView({mode:'plant',selected:null,moveFrom:null,shovel:false,bedPicker:{species,profile}})
+      host.querySelector<HTMLElement>('.context-panel [data-action="garden-home"],.context-inner [data-action="garden-home"]')?.focus({preventScroll:true})
+      return
+    }
+    if(action==='close'&&view.bedPicker)return mode('garden')
     if (action==='garden-home') return mode('garden')
     if (action==='islands') return showOverlay(overlay==='bridge' ? null : 'bridge')
     if (action==='inspect-mode') {
@@ -496,8 +592,16 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     if (action==='stats-window') {statsWindow=target.dataset.window==='300'?300:60;draw();return}
     if (action==='stats-sort') {statsByVolume=!statsByVolume;draw();return}
     if(action==='evolution') return showOverlay(overlay==='evolution'?null:'evolution')
-    if(action==='genetics') return showOverlay(overlay==='genetics'?null:'genetics')
+    if(action==='genetics') {
+      if(target.closest('.tutorial-card')){
+        geneticsTab='recipes'
+        geneticsRecipe='solar_strawberry:main'
+        return showOverlay('genetics')
+      }
+      return showOverlay(overlay==='genetics'?null:'genetics')
+    }
     if(action==='open-genetics-recipes'||action==='open-genetics-experiments') {
+      if(target.dataset.recipe)geneticsRecipe=target.dataset.recipe
       geneticsTab=action==='open-genetics-recipes'?'recipes':'experiments'
       return showOverlay('genetics')
     }
@@ -590,17 +694,18 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     }
     if(action==='research-batch') {
       const id=Number(target.dataset.id), batch=view.state.basket.find(item=>item.id===id)
-      if (!batch) return
+      if (!batch || !batch.lots.some(lot=>lot.crossPending)){draw();return}
+      resetStock()
+      inventorySelected=[]
       overlay='inventory';inventoryTab='harvest';inventoryFilter=batch.species;inventorySearch='';inventorySort='species'
       inventoryPage=Math.floor(view.state.basket.filter(item=>item.species===batch.species).findIndex(item=>item.id===id)/12)
       inventoryDetail='h'+id
       openStockDetail()
       return
     }
-    if(action==='favorite-filter') {favoriteOnly=!favoriteOnly;inventoryPage=0;draw();return}
     if(action==='inventory-tier') {
       const tier=Number(target.dataset.tier)
-      inventoryFilter=tier?'tier'+tier:'all'
+      stockTier=tier
       inventoryDetail=null;inventoryPage=0;draw();return
     }
     if(action==='inventory-page') {inventoryPage=Number(target.dataset.page);draw();return}
@@ -674,11 +779,9 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     }
     if (action==='inventory-tab') {
       inventoryTab=target.dataset.tab as InventoryTab
+      resetStock()
       inventorySelected=[]
       inventoryPage=0
-      if (inventoryTab==='seeds' && (inventoryFilter==='pollinated' || inventoryFilter==='plain')) inventoryFilter='all'
-      if (inventoryTab==='seeds' && inventorySort==='pollination') inventorySort='species'
-      inventoryDetail=null
       draw()
       return
     }
@@ -689,7 +792,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       return
     }
     if(action==='inventory-minus'||action==='inventory-plus'||action==='inventory-all') {const key=target.dataset.key!, current=inventoryAmounts[key]??1;inventoryAmounts[key]=action==='inventory-minus'?Math.max(1,current-1):action==='inventory-all'?Number(target.dataset.max):Math.min(Number(target.dataset.max),current+1);draw();return}
-    if(action==='inventory-plant') {mode('plant');chosen=target.dataset.seed as Species;stock=JSON.parse(target.dataset.profile!);draw();return}
+    if(action==='inventory-plant')return openDialog({kind:'plant',species:target.dataset.seed as Species,profile:JSON.parse(target.dataset.profile!)},trigger)
     if (action==='inventory-sell-h' || action==='inventory-extract') {
       const id=Number(target.dataset.id), batch=view.state.basket.find(b=>b.id===id)
       if (!batch) return
@@ -758,6 +861,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       resetting = true
       resetFrom=null
       settings=null
+      samples=[null,null];crossParents=[];catalog=catalogDefaults();resetStock();dialog=null
       mode('garden');outcomes=[];cornerPlanted=false;branch=null;entry=null;chapter=null
       almanacTier=0;almanacTab='plant';geneticsTab='selection';geneticsRecipe='solar_strawberry:main'
       inventoryAmounts={}; inventoryDetail=null; inventoryFilter='all'; inventoryTab='harvest'
@@ -787,19 +891,23 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     if (action==='later') return dismissResult(true)
     if (action==='reward-almanac') {
       entry=target.dataset.seed as Species
-      almanacTier=0
+      catalog=catalogDefaults();almanacTier=0
       almanacTab='plant'
       dismissResult(false)
       return showOverlay('collection')
     }
     if (action==='plant-reward') {
       const species=target.dataset.seed as Species
-      const profile=outcomes[0]?.seed ?? (view.state.seeds[species] ? common : view.state.variants.find(p=>p.species===species))
+      const profile=canonical(JSON.parse(target.dataset.profile!))
       dismissResult(false)
-      if (profile && stockCount(view.state,species,profile)>0) {
-        mode('plant')
-        chosen=species
-        stock=canonical(profile)
+      if (availableStock(view.state,species,profile)>0) {
+        inventoryTab='seeds';resetStock()
+        inventoryFilter=species
+        inventoryDetail=`s${species}-${profile.rarity}-${profile.plus}-${profile.minus}`
+        const profiles=[...(view.state.seeds[species]?[common]:[]),...view.state.variants.filter(p=>p.species===species)]
+        inventoryPage=Math.max(0,Math.floor(profiles.findIndex(p=>profileKey(species,p)===profileKey(species,profile))/12))
+        showOverlay('inventory')
+        return openDialog({kind:'plant',species,profile:canonical(profile)},'[data-action="inventory-tab"][data-tab="seeds"]')
       }
       draw();return
     }
@@ -807,9 +915,16 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       branch=action;actions.command({type:'tutorialBranch',branch:action});mode(action==='experiment'?'breed':'build');return
     }
     if (action==='almanac-tier') {almanacTier=Number(target.dataset.tier);entry=null;draw();return}
-    if (action==='almanac-tab') {almanacTab=target.dataset.tab as AlmanacTab;draw();return}
+    if (action==='almanac-tab') {
+      const species=target.dataset.entry as Species
+      if(target.dataset.tab==='traits'&&visibleSpecies(view.state,species))
+        return openDialog({kind:'traits',species,rarity:catalog.rarity},trigger+'[data-tab="traits"]')
+      almanacTab='plant';draw();return
+    }
     if (action==='entry') {
       entry=target.dataset.entry as Species
+      if(!visibleSpecies(view.state,entry))
+        return openDialog({kind:'locked',species:entry,rarity:catalog.rarity},trigger+`[data-entry="${entry}"]`)
       draw()
       const detail=host.querySelector<HTMLElement>('.wg03-page[data-stage-scroll="right"]')
       detail?.scrollTo(0,0)
@@ -923,6 +1038,16 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     render(next, storageWarning) { view=next;branch=next.state.tutorialBranch;warning=storageWarning; draw() },
     pick(index) {
       if (!view || view.menu || settings || overlay || !tutorialOverlay.allowsPlot(index)) return
+      if(view.bedPicker){
+        const {species,profile}=view.bedPicker
+        if(!plotIndices(view.state.activeIsland).includes(index))return
+        const issue=stockPlantingIssue(view.state,index,species,profile)
+        if(issue){notice=(t() as Record<string,string>)[issue]??evolutionErrors[view.state.lang][issue]??t().occupied;draw();return}
+        const result=actions.command({type:'plant',plot:index,species,stock:profile})
+        if(result.ok){mode('garden');showRewards(result.events)}
+        else {notice=(t() as Record<string,string>)[result.reason]??t().error;draw()}
+        return
+      }
       if (inspecting) { controller.inspect(index); return }
       confirmId=null
       if (view.shovel) { actions.select(index); return }
