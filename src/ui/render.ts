@@ -1,5 +1,5 @@
 import { statisticsPanel } from './panels/statistics'
-import { evolutionPanel } from './panels/evolution'
+import { islandPanel, type IslandPage } from './panels/island'
 import { stage04Market, type MarketView } from './panels/stage04-market'
 import { availableStock, defaultPolicy, isBusy } from '../game/evolution'
 import { inventoryPanel, inventoryWords, type InventoryTab, type InventorySort } from './inventory'
@@ -45,6 +45,8 @@ interface PanelState {
   stockRarity?:string
   bedTab: BedTab
   inspecting: boolean
+  islandPage:IslandPage
+  islandPlot:number|null
   repeat:RepeatChoice|null
   statsWindow:60|300
   statsByVolume:boolean
@@ -99,7 +101,7 @@ export function uiMarkup(view:WorldView, state:PanelState): string {
 }
 
 function gardenMarkup(view: WorldView, {
-  inventoryFilter, inventoryTab, inventorySort, inventoryAmounts, inventoryMinimum, inventoryDetail, bedTab, inspecting, catalog, samples, stockTier, stockRarity,
+  inventoryFilter, inventoryTab, inventorySort, inventoryAmounts, inventoryMinimum, inventoryDetail, bedTab, inspecting, islandPage, islandPlot, catalog, samples, stockTier, stockRarity,
   statsWindow, statsByVolume, repeat, stock, repeatPlanting, cornerPlanted, branch, confirmId, overlay, settings, warning, notice, chosen, returnId, almanacTier, almanacTab, geneticsTab, geneticsRecipe, entry, chapter, slot, decorChoice, crossParents, inventorySelected, favoriteOnly, inventorySearch, inventoryPage, marketView, nurserySlot
 }:PanelState):string {
   const settingsOpen = !!settings
@@ -182,7 +184,7 @@ function gardenMarkup(view: WorldView, {
   else if (overlay==='evolution') {
     panel=stage04Nursery(s,nurserySlot)
   } else if (overlay==='bridge') {
-    panel=evolutionPanel(s,'bridge')
+    panel=islandPanel(s,islandPage,islandPlot)
   } else if (overlay==='market') {
     panel=stage04Market(s,marketView)
   } else if (overlay==='genetics') {
@@ -425,10 +427,10 @@ function gardenMarkup(view: WorldView, {
     button('plant-again',(s.lang==='ru'?'Посадить снова':'Plant again')+' · '+name(repeat.species)+' · '+
       (repeat.profile ? describe(s.lang,repeat.profile)+' ×1' : f.common+' · '+speciesInfo[repeat.species].seedPrice+' ◈'),
       'data-plot="'+repeat.plot+'"',!!plantingIssue(s,repeat.plot,repeat.species,undefined,repeat.profile)) : ''
-  const tutorial=tutorialStep(s)
-  const tutorialBatch = tutorial?.id==='pollinated-fruit' ? researchStatus(s,'solar_strawberry').batchId : undefined
-  const tutorialInPanel = !!tutorial && (tutorial.id==='first-plant' && view.mode==='plant' || tutorial.id==='second-plant' && view.mode==='plant' || tutorial.id==='first-sale' && overlay==='market' || tutorial.id==='extract' && overlay==='inventory')
-  const tutorialText = tutorialInPanel && tutorial?.id==='first-plant' ? (s.lang==='ru'?'Выберите семя редиса из запаса.':'Choose the radish seed from your stock.') : tutorialInPanel && tutorial?.id==='first-sale' ? (s.lang==='ru'?'Посмотрите цену и продайте часть урожая.':'Review the price and sell some of your harvest.') : tutorialInPanel && tutorial?.id==='extract' ? (s.lang==='ru'?'Выберите партию и извлеките семена. Их можно посадить или продать.':'Choose a batch and extract seeds. You can plant or sell them.') : tutorial?.text
+  const surface=overlay==='genetics'?geneticsTab:overlay==='bridge'?(islandPage==='overview'?'islands':'bridge'):
+    overlay==='market' && marketView.tab==='orders'?'orders':
+    overlay??(view.mode==='plant'?'plant':view.mode==='build'?'build':selected!==null?'plot':'garden')
+  const tutorial=settingsOpen?null:tutorialStep(s,surface,selected)
   const plots = plotIndices(s.activeIsland).filter(i=>!!s.plots[i])
   const overlayLabels = {
     statistics:s.lang==='ru'?'Статистика сада':'Garden statistics', nursery:copy.nursery, genetics:copy.genetics, collection:w.collection,
@@ -447,11 +449,25 @@ function gardenMarkup(view: WorldView, {
   const counterSize=(value:string)=>value.length>12 ? 'small' : value.length>9 ? 'compact' : 'normal'
   const groupedCoins=coins.replace(/[\u00a0\u202f ,]/g,separator=>separator+'<wbr>')
   const centerTool = button('center',uiIcon('center',true),`aria-label="${w.center}" title="${w.center}"`)
-  const tutorialMarkup = tutorial && (!panel || tutorialInPanel) ? `<section class="tutorial-card" data-tutorial-id="${tutorial.id}" data-tutorial-target="${tutorial.target}" aria-live="polite">
-      <strong>${s.lang==='ru'?'Листик':'Leafy'}</strong><p>${tutorialText}</p>
-      ${tutorialBatch!==undefined ? button('research-batch',s.lang==='ru'?'Открыть партию':'Open harvest batch',`data-id="${tutorialBatch}" class="primary"`) : tutorial.target!=='none' && !tutorialInPanel ? button(tutorial.target,s.lang==='ru'?'Открыть':'Open','class="primary"') : ''}
+  const tutorialLabels:Partial<Record<NonNullable<typeof tutorial>['target'],string>> = {
+    market:s.lang==='ru'?'Открыть рынок':'Open market',
+    inventory:s.lang==='ru'?'К инвентарю':'Open inventory',
+    'research-batch':s.lang==='ru'?'Открыть партию':'Open batch',
+    'open-genetics-recipes':s.lang==='ru'?'Открыть рецепт':'Open recipe',
+    'open-genetics-experiments':s.lang==='ru'?'К опытам':'Open experiments',
+    islands:s.lang==='ru'?'Открыть остров':'Open Island'
+  }
+  const actionLabel=tutorial && tutorialLabels[tutorial.target]
+  const tutorialMarkup = tutorial ? `<section class="tutorial-card${panel?' tutorial-inline':''}" data-tutorial-id="${tutorial.id}"
+      ${tutorial.plot===undefined?'':`data-tutorial-plot="${tutorial.plot}"`}
+      ${tutorial.donor===undefined?'':`data-tutorial-donor="${tutorial.donor}"`}
+      ${tutorial.selector? `data-tutorial-selector='${tutorial.selector}'`:''}>
+      <img class="tutorial-leafy" src="${import.meta.env.BASE_URL}art/cozy-premium/world/garden-helper.webp" alt="">
+      <div class="tutorial-copy"><strong>${s.lang==='ru'?'Листик':'Leafy'}</strong><p aria-live="polite">${tutorial.text}</p>
+      <div class="tutorial-actions">${actionLabel ? button(tutorial.target,actionLabel,tutorial.batch===undefined?'':`data-id="${tutorial.batch}"`) : ''}
+      ${tutorial.plot!==undefined ? button('tutorial-focus',s.lang==='ru'?'Показать':'Show',`data-id="${tutorial.plot}"`) : ''}
       ${button('tutorial-next',tutorial.action?(s.lang==='ru'?'Пропустить подсказку':'Skip tip'):(s.lang==='ru'?'Понятно':'Got it'),`data-id="${tutorial.id}"`)}
-      ${button('skip',s.lang==='ru'?'Пропустить обучение':'Skip tutorial')}</section>` : ''
+      ${!panel?button('skip',s.lang==='ru'?'Пропустить обучение':'Skip tutorial'):''}</div></div></section>` : ''
   const noticeMarkup=warningText ? `<div class="warning" role="status">${warningText}</div>` : ''
   if (isStageScreen(overlay)) return stageShell(s,overlay,panel,noticeMarkup+tutorialMarkup+
     (notice ? `<div class="wg03-notice" role="status">${notice}</div>` : ''),geneticsTab)
@@ -477,15 +493,16 @@ function gardenMarkup(view: WorldView, {
       <div class="garden-zoom">${button('zoomIn','+',`aria-label="${w.zoomIn}" title="${w.zoomIn}"`)}
         ${button('zoomOut','−',`aria-label="${w.zoomOut}" title="${w.zoomOut}"`)}</div>
       </div></details>
+    ${overlay==='bridge'?'<div class="island-scrim" aria-hidden="true"></div>':''}
     ${panel ? `<aside aria-label="${contextLabel}" ${plantCard ? `data-plot-tab="${bedTab}"` : ''}
-      class="context${view.bedPicker?' bed-picker-panel':''}${overlay && ['statistics','inventory','evolution','helper','market'].includes(overlay)?' inventory-context':''}${!overlay && selected!==null?' plot-context':''}${decorOpen?' build-context':''}${overlay==='bridge'?' bridge-context':''}">
-      ${button('close',uiIcon('close'),`class="close" aria-label="${w.close}"`)}<div class="context-inner">${panel}</div></aside>` : ''}
-    ${tutorialMarkup}
-    ${s.activeIsland==='green' ? `<div class="shore-caption"><span>${copy.futureUpdates}</span></div>` : ''}
+      class="context${view.bedPicker?' bed-picker-panel':''}${overlay && ['statistics','inventory','evolution','helper','market'].includes(overlay)?' inventory-context':''}${!overlay && selected!==null?' plot-context':''}${decorOpen?' build-context':''}${overlay==='bridge'?' island-context':''}">
+      ${button('close',uiIcon('close'),`class="close" aria-label="${w.close}"`)}<div class="context-inner">${overlay==='bridge'?'':tutorialMarkup}${panel}${overlay==='bridge'?tutorialMarkup:''}</div></aside>` : ''}
+    ${panel?'':tutorialMarkup}
+    ${s.activeIsland==='green' ? `<div class="shore-caption"><span>${copy.valley}</span></div>` : ''}
     ${!overlay ? `<div class="garden-tools">${button('shovel',uiIcon('shovel',true),`aria-label="${a.shovel}" title="${a.shovel}" aria-pressed="${view.shovel}"`)}
       ${button('inspect-mode',uiIcon('inspect',true),`aria-label="${copy.inspect}" title="${copy.inspect}" aria-pressed="${inspecting}"`)}
       ${panel ? '' : centerTool}</div>` : ''}
-    ${(panel || overlay) ? `<div class="camera">${centerTool}</div>` : ''}
+    ${(panel || overlay) && overlay!=='bridge' ? `<div class="camera">${centerTool}</div>` : ''}
     ${inspecting && !panel ? `<div class="inspect-prompt" role="status">${copy.inspectPrompt}</div>` : ''}
     <nav class="modes" aria-label="${w.title}">${navButton('garden-home','garden_sprout',copy.garden,!overlay)}
       ${navButton('genetics','genetics',copy.genetics,false)}

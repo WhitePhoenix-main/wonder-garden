@@ -1,80 +1,71 @@
-import { plotIndices } from '../game/config'
-import { researchStatus } from '../game/queries'
 import type { UIActions, WorldView } from '../runtime/presentation'
 
 export function createTutorialOverlay(host:HTMLElement, actions:UIActions) {
-  let focusedStep = ''
-  let active = false
-  let allowedElement:HTMLElement|null = null
-  let allowedPlot = -1
-  let currentCard:HTMLElement|null = null
-  let currentSeed:HTMLElement|null = null
-  let currentPlot = -1
-
-  function guard(event:Event) {
-    if (!active) return
-    const target = event.target instanceof HTMLElement ? event.target : null
-    if (target?.closest('.tutorial-card') || allowedElement?.contains(target) ||
-        target?.closest('[data-action="close"],[data-action="settings"]') ||
-        target?.closest<HTMLElement>(`[data-action="pick-bed"][data-id="${allowedPlot}"]`)) return
-    event.preventDefault()
-    event.stopImmediatePropagation()
-  }
-  host.addEventListener('click',guard,true)
-  document.addEventListener('keydown', event=>{
-    if (['Enter',' ','Spacebar'].includes(event.key)) guard(event)
-  }, true)
+  let current:HTMLElement|null=null
 
   function render(view:WorldView) {
-    const tutorial = host.querySelector('.settings-panel') ? null : host.querySelector<HTMLElement>('.tutorial-card')
-    const step = tutorial?.dataset.tutorialId
-    const planting = step === 'first-plant' || step === 'second-plant'
-    const harvesting = step === 'first-harvest' || step === 'second-harvest'
-    const research = step === 'pollination'
-    const seed = planting && view.mode === 'plant' ? host.querySelector<HTMLElement>('[data-action="seed"][data-seed="radish"][data-profile]') : null
-    const plot = planting && !seed ? view.state.plots.findIndex(p=>p.open && !p.plant) :
-      harvesting ? view.state.plots.findIndex(p=>p.plant?.readySince !== null && !!p.plant?.lives) :
-      step === 'cleanup' ? view.state.plots.findIndex(p=>p.plant?.lives === 0) :
-      research ? researchStatus(view.state,'solar_strawberry').activePlots.find(i=>plotIndices(view.state.activeIsland).includes(i) && view.state.plots[i]?.plant?.readySince != null) ?? -1 : -1
-    if (tutorial===currentCard && seed===currentSeed && plot===currentPlot) return
-    currentCard=tutorial
-    currentSeed=seed
-    currentPlot=plot
-    active=false
-    allowedElement=null
-    allowedPlot=-1
-    host.querySelector('.tutorial-world-ring')?.remove()
-    if (!tutorial || plot < 0 && !seed) return
-
-    const ring = document.createElement('div')
-    ring.className = 'tutorial-world-ring'+(research?' tutorial-advisory':'')
-    host.append(ring)
-    if (plot >= 0 && focusedStep !== step) {
-      focusedStep = step ?? ''
-      actions.focusTutorialPlot(plot)
+    const card=host.querySelector<HTMLElement>('.tutorial-card')
+    if (card===current) return
+    current=card
+    host.querySelectorAll('.tutorial-world-ring').forEach(ring=>ring.remove())
+    if (!card || card.closest('[inert]')) return
+    const selector=card.dataset.tutorialSelector
+    const step=card.dataset.tutorialId
+    const stage=card.closest('.wg03')
+    if (stage && card.classList.contains('tutorial-inline')) {
+      const target=selector ? stage.querySelector(selector) : null
+      const pane=target?.closest('[data-stage-scroll]:not([data-stage-scroll="main"])') ??
+        stage.querySelector('.wg04-side,[data-stage-scroll="right"],.wg03-main')
+      pane?.prepend(card)
     }
-    const follow = () => {
-      if (!ring.isConnected) return
-      const bounds = seed?.getBoundingClientRect() ?? (plot >= 0 ? actions.worldTutorialBounds(plot) : null)
-      const clip = seed?.closest<HTMLElement>('.context-inner')?.getBoundingClientRect()
-      const inPanel = !clip || !!bounds && bounds.top >= clip.top && bounds.bottom <= clip.bottom && bounds.left >= clip.left && bounds.right <= clip.right
-      let visible = !!bounds && inPanel && bounds.width > 0 && bounds.height > 0 && bounds.right > 0 && bounds.bottom > 0 && bounds.left < innerWidth && bounds.top < innerHeight
-      if (visible && bounds) {
-        const hit=document.elementFromPoint(Math.max(0,Math.min(innerWidth-1,bounds.left+bounds.width/2)),Math.max(0,Math.min(innerHeight-1,bounds.top+bounds.height/2)))
-        visible = seed ? !!hit && seed.contains(hit) : hit instanceof HTMLCanvasElement
+
+    const outline=(getBounds:()=>DOMRect|null, target?:()=>Element|null, label?:string, donor=false) => {
+      const ring=document.createElement('div')
+      ring.className='tutorial-world-ring'+(target?' tutorial-control-ring':'')+(donor?' tutorial-donor-ring':'')
+      ring.setAttribute('aria-hidden','true')
+      if (label) {
+        const name=document.createElement('span')
+        name.textContent=label
+        ring.append(name)
       }
-      active=visible && !research
-      allowedElement=visible ? seed : null
-      allowedPlot=visible ? plot : -1
-      ring.style.display = visible ? 'block' : 'none'
-      if (visible && bounds) {
-        const left=Math.max(0,bounds.left), top=Math.max(0,bounds.top)
-        const right=Math.min(innerWidth,bounds.right), bottom=Math.min(innerHeight,bounds.bottom)
-        Object.assign(ring.style, {left:left+'px',top:top+'px',width:(right-left)+'px',height:(bottom-top)+'px'})
+      host.append(ring)
+      const follow=()=>{
+        if (card!==current || !card.isConnected || !ring.isConnected) {ring.remove();return}
+        const bounds=getBounds()
+        const hidden=!!document.querySelector('dialog[open],.wg03-result,.wg03-dialog,.settings-panel,.reset-panel')
+        if (bounds && bounds.width>0 && bounds.height>0 && !hidden) {
+          const x=bounds.left+bounds.width/2
+          const y=bounds.top+bounds.height/2
+          const hit=document.elementFromPoint(x,y)
+          if (target ? hit && target()?.contains(hit) : hit instanceof HTMLCanvasElement) {
+            Object.assign(ring.style,{display:'block',left:bounds.left+'px',top:bounds.top+'px',width:bounds.width+'px',height:bounds.height+'px'})
+            requestAnimationFrame(follow)
+            return
+          }
+        }
+        ring.style.display='none'
+        requestAnimationFrame(follow)
       }
       requestAnimationFrame(follow)
     }
-    requestAnimationFrame(follow)
+
+    const ru=view.state.lang==='ru'
+    if (card.dataset.tutorialPlot!==undefined) {
+      const index=Number(card.dataset.tutorialPlot)
+      outline(()=>actions.worldTutorialBounds(index),undefined,card.dataset.tutorialDonor===undefined?undefined:ru?'Мать':'Mother')
+    }
+    if (card.dataset.tutorialDonor!==undefined) {
+      const index=Number(card.dataset.tutorialDonor)
+      outline(()=>actions.worldTutorialBounds(index),undefined,ru?'Донор':'Donor',true)
+    }
+    if (selector) {
+      const field=()=> {
+        const preferred=step==='first-sale' ? host.querySelector<HTMLElement>('[data-action="stage04-trade"]') : null
+        return preferred || [...host.querySelectorAll<HTMLElement>(selector)].find(element=>element.getClientRects().length>0) || null
+      }
+      outline(()=>field()?.getBoundingClientRect()??null,field)
+    }
   }
-  return {render,allowsPlot:(index=-2)=>!active || allowedPlot>=0 && allowedPlot===index}
+
+  return {render}
 }

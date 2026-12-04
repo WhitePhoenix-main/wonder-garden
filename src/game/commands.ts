@@ -154,7 +154,7 @@ function apply(state:GameState,command:Command):Result {
       state.tutorialSeen.push(command.id)
       return success('TutorialUpdated')
     case 'restartTutorial':
-      state.tutorialSeen = []
+      state.tutorialSeen = state.tutorialSeen.filter(id=>id==='planted-extracted-stock')
       state.tutorialSkipped = false
       return success('TutorialUpdated')
     case 'music':
@@ -233,6 +233,8 @@ function apply(state:GameState,command:Command):Result {
       if (command.stock || isHybrid(command.species)) {
         changeStock(state,command.species,command.stock??common,-1)
         state.firstSeedPlanting = true
+        if (state.firstExtraction && !state.tutorialSeen.includes('planted-extracted-stock') && state.tutorialSeen.length<64)
+          state.tutorialSeen.push('planted-extracted-stock')
       }
       else if (price !== null) state.coins -= price
       if (displaced) state.nursery.push(displaced)
