@@ -58,6 +58,29 @@ const sortFields = ['species','tier','rarity','value','pollination','quantity'] 
 const button = (action:string, label:string, attrs='', disabled=false) =>
   `<button type="button" data-action="${action}" ${attrs} ${disabled?'disabled':''}>${label}</button>`
 
+type InventoryQuery = Pick<InventoryView,'tier'|'rarity'|'search'|'filter'|'minimum'|'favoriteOnly'>
+
+function matchingStock(s:GameState, {tier=0,rarity='all',search,filter,minimum,favoriteOnly}:InventoryQuery) {
+  const query=search.trim().toLocaleLowerCase(s.lang)
+  const matches=(species:Species, profile:Profile|null, pollinated:boolean, price:number, count:number)=>
+    (!tier || speciesInfo[species].generation+1===tier) && (rarity==='all' || profile?.rarity===rarity) &&
+    (!query || (plantName(s.lang,species)+' '+(profile?describe(s.lang,profile):'')).toLocaleLowerCase(s.lang).includes(query)) &&
+    (filter==='all' || filter===species || filter===profile?.rarity || (profile && (Array.isArray(profile.plus) ? profile.plus.includes(filter as never) : profile.plus===filter)) || filter===profile?.minus || filter==='tier'+(speciesInfo[species].generation+1) ||
+    filter==='pollinated'&&pollinated || filter==='plain'&&!pollinated ||
+    filter==='value'&&price>=minimum || filter==='quantity'&&count>=minimum)
+  return {
+    harvest:()=>s.basket.filter(b=>matches(b.species,b.profile,!!b.pollination,harvestUnitValue(b,s),b.count)),
+    seeds:()=>speciesIds.flatMap(species=>[{species,...common,count:s.seeds[species]},...s.variants.filter(v=>v.species===species)])
+      .filter(p=>p.count>0 && matches(p.species,p,false,seedSaleValue(p.species,p,s),p.count) &&
+        (!favoriteOnly || s.favorites.includes(profileKey(p.species,p))))
+  }
+}
+
+export function inventoryFilterTotals(s:GameState, tab:InventoryTab, query:InventoryQuery) {
+  const matches=matchingStock(s,query)[tab]()
+  return {lots:matches.length,quantity:matches.reduce((sum,lot)=>sum+lot.count,0)}
+}
+
 export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum, detail, selected, favoriteOnly, search, page,tier=0,rarity='all'}:InventoryView) {
   const w=inventoryWords[s.lang]
   const ru=s.lang==='ru'
@@ -83,12 +106,6 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
   const bulkLabels=s.lang==='ru' ? {select:'Выбрать',sell:'Продать выбранное',extract:'Извлечь выбранное',favorite:'Избранное',compare:'Сравнение'} :
     {select:'Select',sell:'Sell selected',extract:'Extract selected',favorite:'Favorites',compare:'Comparison'}
   const safeSearch=search.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!))
-  const matches=(species:Species, profile:Profile|null, pollinated:boolean, price:number, count:number)=>
-    (!tier || speciesInfo[species].generation+1===tier) && (rarity==='all' || profile?.rarity===rarity) &&
-    (!search.trim() || (name(species)+' '+(profile?describe(s.lang,profile):'')).toLocaleLowerCase(s.lang).includes(search.trim().toLocaleLowerCase(s.lang))) &&
-    (filter==='all' || filter===species || filter===profile?.rarity || (profile && (Array.isArray(profile.plus) ? profile.plus.includes(filter as never) : profile.plus===filter)) || filter===profile?.minus || filter==='tier'+(speciesInfo[species].generation+1) ||
-    filter==='pollinated'&&pollinated || filter==='plain'&&!pollinated ||
-    filter==='value'&&price>=minimum || filter==='quantity'&&count>=minimum)
   const rank=(p:Profile|null)=>p?['common','uncommon','rare','epic','legendary'].indexOf(p.rarity):-1
   const header=(species:Species,profile:Profile|null)=>`<h2>${name(species)}</h2>
     <div class="wg03-specimen">${portrait(species)}<div>
@@ -113,9 +130,10 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
     return items.slice(index*pageSize,(index+1)*pageSize)
   }
 
+  const stock=matchingStock(s,{tier,rarity,search,filter,minimum,favoriteOnly})
   let cards:ReturnType<typeof tile>[]
   if (tab==='harvest') {
-    const batches=s.basket.filter(b=>matches(b.species,b.profile,!!b.pollination,harvestUnitValue(b,s),b.count))
+    const batches=stock.harvest()
     batches.sort((a,b)=>sort==='tier'?speciesInfo[a.species].generation-speciesInfo[b.species].generation:
       sort==='rarity'?rank(b.profile)-rank(a.profile):sort==='value'?harvestUnitValue(b,s)-harvestUnitValue(a,s):
       sort==='pollination'?Number(!!b.pollination)-Number(!!a.pollination):
@@ -146,9 +164,7 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
       </article>`)
     })
   } else {
-    const packs=speciesIds.flatMap(species=>[{species,...common,count:s.seeds[species]},...s.variants.filter(v=>v.species===species)])
-      .filter(p=>p.count>0 && matches(p.species,p,false,seedSaleValue(p.species,p,s),p.count) &&
-        (!favoriteOnly || s.favorites.includes(profileKey(p.species,p))))
+    const packs=stock.seeds()
     packs.sort((a,b)=>sort==='tier'?speciesInfo[a.species].generation-speciesInfo[b.species].generation:
       sort==='rarity'?rank(b)-rank(a):sort==='value'?seedSaleValue(b.species,b,s)-seedSaleValue(a.species,a,s):
       sort==='quantity'?b.count-a.count:name(a.species).localeCompare(name(b.species),s.lang))
@@ -160,8 +176,13 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
       const stats=plantStats(pack.species,profile)
       const attrs=`data-seed="${pack.species}" data-profile='${JSON.stringify(profile)}'`
       const price=seedSaleValue(pack.species,profile,s)
-      return tile(key,pack.species,pack.count,profile,`<article class="wg03-stock-detail">${header(pack.species,profile)}
-        ${plantMetrics(s.lang,pack.species,profile)}
+      return tile(key,pack.species,pack.count,profile,`<article class="wg03-stock-detail">
+        <h2>${name(pack.species)}</h2>
+        <div class="wg03-seed-specimen"><span class="wg03-stock-art">${portrait(pack.species)}</span>
+          <div>${tierBadge(s.lang,speciesInfo[pack.species].generation)} ${rarityBadge(s.lang,profile)}
+          <p>${ru?'В наличии':'In stock'}</p><strong>×${pack.count}</strong></div>
+        </div>
+        ${plantMetrics(s.lang,pack.species,profile)}${traitChips(s.lang,profile)}
         <div class="inventory-actions">${button('inventory-plant',uiIcon('menu_sprout')+w.plant,attrs+' class="wg03-primary"')}
           ${button('inventory-sell-s',`${w.sell} · ${price*amount} ◈`,`${attrs} data-key="${key}"`)}</div>
         ${controls(key,pack.count)}
@@ -202,16 +223,16 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
   }
   const active = cards.find(card=>card.key===detail) ?? cards[0]
   const total=tab==='seeds'?seedCount:harvestCount
-  const quick=tab==='seeds' ? tierFilters(s.lang,'inventory-tier',tier,w.all) : ['all','pollinated','plain'].map(v=>button('harvest-filter',w[v as 'all'|'pollinated'|'plain'],`data-filter="${v}" aria-pressed="${v===filter}"`)).join('')
+  const quick=tab==='seeds' ? tierFilters(s.lang,'inventory-tier',tier,w.all,true) : ['all','pollinated','plain'].map(v=>button('harvest-filter',w[v as 'all'|'pollinated'|'plain'],`data-filter="${v}" aria-pressed="${v===filter}"`)).join('')
   const emptyLabel=total ? (ru?'Ничего не найдено':'No results found') : tab==='seeds' ? (ru?'Семян пока нет':'No seeds yet') : (ru?'Урожая пока нет':'No harvest yet')
   return `<div class="wg03-tabs">${tabs}</div><div class="wg03-inventory" data-stock-tab="${tab}" data-empty="${!cards.length}">
     <section class="wg03-stock-page" data-stage-scroll="left">
       <div class="wg03-stock-filters">${quick}${button('stock-filters',ru?'Фильтры':'Filters')}</div>
       <label class="wg03-stock-search">${ru?'Поиск':'Search'}<input data-inventory-search type="search" value="${safeSearch}"></label>
       <div class="wg03-stock-grid">${cards.map(card=>card.markup(active?.key===card.key)).join('')}</div>
-      ${cards.length?'':`<section class="wg03-empty"><img src="/art/cozy-premium/stage03/${total?'journal':'seed-packet'}.webp" alt=""><h2>${emptyLabel}</h2>
+      ${cards.length?'':`<section class="wg03-empty"><img src="/art/cozy-premium/stage03/${total?'golden/menu-research':'seed-packet'}.webp" alt=""><h2>${emptyLabel}</h2>
       <p>${total?(ru?'Попробуйте другие фильтры или запрос.':'Try another filter or search.') : tab==='harvest'?(ru?'Соберите созревшие растения в саду.':'Harvest ripe plants in your garden.'):(ru?'Извлеките семена из урожая.':'Extract seeds from your harvest.')}</p>
-      ${total?button('stock-reset',ru?'Сбросить фильтры':'Reset filters'):button('garden-home',ru?'В сад':'To garden','class="wg03-primary"')}</section>`}${pageNav}
+      ${total?button('stock-reset',ru?'Сбросить фильтры':'Reset filters','class="wg03-primary"'):button('garden-home',ru?'Перейти в сад':'Go to garden','class="wg03-primary"')}</section>`}${pageNav}
       <details class="wg03-stock-options" data-stage-details="inventory-bulk" ${selected.length?'open':''}>
         <summary>${ru?'Групповые действия':'Bulk actions'}</summary>
         ${button('bulk-sell',bulkLabels.sell+' · '+selected.length,'',!selected.length)}
@@ -228,10 +249,15 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
   </div>`
 }
 
-export function inventoryFilterFields(s:GameState,tab:InventoryTab,filter:string,minimum:number,sort:InventorySort){
+export function inventorySortField(s:GameState,tab:InventoryTab,sort:InventorySort){
+  const w=inventoryWords[s.lang]
+  const choices=sortFields.filter(v=>tab==='harvest'||v!=='pollination')
+  return `<label class="wg03-filter-sort"><span class="dialog-label">${w.sort}</span><select data-inventory-sort>${choices.map(v=>`<option value="${v}" ${sort===v?'selected':''}>${w[v]}</option>`).join('')}</select></label>`
+}
+
+export function inventoryFilterFields(s:GameState,tab:InventoryTab,filter:string,minimum:number){
   const w=inventoryWords[s.lang]
   const name=(id:Species)=>plantName(s.lang,id)
-  const sortOptions=sortFields.filter(v=>tab==='harvest'||v!=='pollination')
   const options=[
     ['all',w.all], ['value',w.minValue], ['quantity',w.minQuantity],
     ...(tab==='harvest' ? [['pollinated',w.pollinated],['plain',w.plain]] : []),
@@ -240,7 +266,6 @@ export function inventoryFilterFields(s:GameState,tab:InventoryTab,filter:string
   ]
   const numeric = filter==='value' || filter==='quantity'
   return `<div class="inventory-tools">
-    <label>${w.sort}<select data-inventory-sort>${sortOptions.map(v=>`<option value="${v}" ${sort===v?'selected':''}>${w[v]}</option>`).join('')}</select></label>
     <label>${w.filter}<select data-inventory-filter>${options.map(([v,label])=>`<option value="${v}" ${filter===v?'selected':''}>${label}</option>`).join('')}</select></label>
     ${numeric ? `<label>${filter==='value'?w.minValue:w.minQuantity}<input data-inventory-minimum type="number" min="0" value="${minimum}" inputmode="numeric"></label>` : ''}
   </div>`

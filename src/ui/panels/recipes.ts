@@ -1,5 +1,6 @@
 import type { GameState, Lang, Recipe } from '../../game/model'
 import { researchStatus } from '../../game/queries'
+import { portrait } from '../specimens'
 import { adjacent, speciesInfo } from '../../game'
 
 export const recipeHints: Record<string, [string, string]> = {
@@ -41,7 +42,7 @@ function adjacencyDiagram(ru:boolean):string {
     ${sample(true,ru?'× Диагональ':'× Diagonal')}</figure>`
 }
 
-export function recipeCard(s: GameState, r: Recipe, selected: number|null) {
+export function recipeCard(s: GameState, r: Recipe, selected: number|null, illustrated=false) {
   const w = labels[s.lang]
   const name = (id: keyof typeof speciesInfo) => s.lang === 'ru' ? speciesInfo[id].nameRu : speciesInfo[id].nameEn
   const status=researchStatus(s,r.result,'id' in r ? String(r.id) : undefined)
@@ -52,7 +53,7 @@ export function recipeCard(s: GameState, r: Recipe, selected: number|null) {
     const stage = status.stage==='active' ? (s.lang==='ru'?'Опыление активно':'Pollination active') : status.stage==='fruit' ? (s.lang==='ru'?'Опылённый урожай в инвентаре':'Pollinated harvest in inventory') : ''
     const resonance=resonanceNames[r.result][s.lang==='ru'?0:1]
     const odds=status.observed ? `<p>${s.lang==='ru'?'Следующая попытка':'Next attempt'} · ${Math.round(status.chance*100)}% · ${s.lang==='ru'?'Неудач':'Failures'} ${status.failures} · ${s.lang==='ru'?'До гарантии':'Until guarantee'} ${status.chance===1?1:Math.max(1,status.pity-status.failures)}</p>` : ''
-    return `<section class="recipe-card"><h3>◇ · ${status.observed ? resonance : w.mystery}</h3><p>${clue}</p>${stage ? '<p>'+stage+'</p>' : ''}${odds}
+    return `<section class="recipe-card"><h3>◇ · ${status.observed ? resonance : illustrated ? (s.lang==='ru'?'Подсказка':'Clue') : w.mystery}</h3><p>${clue}</p>${stage ? '<p>'+stage+'</p>' : ''}${odds}
       ${status.batchId!==undefined ? `<button type="button" data-action="research-batch" data-id="${status.batchId}">${s.lang==='ru'?'Открыть партию':'Open harvest batch'}</button>` : ''}</section>`
   }
   const plot = selected === null ? null : s.plots[selected]
@@ -64,6 +65,21 @@ export function recipeCard(s: GameState, r: Recipe, selected: number|null) {
     : {unknown:'Unknown',hint:'Clue',tier:'Tier requirements',layout:'Place adjacent plants',active:'Pollination active',fruit:'Pollinated harvest in inventory',seed:'Seed obtained',studied:'Studied'}
   const {current,required,tier}=status.progress
   const requirements=`${s.lang==='ru'?'Тир':'Tier'} ${tier} · ${s.lang==='ru'?'Виды':'Species'} ${current.species}/${required.species} · ${s.lang==='ru'?'Грядки':'Beds'} ${current.plots}/${required.plots} · ${s.lang==='ru'?'Теплица':'Greenhouse'} ${current.greenhouse}/${required.greenhouse}`
+  if(illustrated) {
+    const ru=s.lang==='ru'
+    const role=(id:typeof r.primary,label:string)=>`<article>${portrait(id)}<strong>${name(id)}</strong><small>${label}</small></article>`
+    return `<section class="wg03-illustrated-recipe">
+      <div class="wg03-recipe-pair">${role(r.primary,ru?'Мать':'Mother')}${r.neighbors.map(id=>role(id,w.neighbors)).join('')}</div>
+      <div class="wg03-recipe-fact">${ru?'Грядка матери':'Mother’s bed'}<b>${r.minBedLevel}+</b></div>
+      <div class="wg03-recipe-fact">${ru?'Шанс следующей попытки':'Next attempt chance'}<b>${Math.round(status.chance*100)}%</b></div>
+      <p>${ru?`Соберите урожай с растения «${name(r.primary)}» и извлеките семена из опылённой партии.`:`Harvest ${name(r.primary)} and extract seeds from its pollinated batch.`}</p>
+      ${status.batchId!==undefined ? `<button type="button" class="wg03-primary" data-action="research-batch" data-id="${status.batchId}">${ru?'Открыть партию':'Open harvest batch'}</button>` : ''}
+      <details data-stage-details="recipe-conditions"><summary>${ru?'Условия и гарантия':'Requirements and guarantee'}</summary>
+        <p>${stages[status.stage]} · ${requirements}</p>
+        <p>${ru?'До гарантии':'Until guarantee'} ${status.chance===1?1:Math.max(1,status.pity-status.failures)}</p>
+        ${r.result==='solar_strawberry'&&status.stage!=='studied'?adjacencyDiagram(ru):''}</details>
+    </section>`
+  }
   return `<section class="recipe-card"><h3>${revealed || r.result==='solar_strawberry' ? name(r.result) : w.mystery}</h3>
     <p><strong>${stages[status.stage]}</strong> · ${requirements}</p>
     <p>${w.harvest} · ${name(r.primary)}${mark(plot?.plant?.species === r.primary)}<br>

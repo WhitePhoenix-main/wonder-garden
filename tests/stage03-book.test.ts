@@ -7,6 +7,7 @@ import { stockPlantingIssue } from '../src/game/queries'
 import { geneticsPanel } from '../src/ui/panels/genetics'
 import { breedingResult } from '../src/ui/panels/breeding-result'
 import { almanacPanel, catalogDefaults } from '../src/ui/panels/almanac'
+import { inventoryFilterTotals } from '../src/ui/inventory'
 import { bookDialog } from '../src/ui/panels/book-dialog'
 
 it('renders each preview without consuming resources or selecting a nursery specimen',()=>{
@@ -78,4 +79,23 @@ it('explains invalid paid research before the command can spend coins',()=>{
   expect(controls()).toContain('Недостаточно монет')
   expect(startCross(state,parents)).toEqual({ok:false,reason:'noCoins'})
   expect(state).toEqual(before)
+})
+
+it('uses the same current filter for stock totals and the inventory preview',()=>{
+  const state=initialState(29)
+  state.seeds.radish=0
+  state.seeds.strawberry=4
+  state.variants.push({species:'solar_strawberry',count:24,rarity:'rare',plus:['early'],minus:null})
+  const filters={tier:2,rarity:'rare' as const,filter:'all',sort:'quantity' as const,favorite:false,minimum:1,search:'Солнечная'}
+  expect(inventoryFilterTotals(state,'seeds',{...filters,favoriteOnly:false})).toEqual({lots:1,quantity:24})
+  expect(bookDialog(state,{kind:'stock',filters,seeds:true})).toContain('Партий 1 · Семян 24')
+  expect(bookDialog(state,{kind:'stock',filters:{...filters,favorite:true},seeds:true})).toContain('Партий 0 · Семян 0')
+})
+
+it('uses an accurate dismissal label and keeps queued results accessible',()=>{
+  const state=initialState(29)
+  const failed={kind:'failed',species:'solar_strawberry',parents:['strawberry','sunflower']} as const
+  const known={...failed,kind:'known' as const}
+  expect(breedingResult(state,[{...failed,parents:[...failed.parents]}],undefined)).toContain('Продолжить')
+  expect(breedingResult(state,[known,known].map(outcome=>({...outcome,parents:[...outcome.parents]})),undefined)).toContain('Следующий результат')
 })

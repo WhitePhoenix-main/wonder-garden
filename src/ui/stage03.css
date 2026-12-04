@@ -401,42 +401,6 @@
 .wg03-lab-cards small { display:block; }
 .wg03-experiment { margin:0; border:1px solid #d4ae76; background:#fae5bb; }
 .wg03-experiment progress { width:100%; accent-color:#87a235; }
-.wg03-result-screen { display:grid; grid-template-rows:minmax(0,1fr); place-items:center; z-index:8; background: #281b12aa; }
-.wg03-result {
-  width:min(950px,calc(100vw - 24px));
-  max-height:calc(100dvh - 24px);
-  overflow:auto;
-  padding: 14px clamp(12px,3.8vw,50px) 22px;
-  border: 3px solid #e5b271;
-  border-radius: 22px;
-  box-shadow: 0 15px 48px #291b15;
-  text-align:center;
-  background: url('/art/cozy-premium/stage03/greenhouse.webp') center / cover;
-}
-.wg03-result .wg03-sign { position:relative; inset:auto; transform:none; margin:0 auto 8px; width:min(100%,540px); }
-.wg03-result .wg03-sign h1 { font-size: clamp(21px,3.3vw,43px); }
-.wg03-result-body { display:grid; grid-template-columns:minmax(72px,.48fr) minmax(130px,1.13fr) minmax(184px,1fr); gap:12px; align-items:center; }
-.wg03-result-body:not(:has(.wg03-result-parents)) { grid-template-columns:minmax(130px,1.13fr) minmax(184px,1fr); }
-.wg03-result-parents { display:grid; justify-items:center; gap:5px; }
-.wg03-result-parents h3,.wg03-result-parents figure,.wg03-result-facts {
-  border:1px solid #bf8a51;
-  border-radius:12px;
-  background: #ffedc6;
-  box-shadow: inset 0 0 0 2px #fff6db,0 3px 0 #ab773e70;
-}
-.wg03-result-parents h3 { padding:3px 7px; }
-.wg03-result-parents figure { margin:0; padding:3px; font-size:.74em; width:min(100%,95px); }
-.wg03-result-parents img { margin:auto; width:55px; height:55px; }
-.wg03-result-plant {
-  background: radial-gradient(ellipse,#fff0ad 4%,#ffd980df 30%,#ffc56842 62%,transparent 72%);
-  display:grid; justify-items:center; padding: 10px 4px; gap:6px;
-}
-.wg03-result-plant > img,.wg03-result-plant .wg03-mystery { width:min(100%,260px); height:clamp(115px,30vh,250px); filter:drop-shadow(0 3px 2px #593a1a78); }
-.wg03-result-plant h2 { padding:7px 13px; border-radius:13px; border:2px solid #c89655; background:#ffe7b7; box-shadow:inset 0 0 0 2px #fff4d2; }
-.wg03-result-facts { display:grid; gap:8px; padding:10px; }
-.wg03-result-facts h2 { font-size:1.16em; display:flex; gap:4px; align-items:center; justify-content:center; }
-.wg03-result-actions { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-top:14px; }
-.wg03-result[data-result-kind="failed"] .wg03-result-plant { background:radial-gradient(ellipse,#f4d197bb,transparent 71%); }
 #ui .garden-ui .modes { grid-template-columns: repeat(6,minmax(0,1fr)); }
 #ui .garden-ui .modes .s05-control-label { font-size:clamp(10px,1.42vw,25px); }
 @media (min-width: 1100px) and (min-height: 620px) {
@@ -525,12 +489,6 @@
   .wg03-specimen > img,.wg03-specimen > .wg03-mystery { height:132px; }
   .wg03 .tutorial-card { bottom:65px; left:10px; padding:8px; width:min(290px,calc(100% - 20px)); }
   .wg03-notice { bottom:64px; }
-  .wg03-result { padding:9px; }
-  .wg03-result-body,.wg03-result-body:not(:has(.wg03-result-parents)) { grid-template-columns:minmax(0,1fr); gap:5px; }
-  .wg03-result-parents { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; }
-  .wg03-result-parents figure { width:auto; max-width:76px; }
-  .wg03-result-parents img { width:35px; height:35px; }
-  .wg03-result-plant > img,.wg03-result-plant .wg03-mystery { height:132px; }
 }
 .wg03 .wg03-tabs button:focus-visible, .wg03 .wg03-nav button:focus-visible { z-index: 3; }
 .wg03-empty-slot { width:100%; min-height:clamp(52px,13vh,106px); display:grid; place-items:center; opacity:.7; }
@@ -750,7 +708,7 @@
   opacity: .55;
   width: 20px;
 }
-.wg03-shade,.wg03-result-screen {
+.wg03-shade {
   background-image: none;
 }
 .wg03-dialog h2 {
@@ -788,15 +746,6 @@
 .wg03 .cross-cta:disabled {
   filter: grayscale(.7);
   opacity: .65;
-}
-.wg03-result {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  width: min(1300px,98vw);
-}
-.wg03-result-screen {
-  background: url('/art/cozy-premium/stage03/golden/scene-foreground.webp') center/cover, url('/art/cozy-premium/stage03/golden/scene-background.webp') center/cover;
 }
 @media (max-width:560px) {
   .wg03-xp {
@@ -917,16 +866,6 @@
   top: 10%;
   right: 0;
   background-size: 26px;
-}
-.wg03-result {
-  position: relative;
-}
-.wg03-result .dialog-x {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  z-index: 3;
-  min-width: 44px;
 }
 @media (orientation:landscape) and (max-height:540px) {
   .wg03-layout {
@@ -1059,23 +998,7 @@
   .wg03-gene-card img { width: 88px; margin: auto; }
 }
 
-@media (min-height: 580px) {
-  .wg03-result {
-    min-height: 88dvh;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    align-items: center;
-  }
-  .wg03-result-plant > img {
-    width: min(100%,500px);
-    height: clamp(180px,46vh,490px);
-  }
-  .wg03-result-facts { padding: clamp(12px,2vw,32px); }
-  .wg03-result .wg03-sign { width: min(90%,650px); }
-}
 @media (orientation: portrait) and (min-height: 580px) {
-  .wg03-result-plant > img { width: min(75vw,325px); height: clamp(150px,27vh,325px); }
-  .wg03-result-body:not(:has(.wg03-result-parents)) { grid-template-columns: minmax(0,1fr); }
 }
 
 .garden-ui .bed-picker-panel {
@@ -1101,5 +1024,658 @@
     top: auto;
     bottom: max(75px,15vh);
     width: clamp(180px,23vw,340px);
+  }
+}
+
+/* Stage 03 source sprites and the approved screen proportions. */
+.wg03[data-stage-screen] {
+  background-size: cover;
+}
+.wg03[data-stage-screen] .wg03-nav {
+  border: 12px solid transparent;
+  border-image: url('/art/cozy-premium/stage03/golden/nav.webp') 46 stretch;
+  background: #664127 padding-box;
+  box-shadow: none;
+  padding: 0;
+}
+.wg03[data-stage-screen] .wg03-nav button {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.wg03[data-stage-screen] .wg03-nav [aria-current="page"] {
+  background: url('/art/cozy-premium/stage03/golden/nav-selected.webp') center / 100% 100% no-repeat;
+  color: #3e2715;
+}
+.wg03[data-stage-screen] .wg03-sign {
+  padding-bottom: 15px;
+}
+.wg03[data-stage-screen] .wg03-sign h1 {
+  line-height: 1;
+}
+.wg03[data-stage-screen] .wg03-sign p {
+  line-height: 1.15;
+}
+.wg03[data-stage-screen] .wg03-counters {
+  gap: clamp(5px,1vw,18px);
+}
+.wg03[data-stage-screen] .wg03-resource {
+  min-height: 0;
+  height: clamp(28px,4.7vh,46px);
+  border-color: #cb9a58;
+  background: linear-gradient(#82603b,#4c3220);
+  font-weight: 760;
+}
+.wg03[data-stage-screen] .wg03-resource .ui-icon {
+  width: clamp(23px,3.2vw,48px);
+  height: auto;
+  margin-block: -5px;
+}
+.wg03[data-stage-screen] .wg03-resource .wg03-add {
+  display: block;
+  width: clamp(16px,2.4vw,36px);
+  opacity: 1;
+  margin-inline-start: 4px;
+}
+.wg03[data-stage-screen] .wg03-coins {
+  background: url('/art/cozy-premium/stage03/golden/coins-track.webp') center / 100% 100% no-repeat;
+  border: none;
+  box-shadow: none;
+  justify-content: space-between;
+  height: clamp(27px,5.6vh,55px);
+  min-width: clamp(74px,11.8vw,198px);
+  padding-inline: 3px;
+}
+.wg03[data-stage-screen] .wg03-coins .ui-icon { visibility: hidden; }
+.wg03[data-stage-screen] .wg03-xp {
+  width: clamp(108px,17vw,282px);
+  height: 54px;
+  padding-inline-start: clamp(16px,3vw,49px);
+  font-weight: 800;
+}
+.wg03[data-stage-screen="genetics"] .wg03-close {
+  display: none;
+}
+.wg03[data-stage-screen="genetics"] .wg03-hud .wg03-extra {
+  display: none;
+}
+.wg03[data-stage-screen="genetics"] .wg03-page > h2 {
+  text-align: center;
+}
+.wg03[data-stage-screen="genetics"] .wg03-selection-note {
+  text-align: center;
+  color: #714a2b;
+}
+.wg03-book[data-genetics-tab="selection"] .wg03-parents {
+  position: relative;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: stretch;
+  gap: 5%;
+  margin: 4px 0;
+}
+.wg03-book[data-genetics-tab="selection"] .wg03-cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  width: clamp(25px,4vw,56px);
+  height: clamp(25px,4vw,56px);
+  border: 0;
+  background: url('/art/cozy-premium/stage03/golden/cross.webp') center / contain no-repeat;
+  color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.wg03-book[data-genetics-tab="selection"] .wg03-parent {
+  gap: 6px;
+  padding-inline: 8px;
+  padding-top: clamp(28px,5vh,50px);
+}
+.wg03-book[data-genetics-tab="selection"] .wg03-parent [data-chosen] img,
+.wg03-book[data-genetics-tab="selection"] .wg03-placeholder img {
+  width: 100%;
+  height: clamp(68px,19vh,174px);
+}
+.wg03-book[data-genetics-tab="selection"] .wg03-parent-stock {
+  width: 87%;
+  justify-content: center;
+  border: 1px solid #dbb484;
+  background: #f7d8a1;
+  border-radius: 99px;
+}
+.wg03-book[data-genetics-tab="selection"] .wg03-parent:not(:has([data-chosen])) [data-action="parent-picker"] {
+  width: 86%;
+  margin-top: auto;
+}
+.wg03-selection-traits { width: 100%; }
+.wg03-selection-traits h3 { margin: 3px 0; }
+.wg03-selection-traits .wg03-traits {
+  display: grid;
+  text-align: start;
+}
+.wg03-selection-traits .wg03-traits span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-block: 0;
+  min-height: 18px;
+}
+.wg03-selection-traits .wg03-traits img { width: 1.14em; height: 1.14em; }
+.wg03-inheritance {
+  display: grid;
+  gap: 3px 10px;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  border: 1px solid #dcb987;
+  border-radius: 14px;
+  padding: 6px 9px;
+  background: #f9ddb185;
+}
+.wg03-inheritance h3 { grid-column: 1/-1; }
+.wg03-forecast-title {
+  border-radius: 14px 14px 0 0;
+  padding: 4px 5px 0;
+}
+.wg03-book[data-genetics-tab="selection"] .wg03-odds > div {
+  padding: 5px 3px;
+  line-height: 1.06;
+}
+.wg03-odds-icon {
+  width: clamp(19px,3.2vw,54px);
+  height: clamp(14px,2vw,28px);
+}
+.wg03-book[data-genetics-tab="selection"] .wg03-cross-actions {
+  flex-wrap: nowrap;
+  margin-top: 5px;
+}
+.wg03-book[data-genetics-tab="selection"] .wg03-cross-actions img {
+  width: 42%;
+}
+#ui .wg03-book[data-genetics-tab="selection"] .cross-cta[lang=ru] {
+  width: 52%;
+  max-width: 297px;
+}
+.wg03-stock-tile .wg03-stock-art { min-height: 0; }
+.wg03[data-stage-screen="inventory"] .wg03-tabs {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  width: 60%;
+  padding: 12px 1.5% 0;
+  background: #f9e3bc;
+  border-radius: 20px 20px 0 0;
+}
+.wg03[data-stage-screen="inventory"] .wg03-tabs button {
+  border-radius: 10px;
+  font-size: 1.15em;
+}
+.wg03-stock-page .wg03-stock-filters {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0,1fr);
+  grid-template-columns: repeat(5,minmax(0,1fr)) minmax(68px,1.8fr);
+  gap: 5px;
+}
+.wg03-inventory[data-stock-tab="harvest"] .wg03-stock-filters {
+  grid-template-columns: minmax(0,1fr) repeat(3,minmax(0,1.6fr));
+}
+.wg03-stock-page .wg03-stock-filters button { min-width: 0; padding-inline: 2px; border-radius: 100px; }
+.wg03-stock-filters [aria-pressed=true]:not([data-action="stock-filters"]) {
+  background: linear-gradient(#90a642,#6e8a24);
+  color: #fff5cd;
+}
+.wg03-dialog {
+  border: 8px double #b1804e;
+  background: radial-gradient(ellipse at 55% 22%,#fff0cc,#f3d9a8 80%,#eac48f);
+  box-shadow: inset 0 0 0 3px #f7d39b,0 6px 0 #644422,0 12px 32px #301c13aa;
+}
+.wg03-shade { background: rgba(38,23,12,.51); }
+.wg03-dialog :is(.dialog-tiers,.dialog-rarities,.dialog-status) {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+}
+.wg03-dialog .dialog-tiers { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.wg03-dialog .dialog-rarities { grid-template-columns: repeat(6,minmax(0,1fr)); }
+.wg03-dialog .dialog-status { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.wg03-dialog .dialog-tiers button {
+  border-radius: 99px;
+  padding-inline: 2px;
+}
+.wg03-dialog .dialog-rarities button {
+  flex-direction: column;
+  gap: 3px;
+  min-height: 64px;
+  text-align: center;
+  padding: 3px 2px;
+}
+.wg03-dialog .dialog-rarities .ui-icon { width: 27px; height: 27px; }
+.wg03-dialog .dialog-label {
+  justify-self: stretch;
+  text-align: left;
+}
+.wg03-dialog:is([data-dialog="catalog"],[data-dialog="stock"]) {
+  width: min(840px,100%);
+}
+.wg03-dialog[data-dialog="plant"] .wg03-sowing {
+  grid-template-columns: minmax(0,1fr);
+}
+.wg03-dialog[data-dialog="plant"] .wg03-sowing > div:first-child {
+  padding: 9px;
+  border: 1px solid #d6ad75;
+  border-radius: 12px;
+  background: #f8e2b9;
+}
+.wg03-dialog[data-dialog="parent"] .wg03-picker-grid {
+  grid-auto-rows: max-content;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape) {
+  .wg03[data-stage-screen] {
+    font-size: clamp(15px,1.26vw,21px);
+    grid-template-rows: 7.3% minmax(0,1fr);
+  }
+  .wg03[data-stage-screen] .wg03-hud { padding: 0 1.15vw 0 .45vw; }
+  .wg03[data-stage-screen] .wg03-nav {
+    margin-top: 4.65vh;
+    width: 14vw;
+    max-width: 240px;
+    min-height: 32.3vh;
+    align-self: start;
+    border-width: clamp(12px,1.25vw,21px);
+  }
+  .wg03[data-stage-screen] .wg03-nav button {
+    flex: 1;
+    justify-content: flex-start;
+    font: 760 1em / 1.1 WG Journal,sans-serif;
+    min-height: 44px;
+    padding: 5px 7%;
+    gap: 8%;
+  }
+  .wg03[data-stage-screen] .wg03-nav .ui-icon { width: 18%; height: auto; }
+  .wg03[data-stage-screen="genetics"] .wg03-layout {
+    grid-template-columns: 14vw minmax(0,1fr);
+    gap: 0;
+    padding: 0 3.17vw 3.8vh .48vw;
+  }
+  .wg03[data-stage-screen="genetics"] .wg03-main {
+    position: absolute;
+    inset: 10.95% 3.17% 3.83% 10.77%;
+    padding: 0;
+  }
+  .wg03[data-stage-screen="genetics"] .wg03-main .wg03-sign {
+    width: 30%;
+    height: 15%;
+    left: 47.4%;
+    top: -8.7%;
+  }
+  .wg03[data-stage-screen="genetics"] .wg03-book {
+    padding: 10.4% 9.5% 10.1% 10.5%;
+    grid-template-columns: minmax(0,1.06fr) minmax(0,1fr);
+    column-gap: 6.1%;
+  }
+  .wg03[data-stage-screen="genetics"] .wg03-book[data-genetics-tab="selection"] {
+    padding-top: 6.8%;
+    padding-bottom: 8%;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-page:first-child { padding-top: 4.5%; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-page > h2 {
+    font: 750 clamp(20px,1.55vw,26px)/1.07 WG Journal,sans-serif;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-parent { min-height: clamp(310px,49vh,481px); }
+  .wg03-book[data-genetics-tab="selection"]:not([data-pair="true"]) .wg03-parent { min-height: clamp(305px,41.6vh,391px); }
+  .wg03-book[data-genetics-tab="selection"]:not([data-pair="true"]) .wg03-parent .wg03-placeholder { min-height: 58%; }
+  .wg03[data-stage-screen="inventory"] .wg03-stock-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .wg03[data-stage-screen="inventory"] .wg03-stock-tile { font-size: .90em; }
+  .wg03[data-stage-screen="inventory"] .wg03-stock-art { aspect-ratio: 1.11; width: 94%; }
+  .wg03[data-stage-screen="inventory"] .wg03-main { padding-top: clamp(67px,8.5vh,80px); }
+  .wg03[data-stage-screen="inventory"] .wg03-sign { top: -2.4vh; width: 39%; height: 11.6vh; }
+  .wg03[data-stage-screen="inventory"] .wg03-close { top: 9.2vh; }
+}
+@media (orientation:portrait), (max-width:560px) {
+  .wg03[data-stage-screen] { background-position: center; }
+  .wg03[data-stage-screen] .wg03-nav { border-width: 6px; flex-shrink: 0; }
+  .wg03[data-stage-screen] .wg03-nav button { gap: 2px; min-height: 46px; }
+  .wg03[data-stage-screen] .wg03-xp { width: 28vw; height: 35px; padding-inline-start: 4vw; }
+  .wg03[data-stage-screen] .wg03-counters { gap: 3px; }
+  .wg03[data-stage-screen] .wg03-resource { gap: 1px; min-width: 0; font-size: 11.5px; height: 27px; padding-inline: 3px; }
+  .wg03[data-stage-screen] .wg03-resource .wg03-add { margin: 0; width: 15px; }
+  .wg03[data-stage-screen] .wg03-resource .ui-icon:not(.wg03-add) { width: 21px; }
+  .wg03[data-stage-screen] .wg03-sign { height: 73px; margin-bottom: 4px; padding: 0 14px 9px; }
+  .wg03[data-stage-screen="genetics"] .wg03-book {
+    padding: 9px 10px 12px;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-page > h2 {
+    font: 760 clamp(14px,4.2vw,18px)/1.08 WG Journal,sans-serif;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-parent { gap: 3px; min-height: 170px; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-parent [data-chosen] img,
+  .wg03-book[data-genetics-tab="selection"] .wg03-placeholder img {
+    height: clamp(53px,8.6vh,77px);
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-parent-stock { min-height: 18px; font-size: 12px; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-outcome-art { max-height: 145px; }
+  .wg03-inheritance { display: none; }
+  .wg03-book[data-genetics-tab="recipes"] .wg03-recipe-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .wg03-book[data-genetics-tab="recipes"] .wg03-recipe-list button { gap: 3px; font-size: .9em; padding-inline: 4px; }
+  .wg03[data-stage-screen="inventory"] .wg03-tabs { width: 100%; padding: 6px 6px 0; }
+  .wg03[data-stage-screen="inventory"] .wg03-stock-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .wg03[data-stage-screen="inventory"] .wg03-stock-page { padding: 8px; }
+  .wg03[data-stage-screen="inventory"] .wg03-inventory-shortcut { display: none; }
+  .wg03[data-stage-screen] .wg03-hud .wg03-settings { position: static; }
+  .wg03-dialog[data-dialog="parent"] .wg03-picker-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .wg03-dialog[data-dialog="parent"] .wg03-picker-grid img { height: clamp(64px,11vh,95px); }
+  .wg03-dialog .dialog-rarities { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (orientation:landscape) and (max-height:540px) and (min-width:561px) {
+  .wg03[data-stage-screen="genetics"] .wg03-layout {
+    grid-template-columns: 13.5vw minmax(0,1fr);
+    padding: 0 1.5vw 5vh .8vw;
+  }
+  .wg03[data-stage-screen="genetics"] .wg03-main .wg03-sign {
+    top: -43px;
+    left: 48%;
+    width: 36%;
+    max-width: 260px;
+  }
+  .wg03[data-stage-screen="genetics"] .wg03-nav { margin-top: 10px; }
+  .wg03[data-stage-screen="genetics"] .wg03-book {
+    padding: 6.1% 7.5% 5.2% 8%;
+    column-gap: 6.5%;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-parent {
+    padding-top: 26px;
+    min-height: 162px;
+    gap: 3px;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-parent [data-chosen] img,
+  .wg03-book[data-genetics-tab="selection"] .wg03-placeholder img { height: 60px; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-outcome-art { height: clamp(66px,21vh,97px); }
+  .wg03-inheritance { display: none; }
+  .wg03[data-stage-screen="inventory"] .wg03-stock-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .wg03[data-stage-screen="inventory"] .wg03-inventory-shortcut,
+  .wg03[data-stage-screen="collection"] .wg03-inventory-shortcut { display: none; }
+}
+
+.wg03-dialog [data-field="rarity"][data-value="all"] img { filter: grayscale(1); }
+.wg03-dialog [data-field="rarity"][data-value="common"] img { filter: sepia(1) saturate(2); }
+.wg03-dialog [data-field="rarity"][data-value="uncommon"] img { filter: hue-rotate(135deg); }
+.wg03-dialog [data-field="rarity"][data-value="epic"] img { filter: hue-rotate(49deg); }
+.wg03-dialog [data-field="rarity"][data-value="legendary"] img { filter: hue-rotate(89deg); }
+.wg03-dialog .dialog-tiers [aria-pressed=true] {
+  background: linear-gradient(#99ac4c,#6c8828);
+  color: #fff3cc;
+}
+.wg03-dialog .dialog-tiers button .wg03-tier {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+}
+
+.wg03-recipe-caption { text-align: center; color: #724727; }
+.wg03-book[data-genetics-tab="recipes"] .wg03-recipe-list { margin-top: 6px; }
+.wg03-book[data-genetics-tab="recipes"] .wg03-recipe-list button {
+  min-height: max(44px,6.8vh);
+  background: #f7e1b5;
+}
+.wg03-book[data-genetics-tab="recipes"] .wg03-recipe-list [aria-pressed=true] {
+  background: #fff0bc;
+}
+.wg03-book[data-genetics-tab="recipes"] .wg03-outcome-art {
+  aspect-ratio: 2.77;
+  width: 100%;
+}
+.wg03-book[data-genetics-tab="recipes"] .recipe-card {
+  text-align: center;
+}
+.wg03-illustrated-recipe {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+.wg03-recipe-pair {
+  display: flex;
+  gap: 6px;
+}
+.wg03-recipe-pair article {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  justify-items: center;
+  align-content: center;
+  border: 1px solid #d5ab71;
+  border-radius: 12px;
+  background: #fff0c1;
+  padding: 5px 3px;
+  line-height: 1.15;
+}
+.wg03-recipe-pair img { width: 90%; height: clamp(42px,11vh,106px); }
+.wg03-recipe-fact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  text-align: start;
+  border: 1px solid #d6ae77;
+  border-radius: 8px;
+  background: #f7e1b5;
+  padding: 4px 9px;
+}
+.wg03-recipe-fact b { color: #465e23; }
+@media (orientation:portrait) {
+  .wg03-book[data-genetics-tab="recipes"] .wg03-recipe-list .wg03-tier {
+    font-size: .73em;
+    padding-inline: 3px;
+  }
+  .wg03-book[data-genetics-tab="recipes"] .wg03-recipe-list img { width: 22px; height: 22px; }
+}
+
+.wg03-seed-specimen {
+  display: grid;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+  gap: 7px;
+  align-items: center;
+  text-align: center;
+}
+.wg03-seed-specimen .wg03-stock-art { margin: auto; max-width: 220px; }
+.wg03-seed-specimen > div { display: grid; justify-items: center; gap: .45em; }
+.wg03-seed-specimen strong { font-size: 1.65em; line-height: 1; }
+.wg03-stock-page .wg03-empty > img { width: clamp(70px,12vw,151px); height: clamp(57px,18vh,151px); }
+.wg03-stock-page .wg03-empty {
+  background: #fae2b9;
+  border: 1px solid #d5ab71;
+  border-radius: 12px;
+  text-align: center;
+  padding: 8px;
+  min-height: min(230px,48vh);
+}
+.wg03-dialog[data-dialog="plant"] .wg03-sowing > div:first-child {
+  grid-template-columns: minmax(63px,.8fr) minmax(0,2fr);
+  align-content: center;
+  align-items: center;
+}
+.wg03-dialog[data-dialog="plant"] .wg03-sowing > div:first-child img {
+  grid-row: span 5;
+  background: url('/art/cozy-premium/stage03/seed-packet.webp') center / contain no-repeat;
+  padding: 15%;
+  width: 110px;
+  height: 110px;
+}
+@media (orientation:portrait) {
+  .wg03-seed-specimen .wg03-stock-art { max-width: 95px; }
+}
+@media (orientation:landscape) and (max-height:540px) {
+  .wg03-seed-specimen .wg03-stock-art { max-width: 81px; }
+  .wg03-dialog[data-dialog="plant"] .wg03-sowing { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .wg03-dialog[data-dialog="plant"] .wg03-sowing > div:first-child img { height: 82px; width: 82px; }
+}
+
+.wg03-lab-quote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.wg03-book[data-genetics-tab="experiments"] .wg03-parents { margin: 0; }
+.wg03-book[data-genetics-tab="experiments"] .wg03-experiment {
+  background: #fff0c1;
+  border: 1px solid #d5ab71;
+  border-radius: 12px;
+}
+@media (orientation:landscape) and (max-height:540px) {
+  .wg03-book[data-genetics-tab="experiments"] .wg03-parent > img {
+    height: 46px;
+  }
+  .wg03-book[data-genetics-tab="experiments"] .wg03-page { gap: 4px; }
+}
+
+.wg03-book[data-genetics-tab="selection"] .wg03-parent-stock { margin-top: 0; }
+.wg03-book[data-genetics-tab="selection"] .wg03-parent .wg03-tier { margin-bottom: 2px; }
+.wg03-book[data-genetics-tab="selection"] .wg03-forecast-title {
+  background: #f7ddb3;
+  border: 1px solid #e1bc86;
+  border-bottom: 0;
+}
+.wg03-book[data-genetics-tab="selection"] .wg03-odds > div:first-child {
+  background: radial-gradient(ellipse,#fff1ad 27%,#ffdfa1);
+  border-color: #fff3d4;
+}
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape) {
+  .wg03[data-stage-screen="genetics"] .wg03-book:not([data-genetics-tab="selection"]) {
+    padding-top: 8.9%;
+    padding-bottom: 8.2%;
+  }
+  .wg03-book:is([data-genetics-tab="recipes"],[data-genetics-tab="experiments"]) .wg03-page:last-child {
+    margin-top: -1.32vw;
+  }
+  .wg03-book[data-genetics-tab="selection"]:not([data-pair="true"]) .wg03-page > h2 {
+    font: 760 clamp(22px,1.9vw,32px)/1.07 WG Book,serif;
+  }
+  .wg03-book[data-genetics-tab="selection"]:not([data-pair="true"]) .wg03-outcome-art {
+    margin-top: 10px;
+    aspect-ratio: 2.2;
+  }
+  .wg03-book[data-genetics-tab="selection"]:not([data-pair="true"]) .wg03-cross-actions { margin-top: 22px; }
+  .wg03-book[data-genetics-tab="selection"][data-pair="true"] .wg03-cross-actions { margin-top: auto; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-odds > div { min-height: 95px; }
+  .wg03-dialog[data-dialog="plant"] { width: min(861px,96%); }
+  .wg03-dialog[data-dialog="plant"] .wg03-sowing { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .wg03-dialog[data-dialog="plant"] .wg03-sowing > div:first-child { grid-template-columns: 1fr; }
+  .wg03-dialog[data-dialog="plant"] .wg03-sowing > div:first-child img { grid-row: auto; width: 140px; height: 140px; }
+  .wg03[data-stage-screen="collection"] .wg03-main { padding-top: 8vh; }
+  .wg03[data-stage-screen="collection"] .wg03-tabs { margin-inline-start: 9%; }
+  .wg03[data-stage-screen="collection"] .wg03-sign { top: -2.4vh; }
+  #ui .garden-ui .context.bed-picker-panel {
+    inset: auto 3.17vw 23.6vh auto;
+    width: clamp(310px,24vw,402px);
+    padding: 14px;
+  }
+  .garden-ui .bed-picker-panel h2 { text-align: center; }
+}
+@media (orientation:portrait) {
+  .wg03-dialog[data-dialog="parent"] {
+    height: min(86dvh,740px);
+    grid-template-rows: auto auto auto minmax(0,1fr) auto;
+    overflow: hidden;
+    gap: 7px;
+  }
+  .wg03-dialog[data-dialog="parent"] > p { margin-top: -6px; }
+  .wg03-dialog[data-dialog="parent"] .wg03-picker-grid {
+    align-content: start;
+    overflow: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
+  }
+  .wg03-dialog[data-dialog="parent"] footer { width: 100%; }
+  .wg03-dialog[data-dialog="parent"] footer button { flex: 1; }
+  .wg03-recipe-pair img { height: 45px; }
+}
+@media (orientation:landscape) and (max-height:540px) {
+  .wg03-recipe-pair img { height: 42px; }
+}
+@media (orientation:landscape) and (max-height:540px) and (min-width:561px) {
+  .wg03[data-stage-screen="genetics"] .wg03-book[data-genetics-tab="selection"] {
+    padding-top: 4.7%;
+    padding-bottom: 3.2%;
+  }
+  .wg03-book[data-genetics-tab="selection"] .wg03-page:first-child { padding-top: 9px; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-odds > div { padding: 2px 3px; }
+  .wg03-book[data-genetics-tab="selection"] .wg03-outcome-art { height: clamp(58px,19vh,82px); }
+  .wg03-dialog:is([data-dialog="catalog"],[data-dialog="stock"]) {
+    width: min(702px,92%);
+    gap: 5px;
+    padding: 9px 13px;
+  }
+  .wg03-dialog:is([data-dialog="catalog"],[data-dialog="stock"]) h2 { padding-block: 8px; }
+  .wg03-dialog:is([data-dialog="catalog"],[data-dialog="stock"]) .dialog-rarities button { min-height: 48px; }
+  .wg03-dialog:is([data-dialog="catalog"],[data-dialog="stock"]) .dialog-rarities .ui-icon { width: 21px; height: 21px; }
+}
+
+.wg03-dialog[data-dialog="parent"] {
+  width: min(736px,100%);
+}
+@media (orientation:portrait) {
+  .wg03[data-stage-screen="collection"] .wg03-almanac {
+    grid-template-columns: minmax(0,1fr);
+    gap: 5px;
+  }
+  .wg03[data-stage-screen="collection"] .wg03-almanac .wg03-plant-grid {
+    gap: 4px;
+  }
+  .wg03[data-stage-screen="collection"] .wg03-plant-grid button {
+    aspect-ratio: .79;
+    min-height: 66px;
+    position: relative;
+  }
+  .wg03[data-stage-screen="collection"] .wg03-plant-grid button > :is(img,.wg03-mystery) {
+    height: clamp(42px,8vh,64px);
+  }
+  .wg03[data-stage-screen="collection"] .wg03-plant-grid button > :is(strong,.wg03-tier) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wg03[data-stage-screen="collection"] .wg03-page + .wg03-page {
+    padding-top: 5px;
+  }
+}
+@media (orientation:landscape) and (max-height:540px) and (min-width:561px) {
+  .wg03-dialog[data-dialog="parent"] {
+    width: min(658px,88%);
+    max-height: 94dvh;
+    grid-template-rows: auto auto auto minmax(0,1fr) auto;
+    gap: 4px;
+    padding: 6px 12px;
+    overflow: hidden;
+  }
+  .wg03-dialog[data-dialog="parent"] h2 { padding-block: 4px; }
+  .wg03-dialog[data-dialog="parent"] .wg03-picker-grid {
+    min-height: 0;
+    overflow: auto;
+    align-content: start;
+  }
+  .wg03-dialog[data-dialog="parent"] .wg03-picker-grid img { height: 36px; }
+  .wg03-dialog[data-dialog="parent"] .wg03-picker-grid button {
+    padding: 2px;
+    gap: 1px;
+  }
+}
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape) {
+  .wg03-dialog[data-dialog="parent"] {
+    height: min(650px,86dvh);
+    grid-template-rows: auto auto auto minmax(0,1fr) auto;
+    overflow: hidden;
+    gap: 7px;
+  }
+  .wg03-dialog[data-dialog="parent"] .wg03-picker-grid {
+    align-content: start;
+    overflow: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
   }
 }
