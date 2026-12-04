@@ -202,6 +202,14 @@ export async function stage03GameFlows({viewport,load,fixture,newPlant,action,cl
         const box=button.getBoundingClientRect()
         return box.height>=44 && box.bottom<=innerHeight && button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))
       })()`),'Result action is visible before scrolling')
+      assert.ok(await evaluate(`(() => {
+        const heading=document.querySelector('#wg03-result-title')
+        const sign=heading.parentElement.getBoundingClientRect()
+        const text=document.createRange()
+        text.selectNodeContents(heading)
+        const lines=Array.from(text.getClientRects())
+        return lines.length===1 && lines[0].left>=sign.left && lines[0].right<=sign.right
+      })()`),'Result title fits its sign on a single line')
     }
     await viewport(1366,768,false)
     await record(kind)
