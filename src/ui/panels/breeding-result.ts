@@ -50,7 +50,7 @@ export function breedingResult(s:GameState, recorded:readonly BreedingOutcome[],
           <p>${ru?'Следующая попытка учитывает прогресс до гарантии.':'Your next attempt counts toward the guarantee.'}</p>`
           : seed ? `${kind==='known'?`<h2>${name}</h2>`:received+`<h3>${variation?(ru?'Сравнение с базовым видом':'Compared with the base species'):(ru?'Характеристики':'Characteristics')}</h3>`}
           ${plantMetrics(s.lang,species,seed,variation)}
-          ${hasTraits?`<div class="wg03-result-traits"><h3>${ru?'Гены и признаки':'Genes and traits'}</h3>${traitChips(s.lang,seed)}</div>`:''}
+          ${hasTraits?`<div class="wg03-result-traits"><h3>${ru?'Гены и признаки':'Genes and traits'}</h3>${traitChips(s.lang,seed,true)}</div>`:''}
           ${kind==='known'?received:''}`
           : `<p>${ru?'Вид записан в альманах.':'This species is recorded in the almanac.'}</p>`}</div>
       </div>

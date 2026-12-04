@@ -4,11 +4,11 @@ import { greenhouseTime } from '../../game/greenhouse'
 import { reactionHasSymbiosis, researchStatus } from '../../game/queries'
 import type { GameState, Species } from '../../game/model'
 import { uiIcon } from '../art'
-import { portrait, describe, field } from '../specimens'
+import { portrait, describe } from '../specimens'
 import { plantName } from '../strings'
 import { greenhousePanel } from './evolution'
 import { recipeCard, resonanceNames } from './recipes'
-import { stageButton, tierBadge } from './stage03'
+import { stageButton, tierBadge, traitChips } from './stage03'
 
 export type GeneticsTab = 'selection' | 'recipes' | 'experiments'
 
@@ -59,13 +59,7 @@ export function geneticsPanel(s: GameState, tab: GeneticsTab, recipeId: string, 
 
   const gold=(asset:string)=>`<img class="ui-icon" src="/art/cozy-premium/stage03/golden/${asset}.webp" alt="">`
   const profiles=samples.map(id=>id ? s.collection.find(row=>row.species===id)?.profile : undefined)
-  const chips=(profile:typeof profiles[number])=>{
-    if(!profile) return ''
-    const labels=field[s.lang]
-    return `<div class="wg03-traits">${traits(profile).map(trait=>
-      `<span>${gold(trait==='stable'?'trait-shield':trait==='early'?'trait-hourglass':'trait-leaf')}${labels[trait]}</span>`).join('')}
-      ${profile.minus?`<span data-negative>${gold(profile.minus==='slow'?'trait-hourglass':'trait-minus')}${labels[profile.minus]}</span>`:''}</div>`
-  }
+  const chips=(profile:typeof profiles[number])=>profile ? traitChips(s.lang,profile,true) : ''
   const label=ru?'Предпросмотр':'Preview'
   const slot=(id:Species|null,index:number)=>{
     const letter=index?'B':'A'

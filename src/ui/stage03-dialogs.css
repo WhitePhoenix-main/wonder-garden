@@ -341,6 +341,12 @@
 }
 .wg03-received img { width: 22px; height: 20px; }
 .wg03-result-traits h3 { margin-bottom: 5px; }
+.wg03-result-traits .wg03-traits span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.wg03-result-traits .wg03-traits .ui-icon { width: 1.15em; height: 1.15em; }
 .wg03-result[data-result-kind="failed"] .wg03-result-facts {
   text-align: center;
   justify-items: center;
@@ -395,4 +401,97 @@
   .wg03-result-facts { padding: 10px; }
   .wg03-result-facts .wg03-metrics > div { padding-block: 3px; }
   .wg03-result-actions { gap: 6px; }
+}
+
+@media (orientation:portrait) {
+  .wg03-result[data-result-kind="discovery"] {
+    padding: max(5px, env(safe-area-inset-top)) 14px max(16px, 4.5vh, env(safe-area-inset-bottom));
+  }
+  [data-result-kind="discovery"] .wg03-sign {
+    width: min(100%, 400px);
+    height: clamp(56px, 8.6vh, 82px);
+  }
+  [data-result-kind="discovery"] .wg03-sign h1 { font-size: clamp(19px, 6vw, 29px); }
+  [data-result-kind="discovery"] .dialog-x {
+    inset: max(0px, env(safe-area-inset-top)) max(2px, env(safe-area-inset-right)) auto auto;
+    background: radial-gradient(circle, #ffedc5 0 42%, #b2834d 44% 46%, transparent 48%);
+    border: 0;
+    box-shadow: none;
+    font-size: 19px;
+  }
+  [data-result-kind="discovery"] .wg03-result-body {
+    align-content: start;
+    padding-block-start: clamp(8px, calc(23vh - 145px), 52px);
+  }
+  [data-result-kind="discovery"] .wg03-result-art {
+    block-size: clamp(151px, calc(37vh - 70px), 330px);
+    overflow-clip-margin: 0;
+  }
+  [data-result-kind="discovery"] .wg03-result-art::before {
+    inset: 0;
+    background: radial-gradient(ellipse, #ffe09bc9 10%, #ffd78354 52%, transparent 77%),
+      repeating-conic-gradient(from 6deg, #ffe1a380 0 7deg, transparent 7deg 17deg);
+    mask-image: radial-gradient(ellipse, #000 25%, #000b 63%, transparent 85%);
+  }
+  [data-result-kind="discovery"] .wg03-result-art > img {
+    width: auto;
+    translate: 0 clamp(4px, 1vh, 9px);
+  }
+  [data-result-kind="discovery"] .wg03-result-label {
+    width: min(86%, 340px);
+    min-height: clamp(54px, 7.6vh, 72px);
+  }
+  [data-result-kind="discovery"] .wg03-result-label h2 { font-size: clamp(18px, 5.9vw, 28px); }
+  [data-result-kind="discovery"] .wg03-result-parents {
+    gap: 4px;
+    padding: 3px 4px;
+    border: 1px solid #e1bd8baa;
+    border-radius: 12px;
+    background: #ffe4a95c;
+  }
+  [data-result-kind="discovery"] .wg03-result-parents h3 {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  [data-result-kind="discovery"] .wg03-result-lineage {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  [data-result-kind="discovery"] .wg03-result-lineage figure {
+    flex: 1 1 32%;
+    justify-content: center;
+    min-height: clamp(36px, 5.9vh, 50px);
+    padding: 3px 4px;
+    font-size: clamp(10px, 2.5vw, 13px);
+    overflow-wrap: anywhere;
+  }
+  [data-result-kind="discovery"] .wg03-result-lineage img {
+    flex: none;
+    width: clamp(24px, 8vw, 34px);
+    height: clamp(24px, 8vw, 34px);
+  }
+  [data-result-kind="discovery"] .wg03-result-facts {
+    gap: 6px;
+    padding: 10px;
+    border-color: #b98550;
+    box-shadow: inset 0 0 0 2px #fff3d4, inset 0 0 0 4px #d5ab73, 0 3px 4px #59392144;
+  }
+  [data-result-kind="discovery"] .wg03-result-facts .wg03-metrics > div {
+    min-height: 23px;
+    padding: 2px 6px;
+  }
+  [data-result-kind="discovery"] .wg03-metrics .ui-icon { width: 15px; height: 15px; }
+  [data-result-kind="discovery"] .wg03-metrics meter { height: 12px; }
+  [data-result-kind="discovery"] .wg03-result-actions { gap: 6px 10px; }
+  [data-result-kind="discovery"] .wg03-result-actions button {
+    flex: 0 1 min(45%, 170px);
+    min-height: 44px;
+  }
+  [data-result-kind="discovery"] .wg03-result-actions .wg03-result-dismiss {
+    flex-basis: auto;
+  }
 }

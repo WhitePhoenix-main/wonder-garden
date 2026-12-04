@@ -24,9 +24,13 @@ export function rarityBadge(lang: Lang, profile: Profile) {
   return `<span class="wg03-rarity" data-rarity="${profile.rarity}">${field[lang][profile.rarity]}</span>`
 }
 
-export function traitChips(lang: Lang, profile: Profile) {
-  return `<div class="wg03-traits">${traits(profile).map(trait => `<span>+ ${field[lang][trait]}</span>`).join('')}
-    ${profile.minus ? `<span data-negative>− ${field[lang][profile.minus]}</span>` : ''}</div>`
+export function traitChips(lang: Lang, profile: Profile, illustrated = false) {
+  const icon = (asset: string) => `<img class="ui-icon" src="/art/cozy-premium/stage03/golden/${asset}.webp" alt="">`
+  return `<div class="wg03-traits">${traits(profile).map(trait => {
+    const marker = illustrated ? icon(trait==='stable'?'trait-shield':trait==='early'?'trait-hourglass':'trait-leaf') : '+ '
+    return `<span>${marker}${field[lang][trait]}</span>`
+  }).join('')}
+    ${profile.minus ? `<span data-negative>${illustrated ? icon(profile.minus==='slow'?'trait-hourglass':'trait-minus') : '− '}${field[lang][profile.minus]}</span>` : ''}</div>`
 }
 
 export function plantMetrics(lang: Lang, species: Species, profile: Profile, compareBase=false) {

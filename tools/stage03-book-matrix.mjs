@@ -165,13 +165,17 @@ export async function stage03GameFlows({viewport,load,fixture,newPlant,action,cl
   checks.push('Paid operation, active timer, reload, ready, collect once, history')
 
   for(const kind of ['discovery','known','failed','variation']){
+    const discovery=kind==='discovery'
+    const hybrid=discovery?'moonberry':'solar_strawberry'
+    const donor=discovery?'moonflower':'sunflower'
     const s=initialState(29)
     Object.assign(s,{coins:1000,sold:true,tutorialSkipped:true,musicMuted:true})
     s.planted=['radish','strawberry','sunflower','blueberry']
-    if(kind!=='discovery')s.revealed=['solar_strawberry']
+    if(discovery)s.seeds.moonflower=1
+    else s.revealed=['solar_strawberry']
     s.plots.forEach(p=>{p.open=true})
     command(s,{type:'plant',species:'strawberry',plot:8})
-    command(s,{type:'plant',species:'sunflower',plot:9})
+    command(s,{type:'plant',species:donor,plot:9})
     Object.assign(s.plots[8].plant,{progress:1,readySince:0,fruitRoll:.99,mature:true})
     command(s,{type:'harvest',plot:8,expectedId:s.plots[8].plant.id,cycle:s.plots[8].plant.lives})
     const batch=s.basket[0]
@@ -191,11 +195,12 @@ export async function stage03GameFlows({viewport,load,fixture,newPlant,action,cl
     await action('harvest-filter','[data-filter="plain"]')
     await action('genetics')
     await action('genetics-tab','[data-tab="recipes"]')
+    await action('genetics-recipe',`[data-id="${hybrid}:main"]`)
     await action('research-batch')
     await action('inventory-extract',`[data-id="${batch.id}"]`)
     assert.ok(await has(`[data-result-kind="${kind}"]`))
     const resultAction=kind==='failed'?'.wg03-result-dismiss':'[data-action="plant-reward"]'
-    for(const [w,h] of [[1672,941],[390,844],[844,390]]){
+    for(const [w,h] of [[1672,941],[390,844],[360,640],[844,390]]){
       await viewport(w,h,w<h||h<500)
       assert.ok(await evaluate(`(() => {
         const button=document.querySelector(${JSON.stringify(resultAction)})
@@ -225,7 +230,7 @@ export async function stage03GameFlows({viewport,load,fixture,newPlant,action,cl
       for(const field of ['species','rarity','plus','minus'])assert.deepEqual(planted[field],obtained[field])
     }else{
       await action('reward-almanac')
-      assert.ok(await has('[data-action="entry"][data-entry="solar_strawberry"][aria-pressed="true"]'))
+      assert.ok(await has(`[data-action="entry"][data-entry="${hybrid}"][aria-pressed="true"]`))
     }
   }
   checks.push('Recipe → exact pollinated lot over plain filter → four actual outcomes, exact variant planted or almanac entry')
