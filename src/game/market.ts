@@ -53,7 +53,7 @@ export function marketQuote(state:Pick<GameState,'market'>, species:Species, kin
   const saturation=Math.round(occupied*100/capacity)
   const pressure=Math.round(occupied*market.saturationPenalty/capacity)
   const pricePercent=Math.min(market.maximumPricePercent,Math.max(market.minimumPricePercent,demand-pressure))
-  return {demand,saturation,pricePercent,delivered:supply.delivered,backlog:Math.max(0,supply.saturated-capacity),
+  return {demand,saturation,pressure,pricePercent,delivered:supply.delivered,backlog:Math.max(0,supply.saturated-capacity),
     change:pricePercent-(supply.previousPrice??pricePercent)}
 }
 

@@ -268,6 +268,8 @@ export type EvolutionCommand =
 export type Command =
   | EvolutionCommand
   | BulkItem
+  | {type:'buySeeds';species:Species;count:number}
+  | {type:'sellMarketFruit';expectedValue:number}
   | {type:'clear'|'upgrade';plot:number}
   | {type:'harvest';plot:number;expectedId:number;cycle:number}
   | {type:'gatherReady'|'clearWithered';island:IslandId}

@@ -1,9 +1,9 @@
 import { measure } from './analytics'
-import { autoSellOffer, isHybrid, isSpecies } from './config'
+import { autoSellOffer, isHybrid, isSpecies, speciesInfo } from './config'
 import { changeStock, common, hybridRarityOdds, inherit, knowsProfile, nextRandom, profileKey, sameProfile, stockCount, validGenome } from './genetics'
 import { rarities, type BreedingOutcome, type Command, type GameState, type HarvestBatch, type HarvestLot, type Profile,
   type Result, type SeedPack, type Species } from './model'
-import { chance, snapshotRecipeId } from './queries'
+import { chance, seedUnlocked, snapshotRecipeId } from './queries'
 import { availableStock, hasOtherSource, lotSeedYield, productionTarget, protectedHarvest, protectedProfile } from './stock-policy'
 import { harvestSaleValue, seedSaleValue } from './pricing'
 import { marketQuote, recordDelivery, saleMinimum } from './market'
@@ -104,6 +104,32 @@ export function readyFruitSalePlan(state:GameState) {
 
 export function marketFruitSalePlan(state:GameState) {
   return basketSalePlan(state,false,false,orderReservations(state).fruit)
+}
+
+export function seedPurchaseLimit(state:GameState,species:Species):number {
+  if (!isSpecies(species) || !seedUnlocked(state,species)) return 0
+  const price=speciesInfo[species].seedPrice
+  return price ? Math.min(Math.floor(state.coins/price),Number.MAX_SAFE_INTEGER-state.seeds[species]) : 0
+}
+
+export function buySeeds(state:GameState,species:Species,count:number):Result {
+  if (!isSpecies(species) || !seedUnlocked(state,species) || !speciesInfo[species].seedPrice)
+    return {ok:false,reason:'seedLocked'}
+  if (!Number.isSafeInteger(count) || count<=0) return {ok:false,reason:'invalidQuantity'}
+  const price=speciesInfo[species].seedPrice!
+  if (count>Math.floor(state.coins/price)) return {ok:false,reason:'noCoins'}
+  if (count>seedPurchaseLimit(state,species)) return {ok:false,reason:'invalidQuantity'}
+  state.coins-=count*price
+  changeStock(state,species,common,count)
+  return {ok:true,events:['SeedsPurchased']}
+}
+
+export function marketFruitSale(state:GameState,expectedValue:number):Result {
+  const plan=marketFruitSalePlan(state)
+  const value=plan.reduce((sum,{batch,count})=>sum+harvestSaleValue(batch,count,state),0)
+  if (!plan.length || value!==expectedValue) return {ok:false,reason:'itemChanged'}
+  if (!Number.isSafeInteger(state.coins+value)) return {ok:false,reason:'coinLimit'}
+  return {ok:true,events:applyBasketSale(state,plan)}
 }
 
 export function marketSeedStock(state:GameState,species:Species,profile:Profile,reserved=orderReservations(state).seed):number {

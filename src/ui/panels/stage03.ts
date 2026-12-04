@@ -8,9 +8,9 @@ import { uiIcon } from '../art'
 import { field, portrait } from '../specimens'
 import { plantName, words } from '../strings'
 
-export type Stage03Screen = 'genetics' | 'collection' | 'inventory'
-export const isStage03 = (screen: string | null): screen is Stage03Screen =>
-  screen === 'genetics' || screen === 'collection' || screen === 'inventory'
+export type StageScreen = 'genetics' | 'collection' | 'inventory' | 'market' | 'evolution'
+export const isStageScreen = (screen: string | null): screen is StageScreen =>
+  screen === 'genetics' || screen === 'collection' || screen === 'inventory' || screen === 'market' || screen === 'evolution'
 
 export const stageButton = (action: string, label: string, attrs = '', disabled = false) =>
   `<button type="button" data-action="${action}" ${attrs} ${disabled ? 'disabled' : ''}>${label}</button>`
@@ -59,13 +59,15 @@ export function tierFilters(lang: Lang, action: string, tier: number, all: strin
     `data-tier="${number}" aria-pressed="${tier === number}"`)).join('')
 }
 
-export function stage03Shell(s: GameState, screen: Stage03Screen, content: string, notices: string, tab='selection') {
+export function stageShell(s: GameState, screen: StageScreen, content: string, notices: string, tab='selection') {
   const ru = s.lang === 'ru'
   const copy = gardenCopy[s.lang]
   const labels = {
     genetics: [copy.genetics, ru ? 'Селекция растений' : 'Plant breeding', 'genetics'],
     collection: [ru ? 'Альманах' : 'Almanac', ru ? 'Коллекция растений' : 'Plant collection', 'guide'],
-    inventory: [ru ? 'Инвентарь' : 'Inventory', ru ? 'Семена и урожай' : 'Seeds and harvest', 'basket']
+    inventory: [ru ? 'Инвентарь' : 'Inventory', ru ? 'Семена и урожай' : 'Seeds and harvest', 'basket'],
+    market: [copy.market, '', 'market'],
+    evolution: [copy.nursery, '', 'greenhouse']
   }
   const [title,subtitle,icon] = labels[screen]
   const nav = [

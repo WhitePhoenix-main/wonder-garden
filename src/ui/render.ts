@@ -1,6 +1,6 @@
 import { statisticsPanel } from './panels/statistics'
 import { evolutionPanel } from './panels/evolution'
-import { marketPanel, type MarketSort } from './panels/market'
+import { stage04Market, type MarketView } from './panels/stage04-market'
 import { availableStock, defaultPolicy, isBusy } from '../game/evolution'
 import { inventoryPanel, inventoryWords, type InventoryTab, type InventorySort } from './inventory'
 import { describe, field, plantDescriptions, portrait, specializations } from './specimens'
@@ -9,11 +9,11 @@ import { allSeedPacks } from '../game/stock-policy'
 import { auraBonus, chance, donorCandidates, gardenBatchTargets, growthMultiplier, pollinationFor, researchDirections, researchStatus } from '../game/queries'
 import { readyFruitSaleValue } from '../game/trade'
 import { fruitCount, plantStats } from '../game/genetics'
-import type { BedLevel, BreedingOutcome, MarketKind, Profile, Species } from '../game/model'
+import type { BedLevel, BreedingOutcome, Profile, Species } from '../game/model'
 import type { WorldView } from '../runtime/presentation'
 import { adjacent, bedLevels, isHybrid, plotIndices, recipes, speciesIds, speciesInfo } from '../game/config'
 import { isRecipeActive, basketCapacity, basketCount, canRecoverGarden, canReplace, expansionCost, isRecipeRevealed, seedUnlocked } from '../game/queries'
-import { productionPanel } from './panels/production'
+import { stage04Nursery } from './panels/stage04-nursery'
 import { decorUnlocked } from '../game/decor'
 import { alpha } from './alpha'
 import { plantingIssue, removalIssue, secondsLeft } from '../game/queries'
@@ -28,7 +28,7 @@ import { bedThumbnail, controlLabel, uiIcon } from './art'
 import { gardenCopy } from '../runtime/garden-copy'
 import { geneticsPanel, type GeneticsTab } from './panels/genetics'
 import { almanacPanel, type CatalogFilters, type AlmanacTab } from './panels/almanac'
-import { isStage03, stage03Shell } from './panels/stage03'
+import { isStageScreen, stageShell } from './panels/stage03'
 import { breedingResult } from './panels/breeding-result'
 
 export type Overlay = 'statistics' | 'nursery' | 'genetics' | 'collection' | 'helper' | 'journal' | 'decor' | 'inventory' | 'evolution' | 'market' | 'bridge'
@@ -49,8 +49,8 @@ interface PanelState {
   statsWindow:60|300
   statsByVolume:boolean
   crossParents:number[]
-  marketKind:MarketKind|'orders'|'stall'
-  marketSort:MarketSort
+  marketView:MarketView
+  nurserySlot:number|null
   inventorySelected:string[]
   favoriteOnly:boolean
   inventorySearch:string
@@ -91,7 +91,7 @@ export function uiMarkup(view:WorldView, state:PanelState): string {
   const screen = view.menu ? menuMarkup(view,state.warning) : gardenMarkup(view,state)
   if (!state.settings && !state.resetOpen) {
     const outcome = view.menu ? '' : breedingResult(view.state,state.outcomes,view.state.pendingHybrid ?? undefined)
-    return outcome ? `<div inert>${screen}</div>${outcome}` : state.dialog && !view.menu ? `<div inert>${screen}</div>${bookDialog(view.state,state.dialog)}` : screen
+    return outcome ? `<div inert>${screen}</div>${outcome}` : state.dialog && !view.menu ? `<div inert>${screen}</div>${bookDialog(view.state,state.dialog,state.notice)}` : screen
   }
   return `<div inert>${screen}</div>` +
     (state.settings ? settingsMarkup(view,state.settings,state.warning,state.resetOpen) : '') +
@@ -100,7 +100,7 @@ export function uiMarkup(view:WorldView, state:PanelState): string {
 
 function gardenMarkup(view: WorldView, {
   inventoryFilter, inventoryTab, inventorySort, inventoryAmounts, inventoryMinimum, inventoryDetail, bedTab, inspecting, catalog, samples, stockTier, stockRarity,
-  statsWindow, statsByVolume, repeat, stock, repeatPlanting, cornerPlanted, branch, confirmId, overlay, settings, warning, notice, chosen, returnId, almanacTier, almanacTab, geneticsTab, geneticsRecipe, entry, chapter, slot, decorChoice, crossParents, inventorySelected, favoriteOnly, inventorySearch, inventoryPage, marketKind, marketSort
+  statsWindow, statsByVolume, repeat, stock, repeatPlanting, cornerPlanted, branch, confirmId, overlay, settings, warning, notice, chosen, returnId, almanacTier, almanacTab, geneticsTab, geneticsRecipe, entry, chapter, slot, decorChoice, crossParents, inventorySelected, favoriteOnly, inventorySearch, inventoryPage, marketView, nurserySlot
 }:PanelState):string {
   const settingsOpen = !!settings
   const helperOpen = overlay === 'helper'
@@ -180,16 +180,11 @@ function gardenMarkup(view: WorldView, {
   }
   if (overlay==='statistics') panel=statisticsPanel(s,statsWindow,statsByVolume)
   else if (overlay==='evolution') {
-    panel=`<h2>${w.nursery}</h2>`+productionPanel(s)+
-      button('storage',s.lang==='ru'?'Хранилище растений':'Stored plants')+
-      button('open-genetics-experiments',s.lang==='ru'?'Генетические опыты и уровень теплицы':'Experiments and greenhouse level')+
-      button('statistics',s.lang==='ru'?'Статистика сада':'Garden statistics')
+    panel=stage04Nursery(s,nurserySlot)
   } else if (overlay==='bridge') {
     panel=evolutionPanel(s,'bridge')
   } else if (overlay==='market') {
-    const sections=[['fruit',s.lang==='ru'?'Урожай':'Harvest'],['seed',s.lang==='ru'?'Семена':'Seeds'],['orders',s.lang==='ru'?'Заказы':'Orders'],['stall',s.lang==='ru'?'Лавка':'Stall']] as const
-    panel=`<h2>${s.lang==='ru'?'Рынок':'Market'}</h2><div class="book-filters">${sections.map(([id,label])=>button('market-product',label,`data-kind="${id}" aria-pressed="${marketKind===id}"`)).join('')}</div>`
-    panel+=marketKind==='fruit' || marketKind==='seed' ? marketPanel(s,marketKind,marketSort) : evolutionPanel(s,marketKind)
+    panel=stage04Market(s,marketView)
   } else if (overlay==='genetics') {
     panel=geneticsPanel(s,geneticsTab,geneticsRecipe,crossParents,samples)
   } else if (overlay==='inventory') {
@@ -458,7 +453,7 @@ function gardenMarkup(view: WorldView, {
       ${button('tutorial-next',tutorial.action?(s.lang==='ru'?'Пропустить подсказку':'Skip tip'):(s.lang==='ru'?'Понятно':'Got it'),`data-id="${tutorial.id}"`)}
       ${button('skip',s.lang==='ru'?'Пропустить обучение':'Skip tutorial')}</section>` : ''
   const noticeMarkup=warningText ? `<div class="warning" role="status">${warningText}</div>` : ''
-  if (isStage03(overlay)) return stage03Shell(s,overlay,panel,noticeMarkup+tutorialMarkup+
+  if (isStageScreen(overlay)) return stageShell(s,overlay,panel,noticeMarkup+tutorialMarkup+
     (notice ? `<div class="wg03-notice" role="status">${notice}</div>` : ''),geneticsTab)
   return `<div class="garden-ui" data-guide="${guide ? guideAction : ''}" data-guide-seed="${guide && targetSeed ? targetSeed : ''}">
     <header class="topbar s05-hud">
@@ -494,9 +489,9 @@ function gardenMarkup(view: WorldView, {
     ${inspecting && !panel ? `<div class="inspect-prompt" role="status">${copy.inspectPrompt}</div>` : ''}
     <nav class="modes" aria-label="${w.title}">${navButton('garden-home','garden_sprout',copy.garden,!overlay)}
       ${navButton('genetics','genetics',copy.genetics,false)}
-      ${navButton('evolution','greenhouse',copy.nursery,overlay==='evolution'||overlay==='nursery')}
+      ${navButton('evolution','greenhouse',copy.nursery,overlay==='nursery')}
       ${navButton('collection','guide',s.lang==='ru'?'Альманах':'Almanac',false)}
-      ${navButton('market','market',copy.market,overlay==='market')}
+      ${navButton('market','market',copy.market,false)}
       ${navButton('islands','islands',copy.islands,overlay==='bridge')}</nav>
     ${noticeMarkup}${notice ? `<div class="${noticeStyle}" role="status">${notice}${repeatButton}</div>` : ''}<div class="keyboard-beds">${plotIndices(s.activeIsland).filter(i=>!!s.plots[i]).map(i=>{const p=s.plots[i];return button('pick-bed',w.plot+' '+(i+1)+' · '+(p.plant ? name(p.plant.species) : p.open ? w.empty : w.closed),'data-id="'+i+'"')}).join('')}</div></div>`
 }

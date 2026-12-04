@@ -1,31 +1,42 @@
-.production-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 12px;
-  margin-top: 12px;
-}
-.production-bed {
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid #dcd9c9;
-  border-radius: 12px;
-  background: #fffdf5;
-}
-.production-bed h4 { margin: 0 0 6px; }
-.production-bed label { display: block; }
-.production-bed select { min-height: 44px; max-width: 100%; width: 100%; }
 .return-report {
-  width: min(27rem, calc(100% - 28px));
-  max-height: min(80vh, 32rem);
-  padding: 24px;
-  border: 1px solid #b4b99b;
-  border-radius: 20px;
-  background: #fff9eb;
-  color: #253d2e;
-  box-shadow: 0 16px 48px #17271955;
+  width: min(33rem, calc(100% - 24px));
+  max-height: min(88dvh, 39rem);
+  padding: clamp(16px,4vw,27px);
+  border: 3px solid #aa7342;
+  border-radius: 22px;
+  background: linear-gradient(132deg,#fff1ce,#f3d09d);
+  color: #412714;
+  box-shadow: inset 0 0 0 2px #ffeecc,inset 0 0 0 4px #d8ad74,0 6px 12px #36221088;
+  overflow: auto;
 }
-.return-report::backdrop { background: #24352570; }
-.return-report h2 { margin-top: 0; }
-.return-report dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; }
-.return-report dd { margin: 0; font-weight: 700; }
-.return-report button { min-height: 44px; }
+.return-report::backdrop { background: #28190db0; }
+.return-report h2, .return-report h3 { margin: 0 0 8px; font-family: Georgia,serif; }
+.return-report dl {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 8px;
+  margin-block: 0 12px;
+  padding: 10px;
+  background: #fff2d6a8;
+  border: 1px solid #cfa369;
+  border-radius: 12px;
+}
+.return-report dt { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.return-report dd { margin: 0; font-weight: 800; text-align: right; }
+.return-report dt img { width: 21px; height: 21px; flex: none; }
+.return-report form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.return-report button {
+  min-height: 44px;
+  padding: 5px 16px;
+  border: 1px solid #b88d55;
+  border-radius: 12px;
+  background: linear-gradient(#fff1ce,#f3d09a);
+  font: inherit;
+  font-weight: 750;
+  color: inherit;
+}
+.return-report button[value="nursery"] {
+  border-color: #536d20;
+  background: linear-gradient(#8fa82d,#56721f);
+  color: #fff9e7;
+}

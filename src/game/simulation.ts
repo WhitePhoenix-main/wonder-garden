@@ -4,7 +4,7 @@ import { autoSellGarden, workGarden } from './automation'
 import { cycleSeconds, observeCompatibility, pollinationFor } from './queries'
 import { refreshOrders } from './orders'
 import { settleMarket } from './market'
-import { advanceProduction } from './nursery'
+import { advanceProduction, recordProductionSession } from './nursery'
 import { greenhouseTime } from './greenhouse'
 
 // Only planted instances grow during active game time.
@@ -63,7 +63,10 @@ export function advance(state: GameState, seconds: number): string[] {
       state.sellRemaining = autoSellOffer.intervalSec
     }
     const production=advanceProduction(state,dt)
-    if (production.fruit || production.seeds || production.coins) events.push('ProductionChanged')
+    if (production.fruit || production.seeds || production.spent || production.coins) {
+      recordProductionSession(state,production)
+      events.push('ProductionChanged')
+    }
     if (refreshOrders(state)) events.push('OrdersUpdated')
     const after=greenhouseTime(state)
     if (state.crosses.some(c=>!c.collected && c.readyAt>before && c.readyAt<=after)) events.push('CrossReady')
