@@ -4,7 +4,7 @@ import { adjacent, autoSellOffer, basketLevels, bedLevels, helperLevels, isHybri
 import { canRecoverGarden, chooseResearchDirection, chooseResearchDonor, gardenBatchTargets, plantingIssue, removalIssue, expansionCost } from './queries'
 import { decorate } from './decor'
 import { newPlant } from './state'
-import { groupedSaleIssue, sellBasket, sellReadyFruit, trade } from './trade'
+import { buySeeds, groupedSaleIssue, marketFruitSale, sellBasket, sellReadyFruit, trade } from './trade'
 import { availableStock, protectedHarvest } from './stock-policy'
 import { harvest } from './harvest'
 import { common, changeStock, nextRandom } from './genetics'
@@ -31,6 +31,7 @@ function applyMeasured(state:GameState,command:Command):Result {
   if (!result.ok || command.type==='bulk') return result
   const spent=before-state.coins
   if (command.type==='plant' || command.type==='repeatPlant') measure(state,command.species,{planted:1,seedCost:spent})
+  else if (command.type==='buySeeds') measure(state,command.species,{seedCost:spent})
   else if (command.type==='emergencyRadish') measure(state,'radish',{planted:1})
   else if (command.type==='fulfillOrder') measure(state,'garden',{orders:-spent})
   else if (command.type==='startCross' || command.type==='startClone') measure(state,'garden',{breedingCost:spent})
@@ -101,6 +102,8 @@ function apply(state:GameState,command:Command):Result {
     case 'dismissHybrid': state.pendingHybrid=null;return success('HintDismissed')
     case 'tutorialBranch': state.tutorialBranch=command.branch;return success('BranchChosen')
     case 'sell': return success(...sellBasket(state))
+    case 'buySeeds': return buySeeds(state,command.species,command.count)
+    case 'sellMarketFruit': return marketFruitSale(state,command.expectedValue)
     case 'sellReadyFruit': return success(...sellReadyFruit(state))
     case 'sellHarvest':
     case 'sellSeeds':

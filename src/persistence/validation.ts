@@ -3,7 +3,7 @@ import { decorIsland, market, nurseryProduction, speciesIds, valley, valleyPlotC
 import { initialTrading, marketKinds, validTrading, validPrice } from '../game/market'
 import { positives, negatives, rarities, type Hybrid, type Profile, type ProductionAssignment, type Species, saveVersion, type GameState, type Plant } from '../game/model'
 import { adjacent, balance, island, isSpecies, plotCount, breedingRecipe, breedingRecipes, breedingTier, recipes, isHybrid, speciesInfo, helperLevels, autoSellOffer, basketLevels, isDecorType, isDecorSlot } from '../game/config'
-import { combinationKey, compatibilityReaction } from '../game/queries'
+import { combinationKey, compatibilityReaction, seedUnlocked } from '../game/queries'
 import { record, integer, finite } from './shape'
 import { validateEvolution } from './evolution'
 import { seedProductionCapacity, validAssignment } from '../game/nursery'
@@ -165,7 +165,8 @@ function validate(v: unknown,version:6|7|8|9|10|11|12|13|typeof saveVersion): bo
     if(v.pendingHybrid!==null && (!isHybrid(v.pendingHybrid) || !(revealed as Hybrid[]).includes(v.pendingHybrid)))return false
     const failures=v.failures
     if(!integer(v.rng) || v.rng>0xffffffff || !record(failures) ||
-      !speciesIds.every(id=>integer(seeds[id]) && (!seeds[id] || isHybrid(id) || research && id==='radish' || (v.planted as unknown[]).includes(id))) ||
+      !speciesIds.every(id=>integer(seeds[id]) && (!seeds[id] || isHybrid(id) || research && id==='radish' || (v.planted as unknown[]).includes(id) ||
+        version===saveVersion && seedUnlocked(v as unknown as GameState,id))) ||
       !Array.isArray(v.variants))return false
     const keys=new Set<string>()
     for(const pack of v.variants){

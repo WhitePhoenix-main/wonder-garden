@@ -178,7 +178,7 @@ function resume() {
     wall=Date.now()
     const report=storage.resume(view.state,wall)
     render()
-    if (report) showReturnReport(report,view.state.lang)
+    if (report) showReturnReport(report,view.state.lang,()=>ui.nursery())
     if (storage.warning!=='otherTab') pending=requestAnimationFrame(frame)
   }
   if (navigator.locks) void navigator.locks.request(saveKey,start).catch(start)

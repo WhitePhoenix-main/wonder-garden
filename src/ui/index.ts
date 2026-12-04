@@ -4,8 +4,8 @@ import { availableStock, defaultPolicy, profileKey, protectedProfile } from '../
 import { inventoryWords, type InventoryTab, type InventorySort } from './inventory'
 import { common, stockCount } from '../game/genetics'
 import { describe, field } from './specimens'
-import type { BedLevel, BreedingOutcome, BulkItem, Profile, Command, DecorType, Species, PlotMode, Rarity, MarketKind } from '../game/model'
-import { speciesIds } from '../game/config'
+import type { BedLevel, BreedingOutcome, BulkItem, Profile, Command, DecorType, Species, PlotMode, Rarity } from '../game/model'
+import { isSpecies, speciesIds } from '../game/config'
 import { harvestSaleValue, seedSaleValue } from '../game/trade'
 import { plotCount, plotIndices } from '../game/config'
 import type { Mode, UI, UIActions, WorldView } from '../runtime/presentation'
@@ -14,20 +14,21 @@ import { alpha } from './alpha'
 import { plantingIssue, stockPlantingIssue } from '../game/queries'
 import { bedLevels, speciesInfo } from '../game/config'
 import { canRecoverGarden, canReplace, expansionCost } from '../game/queries'
-import { extractionYield, groupedSaleIssue, marketFruitSalePlan, marketSeedStock, quickSaleEligible, readyFruitSalePlan, readyFruitSaleValue, seedSaleIssue, trade } from '../game/trade'
+import { extractionYield, groupedSaleIssue, quickSaleEligible, readyFruitSalePlan, readyFruitSaleValue, trade } from '../game/trade'
 import type { DecorChoice } from './panels/garden'
 import { uiMarkup, type BedTab, type RepeatChoice, type Overlay } from './render'
 import { settingsTabs, type SettingsTab } from './menu'
 import { plantName, words } from './strings'
 import { evolutionErrors } from './panels/evolution'
-import type { MarketSort } from './panels/market'
+import { initialMarketView, quickSalePreview, selectedOffer } from './panels/stage04-market'
+import { assignmentDraft, chosenNurseryAssignment, collectionPreview } from './panels/stage04-nursery'
 import { templateDetails } from './panels/automation'
 import { plotModes } from '../game/model'
 import { productionAction } from './panels/production'
 import { createTutorialOverlay } from './tutorial'
 import { createCaptionInkAlignment } from './caption-ink'
 import { decorUnlocked } from '../game/decor'
-import { isStage03 } from './panels/stage03'
+import { isStageScreen } from './panels/stage03'
 import type { GeneticsTab } from './panels/genetics'
 import { catalogDefaults, visibleSpecies, type AlmanacTab } from './panels/almanac'
 import { type BookDialog, type StockFilters } from './panels/book-dialog'
@@ -37,6 +38,7 @@ import './menu.css'
 import './garden.css'
 import './stage03.css'
 import './stage03-dialogs.css'
+import './stage04.css'
 
 export function createUI(host: HTMLElement, actions: UIActions): UI {
   let view: WorldView
@@ -66,8 +68,8 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
   let settings: SettingsTab|null = null
   let resetFrom: 'new-game'|'reset'|'enter'|null = null
   let resetting = false
-  let marketKind:MarketKind|'orders'|'stall'='fruit'
-  let marketSort:MarketSort='price'
+  let marketView=initialMarketView()
+  let nurserySlot:number|null=null
   let samples:[Species|null,Species|null]=[null,null]
   let dialog:BookDialog|null=null
   let dialogTrigger=''
@@ -120,6 +122,8 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     const wasEditing = view.decorEditing
     closePanels()
     overlay = next
+    if(next==='market')marketView=initialMarketView()
+    if(next==='evolution')nurserySlot=null
     if(view.bedPicker)actions.changeView({bedPicker:null,mode:'garden',selected:null})
     inspecting = false
     if (wasEditing || next==='decor') updateDecor()
@@ -201,6 +205,11 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       }
     }
     draw()
+    return result
+  }
+  function tradeChanged() {
+    notice=view.state.lang==='ru'?'Условия изменились. Проверьте обновлённые данные.':'Terms changed. Review the updated figures.'
+    draw()
   }
   function draw() {
     if (!view) return
@@ -211,16 +220,17 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       else repeat=speciesInfo[repeat.species].seedPrice===null ? null : {...repeat,profile:undefined}
     }
     const html = uiMarkup(view,{samples,dialog,catalog,stockTier,stockRarity,repeat,statsWindow,statsByVolume,
-      inventoryFilter,inventoryTab,inventorySort,inventoryAmounts,inventoryMinimum,inventoryDetail,crossParents,inventorySelected,favoriteOnly,inventorySearch,inventoryPage,marketKind,marketSort,
+      inventoryFilter,inventoryTab,inventorySort,inventoryAmounts,inventoryMinimum,inventoryDetail,crossParents,inventorySelected,favoriteOnly,inventorySearch,inventoryPage,marketView,nurserySlot,
       stock,repeatPlanting,cornerPlanted,outcomes,branch,confirmId,overlay,settings,resetOpen:!!resetFrom,warning,notice,chosen,returnId,almanacTier,almanacTab,geneticsTab,geneticsRecipe,entry,chapter,slot,decorChoice,
       bedTab,inspecting
     })
-    actions.blockWorldInput?.(view.menu || !!view.loading || !!dialog || !!settings || !!resetFrom || isStage03(overlay) || !!outcomes.length || !!view.state.pendingHybrid)
+    actions.blockWorldInput?.(view.menu || !!view.loading || !!dialog || !!settings || !!resetFrom || isStageScreen(overlay) || !!outcomes.length || !!view.state.pendingHybrid)
     if (html === last) {
       tutorialOverlay.render(view)
       return
     }
     const active = document.activeElement as HTMLElement | null
+    const stage04Draft=active instanceof HTMLInputElement && active.matches('[data-stage04-quantity],[data-stage04-reserve]') ? active.value : null
     const caret=active instanceof HTMLInputElement && active.type==='search' ? active.selectionStart : null
     const focusData=active ? JSON.stringify({...active.dataset}) : ''
     const context = overlay==='genetics' ? `${overlay}:${geneticsTab}` : overlay==='inventory' ? `${overlay}:${inventoryTab}` :
@@ -279,6 +289,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       const focusScope = host.querySelector('.reset-panel') ?? host.querySelector('.settings-panel') ?? host
       const candidate = [...focusScope.querySelectorAll<HTMLElement>('button[data-action],input,select,summary[data-focus]')]
         .find(el=>!el.closest('[inert]') && Object.entries(active.dataset).every(([key,value])=> key==='max' || el.dataset[key]===value))
+      if(stage04Draft!==null && candidate instanceof HTMLInputElement && !candidate.disabled) candidate.value=stage04Draft
       candidate?.focus({preventScroll:true})
       if (caret!==null && candidate instanceof HTMLInputElement && candidate.type==='search') candidate.setSelectionRange(caret,caret)
     }
@@ -288,6 +299,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
 
   function openDialog(next:BookDialog, trigger:string) {
     dialog=next
+    notice=''
     dialogTrigger=trigger
     draw()
     host.querySelector<HTMLElement>('.wg03-dialog button')?.focus({preventScroll:true})
@@ -444,6 +456,12 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     const target=event.target as HTMLSelectElement|HTMLInputElement
     if (target.closest('[inert]')) return
     if (target.matches('[data-setting-language]')) return run({type:'language',lang:target.value==='en'?'en':'ru'})
+    if (target.matches('[data-stage04-quantity]')) {
+      const offer=selectedOffer(view.state,marketView)
+      if (offer) marketView.amount=Math.max(1,Math.min(offer.offer.available,Math.floor(Number(target.value)||1)))
+      draw()
+      return
+    }
     if (target.matches('[data-inventory-amount]')) {
       const input=target as HTMLInputElement
       inventoryAmounts[input.dataset.key!]=Math.max(1,Math.min(Number(input.max),Math.floor(Number(input.value)||1)))
@@ -486,7 +504,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     const target = (event.target as Element).closest<HTMLButtonElement>('button[data-action]')
     if (!view) return
     if (!target) {
-      const result=productionAction(event,actions,view.state)
+      const result=productionAction(event,actions)
       if (result) {
         if (result.ok) { notice=''; showRewards(result.events) }
         else notice=(t() as Record<string,string>)[result.reason] ?? evolutionErrors[view.state.lang][result.reason] ?? t().error
@@ -623,37 +641,110 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     }
     if(action==='storage') {overlay='nursery';draw();return}
     if(action==='market') return showOverlay(overlay==='market'?null:'market')
-    if(action==='market-product') {marketKind=target.dataset.kind as typeof marketKind;draw();return}
-    if(action==='market-sort') {marketSort=target.dataset.sort==='value'?'value':'price';draw();return}
-    if(action==='market-sell-species' || action==='market-sell-all') {
-      const selectedSpecies=target.dataset.species as Species|undefined
-      const speciesList:readonly Species[]=selectedSpecies ? [selectedSpecies] : speciesIds
-      const draft=structuredClone(view.state)
-      const commands:BulkItem[]=[]
-      if (target.dataset.kind==='fruit') {
-        for (const item of marketFruitSalePlan(draft).filter(item=>!selectedSpecies || item.batch.species===selectedSpecies)) {
-          const command={type:'sellHarvest',id:item.batch.id,count:item.count} as const
-          if (trade(draft,command).ok) commands.push(command)
-        }
-      } else {
-        for (const species of speciesList) {
-        const packs=[{species,...common,count:draft.seeds[species]},...draft.variants.filter(pack=>pack.species===species)]
-        for (const pack of packs) {
-          let count=marketSeedStock(draft,species,pack)
-          if (count && seedSaleIssue(draft,species,pack,count)==='lastProfile') count--
-          if (!count) continue
-          const command={type:'sellSeeds',species,profile:canonical(pack),count} as const
-          if (trade(draft,command).ok) commands.push(command)
-        }
-        }
+    if(action==='market-product') {
+      const kind=target.dataset.kind
+      if(kind==='fruit'||kind==='seed'||kind==='orders') marketView={...initialMarketView(),tab:kind,buying:marketView.buying}
+      draw();return
+    }
+    if(action==='stage04-market-back') {
+      Object.assign(marketView,{item:null,detail:null,order:null,lot:null,amount:1})
+      draw()
+      return
+    }
+    if(action==='stage04-product'||action==='stage04-demand') {
+      const species=target.dataset.species
+      if(!isSpecies(species)) return
+      Object.assign(marketView,{item:species,lot:null,amount:1,detail:action==='stage04-demand'?'demand':'item'})
+      if(action==='stage04-demand') marketView.tab='fruit'
+      draw()
+      host.querySelector<HTMLElement>('[data-action=stage04-market-back]')?.focus({preventScroll:true})
+      return
+    }
+    if(action==='stage04-seed-mode') {
+      marketView={...initialMarketView(),tab:'seed',buying:target.dataset.buy==='true'}
+      draw()
+      return
+    }
+    if(action==='stage04-order') {
+      marketView.order=Number(target.dataset.id)
+      draw()
+      return
+    }
+    if(action==='stage04-lot') {
+      marketView.lot=target.dataset.lot??null
+      marketView.amount=1
+      draw()
+      return
+    }
+    if(action==='stage04-amount') {
+      marketView.amount=Math.max(1,Math.floor(Number(target.dataset.amount)||1))
+      draw()
+      return
+    }
+    if(action==='stage04-trade') {
+      const selectedOfferNow=selectedOffer(view.state,marketView)
+      if(!selectedOfferNow?.count || selectedOfferNow.offer.key!==target.dataset.lot ||
+        selectedOfferNow.count!==Number(target.dataset.amount) || selectedOfferNow.value!==Number(target.dataset.value)) return tradeChanged()
+      const command=selectedOfferNow.offer.command(selectedOfferNow.count)
+      marketView.amount=1
+      marketView.lot=null
+      if(command.type==='buySeeds') return run(command)
+      if(command.type==='sellHarvest'||command.type==='sellSeeds') return run({type:'bulk',commands:[command]})
+      return
+    }
+    if(action==='stage04-save-reserve') {
+      const command=selectedOffer(view.state,marketView)?.offer.command(1)
+      const input=host.querySelector<HTMLInputElement>('[data-stage04-reserve]')
+      if (command?.type!=='sellSeeds'||!input||!input.checkValidity()) return
+      return run({type:'setReserve',species:command.species,profile:command.profile,count:Number(input.value)})
+    }
+    if(action==='stage04-quick') return openDialog({kind:'market-quick'},'[data-action="stage04-quick"]')
+    if(action==='stage04-stall') return openDialog({kind:'stall-upgrade'},'[data-action="stage04-stall"]')
+    if(action==='stage04-greenhouse') return openDialog({kind:'greenhouse-upgrade'},'[data-action="stage04-greenhouse"]')
+    if(action==='stage04-production-stats') return openDialog({kind:'nursery-stats'},'[data-action="stage04-production-stats"]')
+    if(action==='stage04-collect') return openDialog({kind:'nursery-collect'},'[data-action="stage04-collect"]')
+    if(action==='stage04-upgrade') {
+      const result=run({type:target.dataset.kind==='stall'?'upgradeStall':'upgradeGreenhouse',target:Number(target.dataset.level)})
+      if (result?.ok) closeDialog()
+      return
+    }
+    if(action==='stage04-quick-confirm') {
+      const {key,value}=quickSalePreview(view.state)
+      if(key!==target.dataset.plan || value!==Number(target.dataset.value)) return tradeChanged()
+      if(run({type:'sellMarketFruit',expectedValue:value})?.ok) closeDialog()
+      return
+    }
+    if(action==='stage04-collect-confirm') {
+      if(collectionPreview(view.state).key!==target.dataset.plan) return tradeChanged()
+      if(run({type:'collectProduction'})?.ok) closeDialog()
+      return
+    }
+    if(action==='stage04-nursery-configure') {
+      const draft=assignmentDraft(view.state,Number(target.dataset.slot))
+      if(draft) openDialog(draft,'[data-action="stage04-nursery-configure"]')
+      return
+    }
+    if(dialog?.kind==='nursery-assign') {
+      if(action==='stage04-production-profile') {dialog.key=target.dataset.key??null;draw();return}
+      if(action==='stage04-production-mode') {
+        const mode=target.dataset.mode
+        if(mode==='fruit'||mode==='seed'||mode==='wholesale') dialog.mode=mode
+        draw()
+        return
       }
-      if (!commands.length) return
-      const value=draft.coins-view.state.coins
-      const relevant=target.dataset.kind==='fruit' ? view.state.basket.filter(batch=>!selectedSpecies || batch.species===selectedSpecies).length :
-        speciesList.reduce<number>((sum,species)=>sum+(view.state.seeds[species]>0?1:0)+view.state.variants.filter(pack=>pack.species===species && pack.count>0).length,0)
-      const excluded=Math.max(0,relevant-commands.length)
-      const prompt=view.state.lang==='ru' ? `Продать доступные товары за ${value} ◈? Операций: ${commands.length}. Исключено партий: ${excluded}.` : `Sell available goods for ${value} ◈? Operations: ${commands.length}. Excluded batches: ${excluded}.`
-      if (window.confirm(prompt)) return run({type:'bulk',commands})
+      if(action==='stage04-production-assign') {
+        const assignment=chosenNurseryAssignment(view.state,dialog)
+        if(!assignment) return tradeChanged()
+        if(run({type:'assignProduction',slot:dialog.slot,assignment})?.ok) closeDialog()
+        return
+      }
+    }
+    if(action==='stage04-bed'||action==='stage04-nursery-back') {
+      const previous=nurserySlot
+      nurserySlot=action==='stage04-bed'?Number(target.dataset.slot):null
+      draw()
+      const selector=nurserySlot===null?`[data-action=stage04-bed][data-slot="${previous}"]`:'[data-action=stage04-nursery-back]'
+      host.querySelector<HTMLElement>(selector)?.focus({preventScroll:true})
       return
     }
     if(action==='trading-toggle') {

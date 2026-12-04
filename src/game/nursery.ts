@@ -59,22 +59,30 @@ type ProductionCommand=Extract<EvolutionCommand,{type:'assignProduction'|'movePr
 const fail=(reason:string):Result=>({ok:false,reason})
 const ok=():Result=>({ok:true,events:['ProductionChanged']})
 
+export function productionCollectionPlan(state:GameState) {
+  const capacity=basketCapacity(state)-basketCount(state)
+  let space=capacity
+  const toBasket=[]
+  const retained=[]
+  for (const batch of state.passive.basket) {
+    if (batch.count<=space) {
+      toBasket.push(batch)
+      space-=batch.count
+    } else retained.push(batch)
+  }
+  return {capacity,toBasket,retained,fruit:capacity-space,seeds:state.passive.seeds}
+}
+
 export function produce(state:GameState,command:ProductionCommand):Result {
   const {beds,basket,seeds}=state.passive
   if (command.type==='collectProduction') {
     if (!basket.length && !seeds.length) return fail('itemChanged')
     if (seeds.some(pack=>!Number.isSafeInteger(stockCount(state,pack.species,pack)+pack.count))) return fail('invalidQuantity')
-    let space=basketCapacity(state)-basketCount(state)
-    let taken=0
-    // Keep each harvest lot indivisible here. Seed yields and lot identity travel together.
-    for (let i=0;i<basket.length;) {
-      const batch=basket[i]
-      if (batch.count>space) {i++;continue}
-      state.basket.push(batch)
-      basket.splice(i,1)
-      space-=batch.count
-      taken+=batch.count
-    }
+    const plan=productionCollectionPlan(state)
+    let taken=plan.fruit
+    // Keep each harvest lot indivisible. Seed yields and lot identity travel together.
+    state.basket.push(...plan.toBasket)
+    basket.splice(0,basket.length,...plan.retained)
     for (const pack of seeds) {
       changeStock(state,pack.species,pack,pack.count)
       taken+=pack.count
@@ -126,9 +134,24 @@ export interface ProductionReport {
 const cycle=(plant:Plant)=>nurseryProduction.cycleMultiplier *
   (plant.mature ? plantStats(plant.species,plant).regrowSec : plantStats(plant.species,plant).growthSec)
 
+export const productionSecondsLeft=(plant:Plant)=>Math.max(0,cycle(plant)*(1-plant.progress))
+
+const sessionProduction=new WeakMap<GameState,ProductionReport>()
+const emptyReport=():ProductionReport=>({fruit:0,seeds:0,spent:0,coins:0,workedSeconds:0})
+export const productionSession=(state:GameState):Readonly<ProductionReport>=>sessionProduction.get(state)??emptyReport()
+export function recordProductionSession(state:GameState,report:ProductionReport):void {
+  const session=sessionProduction.get(state)??emptyReport()
+  session.fruit+=report.fruit
+  session.seeds+=report.seeds
+  session.spent+=report.spent
+  session.coins+=report.coins
+  session.workedSeconds+=report.workedSeconds
+  sessionProduction.set(state,session)
+}
+
 /** Visit harvest deadlines in slot order so competing beds consume stock reproducibly. */
 export function advanceProduction(state:GameState,seconds:number):ProductionReport {
-  const report={fruit:0,seeds:0,spent:0,coins:0,workedSeconds:0}
+  const report=emptyReport()
   const stream=state.passive
   const addSeed=(plant:Plant,profile:Profile,count:number)=>{
     if (!count) return

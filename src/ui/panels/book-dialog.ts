@@ -6,22 +6,33 @@ import { rarities, type GameState, type Species, type Profile, type Rarity } fro
 import { describe, field, portrait } from '../specimens'
 import { uiIcon } from '../art'
 import { plantName, words } from '../strings'
+import { quickSaleDialog, stallUpgrade } from './stage04-market'
+import { collectionPreview, greenhouseUpgrade, nurseryAssignment, productionStatistics, type NurseryAssignmentDialog } from './stage04-nursery'
 import { mysteryPortrait, stageButton as btn, tierFilters, tierBadge, rarityBadge } from './stage03'
 
 export interface StockFilters {tier:number; rarity:Rarity|'all'; filter:string; sort:InventorySort; favorite:boolean; minimum:number; search:string}
 export type BookDialog =
   | {kind:'parent';slot:0|1; tier:number; draft:Species|null}
   | {kind:'preview'|'progress'}
+  | NurseryAssignmentDialog
+  | {kind:'market-quick'|'stall-upgrade'|'greenhouse-upgrade'|'nursery-collect'|'nursery-stats'}
   | {kind:'locked'|'traits';species:Species;rarity:CatalogFilters['rarity']}
   | {kind:'plant';species:Species;profile:Profile}
   | {kind:'catalog';filters:CatalogFilters}
   | {kind:'stock';filters:StockFilters;seeds:boolean}
 
-export function bookDialog(s:GameState,d:BookDialog) {
+export function bookDialog(s:GameState,d:BookDialog,notice='') {
   const ru=s.lang==='ru', w=words[s.lang], f=field[s.lang]
   const name=(id:Species)=>plantName(s.lang,id)
   let title='',body='',actions='',footerNote=''
   const cancel=btn('dialog-close',w.cancel)
+  if(d.kind==='nursery-assign'||d.kind==='market-quick'||d.kind==='stall-upgrade'||d.kind==='greenhouse-upgrade'||d.kind==='nursery-collect'||d.kind==='nursery-stats') {
+    const details=d.kind==='nursery-assign'?nurseryAssignment(s,d):d.kind==='market-quick'?quickSaleDialog(s):d.kind==='stall-upgrade'?stallUpgrade(s):
+      d.kind==='greenhouse-upgrade'?greenhouseUpgrade(s):d.kind==='nursery-collect'?collectionPreview(s):productionStatistics(s)
+    return `<div class="wg03 wg03-shade"><section class="wg03-dialog wg04-dialog" role="dialog" aria-modal="true" aria-labelledby="book-dialog-title" data-stage-scroll="dialog">
+      ${btn('dialog-close','×',`class="dialog-x" aria-label="${w.close}"`)}<h2 id="book-dialog-title">${details.title}</h2>
+      <div class="wg04-dialog-content">${details.body}</div>${notice?`<p role="status">${notice}</p>`:''}<footer>${details.actions?cancel:btn('dialog-close',w.close)}${details.actions}</footer></section></div>`
+  }
   if(d.kind==='parent'){
     title=ru?'Выберите растение':'Choose a plant'
     const ids=speciesIds.filter(id=>visibleSpecies(s,id)&&(!d.tier||speciesInfo[id].generation+1===d.tier))

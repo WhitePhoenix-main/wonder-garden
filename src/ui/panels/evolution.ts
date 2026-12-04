@@ -134,7 +134,7 @@ export function greenhousePanel(state:GameState, parents:number[]):[string,strin
   return [controls,results+forecast]
 }
 
-export function evolutionPanel(state:GameState, section:'bridge'|'orders'|'stall') {
+export function evolutionPanel(state:GameState, section:'bridge'|'orders'|'stall',selectedOrder?:number) {
   const w=words[state.lang]
   const name=(id:Species)=>plantName(state.lang,id)
   let html=''
@@ -172,7 +172,7 @@ export function evolutionPanel(state:GameState, section:'bridge'|'orders'|'stall
   const buyers = state.lang==='ru'
     ? {baker:'Кондитер',merchant:'Торговец',florist:'Флорист',alchemist:'Алхимик',botanist:'Ботаник',collector:'Коллекционер'}
     : {baker:'Baker',merchant:'Merchant',florist:'Florist',alchemist:'Alchemist',botanist:'Botanist',collector:'Collector'}
-  for(const order of state.orders){
+  for(const order of state.orders.filter(item=>selectedOrder===undefined || item.id===selectedOrder)){
     html+=`<article class="inventory-card"><strong>${buyers[order.buyer]}</strong>`
     const quote=orderQuote(state,order)
     for(const [index,req] of order.requirements.entries()){
