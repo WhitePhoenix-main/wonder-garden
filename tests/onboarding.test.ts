@@ -34,7 +34,7 @@ it('follows completed actions through the first harvest and cleanup', () => {
   commit(state,{type:'plant',plot:13,species:'radish',stock:common})
   expect(state.tutorialSeen).toContain('planted-extracted-stock')
   expect(tutorialStep(state)?.id).toBe('research')
-  expect(gardenHint(state)).toMatch(/природных видов.*грядок/)
+  expect(gardenHint(state)).toMatch(/Природные виды.*грядки/)
 })
 
 it('skips completed prompts, persists skipped steps and restarts the guide', () => {

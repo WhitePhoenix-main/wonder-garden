@@ -1,4 +1,4 @@
-import { recipes, hybridCounts, speciesInfo } from '../src/game/config'
+import { breedingRecipe, recipeExperiment, recipes, hybridCounts, speciesInfo } from '../src/game/config'
 import type { Hybrid } from '../src/game/model'
 import { expect } from 'vitest'
 import type { Command, GameState, Plant } from '../src/game/model'
@@ -53,10 +53,19 @@ export function prepareFirstResearch(state:GameState) {
 }
 
 export function cross(state:GameState,plot:number,result:Hybrid) {
-  commit(state,{type:'harvest',plot})
-  const batch=state.basket.find(b=>b.pollination?.result===result)
-  if(!batch)throw Error('Missing pollinated harvest '+result)
-  return commit(state,{type:'extractSeeds',id:batch.id,count:batch.count})
+  const recipe=breedingRecipe(result+':main')!
+  const specimens=[...state.plots.flatMap(p=>p.plant??[]),...state.nursery]
+  const parents=[plantAt(state,plot).id,...recipe.neighbors.map(species=> {
+    const specimen=specimens.find(p=>p.species===species && p.lives)
+    if (!specimen) throw Error('Missing parent '+species)
+    return specimen.id
+  })]
+  const offer=recipeExperiment(recipe)
+  if (state.coins<offer.cost) earn(state,offer.cost)
+  commit(state,{type:'startCross',recipeId:recipe.id,parents})
+  const id=state.crosses.at(-1)!.id
+  advance(state,offer.seconds)
+  return commit(state,{type:'collectCross',id})
 }
 export function legacySix(state:GameState) {
   const {variants,failures,rng,revealed,...rest}=structuredClone(state)
@@ -106,4 +115,9 @@ export function memoryStorage(): Storage {
     removeItem: key => { entries.delete(key) },
     setItem: (key, value) => { entries.set(key, value) }
   }
+}
+
+export function withoutLegacyPollination<T>(fixture:T):T {
+  return JSON.parse(JSON.stringify(fixture,(key,value)=>
+    ['pollination','crossPending'].includes(key) ? undefined : value))
 }

@@ -4,16 +4,16 @@ import { common } from '../src/game/genetics'
 import { harvestSaleValue, readyFruitSalePlan, readyFruitSaleValue } from '../src/game/trade'
 import { addLegacyFruit, commit, reject } from './helpers'
 
-it('quotes and sells only ordinary surplus, preserving the order and research inventory',()=>{
+it('quotes and sells only ordinary surplus, preserving the order and protected seed inventory',()=>{
   const state=initialState(17)
   state.trading.reserveOrders=true
   state.orders.push({id:state.nextId++,buyer:'merchant',requirements:[{kind:'fruit',species:'radish',count:3}],reward:17})
   for (const count of [7,4,3,2,2]) addLegacyFruit(state,count)
-  const [ordinary,rare,pollen,seedBed,protectedBatch]=state.basket
+  const [ordinary,rare,breeding,seedBed,protectedBatch]=state.basket
   rare.profile={rarity:'rare',plus:['fruitful'],minus:null}
-  pollen.species='strawberry'
-  pollen.profile=common
-  pollen.pollination={result:'solar_strawberry',recipeId:'solar_strawberry:main',donor:{...common,species:'sunflower'},supporting:[]}
+  breeding.species='strawberry'
+  breeding.profile=common
+  breeding.lots[0].origin={plot:8,mode:'breeding',specimen:state.nextId++,protected:false}
   seedBed.lots[0].origin={plot:12,mode:'seed',specimen:state.nextId++,protected:false}
   protectedBatch.lots[0].origin={plot:13,mode:'manual',specimen:state.nextId++,protected:true}
   const prior=state.coins

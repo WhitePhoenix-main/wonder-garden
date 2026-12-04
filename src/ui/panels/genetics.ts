@@ -1,107 +1,89 @@
 import { breedingRecipes, speciesInfo } from '../../game/config'
-import { traits } from '../../game/genetics'
-import { greenhouseTime } from '../../game/greenhouse'
-import { reactionHasSymbiosis, researchStatus } from '../../game/queries'
-import type { GameState, Species } from '../../game/model'
+import { researchStatus } from '../../game/queries'
+import { crossSpecimens, experimentQuote, freeGreenhouseSlots, greenhouseTime } from '../../game/greenhouse'
+import { rarities, type GameState, type Plant } from '../../game/model'
 import { uiIcon } from '../art'
 import { portrait, describe } from '../specimens'
-import { plantName } from '../strings'
-import { greenhousePanel } from './evolution'
-import { recipeCard, resonanceNames } from './recipes'
-import { stageButton, tierBadge, traitChips } from './stage03'
+import { plantName, words } from '../strings'
+import { evolutionErrors, greenhousePanel } from './evolution'
+import { recipeCard } from './recipes'
+import { mysteryPortrait, rarityBadge, stageButton, tierBadge, traitChips } from './stage03'
 
 export type GeneticsTab = 'selection' | 'recipes' | 'experiments'
 
-export function geneticsPanel(s: GameState, tab: GeneticsTab, recipeId: string, parents: number[], samples:readonly (Species|null)[]=[null,null]) {
-  const ru = s.lang === 'ru'
-  const name = (id: Species) => plantName(s.lang,id)
-  const ready=!!samples[0]&&!!samples[1]
-  const book = (left:string,right:string) => `<div class="wg03-book" data-genetics-tab="${tab}" data-pair="${ready}">
+export function geneticsPanel(s:GameState,tab:GeneticsTab,recipeId:string,parents:readonly (number|null)[]=[],samples:readonly (number|null)[]=[]) {
+  const t=(ru:string,en:string)=>s.lang==='ru'?ru:en
+  const name=(id:Plant['species'])=>plantName(s.lang,id)
+  const routes=breedingRecipes.map(r=>researchStatus(s,r.result,r.id)).filter(r=>!r.recipe.alternate || r.observed || r.labelKnown)
+  const status=routes.find(({recipe})=>recipe.id===recipeId)??routes[0]
+  const r=status.recipe
+  const title=(item:typeof status)=>item.labelKnown ? name(item.recipe.result) :
+    t('Неизвестный вид','Unknown species')
+  const book=(left:string,right:string,pair=false)=>`<div class="wg03-book" data-genetics-tab="${tab}" data-pair="${pair}">
     <section class="wg03-page" data-stage-scroll="left">${left}</section>
     <section class="wg03-page" data-stage-scroll="right">${right}</section></div>`
-  if (tab==='experiments') {
-    const [controls,results]=greenhousePanel(s,parents)
-    const current=s.crosses.find(c=>!c.collected)
-    const lab=current ? `<h2>${ru?'Родители опыта':'Experiment parents'} #${current.id}</h2>
-      <div class="wg03-parents">${current.parentProfiles.map((p,i)=>`<article class="wg03-parent">
-        <b class="wg03-ribbon">${ru?'Родитель':'Parent'} ${i?'B':'A'}</b>${portrait(current.species)}
-        <strong>${name(current.species)} #${current.parents[i]}</strong><small>${describe(s.lang,p)}</small></article>`).join('<span class="wg03-cross">×</span>')}</div>
-      <details data-stage-details="lab-controls"><summary>${ru?'Новый опыт и улучшения':'New experiment and upgrades'}</summary>${controls}</details>`
-      : `<h2>${ru?'Новый эксперимент':'New experiment'}</h2>${controls}`
-    const heading=current ? (current.readyAt>greenhouseTime(s)?(ru?'Исследование в процессе':'Research in progress'):(ru?'Семя готово':'Seed ready')) : (ru?'Результаты опытов':'Experiment results')
-    return book(`${lab}
-      ${stageButton('storage',uiIcon('greenhouse')+(ru?'Хранилище растений':'Stored plants'))}`,
-      `<h2>${heading}</h2>${results}
-      <details data-stage-details="compatibility"><summary>${ru?'Журнал совместимости':'Compatibility journal'}</summary>${compatibility(s)}</details>`)
-  }
+
   if (tab==='recipes') {
-    const routes = breedingRecipes.map(recipe => researchStatus(s,recipe.result,recipe.id))
-      .filter(status => !status.recipe.alternate || status.observed || status.labelKnown)
-    const status = routes.find(({recipe}) => recipe.id === recipeId) ?? routes[0]
-    const r = status.recipe
-    const routeTitle = status.labelKnown ? name(r.result) : status.observed
-      ? resonanceNames[r.result][ru?0:1] : ru ? 'Неизвестный вид' : 'Unknown species'
-    const opened=routes.filter(item=>item.labelKnown).length
-    return book(`<h2>${ru?'Рецепты гибридов':'Hybrid recipes'}</h2>
-      <p class="wg03-recipe-caption">${ru?`Открыто ${opened} из ${routes.length}`:`Unlocked ${opened} of ${routes.length}`}</p>
-      <div class="wg03-recipe-list">${routes.map((item) => {
-        const {recipe} = item
-        const title = item.labelKnown ? name(recipe.result) : item.observed
-          ? resonanceNames[recipe.result][ru?0:1] : ru?'Скрытый рецепт':'Hidden recipe'
-        return stageButton('genetics-recipe',(item.labelKnown ? portrait(recipe.result) : uiIcon('lock'))+
-          `<span>${title}${recipe.alternate ? `<small>${ru?'Альтернативный рецепт':'Alternate recipe'}</small>` : ''}</span>`+
-          tierBadge(s.lang,speciesInfo[recipe.result].generation),`data-id="${recipe.id}" aria-pressed="${r.id===recipe.id}"`)
-      }).join('')}</div>`,
-      `<h2>${routeTitle}</h2><p class="wg03-recipe-caption">${status.labelKnown?(ru?'Рецепт открыт':'Recipe unlocked'):(ru?'Рецепт скрыт':'Hidden recipe')}</p>${!status.labelKnown?`<div class="wg03-outcome-art"><span aria-hidden="true">?</span><strong>${tierBadge(s.lang,speciesInfo[r.result].generation)}</strong></div>`:''}${recipeCard(s,r,null,true)}
-      ${status.activePlots.length ? stageButton('genetics-plot',ru?'К грядке':'Go to bed',`data-id="${status.activePlots[0]}"`) : ''}
-      ${stageButton('genetics-tab',uiIcon('continue')+(ru?'К селекции':'Open breeding'),`data-tab="selection" class="wg03-primary"`)}`)
+    const active=s.crosses.filter(c=>!c.collected)
+    return book(`<h2>${t('Рецепты гибридов','Hybrid recipes')}</h2>
+      <p class="wg03-recipe-caption">${t('Открыто','Unlocked')} ${routes.filter(item=>item.labelKnown).length} / ${routes.length}</p>
+      ${active.length ? stageButton('genetics-tab',active.some(c=>c.readyAt<=greenhouseTime(s)) ?
+        t('Получить результат','Collect result') : t('Текущие опыты','Active experiments'),'data-tab="selection"') : ''}
+      <div class="wg03-recipe-list">${routes.map(item=>stageButton('genetics-recipe',
+      (item.labelKnown ? portrait(item.recipe.result) : uiIcon('lock'))+
+      '<span>'+title(item)+(item.recipe.alternate ? '<small>'+t('Альтернативный рецепт','Alternate recipe')+'</small>' : '')+'</span>'+
+      tierBadge(s.lang,item.progress.tier-1),`data-id="${item.recipe.id}" aria-pressed="${r.id===item.recipe.id}"`)).join('')}</div>`,
+    `<h2>${title(status)}</h2>${recipeCard(s,r)}
+      ${stageButton('genetics-cross',t('Скрестить','Cross'),`data-id="${r.id}" class="wg03-primary"`,!status.available)}`)
   }
 
-  const gold=(asset:string)=>`<img class="ui-icon" src="/art/cozy-premium/stage03/golden/${asset}.webp" alt="">`
-  const profiles=samples.map(id=>id ? s.collection.find(row=>row.species===id)?.profile : undefined)
-  const chips=(profile:typeof profiles[number])=>profile ? traitChips(s.lang,profile,true) : ''
-  const label=ru?'Предпросмотр':'Preview'
-  const slot=(id:Species|null,index:number)=>{
-    const letter=index?'B':'A'
-    const tag=(ru?'Родитель ':'Parent ')+letter
-    const action=id ? (ru?'Заменить':'Replace') : (ru?'Выбрать':'Choose')
-    const profile=profiles[index]
-    const art=id==='solar_strawberry'||id==='blueberry' ? gold('portrait-'+id) : id ? portrait(id) : ''
-    return `<article class="wg03-parent"><b class="parent-tag" data-slot="${letter}">${tag}</b>
-      ${id ? '<span data-chosen>'+art+'<strong>'+name(id)+'</strong></span>'+tierBadge(s.lang,speciesInfo[id].generation) : '<span class="wg03-placeholder"><img src="/art/cozy-premium/stage03/golden/sprout.webp" alt=""></span><small>'+(ru?'Растение не выбрано':'No plant selected')+'</small>'}
-      ${id ? `<span class="wg03-parent-stock">${gold('seed')}${ru?'Семена':'Seeds'}: ${s.seeds[id]+s.variants.filter(p=>p.species===id).reduce((n,p)=>n+p.count,0)}</span>` : ''}
-      ${profile && (traits(profile).length || profile.minus) ? `<div class="wg03-selection-traits"><h3>${ru?'Признаки':'Traits'}</h3>${chips(profile)}</div>` : ''}
-      ${stageButton('parent-picker',action,`data-slot="${index}" aria-label="${action} · ${tag}"`)}
-    </article>`
+  const within=tab==='experiments'
+  const selectedRecipe=within?undefined:r.id
+  const required=within?[null,null]:status.parents
+  const selected=required.map((_,slot)=>(within?parents:samples)[slot]??null)
+  const specimens=crossSpecimens(s,selectedRecipe)
+  const pair=selected.map(id=>specimens.find(p=>p.id===id))
+  const offer=experimentQuote(s,selected,selectedRecipe)
+  const [controls,results]=greenhousePanel(s,parents)
+  const active=s.crosses.find(c=>!c.collected && (c.quote?.recipeId??undefined)===selectedRecipe)
+  if (active && freeGreenhouseSlots(s)<=0 && !selected.some(id=>id!==null)) {
+    const species=active.quote?.parentSpecies??active.parentProfiles.map(()=>active.species)
+    return book(`<h2>${t('Родители опыта','Experiment parents')}</h2>
+      <div class="wg03-parents" data-parents="${species.length}">${species.map((id,i)=>`<article class="wg03-parent">
+      <span data-chosen>${portrait(id)}<strong>${name(id)}</strong></span>
+      ${tierBadge(s.lang,speciesInfo[id].generation)} ${rarityBadge(s.lang,active.parentProfiles[i])}
+      ${traitChips(s.lang,active.parentProfiles[i],true)}</article>`).join('<span class="wg03-cross" aria-hidden="true">×</span>')}</div>
+      ${within ? `<details data-stage-details="lab-controls"><summary>${t('Теплица и клонирование','Greenhouse and cloning')}</summary>${controls}</details>` : ''}`,
+    results,true)
   }
-  return book(`<h2>${ru?(ready?'Выберите родителей для скрещивания':'Выберите родителей'):'Choose parents for breeding'}</h2>
-    ${ready?'':`<p class="wg03-selection-note">${ru?'Для предпросмотра скрещивания':'For the breeding preview'}</p>`}
-    <div class="wg03-parents">${slot(samples[0],0)}<span class="wg03-cross">×</span>${slot(samples[1],1)}</div>`,
-    `<h2>${ru?'Возможный результат':'Possible outcome'}</h2><div class="wg03-preview wg03-outcome-art"><span aria-hidden="true">?</span><strong>${ru?'Новый гибрид':'New hybrid'}</strong></div>
-    ${ready?`<div class="wg03-forecast-title"><img src="/art/cozy-premium/stage03/golden/odds-clover.webp" alt=""><b>${ru?'Вероятности результата':'Outcome probabilities'}</b><small>${label}</small></div><div class="wg03-odds">${(ru?['Новый вид','Вариация вида','Один из родителей']:['New species','Variation','One parent']).map((v,i)=>`<div><img class="wg03-odds-icon" src="/art/cozy-premium/stage03/golden/${['hybrid-sprout','variation-sprout','seed'][i]}.webp" alt="">${v}<b>${[20,50,30][i]}%</b></div>`).join('')}</div>`:
-    `<p class="wg03-selection-note">${samples.some(Boolean)?(ru?'Выберите второго родителя.':'Choose the other parent.'):(ru?'Выберите двух родителей.':'Choose two parents.')}</p><p class="wg03-selection-note">${ru?'Здесь появится прогноз результата.':'The outcome forecast will appear here.'}</p>`}
-    ${ready&&profiles.some(p=>p&&(traits(p).length||p.minus))?`<div class="wg03-inheritance wg03-selection-traits"><h3>${ru?'Признаки родителей':'Parent traits'}</h3>${profiles.map(p=>`<div>${chips(p)}</div>`).join('')}</div>`:''}
-    <div class="wg03-cross-actions">${stageButton('preview-cross',ru?'Скрестить':'Cross',`class="wg03-primary cross-cta" lang="${s.lang}"`,!ready)}
-    ${ready ? `<img src="/art/cozy-premium/stage03/golden/cross-seed-price.webp" alt="${ru?'1 семя + 1 семя':'1 seed + 1 seed'}">`:''}</div>`)
-}
-
-function compatibility(s: GameState) {
-  const ru = s.lang === 'ru'
-  const names = ru
-    ? {none:'Нет реакции',symbiosis:'Симбиоз',resonance:'Генетический резонанс',strong:'Сильный резонанс'}
-    : {none:'No reaction',symbiosis:'Symbiosis',resonance:'Genetic resonance',strong:'Strong resonance'}
-  const observed = Object.entries(s.research.combinations)
-  if (!observed.length) return `<p>${ru?'Посадите растения рядом, чтобы изучить их взаимодействие.':'Plant neighbors to study their interactions.'}</p>`
-  const name = (species:Species) => plantName(s.lang,species)
-  return `<p>${ru?'Материнское растение указано первым.':'The mother is listed first.'}</p>
-    <div class="collection-matrix"><table><thead><tr><th>${ru?'Мать / донор':'Mother / donor'}</th>${s.planted.map(id=>`<th>${name(id)}</th>`).join('')}</tr></thead>
-    <tbody>${s.planted.map(mother=>`<tr><th>${name(mother)}</th>${s.planted.map(donor=>{
-      const reaction=s.research.combinations[mother+'+'+donor]
-      return `<td>${reaction ? names[reaction] : '—'}</td>`
-    }).join('')}</tr>`).join('')}</tbody></table></div>
-    ${observed.map(([pair, reaction])=>{
-      const [mother,...donors] = pair.split('+') as Species[]
-      const extra = reactionHasSymbiosis(pair) && reaction !== 'symbiosis' ? ' · '+names.symbiosis : ''
-      return `<p><b>${name(mother)} ← ${donors.map(name).join(' + ')}</b><br>${names[reaction]}${extra}</p>`
-    }).join('')}`
+  const ready=!!offer.quote && !offer.issue
+  const slot=(plant:Plant|undefined,index:number)=>`<article class="wg03-parent">
+    <b class="parent-tag" data-slot="${String.fromCharCode(65+index)}">${t('Родитель','Parent')} ${String.fromCharCode(65+index)}</b>
+    ${plant ? `<span data-chosen>${portrait(plant.species)}<strong>${name(plant.species)} #${plant.id}</strong></span>`+
+      tierBadge(s.lang,speciesInfo[plant.species].generation)+rarityBadge(s.lang,plant)+traitChips(s.lang,plant,true) :
+      `<span class="wg03-placeholder"><img src="/art/cozy-premium/stage03/golden/sprout.webp" alt=""></span><small>${required[index] && (status.observed || status.labelKnown) ? name(required[index]) : t('Растение не выбрано','No plant selected')}</small>`}
+    ${stageButton('parent-picker',plant?t('Заменить','Replace'):t('Выбрать','Choose'),`data-slot="${index}"`)}</article>`
+  const issue=offer.issue && (offer.issue!=='invalidParents' || pair.every(Boolean)) &&
+    (evolutionErrors[s.lang][offer.issue] || (words[s.lang] as Record<string,string>)[offer.issue])
+  const odds=offer.quote?.weights
+  const total=odds?.reduce((sum,weight)=>sum+weight,0)??1
+  const output=!within ? title(status) : pair[0] ? name(pair[0].species) : t('Вариация вида','Species variation')
+  return book(`<h2>${within?t('Внутривидовое скрещивание','Within-species crossing'):t('Выберите родителей','Choose parents')}</h2>
+    ${within ? `<p>${t('Выберите два живых экземпляра одного вида из хранилища.','Choose two living specimens of the same species from storage.')}</p>` : ''}
+    <div class="wg03-parents" data-parents="${required.length}">${pair.map((p,i)=>
+      (i===1?'<span class="wg03-cross" aria-hidden="true">×</span>':'')+slot(p,i)).join('')}</div>
+    ${within?`<details data-stage-details="lab-controls"><summary>${t('Теплица и клонирование','Greenhouse and cloning')}</summary>${controls}</details>`:
+    stageButton('genetics-tab',t('Рецепты','Recipes'),'data-tab="recipes"')}`,
+    `<h2>${t('Возможный результат','Possible outcome')}</h2><div class="wg03-outcome-art">
+      ${!within && status.labelKnown ? portrait(r.result) : within && pair[0] ? portrait(pair[0].species) : mysteryPortrait()}<strong>${output}</strong></div>
+    ${offer.quote ? `<p>${t('Шанс успеха','Success chance')} · <b>${Math.round(offer.quote.chance*100)}%</b></p>
+      <p>${offer.quote.cost} ◈ · ${offer.seconds} ${t('с','s')}</p>` : ''}
+    ${odds ? `<div class="wg03-odds">${odds.map((w,i)=>w ? `<div>${rarityBadge(s.lang,{rarity:rarities[i],plus:[],minus:null})}<b>${(w/total*100).toLocaleString(s.lang,{maximumFractionDigits:2})}%</b></div>` : '').join('')}</div>` : ''}
+    ${!within ? `<p>${t('До гарантии','Attempts to guarantee')} · ${status.chance===1?1:status.pity-status.failures}</p>` :
+      offer.quote?.guarantee ? `<p>${t('До гарантии повышения редкости','Attempts to guaranteed rarity increase')} · ${offer.quote.guarantee-offer.quote.failures}</p>` : ''}
+    ${issue?`<p>${issue}</p>`:''}
+    <p>${t('Свободные слоты','Free slots')} · ${Math.max(0,freeGreenhouseSlots(s))}</p>
+    <div class="wg03-cross-actions">${stageButton('cross-start',t('Скрестить','Cross'),
+      `class="wg03-primary cross-cta" lang="${s.lang}"`,!ready)}</div>
+    ${results}`,pair.every(Boolean))
 }

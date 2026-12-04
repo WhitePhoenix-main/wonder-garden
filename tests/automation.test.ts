@@ -72,7 +72,7 @@ describe('Leafy and the market stall', () => {
     expect(advance(automatic,0.1)).toEqual([...manualEvents,'HelperHarvested:8'])
     reject(automatic,{type:'harvest',plot:8},'notReady')
     expect(automatic.basket).toEqual(manual.basket)
-    expect(automatic.basket[0].pollination?.result).toBe('solar_strawberry')
+    expect(automatic.basket[0].pollination).toBeUndefined()
     expect(automatic.seeds).toEqual(manual.seeds)
     expect(automatic.revealed).toEqual([])
   })

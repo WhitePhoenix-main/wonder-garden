@@ -1,9 +1,9 @@
-import { evolution, isSpecies, plotCount, speciesInfo } from '../game/config'
+import { breedingRecipe, breedingTier, evolution, isSpecies, plotCount, recipeExperiment, speciesInfo } from '../game/config'
 import { validAutomation, validPlotPolicy } from '../game/evolution'
 import { profileKey, rarityGuarantee, sameProfile, validGenome } from '../game/genetics'
-import { buyers, negatives, plotModes, positives, rarities, type GameState, type Plant, type Profile } from '../game/model'
+import { buyers, negatives, plotModes, positives, rarities, saveVersion, type GameState, type GreenhouseCross, type Plant, type Profile } from '../game/model'
 import { finite, integer, record } from './shape'
-import { greenhouseTime } from '../game/greenhouse'
+import { greenhouseTime, labCapacity } from '../game/greenhouse'
 
 function genome(species:Plant['species'],profile:Profile,legacy=false) {
   return !!profile && Array.isArray(profile.plus) && validGenome(species,profile,legacy) &&
@@ -33,13 +33,46 @@ function validRarityProgress(state:GameState):boolean {
   })
 }
 
+function validCross(state:GameState,cross:GreenhouseCross,time:number):boolean {
+  const {quote,species,profile,parentProfiles,parents}=cross
+  if (!isSpecies(species) || !Array.isArray(parentProfiles) || !Array.isArray(parents) ||
+      !unique(parents) || !parents.every(id=>integer(id) && id>0 && id<cross.id) ||
+      !finite(cross.startsAt) || !finite(cross.readyAt) || cross.startsAt>time ||
+      typeof cross.collected!=='boolean' || cross.collected && cross.readyAt>time) return false
+  const ownOffer=evolution.experiments[speciesInfo[species].generation]
+  if (!quote) return parents.length===2 && parentProfiles.length===2 && state.planted.includes(species) &&
+    parentProfiles.every(p=>genome(species,p,true)) && !!profile && genome(species,profile) &&
+    cross.readyAt===cross.startsAt+ownOffer.seconds
+  if (state.schemaVersion!==saveVersion || !record(quote)) return false
+  const recipe=quote.recipeId===null ? null : breedingRecipe(quote.recipeId)
+  if (quote.recipeId!==null && (!recipe || recipe.result!==species || !state.research.recipes[recipe.id])) return false
+  const offer=recipe ? recipeExperiment(recipe) : ownOffer
+  const expected=recipe ? [recipe.primary,...recipe.neighbors] : [species,species]
+  const migrated=quote.migrated===true
+  if (quote.migrated!==undefined && (!migrated || !recipe)) return false
+  const guarantee=recipe ? breedingTier(recipe.result).hardPity : quote.guarantee
+  return Array.isArray(quote.parentSpecies) && quote.parentSpecies.length===expected.length &&
+    parentProfiles.length===expected.length && expected.every((id,i)=>quote.parentSpecies[i]===id &&
+      state.planted.includes(id) && genome(id,parentProfiles[i],true)) &&
+    parents.length===(migrated?0:expected.length) && quote.cost===(migrated?0:offer.cost) &&
+    cross.readyAt===cross.startsAt+(migrated?0:offer.seconds) &&
+    finite(quote.chance) && quote.chance>0 && quote.chance<=1 &&
+    (recipe || quote.chance===1) && integer(quote.guarantee) && quote.guarantee===guarantee &&
+    integer(quote.failures) && quote.failures<Math.max(1,quote.guarantee) &&
+    Array.isArray(quote.weights) && quote.weights.length===rarities.length && quote.weights.every(finite) &&
+    quote.weights.some(w=>w>0) && (profile===null ? Boolean(recipe) && quote.chance<1 : genome(species,profile)) &&
+    (!recipe || !profile || !cross.collected || state.revealed.includes(recipe.result))
+}
+
 export function validateEvolution(state:GameState,seen:Set<number>,plants:Plant[]):boolean {
   const labTime=greenhouseTime(state)
   if (state.activeIsland!=='green' && (state.activeIsland!=='valley' || state.plots.length<=plotCount)) return false
   if (!level(state.greenhouseLevel) || !level(state.stallLevel) || state.autoSell!==(state.stallLevel>=2) ||
     state.greenhouseLevel>1 && !state.revealed.length) return false
-  if (!validAutomation(state.automation) || state.stallLevel<3 && (state.automation.extractPollinated || state.automation.sellSeeds) ||
-    state.stallLevel<4 && state.automation.saleRarity!==null ||
+  if (!record(state.automation)) return false
+  const automation=state.schemaVersion===saveVersion ? state.automation : migrateAutomation(state.automation)
+  if (!validAutomation(automation) || state.stallLevel<3 && (automation.extractBreeding || automation.sellSeeds) ||
+    state.stallLevel<4 && automation.saleRarity!==null ||
     state.plots.some(p=>p.policy!==undefined && (!p.open || !validPlotPolicy(p.policy)))) return false
   if (!integer(state.rank) || state.rank>=evolution.rankRequirements.length ||
     !Array.isArray(state.achievements) || !unique(state.achievements) ||
@@ -67,18 +100,11 @@ export function validateEvolution(state:GameState,seen:Set<number>,plants:Plant[
   const busy=new Set<number>()
   let occupied=0
   for (const cross of state.crosses) {
-    if (!record(cross) || !validId(cross.id) || !Array.isArray(cross.parents) || cross.parents.length!==2 ||
-      cross.parents[0]===cross.parents[1] || !cross.parents.every(id=>integer(id) && id>0 && id<state.nextId) ||
-      !isSpecies(cross.species) || !state.planted.includes(cross.species) || !genome(cross.species,cross.profile) ||
-      !Array.isArray(cross.parentProfiles) || cross.parentProfiles.length!==2 ||
-      !cross.parentProfiles.every(profile=>genome(cross.species,profile,true)) ||
-      !finite(cross.startsAt) || !finite(cross.readyAt) || cross.startsAt>labTime ||
-      cross.readyAt!==cross.startsAt+evolution.experiments[speciesInfo[cross.species].generation].seconds ||
-      typeof cross.collected!=='boolean' || cross.collected && cross.readyAt>labTime) return false
+    if (!record(cross) || !validId(cross.id) || !validCross(state,cross,labTime)) return false
     seen.add(cross.id)
-    if (!cross.collected) occupied++
+    if (!cross.collected && !cross.quote?.migrated) occupied++
     if (cross.readyAt>labTime) for (const parent of cross.parents) {
-      if (busy.has(parent) || !state.nursery.some(p=>p.id===parent && p.species===cross.species)) return false
+      if (busy.has(parent) || !cross.quote?.recipeId && !state.nursery.some(p=>p.id===parent && p.species===cross.species)) return false
       busy.add(parent)
     }
   }
@@ -102,7 +128,7 @@ export function validateEvolution(state:GameState,seen:Set<number>,plants:Plant[
       occupied++
     }
   }
-  if (occupied>evolution.crossSlots[state.greenhouseLevel-1]) return false
+  if (occupied>(state.schemaVersion===saveVersion ? labCapacity(state) : evolution.crossSlots[state.greenhouseLevel-1])) return false
   if (!Array.isArray(state.orders) || state.orders.length>evolution.orderSlots[state.stallLevel-1] ||
     !integer(state.ordersCompleted) || !finite(state.orderRefreshAt) || state.orderRefreshAt>state.playTime+evolution.orderCooldown) return false
   for (const order of state.orders) {
@@ -116,4 +142,9 @@ export function validateEvolution(state:GameState,seen:Set<number>,plants:Plant[
     seen.add(order.id)
   }
   return true
+}
+
+export function migrateAutomation(automation:GameState['automation']):GameState['automation'] {
+  const {extractPollinated,...settings}=automation as GameState['automation'] & {extractPollinated?:boolean}
+  return {...settings,extractBreeding:settings.extractBreeding??extractPollinated!}
 }

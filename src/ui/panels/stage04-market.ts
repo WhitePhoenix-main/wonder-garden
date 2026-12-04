@@ -30,16 +30,16 @@ export const initialMarketView=():MarketView=>({tab:'fruit',buying:true,item:nul
 const copy={
   ru:{fruit:'Урожай',seed:'Семена',orders:'Заказы',buy:'Купить',sell:'Продать',goods:'Товар',available:'Доступно',owned:'У вас',
     price:'Цена за шт.',demand:'Спрос',noGoods:'В этой вкладке пока нет товаров.',quickSale:'Быстрая продажа',marketOverview:'Обзор рынка',
-    shift:'Смена спроса через',ready:'Готово заказов',stall:'Торговая лавка',upgrade:'Улучшить',lot:'Партия',pollinated:'Опылено',
-    ordinary:'Без опыления',quantity:'Количество',all:'Все',pay:'К оплате',owe:'К получению',supply:'Влияние поставок',quote:'Котировка',
+    shift:'Смена спроса через',ready:'Готово заказов',stall:'Торговая лавка',upgrade:'Улучшить',lot:'Партия',
+    quantity:'Количество',all:'Все',pay:'К оплате',owe:'К получению',supply:'Влияние поставок',quote:'Котировка',
     goTo:'К товару',notStarted:'Спрос начнёт меняться после первой продажи.',noOrders:'Пока нет заказов',locked:'Недоступно',
     soldItems:'Будет продано',keptItems:'Останется',reserve:'Резерв заказа',breed:'Для селекции',protected:'Защищено',retained:'Сохранено',
     reserveOn:'Резерв заказов включён',reserveOff:'Резерв заказов выключен',noStock:'Нет доступного запаса',reserveAtFour:'Автоматический резерв заказов с IV уровня лавки',
     manualReserve:'Резерв семян',save:'Сохранить',order:'Заказ'},
   en:{fruit:'Harvest',seed:'Seeds',orders:'Orders',buy:'Buy',sell:'Sell',goods:'Item',available:'Available',owned:'In stock',
     price:'Unit price',demand:'Demand',noGoods:'There are no items in this tab yet.',quickSale:'Quick sale',marketOverview:'Market overview',
-    shift:'Demand changes in',ready:'Orders ready',stall:'Market stall',upgrade:'Upgrade',lot:'Lot',pollinated:'Pollinated',
-    ordinary:'Unpollinated',quantity:'Quantity',all:'All',pay:'To pay',owe:'Proceeds',supply:'Supply effect',quote:'Quote',
+    shift:'Demand changes in',ready:'Orders ready',stall:'Market stall',upgrade:'Upgrade',lot:'Lot',
+    quantity:'Quantity',all:'All',pay:'To pay',owe:'Proceeds',supply:'Supply effect',quote:'Quote',
     goTo:'View item',notStarted:'Demand starts changing after the first sale.',noOrders:'No orders yet',locked:'Unavailable',
     soldItems:'Will sell',keptItems:'Will remain',reserve:'Order reserve',breed:'For breeding',protected:'Protected',retained:'Retained',
     reserveOn:'Order reserve enabled',reserveOff:'Order reserve disabled',noStock:'No available stock',reserveAtFour:'Automatic order reserves unlock at stall level IV',
@@ -64,7 +64,7 @@ function fruitOffer(state:GameState,species:Species,counts=fruitSaleCounts(state
   const w=copy[state.lang]
   return state.basket.filter(batch=>batch.species===species).map(batch=>({
     key:String(batch.id),
-    label:batch.pollination?w.pollinated:w.ordinary,
+    label:w.lot,
     total:batch.count,
     available:counts.get(batch.id)??0,
     unit:harvestUnitValue(batch,state),
@@ -231,7 +231,7 @@ export function quickSalePreview(state:GameState) {
     const reserved=Math.min(batch.count-count,reserves.get(batch.id)??0)
     keep(batch.species,reserved,w.reserve)
     keep(batch.species,batch.count-count-reserved,protectedHarvest(state,batch)?w.protected:
-      batch.lots.some(lot=>lot.crossPending || lot.origin?.mode==='breeding')?w.breed:w.retained)
+      batch.lots.some(lot=>lot.origin?.mode==='breeding')?w.breed:w.retained)
   }
   const value=[...sold.values()].reduce((sum,item)=>sum+item.value,0)
   return {sold,kept,value,key:plan.map(({batch,count})=>batch.id+':'+count).join(',')}

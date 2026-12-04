@@ -119,7 +119,6 @@ export function produce(state:GameState,command:ProductionCommand):Result {
   if (isBusy(state,plant.id)) return fail('parentsBusy')
   if (bed.assignment && (bed.assignment.species!==plant.species || !sameProfile(bed.assignment.profile,plant))) return fail('invalidPolicy')
   const [moved]=state.nursery.splice(i,1)
-  moved.pollination=null
   bed.plant=moved
   bed.assignment??={species:moved.species,profile:canonical(moved),mode:'fruit'}
   return ok()
@@ -189,8 +188,8 @@ export function advanceProduction(state:GameState,seconds:number):ProductionRepo
           const seedYield=quantity(stats.ownSeeds,stats.seedYieldModifier,nextRandom(stream))
           const copyPending=Boolean(profile.minus || traits(profile).length) && profileAllowed(plant.species,profile)
           if (a.mode==='fruit') {
-            stream.basket.push({id:state.nextId++,species:plant.species,valueUnits:price,count,profile,pollination:null,
-              lots:[{size:count,remaining:count,seedYield,copyChance:stats.copyChance,copyPending,crossPending:false}]})
+            stream.basket.push({id:state.nextId++,species:plant.species,valueUnits:price,count,profile,
+              lots:[{size:count,remaining:count,seedYield,copyChance:stats.copyChance,copyPending}]})
             report.fruit+=count
           } else if (a.mode==='seed') {
             const copy=copyPending && nextRandom(stream)<stats.copyChance

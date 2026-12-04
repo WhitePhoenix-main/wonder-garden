@@ -3,16 +3,16 @@ import { common, plantStats, traits } from '../game/genetics'
 import { uiArt } from './art'
 export const plantDescriptions:Record<Species,[string,string]>={
   radish:['Быстро созревает, даёт раннюю выручку и запас семян.','Ripens quickly and provides early coins and seed stock.'],
-  strawberry:['Плодоносит повторно. Соседний подсолнечник или лунный цветок открывает один из двух гибридов.','Fruits repeatedly. A sunflower or moonflower neighbor unlocks one of two hybrids.'],
-  blueberry:['Даёт несколько урожаев. В соседстве с лунным цветком опыляется для золотого цветка.','Produces several harvests. A moonflower neighbor can pollinate it for Golden Flower seeds.'],
+  strawberry:['Плодоносит повторно. Участвует в направленном скрещивании с подсолнечником или лунным цветком.','Fruits repeatedly. Use it in directed crosses with sunflower or moonflower.'],
+  blueberry:['Даёт несколько урожаев. Участвует в рецепте золотого цветка.','Produces several harvests. Used in the Golden Flower recipe.'],
   sunflower:['Даёт один урожай и ускоряет рост соседних растений.','Produces one harvest and speeds up neighboring plants.'],
-  clover:['Повышает ценность урожая соседей. Подсолнечник опыляет его для медового клевера.','Raises the value of nearby fruit. A sunflower can pollinate it for Honey Clover.'],
+  clover:['Повышает ценность урожая соседей. Участвует в рецепте медового клевера.','Raises the value of nearby fruit. Used in the Honey Clover recipe.'],
   moonflower:['Многоразовое растение. Участвует в получении лунной ягоды и золотого цветка.','Regrows and serves as a parent for Moonberry and Golden Flower.'],
   solar_strawberry:['Первый доступный гибрид. Передаёт профиль в рецепте звёздной орхидеи.','The first accessible hybrid. Passes on its profile in the Star Orchid recipe.'],
-  moonberry:['Плодоносит повторно. В паре с золотым цветком даёт шанс получить кристальный цветок.','Fruits repeatedly. Next to Golden Flower, it can yield Crystal Flower seeds.'],
-  honey_clover:['Помогает соседним гибридам копировать профиль. Нужен для опыления орхидеи.','Helps neighboring hybrids copy their profile. Required to pollinate Star Orchid.'],
+  moonberry:['Плодоносит повторно. Участвует в рецепте кристального цветка.','Fruits repeatedly. Used in the Crystal Flower recipe.'],
+  honey_clover:['Помогает соседним гибридам копировать профиль. Участвует в рецепте орхидеи.','Helps neighboring hybrids copy their profile. Used in the Star Orchid recipe.'],
   golden_flower:['Даёт один ценный урожай и увеличивает цену плодов редиса, клубники и черники рядом.','Produces one valuable harvest and improves nearby radish, strawberry and blueberry fruit prices.'],
-  crystal_flower:['Ускоряет соседние гибриды. Материнское растение звёздной орхидеи.','Speeds up neighboring hybrids. The mother plant for Star Orchid.'],
+  crystal_flower:['Ускоряет соседние гибриды. Участвует в рецепте звёздной орхидеи.','Speeds up neighboring hybrids. Used in the Star Orchid recipe.'],
   star_orchid:['Многоразовый гибрид IV тира с ценным урожаем и собственными селекционными линиями.','A Tier IV hybrid with repeated high-value harvests and its own breeding lines.']
 }
 export function portrait(id:Species){

@@ -1,3 +1,4 @@
+import { withoutLegacyPollination } from './helpers'
 import { expect, it } from 'vitest'
 import alpha07 from './fixtures/alpha07.json'
 import { advance, execute } from '../src/game'
@@ -29,11 +30,15 @@ it('migrates a snapshot written by the original Alpha 07 code without replaying 
   if (!s || s==='future') throw Error('Alpha 07 snapshot was rejected')
   const {schemaVersion,balanceVersion,automation,passive,tutorialSeen,research,development,...existing}=s
   const {schemaVersion:oldSchema,balanceVersion:oldBalance,automation:oldAutomation,...previous}=alpha07
-  expect([oldSchema,oldBalance,schemaVersion,balanceVersion]).toEqual([11,4,15,5])
+  expect([oldSchema,oldBalance,schemaVersion,balanceVersion]).toEqual([11,4,16,5])
   expect(Object.keys(research.recipes)).toEqual(alpha07.revealed.map(id=>id+':main'))
   expect(development.leaves).toBeGreaterThan(0)
-  expect(existing).toEqual(previous)
-  expect(automation).toEqual({...oldAutomation,cleanup:true})
+  expect(existing.crosses.slice(0,previous.crosses.length)).toEqual(previous.crosses)
+  expect(existing.crosses.slice(previous.crosses.length)).toMatchObject([{quote:{migrated:true,cost:0},collected:false}])
+  expect(existing).toEqual(withoutLegacyPollination({...previous,nextId:previous.nextId+1,crosses:existing.crosses,
+    failures:{...previous.failures,solar_strawberry:1}}))
+  const {extractPollinated,...oldSettings}=oldAutomation
+  expect(automation).toEqual({...oldSettings,extractBreeding:extractPollinated,cleanup:true})
   expect(passive.checkpoint).toBeNull()
   expect(tutorialSeen).toEqual([])
   expect(catchUp(s,21_000_000)).toBeNull()

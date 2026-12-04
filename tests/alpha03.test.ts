@@ -4,7 +4,6 @@ import { advance,basketCapacity,saleValue,speciesInfo } from '../src/game'
 import { common,compatible,fruitCount,inherit,nextRandom,plantStats,quantity } from '../src/game/genetics'
 import { positives,negatives,rarities,saveVersion,type GameState,type Profile } from '../src/game/model'
 import { parseSave } from '../src/persistence/migration'
-import { experiments } from '../src/game/queries'
 import { gardenWithStarterPlants, addLegacyFruit,cleanBed,commit,cross,reject } from './helpers'
 
 function sequence(...values:number[]){return ()=>values.shift()??0.999}
@@ -83,43 +82,17 @@ it('upgrades a snapshot generated and validated by 1465cf9; rejects invalid lega
   expect(s).toMatchObject({schemaVersion:saveVersion,coins:fixture.coins,planted:fixture.planted,
     seeds:{solar_strawberry:1},failures:{solar_strawberry:0,moonberry:2},musicMuted:true,lang:'en'})
   expect(saleValue(s)).toBe(60)
-  expect(s.basket).toMatchObject([{species:'strawberry',count:4,valueUnits:150000,profile:null,pollination:null}])
+  expect(s.basket).toMatchObject([{species:'strawberry',count:4,valueUnits:150000,profile:null,}])
   for(const [i,b] of fixture.plots.entries()){
     expect(s.plots[i]).toMatchObject({...b,plant:b.plant ? {id:b.plant.id,species:b.plant.species,progress:b.plant.progress,readySince:b.plant.readySince,mature:b.plant.mature}:null})
     if(b.plant)expect(s.plots[i].plant?.lives).toBe(speciesInfo[s.plots[i].plant!.species].lives)
   }
   expect(s.nursery[0]).toMatchObject({id:fixture.nursery[0].id,species:'blueberry',progress:1,...common,lives:speciesInfo.blueberry.lives})
   expect(parseSave(JSON.stringify({...fixture,seeds:{...fixture.seeds,solar_strawberry:2}}))).toBeNull()
-  commit(s,{type:'researchDirection',plot:8,expectedId:s.plots[8].plant!.id,recipeId:'moonberry:main'})
   advance(s,12)
-  const available=experiments(s,8)
-  expect(available.map(e=>e.result).sort()).toEqual(['moonberry','solar_strawberry'])
   const copy=parseSave(JSON.stringify(s)) as GameState
   for(const g of [s,copy])cross(g,8,'moonberry')
   expect(s).toEqual(copy)
-})
-
-it('captures the configured recipe and the first eligible donor even when donors are exchanged later',()=>{
-  const s=parseSave(JSON.stringify(fixture)) as GameState
-  commit(s,{type:'store',plot:4,expectedId:s.plots[4].plant!.id})
-  commit(s,{type:'harvest',plot:9})
-  const donor=s.basket.find(batch=>batch.species==='sunflower')!
-  commit(s,{type:'extractSeeds',id:donor.id,count:donor.count})
-  cleanBed(s,9)
-  commit(s,{type:'plant',species:'sunflower',plot:9,stock:common})
-  const rareDonor={rarity:'rare',plus:'fruitful',minus:'small'} as const
-  s.variants.push({species:'sunflower',count:1,...rareDonor})
-  commit(s,{type:'plant',species:'sunflower',plot:12,stock:rareDonor,replaceId:s.plots[12].plant!.id})
-  advance(s,12)
-  const options=experiments(s,8).filter(e=>e.result==='solar_strawberry')
-  expect(options).toHaveLength(2)
-  commit(s,{type:'move',from:9,to:12})
-  commit(s,{type:'harvest',plot:8})
-  const pollinated=s.basket.find(batch=>batch.pollination)!
-  expect(pollinated.pollination).toMatchObject({result:'solar_strawberry',donor:{species:'sunflower',...common}})
-  commit(s,{type:'extractSeeds',id:pollinated.id,count:pollinated.count})
-  expect(s.seeds.strawberry).toBeGreaterThan(0)
-  expect(s.failures.moonberry).toBe(2)
 })
 
 it('preserves profiles and partial growth in nursery, replacement and next draw',()=>{
@@ -172,9 +145,8 @@ it('rebreeds an expired hybrid, retains its last harvest and never repeats the i
   const lost=s.basket.find(b=>b.species==='solar_strawberry')!
   reject(s,{type:'sellHarvest',id:lost.id,count:lost.count},'lastHybrid')
   commit(s,{type:'harvest',plot:8})
-  const batch=s.basket.find(b=>b.pollination?.result==='solar_strawberry')!
-  s.rng=1000
-  expect(commit(s,{type:'extractSeeds',id:batch.id,count:batch.count})).toContain('ExperimentFailed')
+  s.rng=1500
+  expect(cross(s,8,'solar_strawberry')).toContain('ExperimentFailed')
   s.failures.solar_strawberry=5
   advance(s,12);expect(cross(s,8,'solar_strawberry')).toContain('SeedPropagated:solar_strawberry')
 })

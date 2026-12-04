@@ -1,6 +1,6 @@
 import type { Command, Species, Profile, DecorType, GameState, Result } from '../game/model'
 
-export type Mode = 'garden' | 'plant' | 'build' | 'breed'
+export type Mode = 'garden' | 'plant' | 'build'
 
 export interface WorldView {
   decorPreview: { slot:string; type:DecorType } | null

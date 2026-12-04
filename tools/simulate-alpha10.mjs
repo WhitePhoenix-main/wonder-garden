@@ -12,7 +12,8 @@ const loader=await createServer({root,server:{middlewareMode:true,watch:null,hmr
 
 try {
   const {advance,execute,initialState}=await loader.ssrLoadModule('/src/game/index.ts')
-  const {balance,evolution,plotCount,speciesInfo,adjacent,breedingTier}=await loader.ssrLoadModule('/src/game/config.ts')
+  const {balance,evolution,plotCount,speciesInfo,adjacent,breedingTier,breedingRecipe,crossing}=await loader.ssrLoadModule('/src/game/config.ts')
+  const lab=await loader.ssrLoadModule('/src/game/greenhouse.ts')
   const {common}=await loader.ssrLoadModule('/src/game/genetics.ts')
   const queries=await loader.ssrLoadModule('/src/game/queries.ts')
   const {quickSaleEligible,extractionYield,readyFruitSalePlan}=await loader.ssrLoadModule('/src/game/trade.ts')
@@ -31,7 +32,7 @@ try {
     const counts={interactions:0,commands:0,automatic:0,groups:0,panels:0,waitSeconds:0,decisionSeconds:0,
       harvests:0,clearings:0,plantings:0,sales:0,extractions:0,failures:0,experiments:0,earned:0,spent:0,infrastructure:0}
     const checkpoints=[], tierReached={}, hybrids={}
-    let bridge=null, completeSpecies=null
+    let bridge=null, completeSpecies=null, greenComplete=null
     const status=()=>{
       const species=state.planted.length, plots=state.plots.slice(0,plotCount).filter(p=>p.open).length
       const tier=[['solar_strawberry',2],['crystal_flower',3],['star_orchid',4]]
@@ -55,6 +56,7 @@ try {
     }
     function track() {
       if (state.planted.length===12) completeSpecies??=state.playTime
+      if (completeSpecies!==null && state.plots.slice(0,plotCount).every(plot=>plot.open)) greenComplete??=state.playTime
       for (const [result,tier] of [['solar_strawberry',2],['crystal_flower',3],['star_orchid',4]])
         if (queries.tierProgress(state,result).unlocked) tierReached[tier]??=state.playTime
       if (state.plots.length>plotCount) bridge??=state.playTime
@@ -147,15 +149,15 @@ try {
       return ready && action({type:alpha10?'sellReadyFruit':'sell'},{window:alpha10?null:'market',group:true,required:false})
     }
     function output(extra={}) {
-      return {...status(),...extra,seed,rate,tierReached,hybrids,completeSpecies,bridge,checkpoints,
+      return {...status(),...extra,seed,rate,tierReached,hybrids,completeSpecies,greenComplete,bridge,checkpoints,
         interactionsPerMinute:state.playTime>0 ? counts.interactions*60/state.playTime : 0}
     }
-    return {state,action,tick,harvest,gather,sell,clearDry,output}
+    return {state,action,tick,interact,harvest,gather,sell,clearDry,output}
   }
 
   function playthrough(seed,rate,style='balanced') {
     const m=session(seed,rate)
-    const {state,action,tick,harvest,gather,sell,clearDry}=m
+    const {state,action,tick,interact,harvest,gather,sell,clearDry}=m
     const cropPlots=new Map([[12,'radish'],[13,'radish']])
     const earlyError=style==='novice'
     let lastSeed=null
@@ -222,6 +224,27 @@ try {
       return state.coins>=target
     }
     function discover(plot,result) {
+      if (crossing) {
+        const recipe=breedingRecipe(result+':main')
+        const parents=[state.plots[plot].plant.id,...recipe.neighbors.map(species=>
+          state.plots.find(plot=>plot.plant?.species===species && plot.plant.lives).plant.id)]
+        for(let attempt=0;attempt<breedingTier(result).hardPity && !stock(result);attempt++){
+          const offer=lab.experimentQuote(state,parents,recipe.id)
+          if (offer.issue==='crossSlotsFull') {
+            const active=state.crosses.find(c=>!c.collected)
+            tick(active.readyAt-lab.greenhouseTime(state))
+            action({type:'collectCross',id:active.id},{window:'genetics'})
+          }
+          if (!finance(offer.quote.cost+10)) throw Error('research budget exhausted: '+result)
+          if (!parents.every(()=>interact('action') && interact('action')) ||
+            !action({type:'startCross',recipeId:recipe.id,parents},{window:'genetics'})) break
+          const operation=state.crosses.at(-1)
+          tick(operation.readyAt-lab.greenhouseTime(state))
+          action({type:'collectCross',id:operation.id},{window:'genetics'})
+        }
+        if (!stock(result)) throw Error('no hybrid: '+result)
+        return
+      }
       const mother=state.plots[plot].plant.species
       const max=breedingTier(result).hardPity+3
       for (let attempt=0;attempt<max && !stock(result) && state.playTime<horizons.at(-1);attempt++) {
@@ -341,6 +364,10 @@ try {
         if (harmony(state,'green')>=evolution.bridge.harmony) break
         spend({type:'buyDecor',decor,slot,replaceId:null},balance.decor.find(row=>row.id===decor).cost)
       }
+      if (state.development) {
+        action({type:'buyDevelopment',upgrade:'landscaping'},{window:'development'})
+        action({type:'buyDevelopment',upgrade:'horizons'},{window:'development'})
+      }
       spend({type:'restoreBridge'},evolution.bridge.cost)
       return m.output({style,finished:true,naturalProduction})
     } catch (error) {
@@ -378,7 +405,7 @@ try {
   const passive=[0.25,0.5,1,2,4,8,24].flatMap(hours=>[5,10,25,50,100,250].flatMap(stock=>
     [[2,'radish','fruit','common'],[3,'strawberry','seed','common'],[4,'strawberry','wholesale','common'],
       [5,'blueberry','fruit','rare']].flatMap(args=>seeds.map(seed=>nursery(seed,args[0],stock,hours,...args.slice(1))))))
-  console.log(JSON.stringify({version:alpha10?'0.10.0':'0.9.0',rates,seeds,horizons,routes,passive},null,2))
+  console.log(JSON.stringify({version:crossing?'stage-05.2':alpha10?'0.10.0':'0.9.0',rates,seeds,horizons,routes,passive},null,2))
 } finally {
   await loader.close()
 }

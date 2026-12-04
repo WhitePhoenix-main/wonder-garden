@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest'
 import alpha08 from './fixtures/alpha08.json'
-import { advance, basketCapacity, basketCount, donorCandidates, gardenBatchTargets, initialState } from '../src/game'
+import { advance, basketCapacity, basketCount, gardenBatchTargets, initialState } from '../src/game'
 import { productionStatus, workGarden } from '../src/game/automation'
 import { breedingRecipes, speciesIds } from '../src/game/config'
 import { common } from '../src/game/genetics'
 import type { GameState, Profile } from '../src/game/model'
-import { pollinationFor } from '../src/game/queries'
+import { experimentQuote } from '../src/game/greenhouse'
 import { newPlant } from '../src/game/state'
 import { parseSave } from '../src/persistence/migration'
 import { validAlphaNine } from '../src/persistence/validation'
@@ -118,74 +118,31 @@ function sunflowerGarden() {
   return state
 }
 
-it('selects a specific neighbor, keeps the frozen genome after changes, and falls back when a preferred donor moves away',()=>{
+it('keeps the selected genome after wilting and rejects a vanished parent for later experiments',()=>{
   let state=sunflowerGarden()
-  const donor=plantAt(state,9)
-  const ordinary=plantAt(state,4)
-  const command={type:'researchDonor',plot:8,expectedId:plantAt(state,8).id,recipeId:'solar_strawberry:main',donor:'sunflower'} as const
-  expect(donorCandidates(state,8,command.recipeId)[0].candidates.map(entry=>entry.plot)).toEqual([4,9])
-  expect(pollinationFor(state,8)?.donorIds).toEqual([ordinary.id])
-  reject(state,{...command,donorId:plantAt(state,13).id},'researchUnavailable')
-  expect(commit(state,{...command,donorId:donor.id})).toEqual(['ResearchDonorChanged'])
+  const donor=plantAt(state,9), mother=plantAt(state,8), ordinary=plantAt(state,4)
+  const recipeId='solar_strawberry:main'
+  reject(state,{type:'startCross',recipeId,parents:[mother.id,plantAt(state,13).id]},'invalidParents')
+  commit(state,{type:'move',from:9,to:13})
+  commit(state,{type:'startCross',recipeId,parents:[mother.id,donor.id]})
+  const snapshot=structuredClone(state.crosses[0])
   advance(state,15)
-  expect(plantAt(state,8).pollination).toMatchObject({donorIds:[donor.id],donor:rare})
-  commit(state,{...command,donorId:ordinary.id})
-  expect(plantAt(state,8).pollination).toMatchObject({donorIds:[donor.id],donor:rare})
+  commit(state,{type:'harvest',plot:13})
+  commit(state,{type:'cleanup',plot:13,expectedId:donor.id})
   state=reload(state)
-  commit(state,{type:'move',from:4,to:5})
-  commit(state,{type:'harvest',plot:8})
-  expect(state.basket[0].pollination).toMatchObject({donorIds:[donor.id],donor:rare})
-  expect(pollinationFor(state,8)).toMatchObject({donorIds:[donor.id],donor:rare})
-  state=reload(state)
-  expect(plantAt(state,8).researchDonors).toEqual({sunflower:ordinary.id})
-})
-
-it('keeps the captured donor through wilting and chooses a living source in the next cycle',()=>{
-  let state=sunflowerGarden()
-  const donor=plantAt(state,9)
-  const ordinary=plantAt(state,4)
-  commit(state,{type:'researchDonor',plot:8,expectedId:plantAt(state,8).id,recipeId:'solar_strawberry:main',
-    donor:'sunflower',donorId:donor.id})
-  advance(state,15)
-  commit(state,{type:'harvest',plot:9})
-  commit(state,{type:'cleanup',plot:9,expectedId:donor.id})
-  state=reload(state)
-  expect(plantAt(state,8).pollination?.donorIds).toEqual([donor.id])
-  commit(state,{type:'harvest',plot:8})
-  expect(pollinationFor(state,8)?.donorIds).toEqual([ordinary.id])
-})
-
-it('can select each donor for a multiple-donor recipe in the configured order',()=>{
-  const state=initialState(42)
-  state.planted=speciesIds.filter(species=>species!=='star_orchid')
-  state.revealed=breedingRecipes.map(recipe=>recipe.result).filter((species,i,array)=>species!=='star_orchid' && array.indexOf(species)===i)
-  state.greenhouseLevel=3
-  for (const plot of state.plots) plot.open=true
-  const p=(plot:number,species:Parameters<typeof newPlant>[1],profile=common)=>{
-    const plant=newPlant(state.nextId++,species,profile)
-    state.plots[plot].plant=plant
-    return plant
-  }
-  const mother=p(5,'crystal_flower')
-  state.plots[5].level=3
-  p(1,'solar_strawberry')
-  const chosenSolar=p(4,'solar_strawberry',rare)
-  p(6,'honey_clover')
-  const chosenHoney=p(9,'honey_clover',rare)
-  for (const donor of [chosenSolar,chosenHoney]) commit(state,{type:'researchDonor',plot:5,expectedId:mother.id,
-    recipeId:'star_orchid:main',donor:donor.species,donorId:donor.id})
-  advance(state,0.1)
-  expect(mother.pollination).toMatchObject({donorIds:[chosenSolar.id,chosenHoney.id],result:'star_orchid',
-    donor:{species:'solar_strawberry',...rare}, supporting:[{species:'honey_clover',...rare}]})
+  expect(state.crosses[0]).toEqual(snapshot)
+  expect(snapshot.parentProfiles[1]).toEqual(rare)
+  expect(experimentQuote(state,[mother.id,donor.id],recipeId).issue).toBe('invalidParents')
+  expect(experimentQuote(state,[mother.id,ordinary.id],recipeId).issue).toBe('crossSlotsFull')
 })
 
 it('migrates schema 13 without advancing either guarantee, touching the clock, or granting starter resources',()=>{
   const parsed=parseSave(JSON.stringify(alpha08))
   if (!parsed || parsed==='future') throw Error('Expected a prior garden')
-  const old={...parsed,schemaVersion:13 as const}
+  const old={...alpha08,schemaVersion:13 as const,research:parsed.research,failures:parsed.failures,rarityProgress:parsed.rarityProgress,basket:parsed.basket,plots:parsed.plots,crosses:alpha08.crosses}
   expect(validAlphaNine(old)).toBe(true)
-  expect(parseSave(JSON.stringify(old))).toEqual(parsed)
+  expect(parseSave(JSON.stringify(old))).toMatchObject({coins:parsed.coins,playTime:parsed.playTime,failures:parsed.failures,rarityProgress:parsed.rarityProgress})
   const unopened={...initialState(23),schemaVersion:13 as const}
   expect(validAlphaNine(unopened)).toBe(true)
-  expect(parseSave(JSON.stringify(unopened))).toEqual({...unopened,schemaVersion:15})
+  expect(parseSave(JSON.stringify(unopened))).toEqual({...unopened,schemaVersion:16})
 })

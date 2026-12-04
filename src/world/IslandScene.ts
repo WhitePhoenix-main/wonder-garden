@@ -1,8 +1,8 @@
 import { stockPlantingIssue } from '../game/queries'
 import { protectedProfile } from '../game/stock-policy'
 import Phaser from 'phaser'
-import { adjacent, plotCount, recipes } from '../game/config'
-import { auraBonus, isRecipeActive, researchDirections, secondsLeft, isRecipeRevealed } from '../game/queries'
+import { adjacent, plotCount } from '../game/config'
+import { auraBonus, secondsLeft, isRecipeRevealed } from '../game/queries'
 import { decorSlotUnlocked, decorationAt } from '../game/decor'
 import { rarities, type IslandId } from '../game/model'
 import type { WorldView } from '../runtime/presentation'
@@ -90,9 +90,6 @@ export class IslandScene extends Phaser.Scene {
   private cells: CellArt[] = []
   private decorations = new Map<string,Phaser.GameObjects.Image>()
   private sparks!: Phaser.GameObjects.Graphics
-  private pollen!: Phaser.GameObjects.Graphics
-  private pollenLinks:{from:Point;to:Point}[]=[]
-  private pollenWasVisible=false
   private readonly reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
   private harvestEffects = new Map<number,{age:number; text:GardenBadge; stationary:boolean}>()
   private lastPaint = ''
@@ -221,7 +218,6 @@ export class IslandScene extends Phaser.Scene {
       this.decorations.set(slot.id,place('decor_bench',pos,pos.y + 3).setVisible(false))
     }
     this.sparks = this.add.graphics().setDepth(901)
-    this.pollen = this.add.graphics().setDepth(903)
     this.highlights = this.add.graphics().setDepth(-4)
     this.markers = this.add.graphics().setDepth(900)
   }
@@ -233,8 +229,6 @@ export class IslandScene extends Phaser.Scene {
     this.cells = []
     this.decorations.clear()
     this.harvestEffects.clear()
-    this.pollenLinks=[]
-    this.pollenWasVisible=false
     this.stall = this.greenhouse = null
     this.helperShadow=this.greenhouseShadow=this.stallShadow=null
     this.valleyBridge = this.gardenBridge = null
@@ -333,43 +327,6 @@ export class IslandScene extends Phaser.Scene {
       badgeScale(cell.timer,this.islandId==='green' ? Math.max(1,.64*scale) : markerScale*.88)
       if (cell.timer.text!==cell.countdown) cell.timer.setText(cell.countdown)
     })
-    if (this.pollenLinks.length || this.pollenWasVisible) {
-      this.pollen.clear()
-      this.pollenWasVisible=this.pollenLinks.length>0 && !this.reducedMotion.matches
-      if (this.pollenWasVisible) {
-        this.pollen.fillStyle(0xfff0b7,.92)
-        for (const {from,to} of this.pollenLinks) {
-          for (let i=0;i<3;i++) {
-            const phase=(time/1450+i/3)%1
-            this.pollen.fillCircle(Phaser.Math.Linear(from.x,to.x,phase),
-              Phaser.Math.Linear(from.y,to.y,phase)-Math.sin(phase*Math.PI)*12,2.4)
-          }
-        }
-      }
-    }
-    if (!this.harvestEffects.size) return
-    this.sparks.clear()
-    for (const [index, effect] of this.harvestEffects) {
-      const point = plotPosition(index)
-      effect.age += dt
-      if (effect.age >= 900) {
-        effect.text.destroy()
-        this.harvestEffects.delete(index)
-        continue
-      }
-      effect.text.setScale(scale)
-      if (effect.stationary) continue
-      effect.text.setY(point.y-84-Math.min(effect.age/650,1)*21*scale)
-      effect.text.setAlpha(Math.min(1,(900-effect.age)/260))
-      const phase = effect.age / 460
-      if (phase >= 1) continue
-      this.sparks.fillStyle(0xffe3a1, 1-phase)
-      for (let i=0;i<6;i++) {
-        const angle = i*Math.PI/3
-        this.sparks.fillCircle(point.x + Math.cos(angle)*(12+22*phase),
-          point.y - 28 - phase*28 + Math.sin(angle)*15,3-phase)
-      }
-    }
   }
 
   paint({ state, bedPicker, sunflower, shovel, selected, moveFrom, mode, decorEditing, decorPreview, showIndicators=true }: WorldView): void {
@@ -383,7 +340,7 @@ export class IslandScene extends Phaser.Scene {
     const eligible=bedPicker ? plots.map((_,i)=>!stockPlantingIssue(state,offset+i,bedPicker.species,bedPicker.profile)) : null
     const key = JSON.stringify([eligible,state.lang,sunflower,shovel,state.tutorialSkipped,mode,selected,moveFrom,decorEditing,decorPreview,state.sold,state.autoSell,showIndicators,state.planted.length,
       state.protectedPlants,state.protectedProfiles,state.helperLevel,state.greenhouseLevel,state.stallLevel,isRecipeRevealed(state),bridgeRepaired,state.decorations,
-      plots.map((p,i) => [secondsLeft(state,offset+i),p.open,p.level,p.policy?.mode,p.plant?.id,p.plant?.species,p.plant?.rarity,p.plant?.lives,p.plant?.pollination?.recipeId,p.plant?.pollination?.result,p.plant?.pollination?.donorIds,!!p.policy?.replant,
+      plots.map((p,i) => [secondsLeft(state,offset+i),p.open,p.level,p.policy?.mode,p.plant?.id,p.plant?.species,p.plant?.rarity,p.plant?.lives,!!p.policy?.replant,
         p.plant && plantTexture(p.plant)])])
     if (key === this.lastPaint) return
     this.lastPaint = key
@@ -408,7 +365,6 @@ export class IslandScene extends Phaser.Scene {
     this.helperShadow?.setVisible(this.helper.visible).setDisplaySize(this.helper.displayWidth*.67,17)
     this.highlights.clear()
     this.markers.clear()
-    this.pollenLinks=[]
     for (const slot of map.decorSlots) {
       const preview = decorPreview?.slot === slot.id ? decorPreview.type : null
       const item = decorationAt(state,slot.id)
@@ -433,12 +389,11 @@ export class IslandScene extends Phaser.Scene {
       const cell = this.cells[local]
       const pos = plotPosition(i)
       const plant=plot.plant
-      const contextual=showIndicators && (selected===i || moveFrom===i || mode==='breed')
+      const contextual=showIndicators && (selected===i || moveFrom===i)
       const texture=plant && plantTexture(plant)
       const isProtected=plant && (state.protectedPlants.includes(plant.id) || protectedProfile(state,plant.species,plant))
       const supported=selected===i && (auraBonus(state,i,'growth') || auraBonus(state,i,'price') || auraBonus(state,i,'propagation'))
-      const conflict=contextual && plant?.lives && !plant.pollination && researchDirections(state,i).length>1
-      const status=plant?.lives===0 ? '×' : plant?.pollination ? '✧' : conflict ? '↯' :
+      const status=plant?.lives===0 ? '×' :
         supported ? '+' : !plant && plot.policy?.replant ? '↻' : ''
       cell.level.setVisible(plot.open).setText(grades[plot.level])
         .setBackgroundColor(plant?.lives===1 ? '#ffd486' : '#ffe6b6')
@@ -451,7 +406,7 @@ export class IslandScene extends Phaser.Scene {
       cell.countdown=`${green?'':'◷ '}${Math.floor(seconds/60).toString().padStart(2,'0')}:${(seconds%60).toString().padStart(2,'0')}`
       cell.timer.setVisible(!!plant?.lives && plant.readySince===null)
       const tutorialHighlight = !state.tutorialSkipped && !shovel && mode==='garden' && plant?.readySince!=null &&
-        (!state.sold || isRecipeActive(state,i,recipes.find(r=>r.result==='solar_strawberry')!))
+        !state.sold
       cell.bed.setTint(plot.open ? 0xffffff : 0xb3a393)
       cell.lock.setVisible(!plot.open)
       for (const stone of cell.terrain) stone.setVisible(!plot.open)
@@ -471,16 +426,9 @@ export class IslandScene extends Phaser.Scene {
       } else {
         cell.rarity.setVisible(false)
       }
-      if (contextual && plant?.pollination && plant.lives>0) {
-        this.markers.lineStyle(1.6,0xffe7ad,.85)
-        for (const [x,y,r] of [[-18,-43,2],[8,-57,3],[19,-35,2]]) {
-          this.markers.strokeCircle(pos.x+x,pos.y+y,r)
-        }
-      }
-
       const canExpand = mode === 'build' && state.sold && !plot.open && adjacent(i).some(j => state.plots[j].open)
       const canMove = mode === 'build' && moveFrom !== null && plot.open && i !== moveFrom
-      const overlay = eligible ? (eligible[local] ? 'tile_valid' : null) : i === selected || i === moveFrom ? (mode === 'breed' ? 'tile_donor' : 'tile_selected') :
+      const overlay = eligible ? (eligible[local] ? 'tile_valid' : null) : i === selected || i === moveFrom ? 'tile_selected' :
         tutorialHighlight || shovel && plant || canExpand ? 'tile_selected' : canMove ? 'tile_valid' : null
       if(eligible?.[local])outline(this.markers,{x:pos.x,y:pos.y-7},0xc5fd59,.95,.16,green ? greenBed.scale*.91 : .91)
       const showGlow=overlay!==null && !cell.overlay.visible
@@ -507,26 +455,7 @@ export class IslandScene extends Phaser.Scene {
       outline(this.markers,{x:p.x,y:p.y-7},0xffc231,.88,.04,.94*scale)
       outline(this.markers,{x:p.x,y:p.y-7},0xfff3b2,1,0,.88*scale)
     }
-    if (showIndicators && selected!==null && islandForPlot(selected)===activeIsland) {
-      const mother=state.plots[selected]?.plant
-      const neighbors=adjacent(selected)
-      const motherPos=plotPosition(selected)
-      const to={x:motherPos.x,y:motherPos.y-38}
-      const donorIds=mother?.pollination?.donorIds??[]
-      for (const index of neighbors) {
-        const donor=state.plots[index]?.plant
-        if (!donor?.lives || !donorIds.includes(donor.id)) continue
-        const pos=plotPosition(index)
-        const from={x:pos.x,y:pos.y-38}
-        this.pollenLinks.push({from,to})
-        this.markers.lineStyle(2.6,0xf1dc9e,.85).lineBetween(from.x,from.y,to.x,to.y)
-        const angle=Math.atan2(to.y-from.y,to.x-from.x)
-        for (const wing of [-.6,.6]) this.markers.lineBetween(to.x,to.y,
-          to.x-12*Math.cos(angle+wing),to.y-12*Math.sin(angle+wing))
-      }
-    }
-    const plotsObstructed = mode === 'build' || mode === 'breed'
-    this.greenhouse?.setAlpha(plotsObstructed ? 0.68 : 1)
+    this.greenhouse?.setAlpha(mode==='build' ? 0.68 : 1)
   }
 
   private fadeIn(target:Phaser.GameObjects.Image|Phaser.GameObjects.Container):void {

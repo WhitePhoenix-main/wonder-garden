@@ -10,16 +10,22 @@ import { almanacPanel, catalogDefaults } from '../src/ui/panels/almanac'
 import { inventoryFilterTotals } from '../src/ui/inventory'
 import { bookDialog } from '../src/ui/panels/book-dialog'
 
-it('renders each preview without consuming resources or selecting a nursery specimen',()=>{
+it('renders actual parent profiles and a read-only forecast',()=>{
   const state=initialState(29)
+  state.planted=['radish','strawberry','sunflower','blueberry']
+  state.plots[4].open=state.plots[5].open=true
+  const strawberry=newPlant(state.nextId++,'strawberry')
+  const sunflower=newPlant(state.nextId++,'sunflower',{rarity:'rare',plus:['early'],minus:null})
+  state.plots[8].plant=strawberry
+  state.plots[13].plant=sunflower
   const original=structuredClone(state)
-  for(const slots of [[null,null],['radish',null],['radish','strawberry']] as const){
-    const screen=geneticsPanel(state,'selection','solar_strawberry:main',[43,71],slots)
-    expect(screen.includes('20%')).toBe(slots.every(Boolean))
-    expect(screen).not.toContain('data-action="cross-start"')
-  }
-  expect(bookDialog(state,{kind:'parent',tier:4,draft:null,slot:0})).toContain('Нет подходящих растений')
-  expect(bookDialog(state,{kind:'preview'})).not.toContain('data-action="plant-reward"')
+  const recipeId='solar_strawberry:main'
+  expect(geneticsPanel(state,'selection',recipeId,[],[strawberry.id,null])).toMatch(/data-action="cross-start"[^>]+disabled/)
+  const screen=geneticsPanel(state,'selection',recipeId,[],[strawberry.id,sunflower.id])
+  expect(screen).toContain('100%')
+  expect(screen).not.toContain('20%')
+  expect(bookDialog(state,{kind:'parent',tier:4,draft:null,slot:0,ids:[],recipeId})).toContain('Нет подходящих растений')
+  expect(bookDialog(state,{kind:'parent',tier:0,draft:sunflower.id,slot:1,ids:[strawberry.id],recipeId})).toContain('#'+sunflower.id)
   expect(state).toEqual(original)
 })
 
@@ -69,8 +75,8 @@ it('explains invalid paid research before the command can spend coins',()=>{
   const b=newPlant(state.nextId++,'radish')
   state.nursery.push(a,b)
   const parents:[number,number]=[a.id,b.id]
-  const controls=()=>greenhousePanel(state,parents)[0]
-  expect(controls()).toContain('Выберите экземпляры одного вида.')
+  const controls=()=>geneticsPanel(state,'experiments','solar_strawberry:main',parents)
+  expect(controls()).toContain('Выберите живые экземпляры, подходящие для опыта.')
   expect(controls()).toMatch(/data-action="cross-start"[^>]+disabled/)
   expect(startCross(state,parents)).toEqual({ok:false,reason:'invalidParents'})
   b.species=a.species

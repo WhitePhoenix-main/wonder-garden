@@ -37,7 +37,7 @@ export function saleStatus(state:GameState) {
   if (state.automation.sellFruit && state.basket.some(b=>reservation.fruit.has(b.id) && quickSaleEligible(state,b,true)))
     return 'order'
   if (state.automation.sellFruit && state.basket.some(b=>protectedHarvest(state,b))) return 'protected'
-  if (state.automation.sellFruit && state.basket.some(b=>b.lots.some(l=>l.crossPending || l.origin?.mode==='breeding')))
+  if (state.automation.sellFruit && state.basket.some(b=>b.lots.some(l=>l.origin?.mode==='breeding')))
     return 'breeding'
   if (state.automation.sellSeeds && allSeedPacks(state).length) return 'reserve'
   return 'empty'
@@ -137,13 +137,11 @@ export function workGarden(state:GameState):string[] {
       if (!batch.profile || protectedHarvest(state,batch)) continue
       const origin=batch.lots[0]?.origin
       if (!origin || !['seed','breeding'].includes(origin.mode)) continue
-      if (origin.mode==='breeding' && !state.automation.extractPollinated ||
-        !state.automation.extractPollinated && batch.lots.some(l=>l.crossPending)) continue
+      if (origin.mode==='breeding' && !state.automation.extractBreeding) continue
       const target=productionTarget(state,origin.plot,batch.species)
-      if (origin.mode==='seed' && stockCount(state,batch.species,target.profile)>=target.count &&
-        !batch.lots.some(l=>l.crossPending)) continue
+      if (origin.mode==='seed' && stockCount(state,batch.species,target.profile)>=target.count) continue
       const count=batch.lots[0].remaining
-      if (extractionYield(batch,count).seeds || batch.lots[0].crossPending) finish(execute(state,{type:'extractSeeds',id:batch.id,count}))
+      if (extractionYield(batch,count).seeds) finish(execute(state,{type:'extractSeeds',id:batch.id,count}))
     }
   }
 

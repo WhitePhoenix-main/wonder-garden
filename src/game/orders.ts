@@ -30,7 +30,7 @@ function plan(state:GameState, order:Order) {
     const items:OrderItem[]=[]
     let supplied=0
     const candidates=rule.kind==='fruit' ? availableState.basket.flatMap(b=>{
-      if (protectedHarvest(availableState,b) || b.lots.some(l=>l.crossPending || l.origin?.mode==='breeding')) return []
+      if (protectedHarvest(availableState,b) || b.lots.some(l=>l.origin?.mode==='breeding')) return []
       if (!matches(b.species,b.profile??common,rule)) return []
       if (speciesInfo[b.species].seedPrice===null && !allSeedPacks(availableState).some(p=>p.species===b.species) &&
         !hasOtherSource(availableState,b.species,undefined,undefined,b.id)) return []
@@ -112,7 +112,7 @@ export function refreshOrders(state:GameState):boolean {
   if (state.orders.length>=slots) return false
   const species=state.planted.filter(id=>speciesInfo[id].seedPrice!==null)
   const offers=allSeedPacks(state).filter(pack=>seedOffer(state,pack.species,pack)>0)
-  const fruitSources=state.basket.filter(b=>!protectedHarvest(state,b) && !b.lots.some(l=>l.crossPending || l.origin?.mode==='breeding'))
+  const fruitSources=state.basket.filter(b=>!protectedHarvest(state,b) && !b.lots.some(l=>l.origin?.mode==='breeding'))
   while (state.orders.length<slots) {
     const id=state.nextId++
     const buyer=buyers[id%buyers.length]

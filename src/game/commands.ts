@@ -1,7 +1,7 @@
 import { measure, observeDraft, commitObservation } from './analytics'
 import type { BedLevel, BreedingOutcome, Command, GameState, IslandId, Result } from './model'
 import { adjacent, autoSellOffer, basketLevels, bedLevels, helperLevels, isHybrid, plotCount, speciesIds, speciesInfo } from './config'
-import { canRecoverGarden, chooseResearchDirection, chooseResearchDonor, gardenBatchTargets, plantingIssue, removalIssue, expansionCost } from './queries'
+import { canRecoverGarden, gardenBatchTargets, plantingIssue, removalIssue, expansionCost } from './queries'
 import { decorate } from './decor'
 import { newPlant } from './state'
 import { buySeeds, groupedSaleIssue, marketFruitSale, sellBasket, sellReadyFruit, trade } from './trade'
@@ -79,7 +79,7 @@ function apply(state:GameState,command:Command):Result {
         if (item.type==='plant' && item.stock && !availableStock(scratch,item.species,item.stock)) return failure('seedReserved')
         if (item.type==='extractSeeds' || item.type==='sellHarvest') {
           const batch=scratch.basket.find(b=>b.id===item.id)
-          if (batch && (protectedHarvest(scratch,batch) || item.type==='sellHarvest' && batch.lots.some(l=>l.crossPending))) return failure('protectedItem')
+          if (batch && protectedHarvest(scratch,batch)) return failure('protectedItem')
         }
         if (item.type==='sellHarvest' || item.type==='sellSeeds') {
           const issue=groupedSaleIssue(scratch,item)
@@ -102,8 +102,6 @@ function apply(state:GameState,command:Command):Result {
     case 'assignProduction': case 'moveProduction': case 'collectProduction': return evolve(state,command)
     case 'gatherReady': return gardenBatch(state,command.island,'harvest')
     case 'clearWithered': return gardenBatch(state,command.island,'cleanup')
-    case 'researchDirection': return chooseResearchDirection(state,command.plot,command.expectedId,command.recipeId)
-    case 'researchDonor': return chooseResearchDonor(state,command.plot,command.expectedId,command.recipeId,command.donor,command.donorId)
     case 'dismissHybrid': state.pendingHybrid=null;return success('HintDismissed')
     case 'tutorialBranch': state.tutorialBranch=command.branch;return success('BranchChosen')
     case 'sell': return success(...sellBasket(state))
@@ -158,8 +156,11 @@ function apply(state:GameState,command:Command):Result {
       if (state.tutorialSeen.length>=64) return failure('invalidPolicy')
       state.tutorialSeen.push(command.id)
       return success('TutorialUpdated')
+    case 'studyFirstHybrid':
+      if (!state.planted.includes('solar_strawberry')) return failure('researchUnavailable')
+      return apply(state,{type:'tutorialSeen',id:'opened-first-hybrid-almanac'})
     case 'restartTutorial':
-      state.tutorialSeen = state.tutorialSeen.filter(id=>id==='planted-extracted-stock')
+      state.tutorialSeen = state.tutorialSeen.filter(id=>id==='planted-extracted-stock' || id==='opened-first-hybrid-almanac')
       state.tutorialSkipped = false
       return success('TutorialUpdated')
     case 'music':
@@ -271,4 +272,5 @@ function apply(state:GameState,command:Command):Result {
       return success('PlantReturned')
     }
   }
+  return failure('invalidCommand')
 }

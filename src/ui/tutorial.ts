@@ -3,7 +3,7 @@ import type { UIActions, WorldView } from '../runtime/presentation'
 export function createTutorialOverlay(host:HTMLElement, actions:UIActions) {
   let current:HTMLElement|null=null
 
-  function render(view:WorldView) {
+  function render(_view:WorldView) {
     const card=host.querySelector<HTMLElement>('.tutorial-card')
     if (card===current) return
     current=card
@@ -15,19 +15,14 @@ export function createTutorialOverlay(host:HTMLElement, actions:UIActions) {
     if (stage && card.classList.contains('tutorial-inline')) {
       const target=selector ? stage.querySelector(selector) : null
       const pane=target?.closest('[data-stage-scroll]:not([data-stage-scroll="main"])') ??
-        stage.querySelector('.wg04-side,[data-stage-scroll="right"],.wg03-main')
+        stage.querySelector('.wg04-side') ?? stage.querySelector('[data-stage-scroll="right"]') ?? stage.querySelector('.wg03-main')
       pane?.prepend(card)
     }
 
-    const outline=(getBounds:()=>DOMRect|null, target?:()=>Element|null, label?:string, donor=false) => {
+    const outline=(getBounds:()=>DOMRect|null, target?:()=>Element|null) => {
       const ring=document.createElement('div')
-      ring.className='tutorial-world-ring'+(target?' tutorial-control-ring':'')+(donor?' tutorial-donor-ring':'')
+      ring.className='tutorial-world-ring'+(target?' tutorial-control-ring':'')
       ring.setAttribute('aria-hidden','true')
-      if (label) {
-        const name=document.createElement('span')
-        name.textContent=label
-        ring.append(name)
-      }
       host.append(ring)
       const follow=()=>{
         if (card!==current || !card.isConnected || !ring.isConnected) {ring.remove();return}
@@ -49,14 +44,9 @@ export function createTutorialOverlay(host:HTMLElement, actions:UIActions) {
       requestAnimationFrame(follow)
     }
 
-    const ru=view.state.lang==='ru'
     if (card.dataset.tutorialPlot!==undefined) {
       const index=Number(card.dataset.tutorialPlot)
-      outline(()=>actions.worldTutorialBounds(index),undefined,card.dataset.tutorialDonor===undefined?undefined:ru?'Мать':'Mother')
-    }
-    if (card.dataset.tutorialDonor!==undefined) {
-      const index=Number(card.dataset.tutorialDonor)
-      outline(()=>actions.worldTutorialBounds(index),undefined,ru?'Донор':'Donor',true)
+      outline(()=>actions.worldTutorialBounds(index))
     }
     if (selector) {
       const field=()=> {

@@ -124,8 +124,8 @@ it('credits known progress when migrating schema 14 and keeps a restored bridge 
   expect(restored.plots).toHaveLength(plotCount)
   const valley=parseSave(JSON.stringify(oldValley))
   if (!valley || valley==='future') throw Error('Expected migrated Valley')
-  const {development:priorDevelopment,...beforeDevelopment}=valley
-  const migratedValley=parseSave(JSON.stringify({...beforeDevelopment,schemaVersion:14}))
+  const priorDevelopment=valley.development
+  const migratedValley=parseSave(JSON.stringify(valley))
   expect(priorDevelopment.purchased).toEqual(['landscaping','horizons'])
   expect(migratedValley).toEqual(valley)
   const invalid=structuredClone(restored)

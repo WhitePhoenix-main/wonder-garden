@@ -1,6 +1,6 @@
 import { backfillDevelopment, initialDevelopment } from '../game/development'
 import { saveVersion, type GameState, type Plant } from '../game/model'
-import { balance, breedingTier, evolution, hybridCounts, isHybrid, recipes } from '../game/config'
+import { balance, breedingRecipes, breedingTier, evolution, hybridCounts, isHybrid, recipes } from '../game/config'
 import { inactiveAutomation, initialAmenities, initialPassive } from '../game/state'
 import { record, integer } from './shape'
 import { initialEvolution, newPlant } from '../game/state'
@@ -8,14 +8,46 @@ import { canonical, maxLives, nextRandom, rarityGuarantee, rules } from '../game
 import { milestones, recordPlanting } from '../game/collection'
 import { initialMarket, initialTrading } from '../game/market'
 import { rarities, type PollinationSnapshot } from '../game/model'
-import { legacyBalanceVersion, type AlphaFourState, type AlphaThreeState, type LegacyState, validAlphaNine, validAlphaEight, validAlphaSeven, validAlphaSix, validAlphaFive, validAlphaFour, validAlphaThree, validLegacy, validStageFive, validState } from './validation'
+import { legacyBalanceVersion, type AlphaFourState, type AlphaThreeState, type LegacyState, validAlphaNine, validAlphaEight, validAlphaSeven, validAlphaSix, validAlphaFive, validAlphaFour, validAlphaThree, validLegacy, validStageFive, validStageFiveDevelopment, validState } from './validation'
 import { unlockProduction } from '../game/nursery'
-import { combinationKey, compatibilityReaction, initialResearch } from '../game/queries'
+import { initialResearch } from '../game/queries'
+import { combinationKey } from './legacy-research'
+import { restoreLockedCross } from '../game/greenhouse'
+import { migrateAutomation } from './evolution'
+
+function migrateCrossing(state:GameState):GameState {
+  const rng=state.rng
+  state.automation=migrateAutomation(state.automation)
+  function restore(species:Plant['species'],profile:Plant|NonNullable<GameState['basket'][number]['profile']>,snapshot:PollinationSnapshot) {
+    const parents=[{species,...canonical(profile)},snapshot.donor,...snapshot.supporting]
+    restoreLockedCross(state,snapshot.result,snapshot.recipeId??snapshot.result+':main',parents)
+  }
+  for (const batch of state.basket) {
+    for (const lot of batch.lots) {
+      if (lot.crossPending && batch.pollination && batch.profile) restore(batch.species,batch.profile,batch.pollination)
+      delete lot.crossPending
+    }
+    delete batch.pollination
+  }
+  for (const plant of [...state.plots.flatMap(p=>p.plant??[]),...state.nursery,...state.passive.beds.flatMap(p=>p.plant??[])]) {
+    if (plant.pollination) restore(plant.species,plant,plant.pollination)
+    delete plant.pollination
+    delete plant.researchDirection
+    delete plant.researchDonors
+  }
+  const combinations=state.research.combinations
+  const clues=breedingRecipes.filter(recipe=>combinations?.[combinationKey(recipe.primary,recipe.neighbors)])
+  if (clues.length) state.research.recipeClues=clues.map(recipe=>recipe.id)
+  delete state.research.combinations
+  const oldHints=new Set(['pollination','neighbor-layout','pollinated-fruit','recipe-layout','research'])
+  state.tutorialSeen=state.tutorialSeen.filter(id=>!oldHints.has(id))
+  state.rng=rng
+  return state
+}
 
 function migrateResearch(state:GameState):GameState {
-  for (const {result,primary,neighbors} of recipes) {
+  for (const {result} of recipes) {
     if (state.revealed.includes(result)) {
-      state.research.combinations[combinationKey(primary,neighbors)]=compatibilityReaction(primary,neighbors)
       // Older saves record completion but do not store total attempts.
       state.research.recipes[`${result}:main`]={attempts:1,successes:1}
     }
@@ -98,7 +130,7 @@ function upgradeAlphaThree(old:AlphaThreeState):GameState {
 }
 
 function upgradeAlphaFour(old:AlphaFourState):GameState {
-  const snapshot=(pollination:PollinationSnapshot|null):PollinationSnapshot|null=>pollination && ({
+  const snapshot=(pollination:PollinationSnapshot|null|undefined):PollinationSnapshot|null|undefined=>pollination && ({
     result:pollination.result,donor:{species:pollination.donor.species,...canonical(pollination.donor)},
     supporting:pollination.supporting.map(parent=>({species:parent.species,...canonical(parent)}))
   })
@@ -139,10 +171,8 @@ function upgrade(old:LegacyState):GameState {
   }else state.revealed.push(r.result)
   return backfill(state)
 }
-export function parseSave(raw: string | null):GameState|'future'|null {
-  if (raw === null) return null
-  try {
-    const value: unknown = JSON.parse(raw)
+function parsePrevious(value:unknown):GameState|'future'|null {
+    if (validStageFiveDevelopment(value)) return {...value,schemaVersion:saveVersion}
     if (record(value) && value.schemaVersion === 1 && value.balanceVersion === legacyBalanceVersion) {
       return migrateFirstSprint(value)
     }
@@ -175,8 +205,20 @@ export function parseSave(raw: string | null):GameState|'future'|null {
       unlockProduction(state)
       return migrateResearch(state)
     }
-    if (validState(value)) return value
     if (record(value) && (Number(value.schemaVersion) > saveVersion || Number(value.balanceVersion) > balance.version)) return 'future'
-  } catch { /* Try the backup below. */ }
   return null
+}
+
+export function parseSave(raw: string | null):GameState|'future'|null {
+  if (raw===null) return null
+  try {
+    const value:unknown=JSON.parse(raw)
+    if (validState(value)) return value
+    const state=parsePrevious(value)
+    if (!state || state==='future') return state
+    const migrated=migrateCrossing(state)
+    return validState(migrated) ? migrated : null
+  } catch {
+    return null
+  }
 }

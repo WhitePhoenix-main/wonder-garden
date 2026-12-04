@@ -1,3 +1,4 @@
+import { withoutLegacyPollination } from './helpers'
 import alpha06 from './fixtures/alpha06.json'
 import { expect, it } from 'vitest'
 import { advance, execute } from '../src/game'
@@ -39,13 +40,17 @@ it('preserves the Alpha 06 market, paid experiments, RNG and every inventory lot
   if (!loaded || loaded==='future') throw Error('Migration failed')
   const {schemaVersion,balanceVersion,trading,rarityProgress,clones,passive,automation,tutorialSeen,research,development,...existing}=loaded
   const {schemaVersion:old,balanceVersion:oldBalance,automation:oldAutomation,...previous}=alpha06
-  expect([old,schemaVersion,oldBalance,balanceVersion]).toEqual([10,15,4,5])
+  expect([old,schemaVersion,oldBalance,balanceVersion]).toEqual([10,16,4,5])
   expect(Object.keys(research.recipes)).toEqual(alpha06.revealed.map(id=>id+':main'))
-  expect(automation).toEqual({...oldAutomation,cleanup:true})
+  const {extractPollinated,...oldSettings}=oldAutomation
+  expect(automation).toEqual({...oldSettings,extractBreeding:extractPollinated,cleanup:true})
   expect(passive.checkpoint).toBeNull()
   expect(tutorialSeen).toEqual([])
   expect(development.leaves).toBeGreaterThan(0)
-  expect(existing).toEqual(previous)
+  expect(existing.crosses.slice(0,previous.crosses.length)).toEqual(previous.crosses)
+  expect(existing.crosses.slice(previous.crosses.length)).toMatchObject([{quote:{migrated:true,cost:0},collected:false}])
+  expect(existing).toEqual(withoutLegacyPollination({...previous,nextId:previous.nextId+1,crosses:existing.crosses,
+    failures:{...previous.failures,solar_strawberry:1}}))
   expect([trading.strategy,rarityProgress,clones]).toEqual(['quick',{},[]])
   expect(parseSave(JSON.stringify(loaded))).toEqual(loaded)
 })
