@@ -9,7 +9,7 @@ export type Lang = 'ru' | 'en'
 export type HelperLevel = 0 | BedLevel
 export const decorIds = ['bench','lantern','flower_arch','sakura','fountain','apiary','magic_lantern','statue'] as const
 export type DecorType = typeof decorIds[number]
-export const saveVersion = 15
+export const saveVersion = 16
 export type MarketKind = 'fruit' | 'seed'
 export interface MarketSupply {
   previousPrice?: number
@@ -36,7 +36,9 @@ export interface BreedingRecipe extends Recipe {
 }
 export type CompatibilityReaction = 'none'|'symbiosis'|'resonance'|'strong'
 export interface ResearchState {
-  combinations: Record<string,CompatibilityReaction>
+  /** Observations from older saves, converted to recipe clues by migration. */
+  combinations?: Record<string,CompatibilityReaction>
+  recipeClues?:string[]
   recipes: Record<string,{attempts:number;successes:number}>
 }
 
@@ -53,7 +55,6 @@ export interface Profile {
   minus: typeof negatives[number] | null
 }
 export interface SeedPack extends Profile {species:Species; count:number}
-export interface Experiment {result:Hybrid; donorId:number; layout:string}
 export interface PollinationSnapshot {
   recipeId?: string
   donorIds?: number[]
@@ -67,7 +68,8 @@ export interface HarvestLot {
   seedYield: number
   copyChance: number
   copyPending: boolean
-  crossPending: boolean
+  /** Legacy harvest lots. */
+  crossPending?: boolean
   origin?: {plot:number; mode:PlotMode; specimen:number; protected:boolean}
 }
 export interface HarvestBatch {
@@ -76,13 +78,13 @@ export interface HarvestBatch {
   valueUnits: number
   count: number
   profile: Profile|null
-  pollination: PollinationSnapshot|null
+  pollination?: PollinationSnapshot|null
   lots: HarvestLot[]
 }
 export interface Plant extends Profile {
   researchDirection?: string
   researchDonors?: Partial<Record<Species, number>>
-  pollination: PollinationSnapshot|null
+  pollination?: PollinationSnapshot|null
   lives:number
   maxLives:number
   fruitRoll:number
@@ -130,13 +132,24 @@ export interface PlotPolicy {
 }
 export interface GreenhouseCross {
   id:number
-  parents:[number,number]
-  parentProfiles:[Profile,Profile]
+  parents:number[]
+  parentProfiles:Profile[]
   species:Species
-  profile:Profile
+  profile:Profile|null
+  quote?:CrossSnapshot
   startsAt:number
   readyAt:number
   collected:boolean
+}
+export interface CrossSnapshot {
+  recipeId:string|null
+  parentSpecies:Species[]
+  cost:number
+  chance:number
+  failures:number
+  guarantee:number
+  weights:number[]
+  migrated?:true
 }
 export interface GreenhouseClone {
   id:number
@@ -241,7 +254,7 @@ export interface GameState {
   favorites: string[]
   reserves: Record<string,number>
   automation: {
-    enabled:boolean; replant:boolean; extractPollinated:boolean; sellSeeds:boolean; preferred:PlotMode|null
+    enabled:boolean; replant:boolean; extractBreeding:boolean; sellSeeds:boolean; preferred:PlotMode|null
     sellFruit:boolean; saleRarity:Rarity|null; cleanup:boolean
   }
 }
@@ -255,7 +268,7 @@ export type EvolutionCommand =
   | {type:'moveProduction';slot:number;id:number;direction:'in'|'out'}
   | {type:'collectProduction'}
   | {type:'upgradeGreenhouse'|'upgradeStall';target:number}
-  | {type:'startCross';parents:[number,number]}
+  | {type:'startCross';parents:number[];recipeId?:string}
   | {type:'startClone'|'collectClone';id:number}
   | {type:'collectCross'|'fulfillOrder'|'declineOrder';id:number}
   | {type:'restoreBridge'}
@@ -278,13 +291,12 @@ export type Command =
   | {type:'harvest';plot:number;expectedId:number;cycle:number}
   | {type:'gatherReady'|'clearWithered';island:IslandId}
   | {type:'repeatPlant';plot:number;species:Species;stock:Profile}
-  | {type:'researchDirection';plot:number;expectedId:number;recipeId:string}
-  | {type:'researchDonor';plot:number;expectedId:number;recipeId:string;donor:Species;donorId:number|null}
   | {type:'cleanup';plot:number;expectedId:number}
   | {type:'store'|'compost';plot:number;expectedId:number}
   | {type:'dismissHybrid'} | {type:'tutorialBranch';branch:'experiment'|'corner'}
   | {type:'music';muted:boolean} | {type:'skipTutorial'|'showOccupiedHint'|'restartTutorial'}
   | {type:'tutorialSeen';id:string}
+  | {type:'studyFirstHybrid'}
   | {type:'return';plot:number;id:number}
   | {type:'move';from:number;to:number}
   | {type:'upgradeHelper'; target:Exclude<HelperLevel,0>} | {type:'buyAutoSell'}
@@ -300,6 +312,7 @@ export interface BreedingOutcome {
   parents: Species[]
   species: Species
   seed?: SeedPack
+  parentProfiles?:readonly Profile[]
 }
 
 export type Result = {ok:true; events:string[]; obtained?:SeedPack[]; breeding?:BreedingOutcome[]} | {ok:false;reason:string}

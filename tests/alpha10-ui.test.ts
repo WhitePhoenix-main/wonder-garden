@@ -1,19 +1,19 @@
+import { initialState } from '../src/game/state'
 import { expect, it } from 'vitest'
 import { breedingRecipes } from '../src/game/config'
-import { recipeHints, resonanceNames } from '../src/ui/panels/recipes'
+import { recipeCard } from '../src/ui/panels/recipes'
 import { guideChapters } from '../src/ui/onboarding'
 import { common } from '../src/game/genetics'
 import { specializations } from '../src/ui/specimens'
 
-it('provides a bilingual clue for each directional recipe and a resonance for every hybrid',()=>{
-  expect(Object.keys(recipeHints).sort()).toEqual(breedingRecipes.map(recipe=>recipe.id).sort())
+it('provides bilingual requirements and real odds for each directed recipe',()=>{
   for (const recipe of breedingRecipes) {
-    expect(recipeHints[recipe.id]).toHaveLength(2)
-    expect(recipeHints[recipe.id].every(text=>text.length>20)).toBe(true)
-    expect(resonanceNames[recipe.result].every(Boolean)).toBe(true)
-  }
-  for (const recipe of breedingRecipes.filter(entry=>!entry.alternate)) {
-    expect(recipeHints[recipe.id]).not.toEqual(recipeHints[`${recipe.result}:alternate`])
+    const state=initialState(1)
+    expect(recipeCard(state,recipe)).toContain('Шанс успеха')
+    expect(recipeCard(state,recipe)).not.toMatch(/опыл|резонанс/i)
+    state.lang='en'
+    expect(recipeCard(state,recipe)).toContain('Success chance')
+    expect(recipeCard(state,recipe)).not.toMatch(/pollinat|resonance/i)
   }
 })
 

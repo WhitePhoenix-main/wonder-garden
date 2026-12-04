@@ -109,11 +109,12 @@ it('migrates the Alpha 05 fixture intact with neutral prices, then saves an acti
   if (!state || state==='future') throw Error('Alpha 05 fixture did not load')
   const {market:initial,trading,clones,rarityProgress,passive,research,development,...garden}=state
   expect(Object.keys(research.recipes)).toEqual(alpha05.revealed.map(id=>id+':main'))
-  expect(garden.failures.solar_strawberry).toBe(alpha05.failures.solar_strawberry
-    ? alpha05.failures.solar_strawberry+1 : 0)
+  expect(garden.failures.solar_strawberry).toBe(1)
+  expect(garden.crosses.filter(c=>c.quote?.migrated)).toHaveLength(1)
   expect({trading,clones,rarityProgress}).toEqual({trading:gardenWithStarterPlants(1).trading,clones:[],rarityProgress:{}})
-  expect({...garden,failures:alpha05.failures}).toEqual({...alpha05,schemaVersion:saveVersion,balanceVersion:balance.version,tutorialSeen:[],
-    automation:{...alpha05.automation,cleanup:true}})
+  const {extractPollinated,...oldAutomation}=alpha05.automation
+  expect(garden).toMatchObject({coins:alpha05.coins,playTime:alpha05.playTime,rng:alpha05.rng,seeds:alpha05.seeds,
+    orders:alpha05.orders,automation:{...oldAutomation,extractBreeding:extractPollinated,cleanup:true}})
   expect(development.purchased).toEqual(['landscaping','horizons'])
   expect(passive.basket).toEqual([])
   expect(initial).toEqual(initialMarket())

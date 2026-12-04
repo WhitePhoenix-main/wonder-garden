@@ -1113,6 +1113,12 @@
   gap: 5%;
   margin: 4px 0;
 }
+.wg03-book[data-genetics-tab="selection"] .wg03-parents[data-parents="3"] {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 7px;
+}
+.wg03-parents[data-parents="3"] .wg03-cross { display:none; }
+.wg03-parents[data-parents="3"] .wg03-parent { overflow-wrap:anywhere; }
 .wg03-book[data-genetics-tab="selection"] .wg03-cross {
   position: absolute;
   left: 50%;

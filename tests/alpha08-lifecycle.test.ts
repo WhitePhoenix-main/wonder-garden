@@ -5,7 +5,7 @@ import { workGarden } from '../src/game/automation'
 import { evolution, recipes } from '../src/game/config'
 import { harmony } from '../src/game/decor'
 import { common, compatible, fruitCount, inherit, nextRandom, plantStats, validGenome } from '../src/game/genetics'
-import { auraBonus, canRecoverGarden, pollinationFor, researchStatus } from '../src/game/queries'
+import { auraBonus, canRecoverGarden, researchStatus } from '../src/game/queries'
 import { newPlant } from '../src/game/state'
 import { defaultPolicy, hasOtherSource } from '../src/game/stock-policy'
 import { parseSave } from '../src/persistence/migration'
@@ -16,7 +16,7 @@ it('keeps wilted specimens across reload and removes only the requested dead spe
   advance(state,6)
   const plant=plantAt(state,12)
   expect(commit(state,{type:'harvest',plot:12})).toContain('Withered')
-  expect(plant).toMatchObject({lives:0,progress:0,readySince:null,pollination:null})
+  expect(plant).toMatchObject({lives:0,progress:0,readySince:null,})
   advance(state,120)
   expect(plant).toMatchObject({lives:0,progress:0,readySince:null})
   reject(state,{type:'plant',plot:12,species:'radish'},'deadPlant')
@@ -48,39 +48,37 @@ it('spends a life on a deterministic crop failure without spawning a batch or us
   reject(state,{type:'harvest',plot:8,cycle:1},'notReady')
 })
 
-it('removes the advantages of dead neighbors while preserving an existing pollination snapshot',()=>{
+it('removes the advantages of dead aura plants while keeping the paid parent snapshot',()=>{
   const state=gardenWithStarterPlants(31)
+  state.coins=1000
   state.planted.push('strawberry','sunflower','blueberry')
   state.plots[4].open=state.plots[5].open=true
   state.plots[8].plant=newPlant(state.nextId++,'strawberry')
   state.plots[9].plant=newPlant(state.nextId++,'sunflower')
-  const donor=plantAt(state,9)
-  const mother=plantAt(state,8)
-  const active=pollinationFor(state,8)
-  expect(active?.result).toBe('solar_strawberry')
+  const donor=plantAt(state,9), mother=plantAt(state,8)
+  commit(state,{type:'startCross',recipeId:'solar_strawberry:main',parents:[mother.id,donor.id]})
   expect(auraBonus(state,8,'growth')).toBeGreaterThan(0)
   const before=harmony(state,'green')
   donor.lives=0
   expect(auraBonus(state,8,'growth')).toBe(0)
   expect(harmony(state,'green')).toBeLessThan(before)
   expect(hasOtherSource(state,'sunflower')).toBe(false)
-  expect(pollinationFor(state,8)).toBeNull()
-  mother.pollination=active
-  expect(pollinationFor(state,8)).toEqual(active)
+  expect(state.crosses[0].quote?.parentSpecies).toEqual(['strawberry','sunflower'])
 })
 
-it('gates new pollination on tier progress and respects shared sides',()=>{
+it('gates directed crossing on tier progress independently of garden placement',()=>{
   const state=gardenWithStarterPlants(11)
+  const recipeId='solar_strawberry:main'
+  state.coins=1000
   state.plots[8].plant=newPlant(state.nextId++,'strawberry')
   state.plots[9].plant=newPlant(state.nextId++,'sunflower')
-  expect(researchStatus(state,'solar_strawberry').stage).toBe('tier')
-  expect(pollinationFor(state,8)).toBeNull()
+  const parents=[plantAt(state,8).id,plantAt(state,9).id]
+  reject(state,{type:'startCross',recipeId,parents},'researchUnavailable')
   state.planted.push('strawberry','sunflower','blueberry')
   state.plots[4].open=state.plots[5].open=true
   commit(state,{type:'move',from:9,to:13})
-  expect(researchStatus(state,'solar_strawberry').stage).toBe('layout')
-  commit(state,{type:'move',from:13,to:9})
-  expect(researchStatus(state,'solar_strawberry')).toMatchObject({stage:'active',chance:1,activePlots:[8]})
+  expect(researchStatus(state,'solar_strawberry')).toMatchObject({available:true,chance:1})
+  commit(state,{type:'startCross',recipeId,parents})
   expect(recipes).toHaveLength(6)
 })
 

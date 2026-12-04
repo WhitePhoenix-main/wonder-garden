@@ -13,14 +13,14 @@ export function initialPassive(rng:number):PassiveState {
 
 export function newPlant(id: number, species: Species, profile:Profile=common, fruitRoll=0): Plant {
   const lives=maxLives(species,profile)
-  return { id, species, ...canonical(profile), lives,maxLives:lives,fruitRoll, progress: 0, mature: false, readySince: null, pollination:null }
+  return { id, species, ...canonical(profile), lives,maxLives:lives,fruitRoll, progress: 0, mature: false, readySince: null }
 }
 
 export function initialEvolution(): Pick<GameState,'activeIsland'|'greenhouseLevel'|'stallLevel'|'crosses'|'clones'|'rarityProgress'|'orders'|
   'orderRefreshAt'|'ordersCompleted'|'collection'|'achievements'|'rank'|'protectedPlants'|'protectedProfiles'|'favorites'|'reserves'|'automation'|'trading'> {
   return {activeIsland:'green',greenhouseLevel:1,stallLevel:1,crosses:[],clones:[],rarityProgress:{},orders:[],orderRefreshAt:0,ordersCompleted:0,
     collection:[],achievements:[],rank:0,protectedPlants:[],protectedProfiles:[],favorites:[],reserves:{},
-    trading:initialTrading(),automation:{enabled:true,replant:false,extractPollinated:false,sellSeeds:false,preferred:null,sellFruit:true,saleRarity:null,cleanup:true}}
+    trading:initialTrading(),automation:{enabled:true,replant:false,extractBreeding:false,sellSeeds:false,preferred:null,sellFruit:true,saleRarity:null,cleanup:true}}
 }
 export const inactiveAutomation = {
   helperLevel: 0, autoSell: false, harvestRemaining: 0, sellRemaining: 0

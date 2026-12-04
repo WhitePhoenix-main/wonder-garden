@@ -1,3 +1,4 @@
+import { crossSpecimens, parentIssue } from '../game/greenhouse'
 import { isDevelopmentUpgrade } from '../game/development'
 import { isValuablePlant, protectedHarvest } from '../game/stock-policy'
 import { canonical } from '../game/genetics'
@@ -75,13 +76,13 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
   let resetting = false
   let marketView=initialMarketView()
   let nurserySlot:number|null=null
-  let samples:[Species|null,Species|null]=[null,null]
+  let samples:(number|null)[]=[]
   let dialog:BookDialog|null=null
   let dialogTrigger=''
   let catalog=catalogDefaults()
   let stockTier=0
   let stockRarity:Rarity|'all'='all'
-  let crossParents:number[]=[]
+  let crossParents:(number|null)[]=[]
   let inventorySelected:string[]=[]
   let favoriteOnly=false
   let inventorySearch=''
@@ -191,7 +192,10 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       openIsland('bridge')
       return
     }
-    if (result.ok && command.type==='startCross') crossParents=[]
+    if (result.ok && command.type==='startCross') {
+      if (command.recipeId) samples=[]
+      else crossParents=[]
+    }
     if (result.ok && result.events.length) {
       lastHarvest=command.type==='harvest' && plant && result.events.includes('Withered') ?
         {plot:command.plot,species:plant.species,profile:canonical(plant)} : null
@@ -544,8 +548,10 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     const trigger=`[data-action="${action}"]`
     if(action==='dialog-close')return closeDialog()
     if(action==='parent-picker'){
-      const slot=target.dataset.slot==='1'?1:0
-      return openDialog({kind:'parent',slot,tier:0,draft:samples[slot]},trigger+`[data-slot="${slot}"]`)
+      const slot=Number(target.dataset.slot)
+      const within=geneticsTab==='experiments'
+      const ids=within?crossParents:samples
+      return openDialog({kind:'parent',slot,tier:0,draft:ids[slot]??null,ids,recipeId:within?undefined:geneticsRecipe},trigger+`[data-slot="${slot}"]`)
     }
     if(action==='draft-tier' && dialog){
       const tier=Number(target.dataset.tier)
@@ -553,12 +559,15 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       if(dialog.kind==='stock'||dialog.kind==='catalog')dialog.filters.tier=tier
       draw();return
     }
-    if(action==='draft-parent'&&dialog?.kind==='parent'){dialog.draft=target.dataset.seed as Species;draw();return}
-    if(action==='parent-apply'&&dialog?.kind==='parent'&&dialog.draft&&visibleSpecies(view.state,dialog.draft)){
-      samples[dialog.slot]=dialog.draft
+    if(action==='draft-parent'&&dialog?.kind==='parent'){dialog.draft=Number(target.dataset.id);draw();return}
+    if(action==='parent-apply'&&dialog?.kind==='parent'&&dialog.draft){
+      const {slot,recipeId,ids,draft}=dialog
+      const plant=crossSpecimens(view.state,recipeId).find(p=>p.id===draft)
+      if (!plant || parentIssue(view.state,plant,ids,slot,recipeId)) return
+      const selection=recipeId?samples:crossParents
+      selection[slot]=draft
       return closeDialog()
     }
-    if(action==='preview-cross'&&samples.every(Boolean))return openDialog({kind:'preview'},trigger)
     if(action==='stock-filters')return openDialog({kind:'stock',filters:stockFilters(),seeds:inventoryTab==='seeds'},trigger)
     if(action==='catalog-filters')return openDialog({kind:'catalog',filters:{...catalog,tier:almanacTier}},trigger)
     if(action==='catalog-progress')return openDialog({kind:'progress'},trigger)
@@ -670,23 +679,26 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       }
       return showOverlay(overlay==='genetics'?null:'genetics')
     }
-    if(action==='open-genetics-recipes'||action==='open-genetics-experiments') {
-      if(target.dataset.recipe)geneticsRecipe=target.dataset.recipe
-      geneticsTab=action==='open-genetics-recipes'?'recipes':'experiments'
+    if(action==='open-genetics-recipes'||action==='open-genetics-experiments'||action==='open-genetics-selection') {
+      if(target.dataset.recipe && target.dataset.recipe!==geneticsRecipe){geneticsRecipe=target.dataset.recipe;samples=[]}
+      geneticsTab=action==='open-genetics-recipes'?'recipes':action==='open-genetics-selection'?'selection':'experiments'
       return showOverlay('genetics')
     }
     if(action==='genetics-tab') {geneticsTab=target.dataset.tab as GeneticsTab;draw();return}
     if(action==='genetics-recipe') {
+      if (geneticsRecipe!==target.dataset.id) samples=[]
       geneticsRecipe=target.dataset.id!
       draw()
       host.querySelector<HTMLElement>('.wg03-page[data-stage-scroll="right"]')?.scrollTo(0,0)
       return
     }
-    if(action==='genetics-plot') {
-      const index=Number(target.dataset.id)
-      if (plotIndices(view.state.activeIsland).includes(index)) return mode('garden',false,index)
-      const other=view.state.activeIsland==='green'?'valley':'green'
-      if (plotIndices(other).includes(index) && actions.command({type:'travel',island:other}).ok) mode('garden',false,index)
+    if(action==='genetics-cross') {
+      if (geneticsRecipe!==target.dataset.id) samples=[]
+      geneticsRecipe=target.dataset.id!
+      geneticsTab='selection'
+      draw()
+      host.querySelector<HTMLElement>('.wg03-page[data-stage-scroll="left"]')?.scrollTo(0,0)
+      host.querySelector<HTMLElement>('.wg03-page[data-stage-scroll="right"]')?.scrollTo(0,0)
       return
     }
     if(action==='storage') {overlay='nursery';draw();return}
@@ -809,13 +821,13 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       if (!window.confirm(`${details}. ${count} · ${plots.length}`)) return
       return run({type:'plotTemplate',mode:template,plots})
     }
-    if(action==='cross-parent') {
-      const id=Number(target.dataset.id)
-      crossParents=crossParents.includes(id)?crossParents.filter(p=>p!==id):[...crossParents,id].slice(-2)
-      draw();return
-    }
-    if(action==='cross-start' && crossParents.length===2) {
-      return run({type:'startCross',parents:[crossParents[0],crossParents[1]]})
+    if(action==='cross-start' && overlay==='genetics') {
+      const within=geneticsTab==='experiments'
+      const ids=within?crossParents:samples
+      if (ids.some(id=>id===null)) return
+      const result=run({type:'startCross',parents:ids.filter((id):id is number=>id!==null),recipeId:within?undefined:geneticsRecipe})
+      if (result?.ok) host.querySelector('[data-cross-status="running"]')?.scrollIntoView({block:'start'})
+      return result
     }
     if(action==='cross-collect') return run({type:'collectCross',id:Number(target.dataset.id)})
     if(action==='clone-start') return run({type:'startClone',id:Number(target.dataset.id)})
@@ -840,17 +852,6 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       if (overlay!=='inventory' && view.state.basket.length && !view.state.firstExtraction) inventoryTab='harvest'
       return showOverlay(overlay==='inventory'?null:'inventory')
     }
-    if(action==='research-batch') {
-      const id=Number(target.dataset.id), batch=view.state.basket.find(item=>item.id===id)
-      if (!batch || !batch.lots.some(lot=>lot.crossPending)){draw();return}
-      resetStock()
-      inventorySelected=[]
-      overlay='inventory';inventoryTab='harvest';inventoryFilter=batch.species;inventorySearch='';inventorySort='species'
-      inventoryPage=Math.floor(view.state.basket.filter(item=>item.species===batch.species).findIndex(item=>item.id===id)/12)
-      inventoryDetail='h'+id
-      openStockDetail()
-      return
-    }
     if(action==='inventory-tier') {
       const tier=Number(target.dataset.tier)
       stockTier=tier
@@ -872,7 +873,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     if(action==='bulk-sell'||action==='bulk-extract') {
       const commands:BulkItem[]=[]
       const excluded:string[]=[]
-      let total=0, attempts=0
+      let total=0
       const selling=action==='bulk-sell'
       const draft=selling ? structuredClone(view.state) : view.state
       if(inventoryTab==='harvest') {
@@ -880,14 +881,13 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
           const count=Math.min(batch.count,inventoryAmounts['h'+batch.id]??1)
           const yieldInfo=extractionYield(batch,count)
           const command=selling ? {type:'sellHarvest',id:batch.id,count} as const : {type:'extractSeeds',id:batch.id,count} as const
-          if (command.type==='sellHarvest' ? batch.lots.some(lot=>lot.crossPending) || groupedSaleIssue(draft,command) || !trade(draft,command).ok
-            : protectedHarvest(draft,batch) || !batch.profile || !yieldInfo.seeds && !yieldInfo.attempts) {
+          if (command.type==='sellHarvest' ? groupedSaleIssue(draft,command) || !trade(draft,command).ok
+            : protectedHarvest(draft,batch) || !batch.profile || !yieldInfo.seeds) {
             excluded.push(name(batch.species)+' #'+batch.id)
             continue
           }
           commands.push(command)
           total+=selling?harvestSaleValue(batch,count,view.state):yieldInfo.seeds
-          if (!selling) attempts+=yieldInfo.attempts
         }
       } else {
         for(const species of speciesIds) {
@@ -908,8 +908,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       const exclusions=excluded.slice(0,8).join(', ')+(excluded.length>8 ? ' …' : '')
       const message=(view.state.lang==='ru'
         ? `Количество ${commands.reduce((n,c)=>n+('count' in c?c.count:0),0)}. Операций ${commands.length}. Исключено ${excluded.length}. ${exclusions} Итог ${total} ${selling?'монет':'собственных семян'}.`
-        : `${commands.reduce((n,c)=>n+('count' in c?c.count:0),0)} items. ${commands.length} operations. ${excluded.length} excluded. ${exclusions} Total ${total} ${selling?'coins':'own seeds'}.`) +
-        (attempts ? (view.state.lang==='ru' ? ` Попыток скрещивания ${attempts}.` : ` Hybridization attempts ${attempts}.`) : '')
+        : `${commands.reduce((n,c)=>n+('count' in c?c.count:0),0)} items. ${commands.length} operations. ${excluded.length} excluded. ${exclusions} Total ${total} ${selling?'coins':'own seeds'}.`)
       if(!commands.length) { notice=message;draw();return }
       if(!window.confirm(message)) return
       inventorySelected=[]
@@ -946,8 +945,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       if (!batch) return
       const key=target.dataset.key!, count=Math.min(batch.count,inventoryAmounts[key]??1)
       const sell=action==='inventory-sell-h'
-      const wouldLoseCross=extractionYield(batch,count).attempts>0
-      if (sell && (wouldLoseCross || !quickSaleEligible(view.state,batch) && count===batch.count) &&
+      if (sell && (!quickSaleEligible(view.state,batch) && count===batch.count) &&
         !window.confirm(inventoryWords[view.state.lang].confirmHarvest)) return
       delete inventoryAmounts[key]
       run(sell?{type:'sellHarvest',id,count}:{type:'extractSeeds',id,count})
@@ -978,8 +976,6 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       run({type:'sellSeeds',species,profile,count})
       return
     }
-    if(action==='research-direction' && selected!==null && plot?.plant) return run({type:'researchDirection',plot:selected,expectedId:plot.plant.id,recipeId:target.dataset.recipeId!})
-    if(action==='research-donor' && selected!==null && plot?.plant) return run({type:'researchDonor',plot:selected,expectedId:plot.plant.id,recipeId:target.dataset.recipeId!,donor:target.dataset.donor as Species,donorId:target.dataset.id ? Number(target.dataset.id) : null})
     if(action==='nursery'){controller.nursery();return}
     if(action==='nursery-protect') {
       const id=Number(target.dataset.id)
@@ -1009,7 +1005,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       resetting = true
       resetFrom=null
       settings=null
-      samples=[null,null];crossParents=[];catalog=catalogDefaults();resetStock();dialog=null
+      samples=[];crossParents=[];catalog=catalogDefaults();resetStock();dialog=null
       mode('garden');outcomes=[];cornerPlanted=false;branch=null;entry=null;chapter=null
       almanacTier=0;almanacTab='plant';geneticsTab='selection';geneticsRecipe='solar_strawberry:main'
       inventoryAmounts={}; inventoryDetail=null; inventoryFilter='all'; inventoryTab='harvest'
@@ -1073,7 +1069,8 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       draw();return
     }
     if (action==='experiment' || action==='corner') {
-      branch=action;actions.command({type:'tutorialBranch',branch:action});mode(action==='experiment'?'breed':'build');return
+      branch=action;actions.command({type:'tutorialBranch',branch:action});if (action==='experiment') {geneticsTab='recipes';return showOverlay('genetics')}
+      mode('build');return
     }
     if (action==='almanac-tier') {almanacTier=Number(target.dataset.tier);entry=null;draw();return}
     if (action==='almanac-tab') {
@@ -1086,6 +1083,8 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       entry=target.dataset.entry as Species
       if(!visibleSpecies(view.state,entry))
         return openDialog({kind:'locked',species:entry,rarity:catalog.rarity},trigger+`[data-entry="${entry}"]`)
+      if (entry==='solar_strawberry' && view.state.planted.includes(entry))
+        actions.command({type:'studyFirstHybrid'})
       draw()
       const detail=host.querySelector<HTMLElement>('.wg03-page[data-stage-scroll="right"]')
       detail?.scrollTo(0,0)
@@ -1114,7 +1113,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     }
     if (action === 'upgrade-basket') return run({type:'upgradeBasket',target:Number(target.dataset.level)})
     if (action === 'automation-toggle') {
-      const key=target.dataset.setting as 'enabled'|'replant'|'extractPollinated'|'sellSeeds'|'sellFruit'
+      const key=target.dataset.setting as 'enabled'|'replant'|'extractBreeding'|'sellSeeds'|'sellFruit'
       return run({type:'setAutomation',settings:{...view.state.automation,[key]:!view.state.automation[key]}})
     }
     if (action === 'sound') return run({type:'sound',muted:!view.state.muted})

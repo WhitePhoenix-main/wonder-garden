@@ -34,7 +34,7 @@ export function validPlotPolicy(policy:PlotPolicy):boolean {
 }
 
 export function validAutomation(settings:Omit<GameState['automation'],'cleanup'>):boolean {
-  return !!settings && [settings.enabled,settings.replant,settings.extractPollinated,settings.sellSeeds,settings.sellFruit].every(v=>typeof v==='boolean') &&
+  return !!settings && [settings.enabled,settings.replant,settings.extractBreeding,settings.sellSeeds,settings.sellFruit].every(v=>typeof v==='boolean') &&
     (settings.preferred===null || plotModes.includes(settings.preferred)) &&
     (settings.saleRarity===null || rarities.includes(settings.saleRarity))
 }
@@ -72,7 +72,7 @@ export function evolve(state:GameState,command:Exclude<EvolutionCommand,{type:'b
       }
       return ok(greenhouse ? 'GreenhouseUpgraded' : 'StallUpgraded')
     }
-    case 'startCross': return startCross(state,command.parents)
+    case 'startCross': return startCross(state,command.parents,command.recipeId)
     case 'collectCross': return collectCross(state,command.id)
     case 'startClone': return startClone(state,command.id)
     case 'collectClone': return collectClone(state,command.id)
@@ -144,7 +144,7 @@ export function evolve(state:GameState,command:Exclude<EvolutionCommand,{type:'b
       return ok('AutomationChanged')
     case 'setAutomation':
       if (!validAutomation(command.settings) || typeof command.settings.cleanup!=='boolean' || !state.helperLevel) return fail('invalidPolicy')
-      if (state.stallLevel<3 && (command.settings.extractPollinated || command.settings.sellSeeds)) return fail('stallLocked')
+      if (state.stallLevel<3 && (command.settings.extractBreeding || command.settings.sellSeeds)) return fail('stallLocked')
       if (state.stallLevel<4 && command.settings.saleRarity!==null) return fail('stallLocked')
       state.automation={...command.settings}
       return ok('AutomationChanged')

@@ -1,6 +1,6 @@
 import { expect,it } from 'vitest'
 import { advance, initialState, speciesInfo } from '../src/game'
-import { chance, experiments, pollinationFor, researchDirections, secondsLeft } from '../src/game/queries'
+import { chance, researchStatus } from '../src/game/queries'
 import { balance, breedingTier, evolution, plotIndices } from '../src/game/config'
 import { common } from '../src/game/genetics'
 import { harmony } from '../src/game/decor'
@@ -31,23 +31,7 @@ it.each([17,42,2026])('completes all 12 species and 16 beds through public comma
     pay({type:'plant',plot,species,stock:stock(species)},stock(species) ? 0 : speciesInfo[species].seedPrice??0)
   }
   function discover(plot:number,result:Hybrid){
-    const captured=pollinationFor(s,plot)
-    if (captured && captured.result!==result) {
-      advance(s,secondsLeft(s,plot))
-      cross(s,plot,captured.result)
-    }
-    for(let i=0;i<breedingTier(result).hardPity && !stock(result);i++){
-      const p=s.plots[plot].plant!
-      if (!p.pollination && researchDirections(s,plot).length>1) {
-        commit(s,{type:'researchDirection',plot,expectedId:p.id,recipeId:result+':main'})
-      }
-      advance(s,secondsLeft(s,plot))
-      cross(s,plot,result)
-      if(!p.lives){
-        commit(s,{type:'cleanup',plot,expectedId:p.id})
-        plant(plot,p.species)
-      }
-    }
+    for(let i=0;i<breedingTier(result).hardPity && !stock(result);i++) cross(s,plot,result)
     expect(stock(result)).toBeDefined()
   }
   plant(8,'strawberry');plant(9,'sunflower')
@@ -60,19 +44,16 @@ it.each([17,42,2026])('completes all 12 species and 16 beds through public comma
   plant(14,'solar_strawberry');plant(4,'moonflower');plant(10,'clover')
   discover(8,'moonberry');discover(5,'golden_flower');discover(10,'honey_clover')
   plant(6,'moonberry');plant(7,'golden_flower');plant(11,'honey_clover')
-  expect(experiments(s,6)).toEqual([])
+  expect(researchStatus(s,'crystal_flower').available).toBe(false)
   pay({type:'upgradeGreenhouse',target:2},evolution.greenhouseCosts[1])
   pay({type:'upgrade',plot:6},balance.bedLevels[1].upgradeCost);discover(6,'crystal_flower')
   plant(15,'crystal_flower');pay({type:'upgrade',plot:15},balance.bedLevels[1].upgradeCost)
-  expect(experiments(s,15)).toEqual([])
+  expect(researchStatus(s,'star_orchid').available).toBe(false)
   pay({type:'upgrade',plot:15},balance.bedLevels[2].upgradeCost)
   open(0);open(1)
   pay({type:'upgradeGreenhouse',target:3},evolution.greenhouseCosts[2])
-  const [a,b]=experiments(s,15)
-  expect(a.donorId).not.toBe(b.donorId)
+  expect(researchStatus(s,'star_orchid').available).toBe(true)
   commit(s,{type:'move',from:14,to:12})
-  expect(pollinationFor(s,15)).toBeNull()
-  commit(s,{type:'move',from:12,to:14})
   const restored=parseSave(JSON.stringify(s))
   expect(restored).toEqual(s);s=restored as typeof s
   discover(15,'star_orchid');plant(0,'star_orchid')
@@ -104,8 +85,8 @@ it.each([17,42,2026])('completes all 12 species and 16 beds through public comma
   console.log({seed,firstHarvest,firstHybrid:first,completion,bridge:s.playTime})
 },10000)
 
-it('keeps failures across reload and relocation and guarantees the sixth extraction attempt',()=>{
-  const s=initialState(1);s.coins=2000
+it('keeps failures across reload and relocation and guarantees the sixth paid attempt',()=>{
+  const s=initialState(1);s.coins=3000
   s.sold=true
   commit(s,{type:'plant',plot:12,species:'radish',stock:common})
   commit(s,{type:'clear',plot:4})
@@ -114,15 +95,8 @@ it('keeps failures across reload and relocation and guarantees the sixth extract
   commit(s,{type:'plant',plot:4,species:'blueberry'})
   advance(s,12);cross(s,8,'solar_strawberry')
   for(let i=0;i<breedingTier('solar_strawberry').hardPity-1;i++){
-    if (!s.plots[8].plant!.lives) {
-      commit(s,{type:'cleanup',plot:8,expectedId:s.plots[8].plant!.id})
-      commit(s,{type:'plant',plot:8,species:'strawberry',stock:common})
-    }
-    advance(s,12);commit(s,{type:'harvest',plot:8})
-    const batch=s.basket[0]
-    // The next sample from 1500 exceeds even the last soft-pity chance.
     s.rng=1500
-    expect(commit(s,{type:'extractSeeds',id:batch.id,count:batch.count})).toContain('ExperimentFailed')
+    expect(cross(s,8,'solar_strawberry')).toContain('ExperimentFailed')
     expect(s.failures.solar_strawberry).toBe(i+1)
   }
   commit(s,{type:'move',from:8,to:9})

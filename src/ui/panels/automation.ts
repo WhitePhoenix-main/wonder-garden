@@ -57,11 +57,11 @@ export function automationPanel(state:GameState) {
   let html = `<h2>${w.name} ${numerals[level]}</h2><p>${w.offer}</p>`
   if(!state.tutorialSkipped && level) html+=`<p class="hint">${state.lang==='ru'?'Назначьте грядке режим и профиль пересадки в карточке грядки. Резерв семян настраивается в инвентаре.':'Choose a bed mode and replanting profile on the bed card. Set seed reserves in the inventory.'}</p>`
   const settings = state.lang === 'ru'
-    ? {enabled:'Помощник',cleanup:'Автоуборка',replant:'Автопересадка',extractPollinated:'Переработка опылённого урожая',sellSeeds:'Продажа лишних семян',sellFruit:'Продажа урожая'}
-    : {enabled:'Helper',cleanup:'Automatic cleanup',replant:'Automatic replanting',extractPollinated:'Extract pollinated harvest',sellSeeds:'Sell excess seeds',sellFruit:'Sell harvest'}
+    ? {enabled:'Помощник',cleanup:'Автоуборка',replant:'Автопересадка',extractBreeding:'Семена с селекционных грядок',sellSeeds:'Продажа лишних семян',sellFruit:'Продажа урожая'}
+    : {enabled:'Helper',cleanup:'Automatic cleanup',replant:'Automatic replanting',extractBreeding:'Extract seeds from breeding beds',sellSeeds:'Sell excess seeds',sellFruit:'Sell harvest'}
   if (level) {
     const toggles=['enabled',...(level>=2 ? ['cleanup'] as const : []),'replant',...(state.stallLevel>=2 ? ['sellFruit'] as const : []),
-      ...(state.stallLevel>=3 ? ['extractPollinated','sellSeeds'] as const : [])] as const
+      ...(state.stallLevel>=3 ? ['extractBreeding','sellSeeds'] as const : [])] as const
     for (const key of toggles) {
       html += `<button type="button" data-action="automation-toggle" data-setting="${key}" aria-pressed="${state.automation[key]}">${settings[key]} · ${state.automation[key]?'✓':'—'}</button>`
     }

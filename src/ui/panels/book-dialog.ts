@@ -1,3 +1,5 @@
+import { crossSpecimens, parentIssue } from '../../game/greenhouse'
+import { plantMetrics } from './stage03'
 import { speciesIds, speciesInfo } from '../../game/config'
 import { inventoryFilterFields, inventoryFilterTotals, inventorySortField, type InventorySort } from '../inventory'
 import { availableStock, protectedProfile } from '../../game/evolution'
@@ -12,8 +14,8 @@ import { mysteryPortrait, stageButton as btn, tierFilters, tierBadge, rarityBadg
 
 export interface StockFilters {tier:number; rarity:Rarity|'all'; filter:string; sort:InventorySort; favorite:boolean; minimum:number; search:string}
 export type BookDialog =
-  | {kind:'parent';slot:0|1; tier:number; draft:Species|null}
-  | {kind:'preview'|'progress'}
+  | {kind:'parent';slot:number;tier:number;draft:number|null;ids:readonly (number|null)[];recipeId?:string}
+  | {kind:'progress'}
   | NurseryAssignmentDialog
   | {kind:'market-quick'|'stall-upgrade'|'greenhouse-upgrade'|'nursery-collect'|'nursery-stats'}
   | {kind:'locked'|'traits';species:Species;rarity:CatalogFilters['rarity']}
@@ -35,15 +37,25 @@ export function bookDialog(s:GameState,d:BookDialog,notice='') {
   }
   if(d.kind==='parent'){
     title=ru?'Выберите растение':'Choose a plant'
-    const ids=speciesIds.filter(id=>visibleSpecies(s,id)&&(!d.tier||speciesInfo[id].generation+1===d.tier))
-    body=`<p>${ru?'Родитель':'Parent'} ${d.slot?'B':'A'}</p><div class="dialog-tiers">${tierFilters(s.lang,'draft-tier',d.tier,ru?'Все':'All')}</div>
-      <div class="wg03-picker-grid">${ids.map(id=>btn('draft-parent',portrait(id)+name(id)+tierBadge(s.lang,speciesInfo[id].generation),`data-seed="${id}" aria-pressed="${d.draft===id}"`)).join('')}</div>
-      ${ids.length?'':ru?'Нет подходящих растений':'No matching plants'}`
-    actions=cancel+btn('parent-apply',ru?'Выбрать':'Select','class="wg03-primary"',!d.draft||!ids.includes(d.draft))
-  } else if(d.kind==='preview'){
-    title=ru?'Новый гибрид':'New hybrid'
-    body=`<p>${ru?'Предпросмотр':'Preview'}</p>${portrait('solar_strawberry')}<h3>${name('solar_strawberry')}</h3>`
-    actions=btn('dialog-close',ru?'Назад к селекции':'Back to breeding')+btn('garden-home',ru?'Вернуться в сад':'Return to garden')
+    const specimens=crossSpecimens(s,d.recipeId).filter(p=>!d.tier || speciesInfo[p.species].generation+1===d.tier)
+    const issue=(id:number)=> {
+      const plant=specimens.find(p=>p.id===id)
+      return plant ? parentIssue(s,plant,d.ids,d.slot,d.recipeId) : 'invalidParents'
+    }
+    const reason=(key:string)=>key==='parentsBusy' ? (ru?'В эксперименте':'In an experiment') :
+      key==='sameParent' ? (ru?'Уже выбран':'Already selected') :
+      (ru?'Не подходит для этого места':'Ineligible for this slot')
+    const draft=specimens.find(p=>p.id===d.draft)
+    body=`<p>${ru?'Родитель':'Parent'} ${String.fromCharCode(65+d.slot)}</p><div class="dialog-tiers">${tierFilters(s.lang,'draft-tier',d.tier,ru?'Все':'All')}</div>
+      <div class="wg03-picker-grid">${specimens.map(p=>{
+        const why=issue(p.id)
+        return btn('draft-parent',portrait(p.species)+`<strong>${name(p.species)} #${p.id}</strong>`+
+          tierBadge(s.lang,speciesInfo[p.species].generation)+rarityBadge(s.lang,p)+`<small>${describe(s.lang,p)}</small>`+
+          (why?`<small>${reason(why)}</small>`:''),`data-id="${p.id}" aria-pressed="${d.draft===p.id}"`,!!why)
+      }).join('')}</div>
+      ${draft?plantMetrics(s.lang,draft.species,draft,true):''}
+      ${specimens.length?'':ru?'Нет подходящих растений':'No matching plants'}`
+    actions=cancel+btn('parent-apply',ru?'Подтвердить':'Confirm','class="wg03-primary"',!draft||!!issue(draft.id))
   } else if(d.kind==='locked'){
     title=ru?'Вид ещё не открыт':'Species still locked'
     body=mysteryPortrait()+tierBadge(s.lang,speciesInfo[d.species].generation)

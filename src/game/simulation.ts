@@ -2,7 +2,7 @@ import type { GameState } from './model'
 import { rewardFirstGrowth } from './development'
 import { autoSellOffer, helperLevels } from './config'
 import { autoSellGarden, workGarden } from './automation'
-import { cycleSeconds, observeCompatibility, pollinationFor } from './queries'
+import { cycleSeconds } from './queries'
 import { refreshOrders } from './orders'
 import { settleMarket } from './market'
 import { advanceProduction, recordProductionSession } from './nursery'
@@ -13,10 +13,6 @@ export function growPlots(state: GameState, seconds: number, active:boolean): nu
   let ready=0
   state.plots.forEach(({plant}, index) => {
     if (!plant?.lives) return
-    if (active) {
-      observeCompatibility(state,index)
-      if (!plant.pollination) plant.pollination = pollinationFor(state,index)
-    }
     if (plant.readySince !== null) return
     const rate = 1 / cycleSeconds(state, index)
     const timeToRipe = (1 - plant.progress) / rate

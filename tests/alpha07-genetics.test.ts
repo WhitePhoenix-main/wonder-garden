@@ -7,7 +7,7 @@ import type { GameState, Profile } from '../src/game/model'
 import { newPlant } from '../src/game/state'
 import { unlockProduction } from '../src/game/nursery'
 import { parseSave } from '../src/persistence/migration'
-import { greenhousePanel } from '../src/ui/panels/evolution'
+import { geneticsPanel } from '../src/ui/panels/genetics'
 import { commit, reject } from './helpers'
 
 const epic:Profile={rarity:'epic',plus:['early','seedy'],minus:'small'}
@@ -40,22 +40,21 @@ it('spends a shared Legendary guarantee at payment and conceals it while the exp
   expect(crossingQuote(state,a,b).key).toBe(crossingQuote(state,c,d).key)
   expect(crossingQuote(state,a,b).weights).toEqual([0,0,0,0,2])
   commit(state,{type:'startCross',parents:[a.id,b.id]})
-  expect(state.crosses[0].profile.rarity).toBe('legendary')
+  expect(state.crosses[0].profile!.rarity).toBe('legendary')
   expect(state.rarityProgress[key]).toBeUndefined()
-  const beforeReady=greenhousePanel(state,[c.id,d.id])[1]
-  expect(beforeReady).toContain('Показаны базовые шансы')
-  expect(beforeReady).toMatch(/Легендарный<b>5\s*%/)
-  expect(beforeReady).not.toMatch(/Легендарный<b>100\s*%/)
+  const beforeReady=geneticsPanel(state,'experiments','solar_strawberry:main',[c.id,d.id])
+  expect(beforeReady).toContain('<b>5%</b>')
+  expect(beforeReady).not.toContain('Семян ×1')
   state=resume(state)
   expect(crossingQuote(state,c,d).weights).toEqual([0,0,25,70,5])
   commit(state,{type:'startCross',parents:[c.id,d.id]})
-  expect(state.rarityProgress[key]??0).toBe(state.crosses[1].profile.rarity==='legendary' ? 0 : 1)
+  expect(state.rarityProgress[key]??0).toBe(state.crosses[1].profile!.rarity==='legendary' ? 0 : 1)
   const stateAfterPayment=resume(state)
   const storedRng=stateAfterPayment.rng
   advance(stateAfterPayment,15)
   commit(stateAfterPayment,{type:'collectCross',id:stateAfterPayment.crosses[0].id})
   expect(stateAfterPayment.rng).toBe(storedRng)
-  expect(stockCount(stateAfterPayment,'radish',stateAfterPayment.crosses[0].profile)).toBe(1)
+  expect(stockCount(stateAfterPayment,'radish',stateAfterPayment.crosses[0].profile!)).toBe(1)
 })
 
 it('shares slots with crosses and copies the full profile exactly once across reload',()=>{

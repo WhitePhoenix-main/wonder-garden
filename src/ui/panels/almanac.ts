@@ -71,7 +71,7 @@ function plantRelations(s:GameState,id:Species) {
       return `<p>${w.aura} · ${w[a.kind as 'growth'|'price'|'propagation']} ${Math.round(100*a.bonus)}% (${targets})</p>`
     }).join('')}
     ${related.length ? `<details data-stage-details="almanac-recipes"><summary>${ru?'Рецепты с этим растением':'Related recipes'}</summary>
-      ${related.map(r=>recipeCard(s,r,null)).join('')}</details>` : ''}`
+      ${related.map(r=>recipeCard(s,r)).join('')}</details>` : ''}`
 }
 
 function profileRecords(s:GameState,id:Species,profiles:GameState['collection'][number]['profiles']) {

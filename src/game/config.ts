@@ -1,3 +1,4 @@
+import crossing from '../../config/crossing.json'
 import balance from '../../config/balance.json'
 import island from '../../config/island.json'
 import valley from '../../config/valley.json'
@@ -245,6 +246,10 @@ export const breedingRecipes:BreedingRecipe[]=recipes.flatMap(main=>{
   ]
 })
 export const breedingRecipe=(id:string)=>breedingRecipes.find(recipe=>recipe.id===id)
+requireConfig(positiveInteger(crossing.introSlots) && crossing.consumeParents===false &&
+  breedingRecipe(crossing.guidedRecipe) && probability(crossing.hybridChanceCap) &&
+  crossing.hybridChanceCap>0, 'directed crossing')
+export { crossing }
 export const auras = balance.auras
 for (const aura of auras) {
   requireConfig(isSpecies(aura.source) && ['growth','price','propagation'].includes(aura.kind), `aura ${aura.source} kind`)
@@ -254,6 +259,10 @@ for (const aura of auras) {
 }
 
 export const evolution = balance.evolution
+export function recipeExperiment(recipe:Recipe) {
+  const tier=Math.max(...[recipe.primary,...recipe.neighbors].map(id=>speciesInfo[id].generation))
+  return {cost:evolution.experiments[0].cost,seconds:evolution.experiments[tier].seconds}
+}
 requireConfig(Object.values(genetics.fruitDistributions).every(group=>
   Object.values(group).every(({min,weights})=>nonnegativeInteger(min) && min+weights.length-1<=4 &&
     weights.length>0 && weights.every(positiveInteger) && weights.reduce((sum,w)=>sum+w,0)===100)), 'harvest distributions')

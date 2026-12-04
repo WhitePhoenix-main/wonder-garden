@@ -61,19 +61,19 @@ it.each([17,42,2026])('takes the legal intro through paid intra-species breeding
   const blocked=structuredClone(state)
   expect(execute(state,{type:'return',id:parents[0],plot:12}).ok).toBe(false)
   expect(state).toEqual(blocked)
-  const [experiment]=state.crosses
+  const experiment=state.crosses.at(-1)!
   reject(state,{type:'collectCross',id:experiment.id},'crossNotReady')
   wait(state,8)
   state=reload(state)
   const rng=state.rng
-  const quote=stockCount(state,experiment.species,experiment.profile)
+  const quote=stockCount(state,experiment.species,experiment.profile!)
   advance(state,experiment.readyAt-state.playTime)
   expect(isBusy(state,parents[0])).toBe(false)
   commit(state,{type:'collectCross',id:experiment.id})
   expect(state.rng).toBe(rng)
   expect(state.nursery).toEqual(snapshots)
-  expect(stockCount(state,experiment.species,experiment.profile)).toBe(quote+1)
-  expect(state.crosses[0].profile).toEqual(experiment.profile)
+  expect(stockCount(state,experiment.species,experiment.profile!)).toBe(quote+1)
+  expect(state.crosses.at(-1)!.profile).toEqual(experiment.profile)
   state=reload(state)
   reject(state,{type:'collectCross',id:experiment.id},'itemChanged')
 })
@@ -94,7 +94,7 @@ it.each([17,42,2026])('breeds two rare parents, then epic and legendary radish t
       advance(state,trial.readyAt-state.playTime)
       commit(state,{type:'collectCross',id:trial.id})
       attempts++
-      if (trial.profile.rarity!==rarity) continue
+      if (trial.profile?.rarity!==rarity) continue
       commit(state,{type:'plant',plot:8,species:'radish',stock:trial.profile})
       const plant=plantAt(state,8)
       commit(state,{type:'store',plot:8,expectedId:plant.id})
@@ -143,9 +143,9 @@ it('keeps concurrent results and trait sets isolated',()=>{
 it('restores an authentic Alpha 04 save without awarding currency or inventing inventory-only discoveries',()=>{
   const state=parseSave(JSON.stringify(alpha04))
   if (!state || state==='future') throw Error('Expected the production Alpha 04 fixture to migrate')
-  expect(state).toMatchObject({schemaVersion:saveVersion,coins:alpha04.coins,playTime:alpha04.playTime,nextId:alpha04.nextId,
-    activeIsland:'green',rng:alpha04.rng,lang:alpha04.lang,planted:alpha04.planted,revealed:alpha04.revealed,
-    failures:alpha04.failures,helperLevel:alpha04.helperLevel,autoSell:alpha04.autoSell,
+  expect(state).toMatchObject({schemaVersion:saveVersion,coins:alpha04.coins,playTime:alpha04.playTime,
+    activeIsland:'green',lang:alpha04.lang,planted:alpha04.planted,revealed:alpha04.revealed,
+    helperLevel:alpha04.helperLevel,autoSell:alpha04.autoSell,
     harvestRemaining:alpha04.harvestRemaining,sellRemaining:alpha04.sellRemaining,stallLevel:2})
   expect(state.seeds).toEqual(alpha04.seeds)
   expect(state.decorations).toEqual(alpha04.decorations)
@@ -156,7 +156,8 @@ it('restores an authentic Alpha 04 save without awarding currency or inventing i
     if (!previous.plant) {expect(plot.plant).toBeNull();continue}
     const {pollination,plus,...rest}=previous.plant
     expect(plot.plant).toMatchObject({...rest,plus:plus===null ? [] : [plus]})
-    expect(plot.plant!.pollination).toEqual(pollination && {...pollination,donor:{...pollination.donor,plus:[]}})
+    expect(plot.plant!.pollination).toBeUndefined()
+    if (pollination) expect(state.crosses.some(c=>c.quote?.migrated && c.species===pollination.result)).toBe(true)
   }
   expect(reload(state)).toEqual(state)
   const variant={species:'strawberry',rarity:'rare',plus:'seedy',minus:null,count:1}
@@ -166,7 +167,7 @@ it('restores an authentic Alpha 04 save without awarding currency or inventing i
   expect(held.collection.find(r=>r.species==='strawberry' && r.rarity==='rare')).toBeUndefined()
 })
 
-it('preserves a partially consumed Alpha 04 portion, its pollen snapshot and single copy roll',()=>{
+it('preserves a partially consumed Alpha 04 portion, its laboratory compensation and single copy roll',()=>{
   const previous=structuredClone(alpha04)
   const crop=previous.plots[8].plant!
   const legacyLot={size:2,remaining:1,seedYield:2,copyChance:0.4,copyPending:true,crossPending:true}
@@ -174,8 +175,12 @@ it('preserves a partially consumed Alpha 04 portion, its pollen snapshot and sin
     profile:{rarity:'rare',plus:'seedy',minus:'small'},pollination:crop.pollination,lots:[legacyLot]}
   const state=parseSave(JSON.stringify({...previous,basket:[batch]}))
   if (!state || state==='future') throw Error('Expected the Alpha 04 crop fixture to migrate')
-  expect(state.basket[0]).toMatchObject({...batch,profile:{...batch.profile,plus:['seedy']},
-    pollination:{result:'solar_strawberry',donor:{species:'sunflower',...common}}})
+  expect(state.basket[0]).toMatchObject({id:batch.id,count:1,profile:{...batch.profile,plus:['seedy']},
+    lots:[{remaining:legacyLot.remaining,seedYield:legacyLot.seedYield,copyPending:true}]})
+  expect(state.basket[0].pollination).toBeUndefined()
+
+  const migrated=state.crosses.find(c=>c.quote?.migrated)!
+  expect(migrated).toMatchObject({species:'solar_strawberry',collected:false,quote:{cost:0}})
   const persisted=reload(state)
   const command={type:'extractSeeds',id:batch.id,count:1} as const
   const result=execute(state,command)
@@ -345,7 +350,7 @@ it('keeps seed-mode production ahead of sale and retains a seed reserve over rep
   expect(state.basket.every(b=>b.lots.every(l=>l.origin?.mode==='seed'))).toBe(true)
 })
 
-it('stores pollination per harvest and waits for explicit permission to process a breeding bed',()=>{
+it('keeps breeding-bed harvest ordinary and waits for explicit permission to process it',()=>{
   let state=enterBreeding(21)
   earn(state,150+evolution.stallCosts[1]+evolution.stallCosts[2])
   commit(state,{type:'upgradeHelper',target:1})
@@ -354,12 +359,12 @@ it('stores pollination per harvest and waits for explicit permission to process 
   commit(state,{type:'plotPolicy',plot:8,policy:{...defaultPolicy,mode:'breeding',priority:3}})
   advance(state,10)
   const batch=state.basket.find(b=>b.lots.some(l=>l.origin?.mode==='breeding'))!
-  expect(batch.pollination?.result).toBe('solar_strawberry')
-  expect(batch.lots.some(l=>l.crossPending)).toBe(true)
+  expect(batch.pollination).toBeUndefined()
+  expect(batch.lots.some(l=>l.crossPending)).toBe(false)
   state=reload(state)
   const retained=state.basket.find(b=>b.id===batch.id)!
   expect(retained).toEqual(batch)
-  commit(state,{type:'setAutomation',settings:{...state.automation,extractPollinated:true}})
+  commit(state,{type:'setAutomation',settings:{...state.automation,extractBreeding:true}})
   expect(advance(state,5)).toContain('SeedsExtracted')
 })
 

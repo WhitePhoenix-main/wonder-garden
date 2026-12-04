@@ -4,6 +4,7 @@ import { createServer } from 'vite'
 import { gardenVisualMatrix } from './garden-visual-matrix.mjs'
 import { stage03BookMatrix, stage03GameFlows } from './stage03-book-matrix.mjs'
 import { stage02VisualMatrix } from './stage02-visual-matrix.mjs'
+import { stage052Crossing } from './playtest-s052.mjs'
 
 const origin = process.argv[2] ?? 'http://127.0.0.1:4266'
 const port = process.env.WONDER_TEST_CHROME_PORT ?? '9465'
@@ -13,7 +14,7 @@ const gardenV3 = visualMode==='garden-v3-before' || visualMode==='garden-v3-afte
 const sharedArt = visualMode==='stage02-shared-art'
 const stage02 = visualMode==='stage02-before' || visualMode==='stage02-after' || sharedArt || gardenV3
 const before = visualMode==='stage02-before' || visualMode==='garden-v3-before'
-const output = new URL(visualMode?.startsWith('stage03') ? `../test-results/${visualMode}/` : visualMode==='reference-artboard' ? '../test-results/garden-reference/' : gardenV3 ? `../test-results/garden-v3/${bridgeOnly?'bridge':before?'before':'after'}/` :
+const output = new URL(visualMode==='stage052-crossing' ? '../test-results/stage052/' : visualMode?.startsWith('stage03') ? `../test-results/${visualMode}/` : visualMode==='reference-artboard' ? '../test-results/garden-reference/' : gardenV3 ? `../test-results/garden-v3/${bridgeOnly?'bridge':before?'before':'after'}/` :
   stage02 ? `../test-results/stage02/${visualMode.slice(8)}/` :
   visualMode ? `../test-results/garden-visual-polish/${visualMode}/` : '../test-results/s05/',import.meta.url)
 const sourceRoot = before && process.env.WONDER_STAGE02_BASELINE_SOURCE
@@ -325,7 +326,13 @@ function referenceFixture() {
 try {
   await mkdir(output,{recursive:true})
   for (const domain of ['Page','Runtime','Network']) await send(domain+'.enable')
-  if(visualMode==='stage03-flows'){
+  if(visualMode==='stage052-crossing'){
+    const {advance}=await fixtureServer.ssrLoadModule('/src/game/simulation.ts')
+    const {experimentQuote}=await fixtureServer.ssrLoadModule('/src/game/greenhouse.ts')
+    await stage052Crossing({viewport,load,action,click,escape,evaluate,saved,screenshot,checks,command,bed,
+      tutorialBed,until,send,speciesInfo,advance,experimentQuote,origin})
+    assert.equal(errors.length,0,JSON.stringify(errors.slice(0,3)))
+  } else if(visualMode==='stage03-flows'){
     await stage03GameFlows({viewport,load,fixture,newPlant,action,click,escape,evaluate,saved,screenshot,checks,command,bed,until,execute,send,initialState,parseSave,bridgeFixture})
     assert.equal(errors.length,0,JSON.stringify(errors.slice(0,3)))
   } else if(visualMode==='stage03'){

@@ -1,9 +1,9 @@
 import { measure } from './analytics'
 import { autoSellOffer, isHybrid, isSpecies, speciesInfo } from './config'
-import { changeStock, common, hybridRarityOdds, inherit, knowsProfile, nextRandom, profileKey, sameProfile, stockCount, validGenome } from './genetics'
-import { rarities, type BreedingOutcome, type Command, type GameState, type HarvestBatch, type HarvestLot, type Profile,
+import { changeStock, common, nextRandom, profileKey, sameProfile, stockCount, validGenome } from './genetics'
+import { rarities, type Command, type GameState, type HarvestBatch, type HarvestLot, type Profile,
   type Result, type SeedPack, type Species } from './model'
-import { chance, seedUnlocked, snapshotRecipeId } from './queries'
+import { seedUnlocked } from './queries'
 import { availableStock, hasOtherSource, lotSeedYield, productionTarget, protectedHarvest, protectedProfile } from './stock-policy'
 import { harvestSaleValue, seedPackSaleValue } from './pricing'
 import { marketQuote, recordDelivery, saleMinimum } from './market'
@@ -28,12 +28,11 @@ function portions(batch:HarvestBatch, count:number) {
 }
 
 export function extractionYield(batch:HarvestBatch, count = batch.count) {
-  let seeds = 0, attempts = 0
-  for (const {lot, seeds:portion} of portions(batch, count)) {
+  let seeds = 0
+  for (const {seeds:portion} of portions(batch, count)) {
     seeds += portion
-    attempts += Number(lot.crossPending)
   }
-  return {seeds, attempts}
+  return {seeds}
 }
 
 export function consumeHarvest(state:GameState, batch:HarvestBatch, count:number) {
@@ -55,7 +54,7 @@ function validCount(count:number, available:number) {
 }
 
 export function quickSaleEligible(state:GameState, batch:HarvestBatch, automated=false):boolean {
-  if (protectedHarvest(state,batch) || batch.lots.some(lot => lot.crossPending || lot.origin?.mode==='breeding')) return false
+  if (protectedHarvest(state,batch) || batch.lots.some(lot => lot.origin?.mode==='breeding')) return false
   if (automated) {
     const rarity=state.automation.saleRarity
     if (rarity && rarities.indexOf((batch.profile??common).rarity)>rarities.indexOf(rarity)) return false
@@ -98,7 +97,7 @@ export function sellBasket(state: GameState, automated=false, force=false, reser
 
 export function readyFruitSalePlan(state:GameState) {
   return marketFruitSalePlan(state).filter(({batch})=>
-    !batch.pollination && (!batch.profile || sameProfile(batch.profile,common)) &&
+    (!batch.profile || sameProfile(batch.profile,common)) &&
     batch.lots.every(lot=>lot.origin?.mode!=='seed' && lot.origin?.mode!=='support'))
 }
 
@@ -171,17 +170,13 @@ function applyBasketSale(state:GameState,selling:ReturnType<typeof basketSalePla
 function extract(state:GameState, batch:HarvestBatch, count:number):Result {
   const profile = batch.profile
   const yieldQuote = extractionYield(batch, count)
-  if (!profile || (!yieldQuote.seeds && !yieldQuote.attempts)) return {ok:false, reason:'noExtraction'}
+  if (!profile || !yieldQuote.seeds) return {ok:false, reason:'noExtraction'}
 
   const stream = {rng:state.rng}
-  const breeding = {revealed:[...state.revealed], failures:{...state.failures}, development:state.development}
-  const history={...state.research.recipes}
-  let pendingHybrid = state.pendingHybrid
   const random = () => nextRandom(stream)
   const events = ['SeedsExtracted', 'OwnSeeds:' + yieldQuote.seeds]
   if (yieldQuote.seeds > 0) events.push('SeedPropagated:' + batch.species)
   const obtained:SeedPack[] = []
-  const breedingOutcomes:BreedingOutcome[] = []
   const add = (species:Species, genome:Profile, count:number) => {
     if (count === 0) return
     const existing = obtained.find(pack => pack.species === species && sameProfile(pack, genome))
@@ -190,42 +185,7 @@ function extract(state:GameState, batch:HarvestBatch, count:number):Result {
   }
 
   const used = portions(batch, count)
-  function cross(mother:Profile, snapshot:NonNullable<HarvestBatch['pollination']>) {
-    const result = snapshot.result
-    const recipeId=snapshotRecipeId(snapshot)
-    const previous=history[recipeId]
-    const record={attempts:Math.min(Number.MAX_SAFE_INTEGER,(previous?.attempts??0)+1),successes:previous?.successes??0}
-    history[recipeId]=record
-    const donors=[snapshot.donor,...snapshot.supporting]
-    const parents=[batch.species,...donors.map(donor=>donor.species)]
-    if (random() >= chance(breeding,result,recipeId)) {
-      breedingOutcomes.push({kind:'failed',parents,species:result})
-      breeding.failures[result]++
-      events.push('ExperimentFailed')
-      return
-    }
-    const first = !breeding.revealed.includes(result)
-    const guided=first && recipeId==='solar_strawberry:main'
-    const genome=guided ? common : inherit(mother,snapshot.donor,random,result,undefined,hybridRarityOdds(mother,donors),snapshot.supporting)
-    const seen = knowsProfile(state,result,genome) ||
-      obtained.some(seed=>seed.species===result && sameProfile(seed,genome))
-    breedingOutcomes.push({kind:first?'discovery':seen?'known':'variation',parents,species:result,
-      seed:{species:result,...genome,count:1}})
-    add(result, genome, 1)
-    record.successes=Math.min(record.attempts,record.successes+1)
-    breeding.failures[result] = 0
-    if (first) {
-      pendingHybrid ??= result
-      breeding.revealed.push(result)
-      events.push('HybridDiscovered:'+result+':'+genome.rarity)
-    }
-    events.push((first ? 'RecipeRevealed:' : 'SeedPropagated:') + result)
-  }
-
   for (const {lot, seeds} of used) {
-    // The first extracted fruit attempts the cross, even when its own seed
-    // share is zero. Always roll it before the one possible profile copy.
-    if (lot.crossPending && batch.pollination) cross(profile,batch.pollination)
     if (seeds > 0) {
       const copy = lot.copyPending && random() < lot.copyChance
       add(batch.species, common, seeds - Number(copy))
@@ -237,19 +197,12 @@ function extract(state:GameState, batch:HarvestBatch, count:number):Result {
   }
 
   for (const pack of obtained) changeStock(state, pack.species, pack, pack.count)
-  for (const {lot, seeds} of used) {
-    lot.crossPending = false
-    if (seeds > 0) lot.copyPending = false
-  }
+  for (const {lot, seeds} of used) if (seeds > 0) lot.copyPending = false
   consumeHarvest(state, batch, count)
   state.firstExtraction = true
   if (isHybrid(batch.species) && yieldQuote.seeds > 0) state.firstPropagation = true
   state.rng = stream.rng
-  state.revealed = breeding.revealed
-  state.failures = breeding.failures
-  state.research.recipes=history
-  state.pendingHybrid = pendingHybrid
-  return {ok:true, events, obtained, ...(breedingOutcomes.length ? {breeding:breedingOutcomes} : {})}
+  return {ok:true, events, obtained}
 }
 
 export function seedSaleIssue(state:GameState,species:Species,profile:Profile,count:number):string|null {

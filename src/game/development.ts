@@ -88,7 +88,7 @@ export function isDevelopmentClaim(key:unknown):key is string {
 
 export function syncDevelopmentRewards(state:GameState):void {
   const {revealed,research,achievements,rank}=state
-  if (revealed.length || state.crosses.some(c=>c.collected)) reward(state,'first-cross',developmentRewards.firstCross)
+  if (revealed.length || state.crosses.some(c=>c.collected && c.profile)) reward(state,'first-cross',developmentRewards.firstCross)
   for (const id of revealed) reward(state,'hybrid:'+id,developmentRewards.hybrid)
   for (const representative of tiers.values()) {
     const {tier,unlocked}=tierProgress(state,representative)

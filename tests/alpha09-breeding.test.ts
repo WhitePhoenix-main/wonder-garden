@@ -1,11 +1,12 @@
+import { withoutLegacyPollination } from './helpers'
 import { expect, it } from 'vitest'
 import alpha08 from './fixtures/alpha08.json'
 import { advance, execute, initialState } from '../src/game'
 import { breedingRecipes, breedingTier, speciesIds } from '../src/game/config'
 import { common, hybridRarityOdds, inherit, nextRandom, rarityGuarantee } from '../src/game/genetics'
-import { crossingQuote } from '../src/game/greenhouse'
+import { crossingQuote, experimentQuote } from '../src/game/greenhouse'
 import { rarities, type GameState, type Profile } from '../src/game/model'
-import { chance, pollinationFor, reactionHasSymbiosis, researchDirections, researchStatus } from '../src/game/queries'
+import { chance, researchStatus } from '../src/game/queries'
 import { newPlant } from '../src/game/state'
 import { parseSave } from '../src/persistence/migration'
 import { commit, plantAt, reject } from './helpers'
@@ -30,90 +31,52 @@ function reload(state:GameState):GameState {
   return restored
 }
 
-it('requires a choice when the same parents lead to different hybrids and freezes the choice for the batch',()=>{
+it('distinguishes recipes with identical parents and claims only the selected result',()=>{
   let state=conflictGarden()
   const recipeId='moonberry:alternate'
-  const direction={type:'researchDirection' as const,plot:8,expectedId:plantAt(state,8).id,recipeId}
+  const parents=[plantAt(state,8).id,plantAt(state,9).id]
   expect(researchStatus(state,'moonberry',recipeId).labelKnown).toBe(false)
-  expect(researchDirections(state,8).map(recipe=>recipe.id)).toEqual(['golden_flower:main',recipeId])
-  expect(pollinationFor(state,8)).toBeNull()
-  advance(state,25)
-  expect(plantAt(state,8).pollination).toBeNull()
-  expect(state.research.combinations['blueberry+moonflower']).toBe('resonance')
-  expect(reactionHasSymbiosis('blueberry+moonflower')).toBe(false)
-  reject(state,{...direction,recipeId:'honey_clover:alternate'},'researchUnavailable')
-  commit(state,direction)
-  expect(researchStatus(state,'moonberry',recipeId).stage).toBe('active')
-  expect(plantAt(state,8).pollination).toMatchObject({recipeId,result:'moonberry'})
-  reject(state,{...direction,recipeId:'golden_flower:main'},'researchUnavailable')
+  expect(researchStatus(state,'golden_flower').available).toBe(true)
+  state.failures.moonberry=breedingTier('moonberry').hardPity-1
+  commit(state,{type:'startCross',recipeId,parents})
+  const operation=state.crosses[0]
+  expect(operation.quote).toMatchObject({recipeId,parentSpecies:['blueberry','moonflower'],chance:1})
+  expect(state.revealed).not.toContain('moonberry')
+  reject(state,{type:'collectCross',id:operation.id},'crossNotReady')
   commit(state,{type:'move',from:9,to:5})
   state=reload(state)
-
-  plantAt(state,8).fruitRoll=0.999
-  state.rng=1500
-  commit(state,{type:'harvest',plot:8})
-  expect(researchStatus(state,'moonberry',recipeId).stage).toBe('fruit')
-  const batch=state.basket[0]
-  expect(batch.pollination).toMatchObject({recipeId,result:'moonberry'})
-  state.failures.moonberry=breedingTier('moonberry').hardPity-1
-  expect(execute(state,{type:'extractSeeds',id:batch.id,count:1})).toMatchObject({
+  advance(state,operation.readyAt-state.playTime)
+  expect(execute(state,{type:'collectCross',id:operation.id})).toMatchObject({
     ok:true, events:expect.arrayContaining(['RecipeRevealed:moonberry']),
     breeding:[{kind:'discovery',parents:['blueberry','moonflower'],species:'moonberry',seed:{species:'moonberry',count:1}}]
   })
   expect(state.research.recipes[recipeId]).toEqual({attempts:1,successes:1})
   expect(state.failures.moonberry).toBe(0)
   expect(state.research.recipes['golden_flower:main']).toBeUndefined()
-  expect(researchStatus(state,'moonberry',recipeId).stage).toBe('seed')
-  expect(researchStatus(state,'moonberry').labelKnown).toBe(false)
-  expect(researchStatus(state,'golden_flower').labelKnown).toBe(false)
-
   state=reload(state)
-  const remainder=state.basket[0]
-  commit(state,{type:'extractSeeds',id:remainder.id,count:remainder.count})
-  expect(state.research.recipes[recipeId]).toEqual({attempts:1,successes:1})
-  reject(state,{type:'extractSeeds',id:remainder.id,count:1},'itemChanged')
+  reject(state,{type:'collectCross',id:operation.id},'itemChanged')
   const profile=state.variants.find(seed=>seed.species==='moonberry')??common
   commit(state,{type:'plant',plot:4,species:'moonberry',stock:profile})
-  expect(researchStatus(state,'moonberry',recipeId).stage).toBe('studied')
+  expect(state.planted).toContain('moonberry')
   expect(reload(state)).toEqual(state)
 })
 
-it('observes real directional combinations without claiming a diagonal, and records true aura symbiosis',()=>{
-  const state=conflictGarden()
-  commit(state,{type:'move',from:9,to:13})
-  advance(state,0.1)
-  expect(state.research.combinations['blueberry+moonflower']).toBeUndefined()
-  expect(state.research.combinations['blueberry+strawberry']).toBe('none')
-  expect(researchDirections(state,8)).toEqual([])
-  commit(state,{type:'plant',plot:4,species:'sunflower'})
-  advance(state,0.1)
-  expect(state.research.combinations['blueberry+sunflower']).toBe('symbiosis')
-})
-
-it.each(breedingRecipes)('activates the exact directional recipe and donor snapshot for $id',recipe=>{
+it.each(breedingRecipes)('preserves each configured pairing for $id',recipe=>{
   const state=initialState(42)
   state.planted=speciesIds.filter(species=>species!==recipe.result)
+  state.coins=1000
   state.greenhouseLevel=3
   for (const plot of state.plots) plot.open=true
-  const mother=state.plots[5]
-  mother.plant=newPlant(state.nextId++,recipe.primary)
-  mother.level=recipe.minBedLevel
-  const cardinal=[1,4,6,9]
-  for (const [index,donor] of recipe.neighbors.entries()) state.plots[cardinal[index]].plant=newPlant(state.nextId++,donor)
-  const available=researchDirections(state,5)
-  expect(available).toContainEqual(recipe)
-  if (available.length>1) {
-    expect(pollinationFor(state,5)).toBeNull()
-    commit(state,{type:'researchDirection',plot:5,expectedId:mother.plant.id,recipeId:recipe.id})
-  }
-  advance(state,0.05)
-  const snapshot=pollinationFor(state,5)!
-  expect(snapshot.recipeId).toBe(recipe.id)
-  expect([snapshot.donor,...snapshot.supporting].map(parent=>parent.species)).toEqual(recipe.neighbors)
-  if (recipe.neighbors.length>1) {
-    const key=[recipe.primary,...[...recipe.neighbors].sort()].join('+')
-    expect(state.research.combinations[key]).toBe('strong')
-  }
+  state.plots[0].level=recipe.minBedLevel
+  const species=[recipe.primary,...recipe.neighbors]
+  const parents=species.map((id,i)=>{
+    const specimen=newPlant(state.nextId++,id)
+    state.plots[i*5].plant=specimen
+    return specimen.id
+  })
+  expect(experimentQuote(state,parents,recipe.id)).toMatchObject({issue:null,quote:{parentSpecies:species}})
+  commit(state,{type:'startCross',recipeId:recipe.id,parents})
+  expect(state.crosses[0]).toMatchObject({parents,quote:{parentSpecies:species,recipeId:recipe.id}})
 })
 
 it('shares failures across recipes of a species and applies the configured soft and hard thresholds',()=>{
@@ -158,18 +121,23 @@ it('keeps paid rarity escalation separate from hybrid rarity across a large samp
 it('migrates an Alpha 08 production save with partial harvest, learned recipe, guarantee and paid experiment',()=>{
   const parsed=parseSave(JSON.stringify(alpha08))
   if (!parsed || parsed==='future') throw Error('Alpha 08 save did not migrate')
-  expect(parsed.schemaVersion).toBe(15)
+  expect(parsed.schemaVersion).toBe(16)
   const {schemaVersion,balanceVersion,research,failures,rarityProgress,development,...preserved}=parsed
   const {schemaVersion:oldSchema,balanceVersion:oldBalance,failures:oldFailures,rarityProgress:oldRarity,...old}=alpha08
-  expect([schemaVersion,oldSchema,oldBalance]).toEqual([15,12,5])
+  expect([schemaVersion,oldSchema,oldBalance]).toEqual([16,12,5])
   expect(balanceVersion).toBeGreaterThanOrEqual(5)
   expect(development.claimed).toContain('research:solar_strawberry:main')
-  expect(preserved).toEqual(old)
-  expect(research.recipes).toEqual({'solar_strawberry:main':{attempts:1,successes:1}})
-  expect(research.combinations).toEqual({'strawberry+sunflower':'resonance'})
-  expect([oldFailures.solar_strawberry,failures.solar_strawberry]).toEqual([4,5])
+  expect(preserved.crosses[0]).toEqual(old.crosses[0])
+  expect(preserved.crosses[1]).toMatchObject({readyAt:old.playTime,collected:false,
+    quote:{migrated:true,cost:0,chance:1,failures:5}})
+  const {extractPollinated,...settings}=old.automation
+  expect(preserved).toEqual(withoutLegacyPollination({...old,nextId:old.nextId+1,crosses:preserved.crosses,
+    automation:{...settings,extractBreeding:extractPollinated}}))
+  expect(research.recipes).toEqual({'solar_strawberry:main':{attempts:2,successes:1}})
+  expect(research.combinations).toBeUndefined()
+  expect([oldFailures.solar_strawberry,failures.solar_strawberry]).toEqual([4,0])
   expect([oldRarity['radish/legendary'],rarityProgress['radish/legendary']]).toEqual([9,29])
-  expect(chance(parsed,'solar_strawberry')).toBe(1)
+  expect(chance(parsed,'solar_strawberry')).toBe(breedingTier('solar_strawberry').base)
   expect(reload(parsed)).toEqual(parsed)
   const experiment=parsed.crosses[0]
   advance(parsed,experiment.readyAt)

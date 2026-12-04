@@ -104,41 +104,30 @@ describe('Alpha-4 harvest and inventory',()=>{
     expect(resumed).toEqual(all)
   })
 
-  it('freezes parents through removal and reload, with one cross roll per harvested lot',()=>{
+  it('keeps adjacent harvests ordinary and preserves one profile copy roll across split extraction',()=>{
     const state=gardenWithStarterPlants(11)
-    const donor:Profile={rarity:'rare',plus:['seedy'],minus:'small'}
+    const profile:Profile={rarity:'rare',plus:['seedy'],minus:'small'}
     state.coins=400
     state.sold=true
     commit(state,{type:'plant',plot:8,species:'strawberry'})
     commit(state,{type:'plant',plot:9,species:'sunflower'})
     prepareFirstResearch(state)
-    Object.assign(plantAt(state,9),donor)
-    plantAt(state,8).fruitRoll=0.999
+    Object.assign(plantAt(state,8),profile,{fruitRoll:0.999})
     advance(state,speciesInfo.strawberry.cycleSec)
-    const mother=plantAt(state,8)
-    expect(mother.pollination?.donor).toEqual({species:'sunflower',...donor})
-    const onBed=reload(state)
-    expect(execute(onBed,{type:'compost',plot:9,expectedId:plantAt(onBed,9).id})).toEqual({ok:false,reason:'lastProfile'})
-    onBed.variants.push({species:'sunflower',...donor,count:1})
-    commit(onBed,{type:'compost',plot:9,expectedId:plantAt(onBed,9).id})
-    commit(onBed,{type:'harvest',plot:8})
-    commit(onBed,{type:'compost',plot:8,expectedId:mother.id})
-    const before=reload(onBed), bulk=structuredClone(before), {id,count}=before.basket[0]
-    expect(before.basket[0].pollination?.donor).toEqual({species:'sunflower',...donor})
-    expect(extractionYield(before.basket[0]).attempts).toBe(1)
-    const first=execute(before,{type:'extractSeeds',id,count:1})
-    expect(first.ok && first.events).toContain('RecipeRevealed:solar_strawberry')
-    expect(before.seeds.solar_strawberry).toBe(1)
-    const split=reload(before)
-    const remaining=split.basket[0].count
-    expect(extractionYield(split.basket[0]).attempts).toBe(0)
-    if(extractionYield(split.basket[0]).seeds) commit(split,{type:'extractSeeds',id,count:remaining})
-    else commit(split,{type:'sellHarvest',id,count:remaining})
+    commit(state,{type:'harvest',plot:8})
+    const bulk=reload(state), {id,count}=state.basket[0]
+    expect(state.basket[0].pollination).toBeUndefined()
     commit(bulk,{type:'extractSeeds',id,count})
-    expect(split.seeds).toEqual(bulk.seeds)
-    expect(split.variants).toEqual(bulk.variants)
-    expect(split.rng).toBe(bulk.rng)
-    reject(split,{type:'extractSeeds',id,count:1},'itemChanged')
+    for (let i=0;i<count;i++) {
+      const remaining=state.basket[0]
+      if (extractionYield(remaining,1).seeds) commit(state,{type:'extractSeeds',id,count:1})
+      else commit(state,{type:'sellHarvest',id,count:1})
+    }
+    expect(state.seeds).toEqual(bulk.seeds)
+    expect(state.variants).toEqual(bulk.variants)
+    expect(state.rng).toBe(bulk.rng)
+    expect(state.revealed).toEqual([])
+    reject(state,{type:'extractSeeds',id,count:1},'itemChanged')
   })
 
   it('keeps extraction deterministic when the first processed fruit has no own seed',()=>{
@@ -152,17 +141,18 @@ describe('Alpha-4 harvest and inventory',()=>{
     commit(state,{type:'plant',plot:9,species:'moonflower'})
     prepareFirstResearch(state)
     Object.assign(plantAt(state,8),thinSeed,{fruitRoll:0.999})
-    commit(state,{type:'researchDirection',plot:8,expectedId:plantAt(state,8).id,recipeId:'golden_flower:main'})
     advance(state,speciesInfo.blueberry.cycleSec)
     state.rng=1
     commit(state,{type:'harvest',plot:8})
     const batch=state.basket[0]
-    expect(batch).toMatchObject({count:3,pollination:{result:'golden_flower'},lots:[{seedYield:1}]})
+    expect(batch).toMatchObject({count:3,lots:[{seedYield:1}]})
     commit(state,{type:'sellHarvest',id:batch.id,count:1})
-    expect(extractionYield(batch,1)).toEqual({seeds:0,attempts:1})
+    expect(extractionYield(batch,1)).toEqual({seeds:0})
     const bulk=reload(state), split=reload(state)
-    commit(bulk,{type:'extractSeeds',id:batch.id,count:2})
-    commit(split,{type:'extractSeeds',id:batch.id,count:1})
+    reject(bulk,{type:'extractSeeds',id:batch.id,count:2},'noExtraction')
+    commit(bulk,{type:'sellHarvest',id:batch.id,count:2})
+    reject(split,{type:'extractSeeds',id:batch.id,count:1},'noExtraction')
+    commit(split,{type:'sellHarvest',id:batch.id,count:1})
     reject(split,{type:'extractSeeds',id:batch.id,count:1},'noExtraction')
     commit(split,{type:'sellHarvest',id:batch.id,count:1})
     expect(split.basket).toEqual(bulk.basket)
@@ -187,12 +177,12 @@ describe('Alpha-4 harvest and inventory',()=>{
       revealed:alpha03.revealed,seeds:alpha03.seeds,lang:alpha03.lang,rng:alpha03.rng,
       musicMuted:alpha03.musicMuted,tutorialSkipped:alpha03.tutorialSkipped})
     const [batch]=result.basket
-    expect(batch).toMatchObject({species:'strawberry',profile:null,pollination:null,count:4,valueUnits:150000})
+    expect(batch).toMatchObject({species:'strawberry',profile:null,count:4,valueUnits:150000})
     reject(result,{type:'extractSeeds',id:batch.id,count:1},'noExtraction')
     expect(result.plots.map(p=>[p.open,p.level])).toEqual(alpha03.plots.map(p=>[p.open,p.level]))
-    expect(plantAt(result,12)).toMatchObject({rarity:'rare',plus:['hardy'],lives:1,maxLives:1,pollination:null})
+    expect(plantAt(result,12)).toMatchObject({rarity:'rare',plus:['hardy'],lives:1,maxLives:1,})
     expect(plantAt(result,8)).toMatchObject({progress:alpha03.plots[8].plant!.progress,lives:2,maxLives:6,
-      rarity:'uncommon',plus:['hardy'],pollination:null})
+      rarity:'uncommon',plus:['hardy'],})
     expect(plantAt(result,9).readySince).toBe(alpha03.plots[9].plant!.readySince)
     expect(reload(result)).toEqual(result)
     expect(validState({...result,basket:[{...batch,count:5}]})).toBe(false)

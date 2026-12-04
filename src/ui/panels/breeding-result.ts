@@ -3,7 +3,7 @@ import type { BreedingOutcome, GameState, Species } from '../../game/model'
 import { traits } from '../../game/genetics'
 import { allSeedPacks, availableStock } from '../../game/stock-policy'
 import { uiIcon } from '../art'
-import { portrait } from '../specimens'
+import { field, portrait } from '../specimens'
 import { plantName } from '../strings'
 import { plantMetrics, rarityBadge, stageButton, tierBadge, traitChips } from './stage03'
 
@@ -21,7 +21,7 @@ export function breedingResult(s:GameState, recorded:readonly BreedingOutcome[],
   }[kind]
   const failed=kind==='failed'
   const variation=kind==='variation'
-  const showParents=parents.length>0&&(kind==='discovery'||kind==='known')
+  const showParents=parents.length>0 && !failed
   const artwork=failed?'outcome-wilted-sprout':species==='solar_strawberry'?'outcome-solar-strawberry':species==='moonberry'?'outcome-moonberry':null
   const next=recorded.length>1
   const separateContinue=next||failed
@@ -31,6 +31,9 @@ export function breedingResult(s:GameState, recorded:readonly BreedingOutcome[],
   const received=seed ? `<div class="wg03-received"><span>${ru?'Получено семян':'Seeds received'}</span>
     <b><img src="/art/cozy-premium/stage03/golden/seed.webp" alt="">×${seed.count}</b></div>` : ''
   const hasTraits=seed&&(traits(seed).length>0||seed.minus)
+  const inherited=new Set(outcome.parentProfiles?.flatMap(p=>[...traits(p),p.minus]))
+  const features=seed ? [...traits(seed),seed.minus].filter(t=>t!==null) : []
+  const labels=field[s.lang]
   return `<div class="wg03 wg03-result-screen">
     <section class="wg03-result" role="dialog" aria-modal="true" aria-labelledby="wg03-result-title" data-result-kind="${kind}">
       ${close}
@@ -50,7 +53,9 @@ export function breedingResult(s:GameState, recorded:readonly BreedingOutcome[],
           <p>${ru?'Следующая попытка учитывает прогресс до гарантии.':'Your next attempt counts toward the guarantee.'}</p>`
           : seed ? `${kind==='known'?`<h2>${name}</h2>`:received+`<h3>${variation?(ru?'Сравнение с базовым видом':'Compared with the base species'):(ru?'Характеристики':'Characteristics')}</h3>`}
           ${plantMetrics(s.lang,species,seed,variation)}
-          ${hasTraits?`<div class="wg03-result-traits"><h3>${ru?'Гены и признаки':'Genes and traits'}</h3>${traitChips(s.lang,seed,true)}</div>`:''}
+          ${hasTraits?`<div class="wg03-result-traits"><h3>${ru?'Гены и признаки':'Genes and traits'}</h3>${traitChips(s.lang,seed,true)}
+            ${outcome.parentProfiles ? `<p>${ru?'Унаследовано':'Inherited'} · ${features.filter(t=>inherited.has(t)).map(t=>labels[t]).join(', ')||'—'}</p>
+            <p>${ru?'Новые признаки':'New traits'} · ${features.filter(t=>!inherited.has(t)).map(t=>labels[t]).join(', ')||'—'}</p>` : ''}</div>`:''}
           ${kind==='known'?received:''}`
           : `<p>${ru?'Вид записан в альманах.':'This species is recorded in the almanac.'}</p>`}</div>
       </div>
