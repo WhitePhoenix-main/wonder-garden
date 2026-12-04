@@ -36,6 +36,7 @@ import './visual.css'
 import './menu.css'
 import './garden.css'
 import './stage03.css'
+import './stage03-dialogs.css'
 
 export function createUI(host: HTMLElement, actions: UIActions): UI {
   let view: WorldView
@@ -346,7 +347,8 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
   document.addEventListener('keydown', event => {
     const modal=host.querySelector<HTMLElement>('.wg03-result,.wg03-dialog')
     if(modal && event.key==='Tab'){
-      const controls=[...modal.querySelectorAll<HTMLElement>('button:not(:disabled),input,select')]
+      const controls=[...modal.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),summary')]
+        .filter(control=>control.getClientRects().length>0)
       if(!modal.contains(document.activeElement)||document.activeElement===(event.shiftKey?controls[0]:controls.at(-1))){
         event.preventDefault()
         const nextControl=event.shiftKey?controls.at(-1):controls[0]

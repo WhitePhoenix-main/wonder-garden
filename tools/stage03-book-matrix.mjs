@@ -100,6 +100,11 @@ export async function stage03BookMatrix({viewport,load,fixture,newPlant,action,c
     await screenshot('progress-'+tag)
     await escape()
     await action('catalog-filters')
+    assert.ok(await evaluate(`(() => {
+      const button=document.querySelector('[data-action="filter-apply"]')
+      const box=button.getBoundingClientRect()
+      return box.bottom<=innerHeight && button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))
+    })()`),'Catalog filter actions are visible before scrolling')
     await screenshot('catalog-filters-'+tag)
     await action('draft-toggle','[data-field="opened"]')
     await escape()
@@ -189,6 +194,16 @@ export async function stage03GameFlows({viewport,load,fixture,newPlant,action,cl
     await action('research-batch')
     await action('inventory-extract',`[data-id="${batch.id}"]`)
     assert.ok(await has(`[data-result-kind="${kind}"]`))
+    const resultAction=kind==='failed'?'.wg03-result-dismiss':'[data-action="plant-reward"]'
+    for(const [w,h] of [[1672,941],[390,844],[844,390]]){
+      await viewport(w,h,w<h||h<500)
+      assert.ok(await evaluate(`(() => {
+        const button=document.querySelector(${JSON.stringify(resultAction)})
+        const box=button.getBoundingClientRect()
+        return box.height>=44 && box.bottom<=innerHeight && button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))
+      })()`),'Result action is visible before scrolling')
+    }
+    await viewport(1366,768,false)
     await record(kind)
     if(kind==='failed'){
       assert.ok(!await has('[data-action="plant-reward"]'));await escape()
@@ -246,10 +261,12 @@ export async function stage03GameFlows({viewport,load,fixture,newPlant,action,cl
   assert.ok((await saved()).coins>full.coins)
   await action('inventory-tab','[data-tab="seeds"]')
   await action('stock-filters')
+  await click('[data-stage-details="stock-advanced"] summary')
   await action('draft-favorite')
   await escape()
   assert.ok(await has('[data-action="inventory-plant"]'))
   await action('stock-filters')
+  await click('[data-stage-details="stock-advanced"] summary')
   await action('draft-favorite')
   await action('filter-apply')
   await click('[data-inventory-search]')

@@ -29,18 +29,21 @@ export function traitChips(lang: Lang, profile: Profile) {
     ${profile.minus ? `<span data-negative>− ${field[lang][profile.minus]}</span>` : ''}</div>`
 }
 
-export function plantMetrics(lang: Lang, species: Species, profile: Profile) {
+export function plantMetrics(lang: Lang, species: Species, profile: Profile, compareBase=false) {
   const ru = lang === 'ru'
   const stats = plantStats(species, profile)
   const format = new Intl.NumberFormat(lang, {maximumFractionDigits: 1})
   const bases = Object.entries(speciesInfo).map(([id]) => plantStats(id as Species, common))
+  const growth=(seconds:number)=>format.format(seconds)+(ru?' с':' s')
+  const baseline=compareBase ? plantStats(species,common) : undefined
+  const prior=baseline ? [growth(baseline.growthSec),baseline.fruits.join('–'),baseline.ownSeeds.join('–')] : []
   const rows = [
-    {icon:'watering', label:ru ? 'Время роста' : 'Growth time', value:stats.growthSec, max:Math.max(...bases.map(p => p.growthSec)), text:format.format(stats.growthSec) + (ru ? ' с' : ' s')},
+    {icon:'watering', label:ru ? 'Время роста' : 'Growth time', value:stats.growthSec, max:Math.max(...bases.map(p => p.growthSec)), text:growth(stats.growthSec)},
     {icon:'basket', label:ru ? 'Урожайность' : 'Yield', value:stats.fruits[1], max:Math.max(...bases.map(p => p.fruits[1])), text:stats.fruits.join('–')},
     {icon:'seeds', label:ru ? 'Семена за сбор' : 'Seeds per harvest', value:stats.ownSeeds[1], max:Math.max(...bases.map(p => p.ownSeeds[1])), text:stats.ownSeeds.join('–')},
   ]
-  return `<dl class="wg03-metrics">${rows.map(({icon,label,value,max,text}) =>
-    `<div><dt>${uiIcon(icon)}${label}</dt><dd><meter aria-label="${label}" value="${value}" min="0" max="${Math.max(value,max)}"></meter><b>${text}</b></dd></div>`).join('')}</dl>`
+  return `<dl class="wg03-metrics">${rows.map(({icon,label,value,max,text},index) =>
+    `<div><dt>${uiIcon(icon)}${label}</dt><dd><meter aria-label="${label}" value="${value}" min="0" max="${Math.max(value,max)}"></meter><b>${prior[index] && prior[index]!==text ? `<del aria-label="${ru?'Базовое значение':'Base value'} ${prior[index]}">${prior[index]}</del>` : ''}${text}</b></dd></div>`).join('')}</dl>`
 }
 
 export function mysteryPortrait() {

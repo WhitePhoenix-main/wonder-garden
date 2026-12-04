@@ -401,42 +401,6 @@
 .wg03-lab-cards small { display:block; }
 .wg03-experiment { margin:0; border:1px solid #d4ae76; background:#fae5bb; }
 .wg03-experiment progress { width:100%; accent-color:#87a235; }
-.wg03-result-screen { display:grid; grid-template-rows:minmax(0,1fr); place-items:center; z-index:8; background: #281b12aa; }
-.wg03-result {
-  width:min(950px,calc(100vw - 24px));
-  max-height:calc(100dvh - 24px);
-  overflow:auto;
-  padding: 14px clamp(12px,3.8vw,50px) 22px;
-  border: 3px solid #e5b271;
-  border-radius: 22px;
-  box-shadow: 0 15px 48px #291b15;
-  text-align:center;
-  background: url('/art/cozy-premium/stage03/greenhouse.webp') center / cover;
-}
-.wg03-result .wg03-sign { position:relative; inset:auto; transform:none; margin:0 auto 8px; width:min(100%,540px); }
-.wg03-result .wg03-sign h1 { font-size: clamp(21px,3.3vw,43px); }
-.wg03-result-body { display:grid; grid-template-columns:minmax(72px,.48fr) minmax(130px,1.13fr) minmax(184px,1fr); gap:12px; align-items:center; }
-.wg03-result-body:not(:has(.wg03-result-parents)) { grid-template-columns:minmax(130px,1.13fr) minmax(184px,1fr); }
-.wg03-result-parents { display:grid; justify-items:center; gap:5px; }
-.wg03-result-parents h3,.wg03-result-parents figure,.wg03-result-facts {
-  border:1px solid #bf8a51;
-  border-radius:12px;
-  background: #ffedc6;
-  box-shadow: inset 0 0 0 2px #fff6db,0 3px 0 #ab773e70;
-}
-.wg03-result-parents h3 { padding:3px 7px; }
-.wg03-result-parents figure { margin:0; padding:3px; font-size:.74em; width:min(100%,95px); }
-.wg03-result-parents img { margin:auto; width:55px; height:55px; }
-.wg03-result-plant {
-  background: radial-gradient(ellipse,#fff0ad 4%,#ffd980df 30%,#ffc56842 62%,transparent 72%);
-  display:grid; justify-items:center; padding: 10px 4px; gap:6px;
-}
-.wg03-result-plant > img,.wg03-result-plant .wg03-mystery { width:min(100%,260px); height:clamp(115px,30vh,250px); filter:drop-shadow(0 3px 2px #593a1a78); }
-.wg03-result-plant h2 { padding:7px 13px; border-radius:13px; border:2px solid #c89655; background:#ffe7b7; box-shadow:inset 0 0 0 2px #fff4d2; }
-.wg03-result-facts { display:grid; gap:8px; padding:10px; }
-.wg03-result-facts h2 { font-size:1.16em; display:flex; gap:4px; align-items:center; justify-content:center; }
-.wg03-result-actions { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-top:14px; }
-.wg03-result[data-result-kind="failed"] .wg03-result-plant { background:radial-gradient(ellipse,#f4d197bb,transparent 71%); }
 #ui .garden-ui .modes { grid-template-columns: repeat(6,minmax(0,1fr)); }
 #ui .garden-ui .modes .s05-control-label { font-size:clamp(10px,1.42vw,25px); }
 @media (min-width: 1100px) and (min-height: 620px) {
@@ -525,12 +489,6 @@
   .wg03-specimen > img,.wg03-specimen > .wg03-mystery { height:132px; }
   .wg03 .tutorial-card { bottom:65px; left:10px; padding:8px; width:min(290px,calc(100% - 20px)); }
   .wg03-notice { bottom:64px; }
-  .wg03-result { padding:9px; }
-  .wg03-result-body,.wg03-result-body:not(:has(.wg03-result-parents)) { grid-template-columns:minmax(0,1fr); gap:5px; }
-  .wg03-result-parents { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; }
-  .wg03-result-parents figure { width:auto; max-width:76px; }
-  .wg03-result-parents img { width:35px; height:35px; }
-  .wg03-result-plant > img,.wg03-result-plant .wg03-mystery { height:132px; }
 }
 .wg03 .wg03-tabs button:focus-visible, .wg03 .wg03-nav button:focus-visible { z-index: 3; }
 .wg03-empty-slot { width:100%; min-height:clamp(52px,13vh,106px); display:grid; place-items:center; opacity:.7; }
@@ -750,7 +708,7 @@
   opacity: .55;
   width: 20px;
 }
-.wg03-shade,.wg03-result-screen {
+.wg03-shade {
   background-image: none;
 }
 .wg03-dialog h2 {
@@ -788,15 +746,6 @@
 .wg03 .cross-cta:disabled {
   filter: grayscale(.7);
   opacity: .65;
-}
-.wg03-result {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  width: min(1300px,98vw);
-}
-.wg03-result-screen {
-  background: url('/art/cozy-premium/stage03/golden/scene-foreground.webp') center/cover, url('/art/cozy-premium/stage03/golden/scene-background.webp') center/cover;
 }
 @media (max-width:560px) {
   .wg03-xp {
@@ -917,16 +866,6 @@
   top: 10%;
   right: 0;
   background-size: 26px;
-}
-.wg03-result {
-  position: relative;
-}
-.wg03-result .dialog-x {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  z-index: 3;
-  min-width: 44px;
 }
 @media (orientation:landscape) and (max-height:540px) {
   .wg03-layout {
@@ -1059,23 +998,7 @@
   .wg03-gene-card img { width: 88px; margin: auto; }
 }
 
-@media (min-height: 580px) {
-  .wg03-result {
-    min-height: 88dvh;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    align-items: center;
-  }
-  .wg03-result-plant > img {
-    width: min(100%,500px);
-    height: clamp(180px,46vh,490px);
-  }
-  .wg03-result-facts { padding: clamp(12px,2vw,32px); }
-  .wg03-result .wg03-sign { width: min(90%,650px); }
-}
 @media (orientation: portrait) and (min-height: 580px) {
-  .wg03-result-plant > img { width: min(75vw,325px); height: clamp(150px,27vh,325px); }
-  .wg03-result-body:not(:has(.wg03-result-parents)) { grid-template-columns: minmax(0,1fr); }
 }
 
 .garden-ui .bed-picker-panel {
@@ -1619,21 +1542,6 @@
   background: radial-gradient(ellipse,#fff1ad 27%,#ffdfa1);
   border-color: #fff3d4;
 }
-.wg03-result-screen {
-  background-image: linear-gradient(#38231333,#38231333),url('/art/cozy-premium/stage03/golden/scene-foreground.webp'),url('/art/cozy-premium/stage03/golden/scene-background.webp');
-}
-.wg03-result-plant h2 {
-  border: 0;
-  background: url('/art/cozy-premium/stage03/sign.webp') center / 100% 100% no-repeat;
-  box-shadow: none;
-  min-width: 64%;
-  padding: .65em .8em .8em;
-}
-.wg03-result-actions button { min-width: clamp(110px,13vw,230px); }
-.wg03-result-parents figure {
-  border-color: #d6aa73;
-  background: #fff0c9;
-}
 @media (min-width:1000px) and (min-height:600px) and (orientation:landscape) {
   .wg03[data-stage-screen="genetics"] .wg03-book:not([data-genetics-tab="selection"]) {
     padding-top: 8.9%;
@@ -1659,28 +1567,12 @@
   .wg03[data-stage-screen="collection"] .wg03-main { padding-top: 8vh; }
   .wg03[data-stage-screen="collection"] .wg03-tabs { margin-inline-start: 9%; }
   .wg03[data-stage-screen="collection"] .wg03-sign { top: -2.4vh; }
-  .wg03-result { width: min(94vw,1500px); }
-  .wg03-result-facts { font-size: clamp(15px,1.3vw,22px); }
-  .wg03-result-parents figure { width: min(100%,125px); }
-  .wg03-result-parents img { width: 76px; height: 76px; }
-  .wg03-result-actions button { font-size: 19px; min-height: 52px; }
   #ui .garden-ui .context.bed-picker-panel {
     inset: auto 3.17vw 23.6vh auto;
     width: clamp(310px,24vw,402px);
     padding: 14px;
   }
   .garden-ui .bed-picker-panel h2 { text-align: center; }
-}
-@media (orientation:portrait) {
-  .wg03-result-plant { order: -1; }
-  .wg03-result-parents { margin-block: 4px; }
-  .wg03-result-parents figure { max-width: 110px; }
-  .wg03-result {
-    min-height: 0;
-    height: calc(100dvh - 16px);
-    align-content: stretch;
-  }
-  .wg03-result-actions { margin-top: 7px; }
 }
 @media (orientation:portrait) {
   .wg03-dialog[data-dialog="parent"] {
