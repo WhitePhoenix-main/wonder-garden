@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { decorSlotUnlocked } from '../game/decor'
 import type { IslandId } from '../game/model'
 import type { WorldView } from '../runtime/presentation'
 import { decorPosition, gridAt, halfHeight, halfWidth, harvestMarker, harvestMarkerRadius, islandForPlot, islandFromView, mapFor, plotAt, type Point } from './geometry'
@@ -43,8 +44,11 @@ export function bindInput(canvas: HTMLCanvasElement, input:IslandInput): () => v
     }
   }
   function decorSlot(point:Point):string|null {
-    const island = islandFromView(input.view())
+    const view=input.view()
+    if (!view) return null
+    const island = islandFromView(view)
     return mapFor(island).decorSlots.find(slot => {
+      if (!decorSlotUnlocked(view.state,slot.id)) return false
       const center = decorPosition(island,slot)
       return Math.abs(point.x-center.x)/halfWidth + Math.abs(point.y-center.y)/halfHeight <= 1
     })?.id ?? null

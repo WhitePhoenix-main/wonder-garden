@@ -1,3 +1,4 @@
+import { developmentDecorSlot, hasDevelopment } from './development'
 import type { Command, Decoration, GameState, IslandId, Result } from './model'
 import { balance, decorInfo, decorIsland, evolution, isDecorSlot, isDecorType, plotCount, plotIndices, speciesInfo } from './config'
 
@@ -6,7 +7,14 @@ export function decorationAt(state:GameState, slot:string): Decoration | undefin
 }
 
 export function decorUnlocked(state:GameState): boolean {
-  return state.planted.some(id => speciesInfo[id].generation > 0)
+  return hasDevelopment(state,'landscaping') || state.planted.some(id => speciesInfo[id].generation > 0)
+}
+
+export function decorSlotUnlocked(state:GameState,slot:string):boolean {
+  if (!isDecorSlot(slot)) return false
+  if (slot===developmentDecorSlot) return hasDevelopment(state,'landscaping')
+  return state.planted.some(id=>speciesInfo[id].generation>0) &&
+    (decorIsland(slot)==='green' || state.plots.length>plotCount)
 }
 
 export function harmony(state:GameState,id?:IslandId): number {
@@ -44,7 +52,7 @@ export function decorate(state:GameState, command:DecorCommand): Result {
     if (!item) return {ok:false,reason:'decorChanged'}
     item.slot = null
   } else {
-    if (!isDecorSlot(command.slot) || decorIsland(command.slot)==='valley' && state.plots.length<=plotCount) return {ok:false,reason:'invalidSlot'}
+    if (!decorSlotUnlocked(state,command.slot)) return {ok:false,reason:'invalidSlot'}
     const displaced = decorationAt(state,command.slot)
     if ((displaced?.id ?? null) !== command.replaceId) return {ok:false,reason:'decorChanged'}
     if (command.type === 'buyDecor') {

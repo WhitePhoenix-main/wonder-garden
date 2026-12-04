@@ -53,6 +53,9 @@ it.each([17,42,2026])('completes all 12 species and 16 beds through public comma
   plant(8,'strawberry');plant(9,'sunflower')
   plant(5,'blueberry');open(4)
   discover(8,'solar_strawberry')
+  expect(s.development.claimed).toEqual(expect.arrayContaining([
+    'stage:1','tier:2','first-cross','hybrid:solar_strawberry','research:solar_strawberry:main'
+  ]))
   const first=s.playTime
   plant(14,'solar_strawberry');plant(4,'moonflower');plant(10,'clover')
   discover(8,'moonberry');discover(5,'golden_flower');discover(10,'honey_clover')
@@ -84,7 +87,10 @@ it.each([17,42,2026])('completes all 12 species and 16 beds through public comma
     pay({type:'buyDecor',decor,slot,replaceId:null},balance.decor.find(d=>d.id===decor)!.cost)
   }
   expect(harmony(s,'green')).toBeGreaterThanOrEqual(evolution.bridge.harmony)
+  commit(s,{type:'buyDevelopment',upgrade:'landscaping'})
+  commit(s,{type:'buyDevelopment',upgrade:'horizons'})
   pay({type:'restoreBridge'},evolution.bridge.cost)
+  expect(s.development.claimed).toEqual(expect.arrayContaining(['tier:3','tier:4','task:gardenComplete','stage:5']))
   commit(s,{type:'travel',island:'valley'})
   expect(plotIndices('valley').filter(i=>s.plots[i].open)).toHaveLength(2)
   pay({type:'plant',plot:16,species:'radish'},speciesInfo.radish.seedPrice!)

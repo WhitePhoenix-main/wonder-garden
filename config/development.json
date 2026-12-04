@@ -1,0 +1,23 @@
+{
+  "upgrades": {
+    "soil": {"cost": 10, "effect": 5, "requires": null},
+    "harvest": {"cost": 15, "effect": 5, "requires": "soil"},
+    "seeds": {"cost": 20, "effect": 5, "requires": "harvest"},
+    "breeder": {"cost": 25, "effect": 2, "requires": "seeds"},
+    "trade": {"cost": 20, "effect": 3, "requires": null},
+    "nursery": {"cost": 25, "effect": 5, "requires": "trade"},
+    "storage": {"cost": 15, "effect": 20, "requires": "trade"},
+    "landscaping": {"cost": 15, "effect": 1, "requires": null},
+    "horizons": {"cost": 50, "effect": 1, "requires": "landscaping"}
+  },
+  "rewards": {
+    "grown": 5,
+    "firstCross": 5,
+    "hybrid": 10,
+    "tier": 20,
+    "order": {"baker": 2, "merchant": 2, "florist": 2, "alchemist": 3, "botanist": 4, "collector": 5},
+    "research": [5, 5, 10, 15],
+    "task": {"firstOrder": 5, "advancedStall": 10, "advancedGreenhouse": 10, "harmony100": 15, "gardenComplete": 20},
+    "stages": [25, 30, 35, 45, 50]
+  }
+}

@@ -1,6 +1,6 @@
 import { sessionStats } from '../../game/analytics'
 import { basketCapacity, basketCount } from '../../game/queries'
-import { harvestSaleValue, seedSaleValue } from '../../game/pricing'
+import { harvestSaleValue, seedPackSaleValue } from '../../game/pricing'
 import { allSeedPacks } from '../../game/stock-policy'
 import type { GameState } from '../../game/model'
 import { plantName } from '../strings'
@@ -12,7 +12,7 @@ export function statisticsPanel(s:GameState,window:60|300,byVolume:boolean) {
   const revenue=total.fruitRevenue+total.seedRevenue+total.orders
   const rate=(value:number)=>elapsed>=1?fmt.format(value*60/elapsed):'—'
   const stock=s.basket.reduce((n,b)=>n+harvestSaleValue(b,b.count,s),0)+
-    allSeedPacks(s).reduce((n,p)=>n+p.count*seedSaleValue(p.species,p,s),0)
+    allSeedPacks(s).reduce((n,p)=>n+seedPackSaleValue(p.species,p,p.count,s),0)
   const rows=[
     [t('Выручка за минуту','Revenue per minute'),rate(revenue)],
     [t('Операционный поток за минуту','Operating cash flow per minute'),rate(revenue-total.seedCost-total.breedingCost)],

@@ -2,7 +2,7 @@ import { speciesInfo } from '../../game/config'
 import { common, plantStats, traits } from '../../game/genetics'
 import type { GameState, Lang, Profile, Species } from '../../game/model'
 import { basketCount, basketCapacity } from '../../game/queries'
-import { harmony } from '../../game/decor'
+import { leafIcon } from './development'
 import { gardenCopy } from '../../runtime/garden-copy'
 import { uiIcon } from '../art'
 import { field, portrait } from '../specimens'
@@ -84,7 +84,8 @@ export function stageShell(s: GameState, screen: StageScreen, content: string, n
       <span class="wg03-xp" aria-disabled="true">${ru?'Опыт':'Experience'}</span>
       <div class="wg03-counters">
         <span class="wg03-count wg03-resource wg03-coins" aria-label="${words[s.lang].coins}">${gold('coin')}<b data-counter="coins">${s.coins.toLocaleString(s.lang)}</b>${gold('coin-add')}</span>
-        <span class="wg03-count wg03-resource wg03-crystals" aria-label="${ru?'Кристаллы недоступны':'Crystals unavailable'}">${gold('crystal')} — ${gold('coin-add')}</span><span class="wg03-count wg03-resource wg03-leaves" title="${ru?'Гармония':'Harmony'}">${gold('leaf')}${harmony(s)}</span>
+        <span class="wg03-count wg03-resource wg03-crystals" aria-label="${ru?'Кристаллы недоступны':'Crystals unavailable'}">${gold('crystal')} — ${gold('coin-add')}</span><button type="button" class="wg03-count wg03-resource wg03-leaves" data-action="open-development"
+          aria-label="${ru?'Листики':'Leaves'}: ${s.development.leaves}">${leafIcon()}${s.development.leaves}</button>
         ${stageButton('inventory',uiIcon('basket')+`<b data-counter="basket">${basketCount(s)}/${basketCapacity(s)}</b>`,
           `class="wg03-count wg03-inventory-shortcut wg03-extra" aria-label="${labels.inventory[0]}" aria-pressed="${screen==='inventory'}"`)}
         ${stageButton('settings',uiIcon('settings'),`class="wg03-settings wg03-extra" aria-label="${words[s.lang].settings}"`)}

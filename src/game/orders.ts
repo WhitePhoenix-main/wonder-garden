@@ -1,9 +1,10 @@
+import { rewardSpecialOrder } from './development'
 import { evolution, speciesInfo } from './config'
 import { common, sameProfile, stockCount, traits, changeStock, profileKey } from './genetics'
 import { buyers, rarities, type GameState, type Order, type OrderRequirement, type Profile, type Result, type Species } from './model'
 import { allSeedPacks, availableStock, hasOtherSource, protectedHarvest } from './stock-policy'
 import { consumeHarvest } from './trade'
-import { harvestSaleValue, seedSaleValue } from './pricing'
+import { harvestSaleValue, seedPackSaleValue } from './pricing'
 import { marketQuote, recordDelivery } from './market'
 
 type OrderItem = {id?:number; species:Species; profile?:Profile; count:number; value:number}
@@ -41,7 +42,7 @@ function plan(state:GameState, order:Order) {
       if (!count) continue
       let value:number
       if (item.id===undefined) {
-        value=count*seedSaleValue(item.species,item.profile,availableState)
+        value=seedPackSaleValue(item.species,item.profile,count,availableState)
         changeStock(availableState,item.species,item.profile,-count)
       }
       else {
@@ -100,6 +101,7 @@ export function fulfillOrder(state:GameState,id:number):Result {
   }
   state.orders=state.orders.filter(order=>order.id!==id)
   state.ordersCompleted++
+  rewardSpecialOrder(state,order)
   state.orderRefreshAt=state.playTime+evolution.orderCooldown
   return {ok:true,events:['OrderFulfilled']}
 }
@@ -135,7 +137,7 @@ export function refreshOrders(state:GameState):boolean {
       const seed:OrderRequirement={kind:'seed',species:pack.species,rarity:pack.rarity,trait:traits(pack)[0],
         clean:pack.minus===null,count}
       requirements=state.stallLevel===5 ? [...requirements,seed] : [seed]
-      basis=(state.stallLevel===5 ? basis : 0)+count*seedSaleValue(pack.species,pack,state)
+      basis=(state.stallLevel===5 ? basis : 0)+seedPackSaleValue(pack.species,pack,count,state)
     }
     const quote=orderQuote(state,{id,buyer,requirements,reward:0})
     if (quote.complete) basis=quote.marketValue

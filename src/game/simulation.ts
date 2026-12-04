@@ -1,4 +1,5 @@
 import type { GameState } from './model'
+import { rewardFirstGrowth } from './development'
 import { autoSellOffer, helperLevels } from './config'
 import { autoSellGarden, workGarden } from './automation'
 import { cycleSeconds, observeCompatibility, pollinationFor } from './queries'
@@ -22,6 +23,7 @@ export function growPlots(state: GameState, seconds: number, active:boolean): nu
     plant.progress += seconds * rate
     if (plant.progress >= 1 - 1e-10) {
       plant.progress = 1
+      if (!plant.mature) rewardFirstGrowth(state,plant.species)
       plant.mature = true
       plant.readySince = active ? Math.min(state.playTime, state.playTime - seconds + timeToRipe) : state.playTime
       ready++

@@ -1,4 +1,5 @@
 import { statisticsPanel } from './panels/statistics'
+import { leafIcon } from './panels/development'
 import { islandPanel, type IslandPage } from './panels/island'
 import { stage04Market, type MarketView } from './panels/stage04-market'
 import { availableStock, defaultPolicy, isBusy } from '../game/evolution'
@@ -8,7 +9,8 @@ import { canonical, common, sameProfile } from '../game/genetics'
 import { allSeedPacks } from '../game/stock-policy'
 import { auraBonus, chance, donorCandidates, gardenBatchTargets, growthMultiplier, pollinationFor, researchDirections, researchStatus } from '../game/queries'
 import { readyFruitSaleValue } from '../game/trade'
-import { fruitCount, plantStats } from '../game/genetics'
+import { plantStats } from '../game/genetics'
+import { gardenFruitCount } from '../game/harvest'
 import type { BedLevel, BreedingOutcome, Profile, Species } from '../game/model'
 import type { WorldView } from '../runtime/presentation'
 import { adjacent, bedLevels, isHybrid, plotIndices, recipes, speciesIds, speciesInfo } from '../game/config'
@@ -300,7 +302,7 @@ function gardenMarkup(view: WorldView, {
       const species = speciesInfo[p.species]
       const ready = p.readySince!==null && p.lives>0
       const status = !p.lives ? copy.withered : ready ? copy.ripe : `${w.growing} · ${secondsLeft(s,selected!)} ${w.sec}`
-      const fruit = ready ? fruitCount(stats,p.fruitRoll) : stats.fruits[1]
+      const fruit = ready ? gardenFruitCount(s,p,stats) : stats.fruits[1]
       const quantity = ready || stats.fruits[0] === fruit ? fruit : stats.fruits.join('–')
       const plural = new Intl.PluralRules(s.lang).select(fruit)
       const yieldLabel = `${quantity} ${copy.fruitUnits[plural === 'one' ? 0 : plural === 'few' ? 1 : 2]}`
@@ -313,7 +315,7 @@ function gardenMarkup(view: WorldView, {
       if (p.lives && !ready) panel+=`<div class="progress" role="progressbar" aria-label="${w.growth}" aria-valuenow="${Math.round(p.progress*100)}"><span style="width:${Math.round(p.progress*100)}%"></span></div>`
       if (!p.lives) panel+=button('cleanup',uiIcon('shovel')+controlLabel(copy.cleanup),`data-id="${p.id}" class="primary"`)
       else if (ready && !view.shovel) {
-        const lacksSpace = basketCount(s)+fruitCount(stats,p.fruitRoll)>basketCapacity(s)
+        const lacksSpace = basketCount(s)+fruit>basketCapacity(s)
         const label = p.lives===1 ? (s.lang==='ru'?'Последний сбор':'Final harvest') : w.harvest
         panel+=button('harvest',uiIcon('harvest-basket')+controlLabel(label),`data-id="${p.id}" data-cycle="${p.lives}" class="primary"`,lacksSpace)
         if (lacksSpace) panel+=`<p role="status">${w.basketFull}</p>`
@@ -474,12 +476,16 @@ function gardenMarkup(view: WorldView, {
   return `<div class="garden-ui" data-guide="${guide ? guideAction : ''}" data-guide-seed="${guide && targetSeed ? targetSeed : ''}">
     <header class="topbar s05-hud">
       <div class="brand wg-panel"><span class="brand-mark">${uiIcon('menu_sprout',true)}</span><span>
-        <strong>${copy[s.activeIsland]}</strong><small>${copy.beds} ${plots.filter(i=>s.plots[i].open).length}/${plots.length}</small>
+        <strong><span class="s05-brand-full">${copy[s.activeIsland]}</span><span class="s05-brand-short" aria-hidden="true">${s.activeIsland==='green'
+          ? (s.lang==='ru'?'Зелёный':'Green Isle') : (s.lang==='ru'?'Долина':'Valley')}</span></strong>
+        <small><span class="s05-brand-beds">${copy.beds} </span>${plots.filter(i=>s.plots[i].open).length}/${plots.length}</small>
       </span></div>
       <div class="stats"><div class="stat wg-panel" aria-label="${w.coins}"><span class="stat-icon">${uiIcon('coin',true)}</span>
         <strong data-counter="coins" data-number-size="${counterSize(coins)}">${groupedCoins}</strong></div>
         <button type="button" class="stat basket wg-panel" data-action="inventory" aria-label="${inventory.title} ${basketCount(s)}/${basketCapacity(s)}" aria-expanded="false">
           <span class="stat-icon">${uiIcon('basket',true)}</span><strong data-counter="basket" data-number-size="${counterSize(basketLabel)}">${basketLabel}</strong></button>
+        <button type="button" class="stat leaves wg-panel" data-action="open-development" aria-label="${s.lang==='ru'?'Листики':'Leaves'}: ${s.development.leaves}">
+          <span class="stat-icon">${leafIcon()}</span><strong data-counter="leaves">${s.development.leaves.toLocaleString(s.lang)}</strong></button>
       </div>
       <div class="top-actions">${button('settings',uiIcon('settings',true),`aria-label="${w.settings}" title="${w.settings}" aria-expanded="${settingsOpen}"`)}</div>
     </header>

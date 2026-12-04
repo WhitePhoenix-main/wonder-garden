@@ -37,13 +37,14 @@ it('records committed batches once, disregards a rolled-back bulk sale and start
 it('preserves the Alpha 06 market, paid experiments, RNG and every inventory lot through migration',()=>{
   const loaded=parseSave(JSON.stringify(alpha06))
   if (!loaded || loaded==='future') throw Error('Migration failed')
-  const {schemaVersion,balanceVersion,trading,rarityProgress,clones,passive,automation,tutorialSeen,research,...existing}=loaded
+  const {schemaVersion,balanceVersion,trading,rarityProgress,clones,passive,automation,tutorialSeen,research,development,...existing}=loaded
   const {schemaVersion:old,balanceVersion:oldBalance,automation:oldAutomation,...previous}=alpha06
-  expect([old,schemaVersion,oldBalance,balanceVersion]).toEqual([10,14,4,5])
+  expect([old,schemaVersion,oldBalance,balanceVersion]).toEqual([10,15,4,5])
   expect(Object.keys(research.recipes)).toEqual(alpha06.revealed.map(id=>id+':main'))
   expect(automation).toEqual({...oldAutomation,cleanup:true})
   expect(passive.checkpoint).toBeNull()
   expect(tutorialSeen).toEqual([])
+  expect(development.leaves).toBeGreaterThan(0)
   expect(existing).toEqual(previous)
   expect([trading.strategy,rarityProgress,clones]).toEqual(['quick',{},[]])
   expect(parseSave(JSON.stringify(loaded))).toEqual(loaded)

@@ -31,6 +31,7 @@ const greenStructures = {
   stall:gardenArtPoint(969,215),
 }
 const greenSlots: Readonly<Record<string,Point>> = {
+  garden_clearing:{x:-420,y:339},
   southwest:{x:-446,y:230}, southeast:{x:-389,y:459},
   northwest:gardenArtPoint(1172,324), northeast:gardenArtPoint(1140,438),
 }

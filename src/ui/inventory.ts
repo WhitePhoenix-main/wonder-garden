@@ -6,6 +6,7 @@ import { harvestUnitValue } from '../game/pricing'
 import { marketWords } from './panels/market'
 import { uiIcon } from './art'
 import { plantMetrics, rarityBadge, tierBadge, tierFilters, traitChips } from './panels/stage03'
+import { seedPackSaleValue } from '../game/pricing'
 import { extractionYield, harvestSaleValue, readyFruitSaleValue, seedSaleValue } from '../game/trade'
 import type { GameState, Profile, Species } from '../game/model'
 import { describe, field, portrait } from './specimens'
@@ -184,9 +185,9 @@ export function inventoryPanel(s:GameState, {tab, sort, amounts, filter, minimum
         </div>
         ${plantMetrics(s.lang,pack.species,profile)}${traitChips(s.lang,profile)}
         <div class="inventory-actions">${button('inventory-plant',uiIcon('menu_sprout')+w.plant,attrs+' class="wg03-primary"')}
-          ${button('inventory-sell-s',`${w.sell} · ${price*amount} ◈`,`${attrs} data-key="${key}"`)}</div>
+          ${button('inventory-sell-s',`${w.sell} · ${seedPackSaleValue(pack.species,profile,amount,s)} ◈`,`${attrs} data-key="${key}"`)}</div>
         ${controls(key,pack.count)}
-        <p>${single?w.single:w.multi} · ${price} ◈ ${w.per} · ${marketWords[s.lang].title} ${marketQuote(s,pack.species,'seed').pricePercent}%</p>
+        <p>${single?w.single:w.multi} · ${format.format(price)} ◈ ${w.per} · ${marketWords[s.lang].title} ${marketQuote(s,pack.species,'seed').pricePercent}%</p>
         ${s.reserves[profileKey(pack.species,profile)] || s.reserves[pack.species] ?
           '<p>'+(ru?'Доступно с учётом резерва':'Available after reserves')+' · '+availableStock(s,pack.species,profile)+'</p>' : ''}
         <div class="inventory-actions">

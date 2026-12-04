@@ -3,7 +3,7 @@ import { protectedProfile } from '../game/stock-policy'
 import Phaser from 'phaser'
 import { adjacent, plotCount, recipes } from '../game/config'
 import { auraBonus, isRecipeActive, researchDirections, secondsLeft, isRecipeRevealed } from '../game/queries'
-import { decorationAt } from '../game/decor'
+import { decorSlotUnlocked, decorationAt } from '../game/decor'
 import { rarities, type IslandId } from '../game/model'
 import type { WorldView } from '../runtime/presentation'
 import { buildArt, preloadArt, soilOffset, spriteOffset, spriteTop } from './art'
@@ -416,7 +416,7 @@ export class IslandScene extends Phaser.Scene {
       const type = preview ?? item?.type
       image.setVisible(!!type).setAlpha(preview ? .67 : 1)
       if (type) this.art.setTexture(image,'decor_' + type)
-      if (decorEditing) {
+      if (decorEditing && decorSlotUnlocked(state,slot.id)) {
         outline(this.highlights,decorPosition(activeIsland,slot),0xb6f859,.96,.36,1)
       }
     }

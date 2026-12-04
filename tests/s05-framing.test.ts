@@ -46,21 +46,23 @@ it.each([[390,844],[360,640],[844,390],[667,375]])('keeps sprite proportions and
   }
 })
 
-it('keeps saved decor IDs attached to four clear cells on the sides of the field', () => {
+it('keeps saved decor IDs attached to the original side cells and registers the new clearing', () => {
   const save=initialState(73)
   save.planted=['strawberry','sunflower','solar_strawberry']
   save.revealed=['solar_strawberry']
   const slots=['northwest','northeast','southwest','southeast'] as const
   save.decorations=slots.map(slot=>({id:save.nextId++,type:'bench',slot}))
   expect(parseSave(JSON.stringify(save))).toMatchObject({decorations:save.decorations})
-  const centers=island.decorSlots.map(slot=>decorPosition('green',slot))
+  const centers=island.decorSlots.filter(slot=>slots.some(id=>id===slot.id)).map(slot=>decorPosition('green',slot))
   expect(centers.filter(pos=>pos.x<0)).toHaveLength(2)
   expect(centers.filter(pos=>pos.x>0)).toHaveLength(2)
   expect(centers.every(pos=>plotAt(pos)===null)).toBe(true)
+  const clearing=island.decorSlots.find(slot=>slot.id==='garden_clearing')!
+  expect(plotAt(decorPosition('green',clearing))).toBeNull()
   expect(island.decorSlots.find(slot=>slot.x===8 && slot.y===4)?.id).toBe('northwest')
 })
 
-it.each([[1366,768],[390,844],[844,390]])('fits the four complete decoration diamonds in build mode at %i×%i', (width,height) => {
+it.each([[1366,768],[390,844],[844,390]])('fits the decoration diamonds in build mode at %i×%i', (width,height) => {
   const {center,zoomX,zoomY} = gardenFrame('green',{width,height},true)
   for (const slot of island.decorSlots) {
     const point=decorPosition('green',slot)

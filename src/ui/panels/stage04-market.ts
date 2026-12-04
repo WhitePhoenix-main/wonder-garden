@@ -2,8 +2,10 @@ import { autoSellOffer, evolution, market, speciesIds, speciesInfo } from '../..
 import { profileKey, stockCount, common } from '../../game/genetics'
 import { marketQuote } from '../../game/market'
 import type { BulkItem, Command, GameState, MarketKind, Species } from '../../game/model'
+import { specialOrderLeaves } from '../../game/development'
+import { leafIcon } from './development'
 import { orderQuote, orderReservations } from '../../game/orders'
-import { harvestUnitValue, harvestSaleValue, seedSaleValue } from '../../game/pricing'
+import { harvestUnitValue, harvestSaleValue, seedPackSaleValue, seedSaleValue } from '../../game/pricing'
 import { seedUnlocked } from '../../game/queries'
 import { allSeedPacks, protectedHarvest } from '../../game/stock-policy'
 import { marketFruitSalePlan, marketSeedStock, seedPurchaseLimit, seedSaleIssue } from '../../game/trade'
@@ -84,7 +86,7 @@ function seedOffers(state:GameState,species:Species,buying:boolean) {
     const available=limit && seedSaleIssue(state,species,pack,limit)==='lastProfile' ? limit-1 : limit
     const unit=seedSaleValue(species,pack,state)
     return {key:profileKey(species,pack),label:describe(state.lang,pack),total:pack.count,available,unit,
-      totalPrice:(count:number)=>count*unit,command:(count:number):BulkItem=>({type:'sellSeeds',species,profile:pack,count})}
+      totalPrice:(count:number)=>seedPackSaleValue(species,pack,count,state),command:(count:number):BulkItem=>({type:'sellSeeds',species,profile:pack,count})}
   })
 }
 
@@ -158,9 +160,10 @@ function orderList(state:GameState,view:MarketView) {
   const w=copy[state.lang]
   return state.orders.map(order=>{
     const quote=orderQuote(state,order)
+    const leaves=specialOrderLeaves(state,order)
     return button('stage04-order',`<span><strong>${buyerLabels[state.lang][order.buyer]}</strong>${order.requirements.map((requirement,index)=>
       `<small>${requirement.species?plantName(state.lang,requirement.species):w[requirement.kind]} · ${quote.lines[index].available} / ${requirement.count}</small>`).join('')}</span>
-      ${coins(state,order.reward)}`,`class="wg04-order" data-id="${order.id}" aria-pressed="${view.order===order.id}"`)
+      ${coins(state,order.reward)}${leaves?`<span class="development-order">${leafIcon()} +${leaves}</span>`:''}`,`class="wg04-order" data-id="${order.id}" aria-pressed="${view.order===order.id}"`)
   }).join('')||`<p>${w.noOrders}</p>`
 }
 

@@ -1,6 +1,7 @@
 import type { GameState } from '../game/model'
 import { canReplace, isRecipeActive, recipes, speciesIds, speciesInfo } from '../game'
 import { adjacent, evolution, plotCount, plotIndices } from '../game/config'
+import { developmentUpgrades } from '../game/development'
 import { bridgeIssue } from '../game/evolution'
 import { marketQuote } from '../game/market'
 
@@ -204,6 +205,8 @@ export function tutorialStep(state:GameState,surface='garden',selected:number|nu
     state.sold && state.helperLevel===0 && say('hire-helper','Листик собирает созревший урожай с назначенных грядок.','Leafy harvests ripe crops from assigned beds.',{selector:'[data-action="upgrade-helper"]'}))
   if (surface==='islands') return unseen(
     bridgeIssue(state)===null && say('bridge','Все условия выполнены. Откройте сведения о мосте и восстановите его.','All requirements are met. Open the bridge details and restore it.'),
+    state.activeIsland==='green' && state.development.leaves>=developmentUpgrades.soil.cost && !state.development.purchased.length &&
+      say('island-development','Листики можно потратить на постоянные улучшения. Откройте дерево развития.','Spend leaves on permanent upgrades in the development tree.',{selector:'[data-page="development"]'}),
     state.activeIsland==='green' && state.plots.length===plotCount && decorUnlocked(state) && harmony(state,'green')<evolution.bridge.harmony &&
       say('island-decor','Живые виды, декор и сооружения повышают гармонию. Откройте её разбивку.','Living species, decorations and structures add harmony. Open the breakdown.',{selector:'[data-page="harmony"]'}),
     state.sold && state.activeIsland==='green' && state.plots.length===plotCount && say('island-goal','В обзоре показана ближайшая цель сада.','The overview shows your next garden goal.',{action:false}))

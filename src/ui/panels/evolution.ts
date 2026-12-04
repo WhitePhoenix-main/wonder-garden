@@ -1,4 +1,6 @@
 import type { GameState, Species } from '../../game/model'
+import { specialOrderLeaves } from '../../game/development'
+import { leafIcon } from './development'
 import { evolution, speciesInfo } from '../../game/config'
 import { isBusy, orderQuote } from '../../game/evolution'
 import { availableTraits, plantStats, traits } from '../../game/genetics'
@@ -17,12 +19,16 @@ const button = (action:string, label:string, attrs='', disabled=false) =>
   `<button type="button" data-action="${action}" ${attrs} ${disabled?'disabled':''}>${label}</button>`
 export const evolutionErrors:Record<GameState['lang'],Record<string,string>>={
   ru:{greenhouseLocked:'Сначала улучшите теплицу.',bridgeProgress:'Условия восстановления моста ещё не выполнены.',
+    noLeaves:'Не хватает листиков.',developmentPrerequisite:'Сначала откройте предыдущее улучшение.',
+    developmentPurchased:'Улучшение уже открыто.',bridgeDevelopment:'Откройте «Новые горизонты».',
     bridgeRestored:'Мост уже восстановлен.',parentsBusy:'Родитель занят в эксперименте.',invalidParents:'Выберите два живых экземпляра одного вида.',
     sameParent:'Выберите два разных экземпляра.',crossSlotsFull:'Все селекционные слоты заняты.',crossNotReady:'Эксперимент ещё идёт.',
     orderResources:'Не хватает доступных предметов.',protectedItem:'Предмет защищён.',seedReserved:'Семена входят в резерв.',orderReserved:'Часть партии зарезервирована для заказов.',
     lastProfile:'Сохраните последнее семя этого профиля.',stallLocked:'Сначала улучшите торговую лавку.',invalidPolicy:'Проверьте настройки грядки.',
     invalidProfile:'Этот генетический профиль недоступен.',cloneParent:'Нужен живой экземпляр редкости Rare или выше в питомнике.'},
   en:{greenhouseLocked:'Upgrade the greenhouse first.',bridgeProgress:'The bridge requirements are still incomplete.',
+    noLeaves:'Not enough leaves.',developmentPrerequisite:'Unlock the prerequisite upgrade first.',
+    developmentPurchased:'The upgrade is already unlocked.',bridgeDevelopment:'Unlock New Horizons.',
     bridgeRestored:'The bridge is already restored.',parentsBusy:'A parent is busy in an experiment.',invalidParents:'Choose two living plants of the same species.',
     sameParent:'Choose two different plants.',crossSlotsFull:'All breeding slots are in use.',crossNotReady:'The experiment is still running.',
     orderResources:'The available items fall short.',protectedItem:'This item is protected.',seedReserved:'These seeds are reserved.',orderReserved:'Part of this lot is reserved for orders.',
@@ -171,7 +177,8 @@ export function evolutionPanel(state:GameState, section:'orders'|'stall',selecte
       ? {market:'Обычная продажа',bonus:'Разница',partial:'Стоимость доступной части заказа'}
       : {market:'Ordinary sale',bonus:'Difference',partial:'Value of available order items'}
     const signed=(value:number)=>(value>0?'+':'')+value
-    html+=`<p>${w.reward} · ${order.reward} ◈</p>`
+    const leaves=specialOrderLeaves(state,order)
+    html+=`<p>${w.reward} · ${order.reward} ◈${leaves?` · <span class="development-order">${leafIcon()} +${leaves}</span>`: ''}</p>`
     if (quote.complete) {
       const rate=quote.marketValue ? ' ('+signed(Math.round(100*quote.bonus/quote.marketValue))+'%)' : ''
       html+=`<p>${comparison.market} · ${quote.marketValue} ◈<br>${comparison.bonus} · ${signed(quote.bonus)} ◈${rate}</p>`

@@ -2,11 +2,12 @@ import { canonical, common, plantStats, stockCount, validGenome } from './geneti
 import type { CompatibilityReaction, Experiment, Hybrid, IslandId, Plant, PollinationSnapshot, Profile, GameState, Recipe, ResearchState, Result, Species } from './model'
 import { adjacent, auras, balance, basketLevels, bedLevels, breedingRecipe, breedingRecipes, breedingTier, evolution, island, isHybrid, isSpecies, plotCount, plotIndices, plotIsland, speciesInfo, valley } from './config'
 import { harvestSaleValue } from './pricing'
+import { developmentEffect, type DevelopmentState } from './development'
 import { harmonyGrowth } from './decor'
 import { availableStock, hasOtherSource, isValuablePlant, protectedProfile } from './stock-policy'
 
-export function basketCapacity(state:Pick<GameState,'basketLevel'>):number {
-  return basketLevels[state.basketLevel].capacity
+export function basketCapacity(state:Pick<GameState,'basketLevel'> & {development?:DevelopmentState}):number {
+  return basketLevels[state.basketLevel].capacity+developmentEffect(state,'storage')
 }
 
 export function basketCount(state:Pick<GameState, 'basket'>):number {
@@ -239,13 +240,14 @@ export function snapshotRecipeId(snapshot:PollinationSnapshot):string {
   return snapshot.recipeId??`${snapshot.result}:main`
 }
 
-export function chance(state:Pick<GameState,'revealed'|'failures'>,result:Hybrid,recipeId=`${result}:main`) {
+export function chance(state:Pick<GameState,'revealed'|'failures'> & {development?:DevelopmentState},result:Hybrid,recipeId=`${result}:main`) {
   const recipe=breedingRecipe(recipeId)
   if (!recipe || recipe.result!==result) return 0
   const tier=breedingTier(result)
   const attempt=state.failures[result]+1
   if (result==='solar_strawberry' && !recipe.alternate && !state.revealed.includes(result) || attempt>=tier.hardPity) return 1
-  return Math.min(0.95,recipe.baseChance+Math.max(0,attempt-tier.softStart+1)*tier.increment)
+  const base=Math.min(0.95,recipe.baseChance+Math.max(0,attempt-tier.softStart+1)*tier.increment)
+  return Math.min(1,base+developmentEffect(state,'breeder')/100)
 }
 export function auraBonus(state: GameState, index: number, kind: 'growth' | 'price' | 'propagation'): number {
   const plant = state.plots[index]?.plant
@@ -270,7 +272,8 @@ export function growthMultiplier(state: GameState, index: number): number {
   if (!plot) return 1
   const plant = plot.plant
   const traitFactor = plant ? speciesInfo[plant.species].cycleSec / plantStats(plant.species, plant).growthSec : 1
-  return bedLevels[plot.level].growthMultiplier * (1 + auraBonus(state, index, 'growth')) * traitFactor * harmonyGrowth(state,plotIsland(index))
+  return bedLevels[plot.level].growthMultiplier * (1 + auraBonus(state, index, 'growth')) * traitFactor * harmonyGrowth(state,plotIsland(index)) *
+    (1+developmentEffect(state,'soil')/100)
 }
 
 export function cycleSeconds(state:GameState, index:number):number {

@@ -45,6 +45,11 @@
   ],
   "decorSlots": [
     {
+      "id": "garden_clearing",
+      "x": 0,
+      "y": 6
+    },
+    {
       "id": "northwest",
       "x": 8,
       "y": 4

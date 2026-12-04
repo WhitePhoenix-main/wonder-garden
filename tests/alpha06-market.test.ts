@@ -107,13 +107,14 @@ it('settles the market before auto-sale at a shared deadline',()=>{
 it('migrates the Alpha 05 fixture intact with neutral prices, then saves an active market exactly',()=>{
   const state=parseSave(JSON.stringify(alpha05))
   if (!state || state==='future') throw Error('Alpha 05 fixture did not load')
-  const {market:initial,trading,clones,rarityProgress,passive,research,...garden}=state
+  const {market:initial,trading,clones,rarityProgress,passive,research,development,...garden}=state
   expect(Object.keys(research.recipes)).toEqual(alpha05.revealed.map(id=>id+':main'))
   expect(garden.failures.solar_strawberry).toBe(alpha05.failures.solar_strawberry
     ? alpha05.failures.solar_strawberry+1 : 0)
   expect({trading,clones,rarityProgress}).toEqual({trading:gardenWithStarterPlants(1).trading,clones:[],rarityProgress:{}})
   expect({...garden,failures:alpha05.failures}).toEqual({...alpha05,schemaVersion:saveVersion,balanceVersion:balance.version,tutorialSeen:[],
     automation:{...alpha05.automation,cleanup:true}})
+  expect(development.purchased).toEqual(['landscaping','horizons'])
   expect(passive.basket).toEqual([])
   expect(initial).toEqual(initialMarket())
   expect(state.activeIsland).toBe('valley')

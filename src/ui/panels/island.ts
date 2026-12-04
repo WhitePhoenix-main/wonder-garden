@@ -1,5 +1,7 @@
 import { adjacent, decorIsland, decorInfo, evolution, plotCount, plotIndices, speciesIds, worlds } from '../../game/config'
-import { decorUnlocked, harmony, harmonyGrowth, harmonySources } from '../../game/decor'
+import { decorSlotUnlocked, decorUnlocked, harmony, harmonyGrowth, harmonySources } from '../../game/decor'
+import { hasDevelopment } from '../../game/development'
+import { developmentPanel, leafIcon } from './development'
 import { bridgeIssue } from '../../game/evolution'
 import { decorIds, type GameState } from '../../game/model'
 import { expansionCost, researchStatus } from '../../game/queries'
@@ -9,7 +11,7 @@ import { bedThumbnail, uiIcon } from '../art'
 import { portrait } from '../specimens'
 import { plantName } from '../strings'
 
-export type IslandPage = 'overview'|'plots'|'species'|'harmony'|'bridge'
+export type IslandPage = 'overview'|'plots'|'species'|'harmony'|'bridge'|'development'
 const worldArt = `${import.meta.env.BASE_URL}art/cozy-premium/world/`
 const button = (action:string, label:string, attrs='', primary=false) =>
   `<button type="button" class="${primary?'primary':''}" data-action="${action}" ${attrs}>${label}</button>`
@@ -43,6 +45,7 @@ export function islandPanel(state:GameState,page:IslandPage,selection:number|nul
   const focusPlot=(index:number|undefined,label:string)=> index===undefined ? button('garden-home',label,'',true) :
     button('island-open-plot',label,`data-id="${index}"`,true)
   const repair=()=>pageButton('bridge',t('Условия восстановления','Repair requirements'),true)
+  const development=()=>pageButton('development',t('Развитие острова','Island development'),true)
   const trade=()=>button('market',t('Открыть рынок','Open market'),'',true)
   const recipes=()=>button('open-genetics-recipes',t('Открыть рецепты','Open recipes'),'',true)
   const decor=()=>button('decor',t('Открыть декор','Open decorations'),'',true)
@@ -55,7 +58,7 @@ export function islandPanel(state:GameState,page:IslandPage,selection:number|nul
     const suggestion=[...usable].sort((a,b)=>decorInfo[a].cost-decorInfo[b].cost)
       .find(type=>decorInfo[type].harmony>=missing && (state.coins>=decorInfo[type].cost ||
         state.decorations.some(item=>item.type===type&&item.slot===null)))
-    if (suggestion && worlds.green.decorSlots.some(slot=>!state.decorations.some(item=>item.slot===slot.id))) {
+    if (suggestion && worlds.green.decorSlots.some(slot=>decorSlotUnlocked(state,slot.id)&&!state.decorations.some(item=>item.slot===slot.id))) {
       const item=decorInfo[suggestion]
       return t(`Разместите декор «${item.nameRu}», чтобы получить +${item.harmony} к гармонии.`,
         `Place ${item.nameEn} to gain +${item.harmony} harmony.`)
@@ -75,6 +78,8 @@ export function islandPanel(state:GameState,page:IslandPage,selection:number|nul
       const harvest=indices.find(i=>state.plots[i].plant?.readySince!=null && !!state.plots[i].plant?.lives)
       return [t('Соберите первый урожай','Gather your first harvest'),'',focusPlot(harvest??empty,t('К грядкам','Go to beds'))]
     }
+    if (issue==='bridgeDevelopment') return [t('Откройте «Новые горизонты»','Unlock New Horizons'),
+      t('Это улучшение даёт доступ к ремонту моста.','This upgrade grants access to bridge repairs.'),development()]
     if (issue===null) return [t('Мост готов к ремонту','The bridge is ready for repair'),t('Все условия выполнены.','All requirements are met.'),repair()]
     if (closed!==undefined && cost!==null && state.coins>=cost)
       return [t('Расчистите участок','Clear a plot'),t(`Расчистка · ${format(cost)} монет`,`Clearing costs ${format(cost)} coins`),focusPlot(closed,t('Показать участок','Show plot'))]
@@ -114,10 +119,12 @@ export function islandPanel(state:GameState,page:IslandPage,selection:number|nul
           ${pageButton('species',`<strong>${researched} / ${speciesIds.length}</strong><span>${speciesLabel}</span>`)}
           ${pageButton('harmony',`<strong>${localHarmony}</strong><span>${harmonyLabel}</span>`)}
         </div><div class="island-footer">
+          ${id==='green'?pageButton('development',leafIcon()+t('Развитие острова','Island development')):''}
           ${id==='valley'?travel():pageButton('bridge',repaired?t('Мост восстановлен','Bridge restored'):t('Условия восстановления','Repair requirements'))}
           ${repaired&&id==='green'?button('journal',t('Открыть журнал','Open journal')):''}
         </div></div></div>`
   }
+  if (page==='development') return developmentPanel(state,back)
   if (page==='plots') {
     const index=selection!==null && indices.includes(selection)?selection:closed??open[0]
     const plot=state.plots[index]
@@ -154,12 +161,13 @@ export function islandPanel(state:GameState,page:IslandPage,selection:number|nul
         button('restore-bridge',t('Восстановить мост','Restore bridge'),'',true)]
     : issue==='noCoins' ? [t('Не хватает монет','More coins needed'),t(`Осталось ${format(requirement.cost-state.coins)} монет.`,`${format(requirement.cost-state.coins)} more coins needed.`),trade()]
     : goal()
-  const bridgeActions=action+(id==='green'?button('island-look-bridge',t('Осмотреть мост','Inspect bridge')):'')+
+  const bridgeActions=action+(!repaired && !hasDevelopment(state,'horizons') && issue!=='bridgeDevelopment'?development():'')+(id==='green'?button('island-look-bridge',t('Осмотреть мост','Inspect bridge')):'')+
     (repaired?button('journal',t('Открыть журнал','Open journal')):'')+back
   return `<h2>${repaired && id==='green'?t('Зелёный остров освоен','Green Island complete'):bridgeLabel}</h2><div class="island-columns">
     <section class="island-box"><h3>${repaired?t('Итоги острова','Island progress'):t('Условия ремонта','Repair requirements')}</h3>
       <dl class="island-rows">${stat(speciesLabel,status(researched,requirement.species))}${stat(plotsLabel,status(greenOpen,requirement.plots))}
       ${stat(harmonyLabel,repaired?greenHarmony:status(greenHarmony,requirement.harmony))}
+      ${repaired?'':stat(t('Новые горизонты','New Horizons'),hasDevelopment(state,'horizons')?'✓':t('Требуется','Required'))}
       ${repaired?'':stat(t('Монеты','Coins'),status(state.coins,requirement.cost))}</dl></section>
       ${goalCard(title,description,bridgeActions)}</div>`
 }

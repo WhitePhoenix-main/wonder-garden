@@ -1,3 +1,4 @@
+import { backfillDevelopment, initialDevelopment } from '../game/development'
 import { saveVersion, type GameState, type Plant } from '../game/model'
 import { balance, breedingTier, evolution, hybridCounts, isHybrid, recipes } from '../game/config'
 import { inactiveAutomation, initialAmenities, initialPassive } from '../game/state'
@@ -7,7 +8,7 @@ import { canonical, maxLives, nextRandom, rarityGuarantee, rules } from '../game
 import { milestones, recordPlanting } from '../game/collection'
 import { initialMarket, initialTrading } from '../game/market'
 import { rarities, type PollinationSnapshot } from '../game/model'
-import { legacyBalanceVersion, type AlphaFourState, type AlphaThreeState, type LegacyState, validAlphaNine, validAlphaEight, validAlphaSeven, validAlphaSix, validAlphaFive, validAlphaFour, validAlphaThree, validLegacy, validState } from './validation'
+import { legacyBalanceVersion, type AlphaFourState, type AlphaThreeState, type LegacyState, validAlphaNine, validAlphaEight, validAlphaSeven, validAlphaSix, validAlphaFive, validAlphaFour, validAlphaThree, validLegacy, validStageFive, validState } from './validation'
 import { unlockProduction } from '../game/nursery'
 import { combinationKey, compatibilityReaction, initialResearch } from '../game/queries'
 
@@ -28,7 +29,7 @@ function migrateResearch(state:GameState):GameState {
     const limit=rarityGuarantee(target)
     state.rarityProgress[key]=Math.min(limit-1,failures+Math.max(0,limit-evolution.rarityGuarantee))
   }
-  return state
+  return backfillDevelopment(state)
 }
 
 // Keep the existing storage key so either snapshot from the first sprint can be recovered.
@@ -103,7 +104,7 @@ function upgradeAlphaFour(old:AlphaFourState):GameState {
   })
   const plant=(p:Plant):Plant=>({...p,...canonical(p),pollination:snapshot(p.pollination)})
   return backfill({
-    ...old,...initialEvolution(),research:initialResearch(),tutorialSeen:[],passive:initialPassive(old.rng),market:initialMarket(),schemaVersion:saveVersion,balanceVersion:balance.version,stallLevel:old.autoSell ? 2 : 1,
+    ...old,...initialEvolution(),development:initialDevelopment(),research:initialResearch(),tutorialSeen:[],passive:initialPassive(old.rng),market:initialMarket(),schemaVersion:saveVersion,balanceVersion:balance.version,stallLevel:old.autoSell ? 2 : 1,
     plots:old.plots.map(p=>({...p,plant:p.plant && plant(p.plant)})),
     nursery:old.nursery.map(plant),
     variants:old.variants.map(pack=>({...pack,...canonical(pack)})),
@@ -128,7 +129,7 @@ function upgrade(old:LegacyState):GameState {
     const {id,species,progress,readySince,mature}=p
     return {...newPlant(id,species,undefined,nextRandom(stream)),progress,readySince,mature}
   }
-  const state:GameState={...rest,...initialEvolution(),research:initialResearch(),tutorialSeen:[],passive:initialPassive(migrationSeed),market:initialMarket(),...convertBasket(old.basket,old.nextId),schemaVersion:saveVersion,balanceVersion:balance.version,
+  const state:GameState={...rest,...initialEvolution(),development:initialDevelopment(),research:initialResearch(),tutorialSeen:[],passive:initialPassive(migrationSeed),market:initialMarket(),...convertBasket(old.basket,old.nextId),schemaVersion:saveVersion,balanceVersion:balance.version,
     stallLevel:old.autoSell ? 2 : 1,
     revealed:[],tutorialBranch:null,pendingHybrid:null,firstExtraction:old.firstPropagation,firstSeedPlanting:old.planted.some(isHybrid),
     seeds:{radish:0,strawberry:0,sunflower:0,blueberry:0,moonflower:0,clover:0,...old.seeds},variants:[],failures:hybridCounts(),
@@ -161,14 +162,16 @@ export function parseSave(raw: string | null):GameState|'future'|null {
     if (validLegacy(value)) return upgrade(value)
     if (validAlphaThree(value)) return upgradeAlphaThree(value)
     if (validAlphaFour(value)) return upgradeAlphaFour(value)
-    if (validAlphaNine(value)) return {...value,schemaVersion:saveVersion,balanceVersion:balance.version}
+    if (validStageFive(value) || validAlphaNine(value)) return backfillDevelopment({
+      ...value,schemaVersion:saveVersion,balanceVersion:balance.version,development:initialDevelopment()
+    })
     if (validAlphaEight(value)) return migrateResearch({
-      ...value,schemaVersion:saveVersion,balanceVersion:balance.version,research:initialResearch()
+      ...value,schemaVersion:saveVersion,balanceVersion:balance.version,development:initialDevelopment(),research:initialResearch()
     })
     if (validAlphaFive(value) || validAlphaSix(value) || validAlphaSeven(value)) {
       const state:GameState={trading:initialTrading(),clones:[],rarityProgress:{},market:initialMarket(),
         ...value,schemaVersion:saveVersion,balanceVersion:balance.version,
-        research:initialResearch(),tutorialSeen:[],passive:initialPassive(value.rng),automation:{...value.automation,cleanup:true}}
+        development:initialDevelopment(),research:initialResearch(),tutorialSeen:[],passive:initialPassive(value.rng),automation:{...value.automation,cleanup:true}}
       unlockProduction(state)
       return migrateResearch(state)
     }

@@ -188,3 +188,130 @@
   #ui .garden-ui .s05-hud [data-counter="coins"] { white-space:nowrap; }
   #ui .garden-ui .s05-hud [data-counter="coins"] wbr { display:none; }
 }
+
+.development-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 17px;
+  margin-bottom: 12px;
+}
+.development-wallet,
+.development-order {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.development-wallet {
+  padding: 5px 11px;
+  border: 1px solid #aeb77e;
+  border-radius: 12px;
+  background: #e7edcc;
+}
+.development-wallet strong { font-size: 19px; }
+.development-wallet .ui-icon,
+.development-card .ui-icon,
+.development-order .ui-icon { width: 22px; height: 22px; object-fit: contain; }
+.development-tree {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 10px;
+}
+.development-tree > section {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #d5bd98;
+  border-radius: 14px;
+  background: #fff7e6bf;
+}
+#ui .development-tree h3 { font-size: clamp(17px,2vw,24px); }
+.development-card {
+  position: relative;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #d5bd98;
+  border-radius: 9px;
+  background: #f5ead2;
+}
+.development-card + .development-card,
+.development-fork { margin-top: 10px; }
+.development-card + .development-card::before,
+.development-fork::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  height: 10px;
+  border-left: 1px solid #9a8b61;
+}
+.development-fork {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding-left: 9px;
+  border-left: 1px solid #9a8b61;
+}
+.development-fork::before { left: -1px; }
+.development-fork .development-card { margin-top: 0; }
+.development-fork .development-card::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  width: 9px;
+  height: 0;
+  border-top: 1px solid #9a8b61;
+}
+.development-card[data-development-state="available"] { background: #f5f2d6; border-color: #9da369; }
+.development-card[data-development-state="owned"] { background: #e7edcc; border-color: #aeb77e; }
+.development-card strong { display: block; font-size: 16px; }
+.development-card p { margin: 3px 0 6px; font-size: 14px; }
+.development-status { display: block; margin-top: 4px; color: #565239; font-size: 13px; }
+#ui .development-card button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  white-space: normal;
+}
+#ui .development-card button:disabled { opacity: .67; }
+.development-rewards {
+  margin: 10px 0;
+  padding: 0 10px;
+  border: 1px solid #d5bd98;
+  border-radius: 10px;
+  background: #fff7e6bf;
+}
+.development-rewards summary { min-height: 44px; padding-block: 11px; cursor: pointer; font-weight: 750; }
+.development-rewards dl { margin-bottom: 10px; }
+#ui .garden-ui .s05-hud .stats .stat.leaves {
+  inline-size: clamp(63px,7vw,107px);
+  justify-content: center;
+  padding-inline: 5px;
+  gap: 4px;
+}
+#ui .garden-ui .s05-hud .stat.leaves .stat-icon { width: 28px; }
+#ui .garden-ui .s05-hud .stats [data-counter="leaves"] { font-size: clamp(16px,1.5vw,25px); }
+@media (min-width: 1000px) and (min-height: 640px) {
+  .development-card {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) max-content;
+    align-items: center;
+    column-gap: 8px;
+  }
+  .development-card > :is(strong,p,.development-status) { grid-column: 1; }
+  .development-card p { margin-bottom: 0; }
+  #ui .development-card button { grid-column: 2; grid-row: 1 / span 3; width: auto; padding: 3px 7px; }
+  .development-purchase-label { display: none; }
+}
+#ui .s05-hud .stat.leaves .stat-icon .ui-icon { width: 28px; height: 28px; object-fit: contain; }
+#ui .s05-brand-short { display: none; }
+@media (max-width: 650px) and (orientation: portrait) {
+  .development-tree { grid-template-columns: 1fr; }
+  #ui .s05-hud .brand small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 430px) and (orientation: portrait) {
+  #ui .s05-hud .s05-brand-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #ui .s05-hud .s05-brand-beds { display: none; }
+  #ui .s05-hud .s05-brand-short { display: inline; }
+}

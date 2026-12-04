@@ -1,3 +1,4 @@
+import { isDevelopmentUpgrade } from '../game/development'
 import { isValuablePlant, protectedHarvest } from '../game/stock-policy'
 import { canonical } from '../game/genetics'
 import { availableStock, defaultPolicy, profileKey, protectedProfile } from '../game/evolution'
@@ -6,7 +7,7 @@ import { common, stockCount } from '../game/genetics'
 import { describe, field } from './specimens'
 import type { BedLevel, BreedingOutcome, BulkItem, Profile, Command, DecorType, Species, PlotMode, Rarity } from '../game/model'
 import { isSpecies, speciesIds } from '../game/config'
-import { harvestSaleValue, seedSaleValue } from '../game/trade'
+import { harvestSaleValue, seedPackSaleValue } from '../game/pricing'
 import { plotCount, plotIndices } from '../game/config'
 import type { Mode, UI, UIActions, WorldView } from '../runtime/presentation'
 import { gardenCopy } from '../runtime/garden-copy'
@@ -28,7 +29,7 @@ import { productionAction } from './panels/production'
 import type { IslandPage } from './panels/island'
 import { createTutorialOverlay } from './tutorial'
 import { createCaptionInkAlignment } from './caption-ink'
-import { decorUnlocked } from '../game/decor'
+import { decorSlotUnlocked, decorUnlocked } from '../game/decor'
 import { isStageScreen } from './panels/stage03'
 import type { GeneticsTab } from './panels/genetics'
 import { catalogDefaults, visibleSpecies, type AlmanacTab } from './panels/almanac'
@@ -110,7 +111,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     actions.decorPreview(overlay === 'decor', slot && type ? {slot,type} : null)
   }
   function pickDecor(id:string) {
-    if (view.menu || settings || overlay!=='decor' || !decorUnlocked(view.state)) return
+    if (view.menu || settings || overlay!=='decor' || !decorSlotUnlocked(view.state,id)) return
     slot = id
     updateDecor()
     draw()
@@ -179,6 +180,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     const plant=command.type==='harvest' ? view.state.plots[command.plot]?.plant : null
     if (plant?.lives===1 && isValuablePlant(view.state,plant) &&
       !window.confirm(view.state.lang==='ru'?'Последний сбор. Собрать урожай и потерять этот экземпляр?':'Final harvest. Harvest and lose this specimen?')) return
+    const leaves=view.state.development.leaves
     const coins=view.state.coins
     const result = actions.command(command)
     if (result.ok && result.breeding) outcomes.push(...result.breeding)
@@ -213,6 +215,10 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
           notice += ' · '+(lang==='ru'?'Новая редкость':'New rarity')+' '+field[lang][rarity]
         }
       }
+    }
+    if (result.ok && view.state.development.leaves>leaves) {
+      const gained='+'+(view.state.development.leaves-leaves)+(view.state.lang==='ru'?' листиков':' leaves')
+      notice=notice?notice+' · '+gained:gained
     }
     draw()
     return result
@@ -593,9 +599,16 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     if(action==='close'&&view.bedPicker)return mode('garden')
     if (action==='garden-home') return mode('garden')
     if (action==='islands') return overlay==='bridge' ? showOverlay(null) : openIsland('overview')
+    if (action==='open-development') return openIsland('development')
+    if (action==='buy-development' && isDevelopmentUpgrade(target.dataset.id)) {
+      const upgrade=target.dataset.id
+      if (run({type:'buyDevelopment',upgrade})?.ok)
+        host.querySelector<HTMLElement>(`[data-development-card="${upgrade}"]`)?.focus({preventScroll:true})
+      return
+    }
     if (action==='island-page') {
       const page=target.dataset.page
-      if (page==='overview'||page==='plots'||page==='species'||page==='harmony'||page==='bridge') {
+      if (page==='overview'||page==='plots'||page==='species'||page==='harmony'||page==='bridge'||page==='development') {
         islandPage=page
         draw()
         host.querySelector<HTMLElement>('.island-context .close')?.focus({preventScroll:true})
@@ -888,7 +901,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
               excluded.push(name(species)+' · '+describe(view.state.lang,pack));continue
             }
             commands.push(command)
-            total+=count*seedSaleValue(species,pack,view.state)
+            total+=seedPackSaleValue(species,pack,count,view.state)
           }
         }
       }
