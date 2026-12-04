@@ -1,3 +1,4 @@
+import { developmentDecorSlot, hasDevelopment } from './development'
 import type { Command, Decoration, GameState, IslandId, Result } from './model'
 import { balance, decorInfo, decorIsland, evolution, isDecorSlot, isDecorType, plotCount, plotIndices, speciesInfo } from './config'
 
@@ -6,21 +7,34 @@ export function decorationAt(state:GameState, slot:string): Decoration | undefin
 }
 
 export function decorUnlocked(state:GameState): boolean {
-  return state.planted.some(id => speciesInfo[id].generation > 0)
+  return hasDevelopment(state,'landscaping') || state.planted.some(id => speciesInfo[id].generation > 0)
+}
+
+export function decorSlotUnlocked(state:GameState,slot:string):boolean {
+  if (!isDecorSlot(slot)) return false
+  if (slot===developmentDecorSlot) return hasDevelopment(state,'landscaping')
+  return state.planted.some(id=>speciesInfo[id].generation>0) &&
+    (decorIsland(slot)==='green' || state.plots.length>plotCount)
 }
 
 export function harmony(state:GameState,id?:IslandId): number {
   if (!id) return harmony(state,'green')+harmony(state,'valley')
-  if (id==='valley' && state.plots.length<=plotCount) return 0
+  const {plants, decorations, buildings} = harmonySources(state,id)
+  return plants + decorations + buildings
+}
+
+export function harmonySources(state:GameState,id:IslandId) {
+  if (id==='valley' && state.plots.length<=plotCount) return {plants:0,decorations:0,buildings:0}
   const plants = new Set(plotIndices(id).flatMap(i => {
     const plant=state.plots[i]?.plant
     return plant && plant.lives>0 ? [plant.species] : []
   }))
   const decorations = new Set(state.decorations.flatMap(d => d.slot !== null && decorIsland(d.slot)===id ? [d.type] : []))
-  let total = id==='green' ? balance.buildingHarmony * (Number(state.revealed.length>0) + Number(state.autoSell)) : evolution.independenceHarmony
-  for (const species of plants) total += speciesInfo[species].harmony
-  for (const type of decorations) total += decorInfo[type].harmony
-  return total
+  return {
+    plants:[...plants].reduce((sum,species)=>sum+speciesInfo[species].harmony,0),
+    decorations:[...decorations].reduce((sum,type)=>sum+decorInfo[type].harmony,0),
+    buildings:id==='green' ? balance.buildingHarmony * (Number(state.revealed.length>0) + Number(state.autoSell)) : evolution.independenceHarmony
+  }
 }
 
 export function harmonyGrowth(state:GameState,id:IslandId):number {
@@ -38,7 +52,7 @@ export function decorate(state:GameState, command:DecorCommand): Result {
     if (!item) return {ok:false,reason:'decorChanged'}
     item.slot = null
   } else {
-    if (!isDecorSlot(command.slot) || decorIsland(command.slot)==='valley' && state.plots.length<=plotCount) return {ok:false,reason:'invalidSlot'}
+    if (!decorSlotUnlocked(state,command.slot)) return {ok:false,reason:'invalidSlot'}
     const displaced = decorationAt(state,command.slot)
     if ((displaced?.id ?? null) !== command.replaceId) return {ok:false,reason:'decorChanged'}
     if (command.type === 'buyDecor') {

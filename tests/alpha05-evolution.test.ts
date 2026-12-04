@@ -238,6 +238,9 @@ it('keeps plot geometry, planting, auras and decoration on the correct island',(
   for (const [decor,slot] of [['fountain','northwest'],['statue','northeast'],['sakura','southwest']] as const)
     commit(state,{type:'buyDecor',decor,slot,replaceId:null})
   expect(harmony(state,'green')).toBeGreaterThanOrEqual(evolution.bridge.harmony)
+  expect(execute(state,{type:'restoreBridge'})).toEqual({ok:false,reason:'bridgeDevelopment'})
+  commit(state,{type:'buyDevelopment',upgrade:'landscaping'})
+  commit(state,{type:'buyDevelopment',upgrade:'horizons'})
   const coins=state.coins
   commit(state,{type:'restoreBridge'})
   expect(state.plots).toHaveLength(24)

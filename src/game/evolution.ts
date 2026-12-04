@@ -1,4 +1,5 @@
 import { autoSellOffer, evolution, isSpecies, plotCount, valley } from './config'
+import { hasDevelopment } from './development'
 import { harmony } from './decor'
 import { canonical, profileKey, validGenome } from './genetics'
 import { collectClone, collectCross, startClone, startCross } from './greenhouse'
@@ -20,6 +21,7 @@ export function bridgeIssue(state:GameState):string|null {
   if (state.plots.length>plotCount) return 'bridgeRestored'
   const {species,plots,harmony:required,cost}=evolution.bridge
   if (state.planted.length<species || state.plots.filter(p=>p.open).length<plots || harmony(state,'green')<required) return 'bridgeProgress'
+  if (!hasDevelopment(state,'horizons')) return 'bridgeDevelopment'
   if (state.coins<cost) return 'noCoins'
   return null
 }

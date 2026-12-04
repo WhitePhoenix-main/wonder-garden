@@ -1,8 +1,9 @@
 import { measure } from './analytics'
 import { evolution, market } from './config'
 import { execute } from './commands'
-import { canonical, fruitCount, plantStats, profileKey, sameProfile, stockCount } from './genetics'
+import { canonical, profileKey, sameProfile, stockCount } from './genetics'
 import type { GameState, Plant, Plot, PlotMode, PlotPolicy } from './model'
+import { gardenFruitCount } from './harvest'
 import { basketCapacity, basketCount } from './queries'
 import { allSeedPacks, availableStock, defaultPolicy, isProtectedPlant, isValuablePlant, productionTarget, protectedHarvest, protectedProfile } from './stock-policy'
 import { basketSalePlan, extractionYield, quickSaleEligible, sellBasket } from './trade'
@@ -66,8 +67,7 @@ export function productionStatus(state:GameState,index:number) {
   if (plant) {
     if (!policy.harvest) return 'manual'
     if (plant.readySince===null) return 'growing'
-    const stats=plantStats(plant.species,plant)
-    if (basketCount(state)+fruitCount(stats,plant.fruitRoll)>basketCapacity(state))
+    if (basketCount(state)+gardenFruitCount(state,plant)>basketCapacity(state))
       return saleStatus(state)==='price' ? 'awaitingSale' : 'full'
     return 'busy'
   }
@@ -109,7 +109,7 @@ export function workGarden(state:GameState):string[] {
     } else if (plant) {
       if (harvests>=capacity || plant.readySince===null || !policy.harvest || policy.mode==='support' ||
         keepUnharvested(state,plant)) continue
-      const fruits=fruitCount(plantStats(plant.species,plant),plant.fruitRoll)
+      const fruits=gardenFruitCount(state,plant)
       if (basketCount(state)+fruits>basketCapacity(state)) events.push(...autoSellGarden(state,true,fruits))
       if (finish(execute(state,{type:'harvest',plot:index,expectedId:plant.id,cycle:plant.lives}))) {
         events.push('HelperHarvested:'+index)

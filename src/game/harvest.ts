@@ -1,6 +1,7 @@
+import { developmentEffect } from './development'
 import { measure } from './analytics'
 import { bedLevels, speciesInfo, valueScale } from './config'
-import { canonical, fruitCount, nextRandom, plantStats, profileAllowed, quantity, rules, sameProfile, traits } from './genetics'
+import { boostYield, canonical, fruitCount, nextRandom, plantStats, profileAllowed, quantity, rules, sameProfile, traits } from './genetics'
 import type { Command, GameState, HarvestLot, Plant, PollinationSnapshot, Result } from './model'
 import { auraBonus, basketCapacity, basketCount, observeCompatibility, pollinationFor, snapshotRecipeId } from './queries'
 import { recordHarvest } from './collection'
@@ -15,6 +16,10 @@ function samePollination(a:PollinationSnapshot|null, b:PollinationSnapshot|null)
       parent.species === b.supporting[index].species && sameProfile(parent,b.supporting[index]))
 }
 
+export function gardenFruitCount(state:GameState,plant:Plant,stats=plantStats(plant.species,plant)):number {
+  return fruitCount(stats,plant.fruitRoll,developmentEffect(state,'harvest'))
+}
+
 export function harvest(state:GameState, command:Extract<Command,{type:'harvest'}>):Result {
   const plot = state.plots[command.plot]
   const plant = plot.plant
@@ -22,7 +27,7 @@ export function harvest(state:GameState, command:Extract<Command,{type:'harvest'
   if (command.expectedId !== plant.id || command.cycle !== plant.lives) return {ok:false, reason:'stalePlant'}
 
   const stats = plantStats(plant.species, plant)
-  const count = fruitCount(stats, plant.fruitRoll)
+  const count = gardenFruitCount(state,plant,stats)
   if (basketCount(state) + count > basketCapacity(state)) return {ok:false, reason:'basketFull'}
 
   const {species} = plant
@@ -63,10 +68,12 @@ function addHarvest(state:GameState,index:number,plant:Plant,stats:ReturnType<ty
     Boolean(item.lots[0].origin?.protected)===protectedPlant &&
     item.profile && sameProfile(item.profile, profile) && samePollination(item.pollination, pollination))
 
+  const baseSeeds=quantity(stats.ownSeeds,stats.seedYieldModifier,nextRandom(state))
+  const bonus=developmentEffect(state,'seeds')
   const lot:HarvestLot = {
     size: count,
     remaining: count,
-    seedYield: quantity(stats.ownSeeds, stats.seedYieldModifier, nextRandom(state)),
+    seedYield: bonus ? boostYield(baseSeeds,bonus,nextRandom(state)) : baseSeeds,
     copyChance: Math.min(rules.copyCap,Math.max(stats.copyChance,auraBonus(state, index, 'propagation'))),
     copyPending: Boolean(traits(profile).length || profile.minus) && profileAllowed(species, profile),
     crossPending: pollination !== null,

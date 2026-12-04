@@ -1,9 +1,11 @@
+import { developmentDecorSlot, developmentEffect, developmentUpgrades, isDevelopmentClaim,
+  isDevelopmentUpgrade, type DevelopmentState } from '../game/development'
 import { common, compatible, maxLives, profileKey, rules, sameProfile, traits, validGenome } from '../game/genetics'
 import { decorIsland, market, nurseryProduction, speciesIds, valley, valleyPlotCount } from '../game/config'
 import { initialTrading, marketKinds, validTrading, validPrice } from '../game/market'
 import { positives, negatives, rarities, type Hybrid, type Profile, type ProductionAssignment, type Species, saveVersion, type GameState, type Plant } from '../game/model'
 import { adjacent, balance, island, isSpecies, plotCount, breedingRecipe, breedingRecipes, breedingTier, recipes, isHybrid, speciesInfo, helperLevels, autoSellOffer, basketLevels, isDecorType, isDecorSlot } from '../game/config'
-import { combinationKey, compatibilityReaction, seedUnlocked } from '../game/queries'
+import { basketCapacity, combinationKey, compatibilityReaction, seedUnlocked } from '../game/queries'
 import { record, integer, finite } from './shape'
 import { validateEvolution } from './evolution'
 import { seedProductionCapacity, validAssignment } from '../game/nursery'
@@ -23,8 +25,10 @@ const previousLives: Record<Species, number> = {
 type OldFruit = {species:Species; valueUnits:number}
 type EvolutionKeys='activeIsland'|'greenhouseLevel'|'stallLevel'|'crosses'|'orders'|'orderRefreshAt'|'ordersCompleted'|
   'collection'|'achievements'|'rank'|'protectedPlants'|'protectedProfiles'|'favorites'|'reserves'|'automation'
-export type AlphaNineState=Omit<GameState,'schemaVersion'>&{schemaVersion:13}
-export type AlphaEightState=Omit<GameState,'schemaVersion'|'research'>&{schemaVersion:12}
+type BeforeDevelopment=Omit<GameState,'schemaVersion'|'development'>
+export type StageFiveState=BeforeDevelopment&{schemaVersion:14}
+export type AlphaNineState=BeforeDevelopment&{schemaVersion:13}
+export type AlphaEightState=Omit<BeforeDevelopment,'research'>&{schemaVersion:12}
 export type AlphaSevenState=Omit<AlphaEightState,'schemaVersion'|'passive'|'automation'|'tutorialSeen'>&{
   schemaVersion:11
   automation:Omit<GameState['automation'],'cleanup'>
@@ -39,6 +43,7 @@ export type AlphaThreeState = Omit<AlphaFourState,'schemaVersion'|'firstExtracti
   schemaVersion:7; plots:AlphaThreePlot[]; nursery:AlphaThreePlant[]; basket:OldFruit[]
 }
 export function validState(v:unknown):v is GameState {return validate(v,saveVersion)}
+export function validStageFive(v:unknown):v is StageFiveState {return validate(v,14)}
 export function validAlphaNine(v:unknown):v is AlphaNineState {return validate(v,13)}
 export function validAlphaEight(v:unknown):v is AlphaEightState {return validate(v,12)}
 export function validAlphaSeven(v:unknown):v is AlphaSevenState {return validate(v,11)}
@@ -90,7 +95,7 @@ function validResearch(value:unknown,known:Set<unknown>,revealed:unknown[]):bool
 const historicalFruitMax:Record<Species,number>={radish:5,strawberry:3,blueberry:4,sunflower:6,clover:3,moonflower:4,
   solar_strawberry:3,moonberry:4,honey_clover:3,golden_flower:7,crystal_flower:6,star_orchid:5}
 
-function validHarvest(value:unknown, seen:Set<number>, nextId:number, known:Set<unknown>,current:boolean,donorIdLimit:number): value is GameState['basket'][number] {
+function validHarvest(value:unknown, seen:Set<number>, nextId:number, known:Set<unknown>,current:boolean,donorIdLimit:number,development?:DevelopmentState): value is GameState['basket'][number] {
   if (!record(value) || !integer(value.id) || value.id >= nextId || seen.has(value.id) ||
     !isSpecies(value.species) || !integer(value.count) || !value.count || !integer(value.valueUnits) || !value.valueUnits ||
     !Array.isArray(value.lots) || !value.lots.length || !validPollination(value.pollination,value.species,known,current,donorIdLimit)) return false
@@ -98,6 +103,8 @@ function validHarvest(value:unknown, seen:Set<number>, nextId:number, known:Set<
   if (genome === null ? value.pollination !== null : !record(genome) || !profile(genome,value.species,current) || !known.has(value.species)) return false
   const hasTraits = record(genome) && (traits(genome as unknown as Profile).length || genome.minus !== null)
   let count = 0
+  const fruitBonus=Math.ceil(speciesInfo[value.species].fruits[1]*developmentEffect({development},'harvest')/100)
+  const seedBonus=Math.ceil(speciesInfo[value.species].ownSeeds[1]*developmentEffect({development},'seeds')/100)
   for (const lot of value.lots) {
     if (!record(lot) || !integer(lot.size) || !integer(lot.remaining) || !lot.remaining || lot.remaining > lot.size ||
       !integer(lot.seedYield) || !finite(lot.copyChance) || lot.copyChance > 1 ||
@@ -105,7 +112,7 @@ function validHarvest(value:unknown, seen:Set<number>, nextId:number, known:Set<
       lot.crossPending && value.pollination === null ||
       lot.copyPending && !hasTraits ||
       (genome === null ? lot.seedYield !== 0 || lot.copyChance !== 0 : !lot.seedYield ||
-        lot.size > Math.max(4,historicalFruitMax[value.species]) || lot.seedYield > speciesInfo[value.species].ownSeeds[1])) return false
+        lot.size > Math.max(4,historicalFruitMax[value.species])+fruitBonus || lot.seedYield > speciesInfo[value.species].ownSeeds[1]+seedBonus)) return false
     count += lot.remaining
   }
   if (count !== value.count) return false
@@ -128,12 +135,24 @@ function validateMarket(value:unknown,legacy:boolean):boolean {
   })
 }
 
-function validate(v: unknown,version:6|7|8|9|10|11|12|13|typeof saveVersion): boolean {
+function validDevelopment(value:unknown):value is DevelopmentState {
+  if (!record(value) || !integer(value.leaves) || !Array.isArray(value.purchased) ||
+      !value.purchased.every(isDevelopmentUpgrade) || new Set(value.purchased).size!==value.purchased.length ||
+      !Array.isArray(value.claimed) || !value.claimed.every(isDevelopmentClaim) ||
+      new Set(value.claimed).size!==value.claimed.length) return false
+  const owned=new Set(value.purchased)
+  return value.purchased.every(id=>{
+    const prerequisite=developmentUpgrades[id].requires
+    return prerequisite===null || isDevelopmentUpgrade(prerequisite) && owned.has(prerequisite)
+  })
+}
+
+function validate(v: unknown,version:6|7|8|9|10|11|12|13|14|typeof saveVersion): boolean {
   const current = version >= 9
   const research = version>=13
   const inventory = version >= 8
   const legacy = version === 6
-  const balanceVersion=version===saveVersion ? balance.version : version>=12 ? 5 : version>=10 ? 4 : version===9 ? 3 : inventory ? 2 : legacyBalanceVersion
+  const balanceVersion=version>=14 ? balance.version : version>=12 ? 5 : version>=10 ? 4 : version===9 ? 3 : inventory ? 2 : legacyBalanceVersion
   if (!record(v) || v.schemaVersion !== version || v.balanceVersion !== balanceVersion ||
       !finite(v.playTime) || !integer(v.nextId) || !integer(v.coins) || typeof v.sold !== 'boolean' ||
       (v.lang !== 'ru' && v.lang !== 'en') || !Array.isArray(v.planted) || !v.planted.every(isSpecies) ||
@@ -149,7 +168,9 @@ function validate(v: unknown,version:6|7|8|9|10|11|12|13|typeof saveVersion): bo
       typeof v.firstHarvest !== 'boolean' || typeof v.firstPropagation !== 'boolean' ||
       typeof v.muted !== 'boolean' || typeof v.musicMuted !== 'boolean' || typeof v.tutorialSkipped !== 'boolean' || typeof v.occupiedHintShown !== 'boolean' || !Array.isArray(v.decorations)) return false
   if (inventory && (typeof v.firstExtraction !== 'boolean' || typeof v.firstSeedPlanting !== 'boolean')) return false
-  const capacity = inventory ? basketLevels[v.basketLevel].capacity : previousCapacity[v.basketLevel]
+  const development=version===saveVersion && validDevelopment(v.development) ? v.development : undefined
+  if (version===saveVersion && !development) return false
+  const capacity = inventory ? basketCapacity({basketLevel:v.basketLevel,development}) : previousCapacity[v.basketLevel]
   const progress = legacy?v.recipeProgress:v.failures
   const revealed = v.revealed
   if(!legacy && (!Array.isArray(revealed) || !revealed.every(isHybrid) || new Set(revealed).size!==revealed.length))return false
@@ -166,7 +187,7 @@ function validate(v: unknown,version:6|7|8|9|10|11|12|13|typeof saveVersion): bo
     const failures=v.failures
     if(!integer(v.rng) || v.rng>0xffffffff || !record(failures) ||
       !speciesIds.every(id=>integer(seeds[id]) && (!seeds[id] || isHybrid(id) || research && id==='radish' || (v.planted as unknown[]).includes(id) ||
-        version===saveVersion && seedUnlocked(v as unknown as GameState,id))) ||
+        version>=14 && seedUnlocked(v as unknown as GameState,id))) ||
       !Array.isArray(v.variants))return false
     const keys=new Set<string>()
     for(const pack of v.variants){
@@ -217,16 +238,18 @@ function validate(v: unknown,version:6|7|8|9|10|11|12|13|typeof saveVersion): bo
   if (connected.size !== open.size) return false
   const instances: Plant[] = [...v.plots.flatMap(p => p.plant?.lives!==0 && p.plant ? [p.plant] : []), ...v.nursery]
   const decorSlots = new Set<string>()
-  if (v.decorations.length && !v.planted.some(isHybrid)) return false
+  const landscaping=developmentEffect({development},'landscaping')>0
+  if (v.decorations.length && !landscaping && !v.planted.some(isHybrid)) return false
   for (const item of v.decorations) {
     if (!record(item) || !integer(item.id) || seen.has(item.id) || item.id >= nextId || !isDecorType(item.type) ||
       (!current && !['bench','lantern','flower_arch','sakura'].includes(item.type))) return false
     seen.add(item.id)
     if (item.slot === null) continue
-    if (!isDecorSlot(item.slot) || decorSlots.has(item.slot) || decorIsland(item.slot)==='valley' && !extra) return false
+    if (!isDecorSlot(item.slot) || decorSlots.has(item.slot) || decorIsland(item.slot)==='valley' && !extra ||
+        (item.slot===developmentDecorSlot ? !landscaping : !v.planted.some(isHybrid))) return false
     decorSlots.add(item.slot)
   }
-  if (inventory && (!v.basket.every(f => validHarvest(f,seen,nextId,known,current,donorIdLimit)) ||
+  if (inventory && (!v.basket.every(f => validHarvest(f,seen,nextId,known,current,donorIdLimit,development)) ||
       v.basket.reduce((sum, f) => sum + f.count, 0) > capacity)) return false
   if (version>=12) {
     const passive=v.passive

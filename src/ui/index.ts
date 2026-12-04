@@ -1,3 +1,4 @@
+import { isDevelopmentUpgrade } from '../game/development'
 import { isValuablePlant, protectedHarvest } from '../game/stock-policy'
 import { canonical } from '../game/genetics'
 import { availableStock, defaultPolicy, profileKey, protectedProfile } from '../game/evolution'
@@ -6,7 +7,7 @@ import { common, stockCount } from '../game/genetics'
 import { describe, field } from './specimens'
 import type { BedLevel, BreedingOutcome, BulkItem, Profile, Command, DecorType, Species, PlotMode, Rarity } from '../game/model'
 import { isSpecies, speciesIds } from '../game/config'
-import { harvestSaleValue, seedSaleValue } from '../game/trade'
+import { harvestSaleValue, seedPackSaleValue } from '../game/pricing'
 import { plotCount, plotIndices } from '../game/config'
 import type { Mode, UI, UIActions, WorldView } from '../runtime/presentation'
 import { gardenCopy } from '../runtime/garden-copy'
@@ -25,9 +26,10 @@ import { assignmentDraft, chosenNurseryAssignment, collectionPreview } from './p
 import { templateDetails } from './panels/automation'
 import { plotModes } from '../game/model'
 import { productionAction } from './panels/production'
+import type { IslandPage } from './panels/island'
 import { createTutorialOverlay } from './tutorial'
 import { createCaptionInkAlignment } from './caption-ink'
-import { decorUnlocked } from '../game/decor'
+import { decorSlotUnlocked, decorUnlocked } from '../game/decor'
 import { isStageScreen } from './panels/stage03'
 import type { GeneticsTab } from './panels/genetics'
 import { catalogDefaults, visibleSpecies, type AlmanacTab } from './panels/almanac'
@@ -39,6 +41,7 @@ import './garden.css'
 import './stage03.css'
 import './stage03-dialogs.css'
 import './stage04.css'
+import './stage05.css'
 
 export function createUI(host: HTMLElement, actions: UIActions): UI {
   let view: WorldView
@@ -63,6 +66,8 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
   let touchOrigin:Element|null=null
   let returnId: number | null = null
   let overlay: Overlay|null = null
+  let islandPage:IslandPage = 'overview'
+  let islandPlot:number|null = null
   let inspecting = false
   let bedTab: BedTab = 'plant'
   let settings: SettingsTab|null = null
@@ -106,7 +111,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     actions.decorPreview(overlay === 'decor', slot && type ? {slot,type} : null)
   }
   function pickDecor(id:string) {
-    if (view.menu || settings || overlay!=='decor' || !decorUnlocked(view.state)) return
+    if (view.menu || settings || overlay!=='decor' || !decorSlotUnlocked(view.state,id)) return
     slot = id
     updateDecor()
     draw()
@@ -128,6 +133,13 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     inspecting = false
     if (wasEditing || next==='decor') updateDecor()
     else draw()
+  }
+
+  function openIsland(page:IslandPage) {
+    islandPage=page
+    islandPlot=null
+    showOverlay('bridge')
+    host.querySelector<HTMLElement>('.island-context .close')?.focus({preventScroll:true})
   }
 
   function mode(next:Mode, shovel=false, index:number|null=null) {
@@ -168,6 +180,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     const plant=command.type==='harvest' ? view.state.plots[command.plot]?.plant : null
     if (plant?.lives===1 && isValuablePlant(view.state,plant) &&
       !window.confirm(view.state.lang==='ru'?'Последний сбор. Собрать урожай и потерять этот экземпляр?':'Final harvest. Harvest and lose this specimen?')) return
+    const leaves=view.state.development.leaves
     const coins=view.state.coins
     const result = actions.command(command)
     if (result.ok && result.breeding) outcomes.push(...result.breeding)
@@ -175,8 +188,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       lastHarvest=null
       mode('garden')
       notice=gardenCopy[view.state.lang].restored
-      draw()
-      host.querySelector<HTMLElement>('.modes [data-action="islands"]')?.focus({preventScroll:true})
+      openIsland('bridge')
       return
     }
     if (result.ok && command.type==='startCross') crossParents=[]
@@ -204,6 +216,10 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
         }
       }
     }
+    if (result.ok && view.state.development.leaves>leaves) {
+      const gained='+'+(view.state.development.leaves-leaves)+(view.state.lang==='ru'?' листиков':' leaves')
+      notice=notice?notice+' · '+gained:gained
+    }
     draw()
     return result
   }
@@ -222,9 +238,9 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     const html = uiMarkup(view,{samples,dialog,catalog,stockTier,stockRarity,repeat,statsWindow,statsByVolume,
       inventoryFilter,inventoryTab,inventorySort,inventoryAmounts,inventoryMinimum,inventoryDetail,crossParents,inventorySelected,favoriteOnly,inventorySearch,inventoryPage,marketView,nurserySlot,
       stock,repeatPlanting,cornerPlanted,outcomes,branch,confirmId,overlay,settings,resetOpen:!!resetFrom,warning,notice,chosen,returnId,almanacTier,almanacTab,geneticsTab,geneticsRecipe,entry,chapter,slot,decorChoice,
-      bedTab,inspecting
+      bedTab,inspecting,islandPage,islandPlot
     })
-    actions.blockWorldInput?.(view.menu || !!view.loading || !!dialog || !!settings || !!resetFrom || isStageScreen(overlay) || !!outcomes.length || !!view.state.pendingHybrid)
+    actions.blockWorldInput?.(view.menu || !!view.loading || !!dialog || !!settings || !!resetFrom || overlay==='bridge' || isStageScreen(overlay) || !!outcomes.length || !!view.state.pendingHybrid)
     if (html === last) {
       tutorialOverlay.render(view)
       return
@@ -233,7 +249,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     const stage04Draft=active instanceof HTMLInputElement && active.matches('[data-stage04-quantity],[data-stage04-reserve]') ? active.value : null
     const caret=active instanceof HTMLInputElement && active.type==='search' ? active.selectionStart : null
     const focusData=active ? JSON.stringify({...active.dataset}) : ''
-    const context = overlay==='genetics' ? `${overlay}:${geneticsTab}` : overlay==='inventory' ? `${overlay}:${inventoryTab}` :
+    const context = overlay==='bridge' ? `bridge:${islandPage}` : overlay==='genetics' ? `${overlay}:${geneticsTab}` : overlay==='inventory' ? `${overlay}:${inventoryTab}` :
       overlay ?? `${view.mode}:${view.selected}:${bedTab}`
     const contextChanged = panelKey !== context
     const scroll = panelKey === context ? host.querySelector('.context-inner')?.scrollTop ?? 0 : 0
@@ -582,7 +598,41 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     }
     if(action==='close'&&view.bedPicker)return mode('garden')
     if (action==='garden-home') return mode('garden')
-    if (action==='islands') return showOverlay(overlay==='bridge' ? null : 'bridge')
+    if (action==='islands') return overlay==='bridge' ? showOverlay(null) : openIsland('overview')
+    if (action==='open-development') return openIsland('development')
+    if (action==='buy-development' && isDevelopmentUpgrade(target.dataset.id)) {
+      const upgrade=target.dataset.id
+      if (run({type:'buyDevelopment',upgrade})?.ok)
+        host.querySelector<HTMLElement>(`[data-development-card="${upgrade}"]`)?.focus({preventScroll:true})
+      return
+    }
+    if (action==='island-page') {
+      const page=target.dataset.page
+      if (page==='overview'||page==='plots'||page==='species'||page==='harmony'||page==='bridge'||page==='development') {
+        islandPage=page
+        draw()
+        host.querySelector<HTMLElement>('.island-context .close')?.focus({preventScroll:true})
+      }
+      return
+    }
+    if (action==='island-select-plot'||action==='island-open-plot') {
+      const index=Number(target.dataset.id)
+      if (!plotIndices(view.state.activeIsland).includes(index)||!view.state.plots[index]) return
+      if (action==='island-select-plot') {
+        islandPlot=index
+        draw()
+        return
+      }
+      actions.focusTutorialPlot(index)
+      mode(view.state.plots[index].open?'garden':'build',false,index)
+      host.querySelector<HTMLElement>('.context .close')?.focus({preventScroll:true})
+      return
+    }
+    if (action==='island-look-bridge') {
+      mode('garden')
+      actions.focusBridge()
+      return
+    }
     if (action==='inspect-mode') {
       const next = !inspecting
       mode('garden')
@@ -775,7 +825,12 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     if(action==='restore-bridge') return run({type:'restoreBridge'})
     if(action==='travel-green'||action==='travel-valley') {
       mode('garden')
-      return run({type:'travel',island:action==='travel-green'?'green':'valley'})
+      const result=run({type:'travel',island:action==='travel-green'?'green':'valley'})
+      if (result?.ok) {
+        actions.center()
+        host.querySelector<HTMLElement>('.modes [data-action="islands"]')?.focus({preventScroll:true})
+      }
+      return
     }
     if(action==='order-complete'||action==='order-decline') {
       if(action==='order-decline' && !window.confirm(view.state.lang==='ru'?'Отказаться от заказа?':'Decline this order?'))return
@@ -846,7 +901,7 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
               excluded.push(name(species)+' · '+describe(view.state.lang,pack));continue
             }
             commands.push(command)
-            total+=count*seedSaleValue(species,pack,view.state)
+            total+=seedPackSaleValue(species,pack,count,view.state)
           }
         }
       }
@@ -976,9 +1031,22 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
       run({type:action==='store'?'store':'compost',plot:selected,expectedId:Number(target.dataset.id)})
       confirmId=null;actions.select(null);return
     }
+    if (action==='tutorial-focus') {
+      const index=Number(target.dataset.id)
+      if (!overlay && plotIndices(view.state.activeIsland).includes(index)) actions.focusTutorialPlot(index)
+      return
+    }
     if (action==='skip') return run({type:'skipTutorial'})
     if (action==='tutorial-next') return run({type:'tutorialSeen',id:target.dataset.id!})
-    if (action==='restart-tutorial') return run({type:'restartTutorial'})
+    if (action==='restart-tutorial') {
+      run({type:'restartTutorial'})
+      const guide=host.querySelector<HTMLDetailsElement>('.guide-chapters')
+      if (guide) {
+        guide.open=true
+        guide.querySelector('summary')?.focus()
+      }
+      return
+    }
     if (action==='music') return run({type:'music',muted:!view.state.musicMuted})
     if (action==='cancel-seed') {chosen=null;stock=undefined;actions.changeView({sunflower:false});return}
     if (action==='later') return dismissResult(true)
@@ -1113,24 +1181,24 @@ export function createUI(host: HTMLElement, actions: UIActions): UI {
     }
   })
   const controller:UI = {
-    market(){if(view.menu || settings || !tutorialOverlay.allowsPlot())return;showOverlay('market')},
+    market(){if(view.menu || settings)return;showOverlay('market')},
     bridge(){
-      if (view.menu || settings || !tutorialOverlay.allowsPlot()) return
-      showOverlay('bridge')
+      if (view.menu || settings) return
+      openIsland('bridge')
       actions.focusBridge()
     },
-    helper(){if(view.menu || settings || !tutorialOverlay.allowsPlot())return;showOverlay('helper')},
+    helper(){if(view.menu || settings)return;showOverlay('helper')},
     inspect(index) {
       if (view.menu || settings || overlay || view.mode!=='garden' || view.shovel ||
-        !plotIndices(view.state.activeIsland).includes(index) || !tutorialOverlay.allowsPlot(index)) return
+        !plotIndices(view.state.activeIsland).includes(index)) return
       mode('garden',false,index)
     },
-    nursery(){if(view.menu || settings || !tutorialOverlay.allowsPlot())return;showOverlay('evolution')},
+    nursery(){if(view.menu || settings)return;showOverlay('evolution')},
     notify: showRewards,
     pickDecor,
     render(next, storageWarning) { view=next;branch=next.state.tutorialBranch;warning=storageWarning; draw() },
     pick(index) {
-      if (!view || view.menu || settings || overlay || !tutorialOverlay.allowsPlot(index)) return
+      if (!view || view.menu || settings || overlay) return
       if(view.bedPicker){
         const {species,profile}=view.bedPicker
         if(!plotIndices(view.state.activeIsland).includes(index))return

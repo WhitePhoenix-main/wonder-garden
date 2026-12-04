@@ -5,7 +5,7 @@ import { rarities, type BreedingOutcome, type Command, type GameState, type Harv
   type Result, type SeedPack, type Species } from './model'
 import { chance, seedUnlocked, snapshotRecipeId } from './queries'
 import { availableStock, hasOtherSource, lotSeedYield, productionTarget, protectedHarvest, protectedProfile } from './stock-policy'
-import { harvestSaleValue, seedSaleValue } from './pricing'
+import { harvestSaleValue, seedPackSaleValue } from './pricing'
 import { marketQuote, recordDelivery, saleMinimum } from './market'
 import { orderReservations } from './orders'
 
@@ -174,7 +174,7 @@ function extract(state:GameState, batch:HarvestBatch, count:number):Result {
   if (!profile || (!yieldQuote.seeds && !yieldQuote.attempts)) return {ok:false, reason:'noExtraction'}
 
   const stream = {rng:state.rng}
-  const breeding = {revealed:[...state.revealed], failures:{...state.failures}}
+  const breeding = {revealed:[...state.revealed], failures:{...state.failures}, development:state.development}
   const history={...state.research.recipes}
   let pendingHybrid = state.pendingHybrid
   const random = () => nextRandom(stream)
@@ -276,7 +276,7 @@ export function trade(state:GameState, command:Trade):Result {
     const {species,profile,count}=command
     const issue=seedSaleIssue(state,species,profile,count)
     if (issue) return {ok:false,reason:issue}
-    const value = count * seedSaleValue(species,profile,state)
+    const value = seedPackSaleValue(species,profile,count,state)
     if (!Number.isSafeInteger(state.coins + value)) return {ok:false, reason:'coinLimit'}
     measure(state,species,{seedRevenue:value,soldUnits:count,quoteUnits:count*marketQuote(state,species,'seed').pricePercent})
     changeStock(state, species, profile, -count)

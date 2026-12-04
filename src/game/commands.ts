@@ -7,6 +7,7 @@ import { newPlant } from './state'
 import { buySeeds, groupedSaleIssue, marketFruitSale, sellBasket, sellReadyFruit, trade } from './trade'
 import { availableStock, protectedHarvest } from './stock-policy'
 import { harvest } from './harvest'
+import { buyDevelopment, syncDevelopmentRewards } from './development'
 import { common, changeStock, nextRandom } from './genetics'
 import { milestones, recordPlanting } from './collection'
 import { evolve, isBusy } from './evolution'
@@ -21,7 +22,10 @@ function failure(reason: string): Result {
 
 export function execute(state: GameState, command: Command): Result {
   const result=applyMeasured(state,command)
-  if (result.ok && result.events.length) milestones(state)
+  if (result.ok && result.events.length) {
+    milestones(state)
+    syncDevelopmentRewards(state)
+  }
   return result
 }
 
@@ -61,6 +65,7 @@ function gardenBatch(state:GameState,island:IslandId,kind:'harvest'|'cleanup'):R
 
 function apply(state:GameState,command:Command):Result {
   switch (command.type) {
+    case 'buyDevelopment': return buyDevelopment(state,command.upgrade)
     case 'bulk': {
       if (!command.commands.length || command.commands.length>256) return failure('invalidQuantity')
       const scratch=structuredClone(state)
@@ -154,7 +159,7 @@ function apply(state:GameState,command:Command):Result {
       state.tutorialSeen.push(command.id)
       return success('TutorialUpdated')
     case 'restartTutorial':
-      state.tutorialSeen = []
+      state.tutorialSeen = state.tutorialSeen.filter(id=>id==='planted-extracted-stock')
       state.tutorialSkipped = false
       return success('TutorialUpdated')
     case 'music':
@@ -233,6 +238,8 @@ function apply(state:GameState,command:Command):Result {
       if (command.stock || isHybrid(command.species)) {
         changeStock(state,command.species,command.stock??common,-1)
         state.firstSeedPlanting = true
+        if (state.firstExtraction && !state.tutorialSeen.includes('planted-extracted-stock') && state.tutorialSeen.length<64)
+          state.tutorialSeen.push('planted-extracted-stock')
       }
       else if (price !== null) state.coins -= price
       if (displaced) state.nursery.push(displaced)

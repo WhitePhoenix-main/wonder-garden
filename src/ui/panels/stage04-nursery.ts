@@ -47,7 +47,7 @@ function bedDetails(state:GameState,slot:number) {
   return `<section class="wg04-bed-detail" data-production-slot="${slot}">${button('stage04-nursery-back','‹ '+w.back,'class="wg04-back"')}
     <h2>${assigned?plantName(state.lang,assigned.species):w.free}</h2>${bedArt(assigned?.species)}
     ${assigned?`<p>${describe(state.lang,plant??assignment!.profile)} · ${w[status.reason]}</p>`:''}
-    ${plant&&status.reason==='growing'?`<p class="wg04-line"><span>${w.until}</span><b>${clockLabel(productionSecondsLeft(plant))}</b></p>
+    ${plant&&status.reason==='growing'?`<p class="wg04-line"><span>${w.until}</span><b>${clockLabel(productionSecondsLeft(state,plant))}</b></p>
       ${progress(w.until,cycleProgress(plant.progress),1)}`:''}
     ${assignment?`<p class="wg04-line"><span>${w.stock}</span><b>${status.available} / ${status.stock}</b></p>`:''}
     ${button('stage04-nursery-configure',assigned?w.settings:w.choose,`data-slot="${slot}" class="wg03-primary"`)}
@@ -74,7 +74,7 @@ export function stage04Nursery(state:GameState,slot:number|null) {
         const {reason}=productionStatus(state,index)
         return button('stage04-bed',bedArt(id)+`<span class="wg04-bed-label"><strong>${id?plantName(state.lang,id):w.free}</strong>
           <small>${reason==='growing'&&assignment?w[assignment.mode]:id?w[reason]:w.choose}</small>
-          ${plant && reason==='growing'? `<span class="wg04-line">${progress(w.until,cycleProgress(plant.progress),1)} <b>${clockLabel(productionSecondsLeft(plant))}</b></span>`:''}</span>`,
+          ${plant && reason==='growing'? `<span class="wg04-line">${progress(w.until,cycleProgress(plant.progress),1)} <b>${clockLabel(productionSecondsLeft(state,plant))}</b></span>`:''}</span>`,
           `class="wg04-bed" data-slot="${index}" aria-pressed="${index===slot}"`)
       }).join('')}
       ${Array.from({length:Math.max(0,future-level.beds)},()=>`<div class="wg04-card wg04-bed wg04-locked">${bedArt(undefined,true)}

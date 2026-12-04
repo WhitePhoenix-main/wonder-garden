@@ -1,3 +1,4 @@
+import { initialDevelopment } from './development'
 import { saveVersion, type GameState, type PassiveState, type Plant, type Species } from './model'
 import { balance, island, plotCount, hybridCounts, speciesIds } from './config'
 
@@ -40,6 +41,7 @@ export function initialState(seed=Math.floor(Math.random()*0x100000000)): GameSt
     schemaVersion: saveVersion,
     market: initialMarket(),
     ...initialAmenities,
+    development:initialDevelopment(),
     ...initialEvolution(),
     decorations: [],
     ...inactiveAutomation,

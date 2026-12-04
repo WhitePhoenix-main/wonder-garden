@@ -1,14 +1,15 @@
 import type { GameState, Species } from '../../game/model'
-import { evolution, plotCount, speciesInfo } from '../../game/config'
-import { harmony, harmonyGrowth } from '../../game/decor'
-import { bridgeIssue, isBusy, orderQuote } from '../../game/evolution'
+import { specialOrderLeaves } from '../../game/development'
+import { leafIcon } from './development'
+import { evolution, speciesInfo } from '../../game/config'
+import { isBusy, orderQuote } from '../../game/evolution'
 import { availableTraits, plantStats, traits } from '../../game/genetics'
 import { canClone, crossingQuote, freeGreenhouseSlots, greenhouseTime } from '../../game/greenhouse'
 import { negatives, rarities } from '../../game/model'
 import { describe, field, portrait } from '../specimens'
 import { plantName } from '../strings'
 import { marketWords } from './market'
-import { controlLabel, uiIcon } from '../art'
+import { uiIcon } from '../art'
 
 const words = {
   ru: { title:'Развитие сада', greenhouse:'Селекционная теплица', level:'Уровень', improve:'Улучшить', parents:'Выберите два растения одного вида в питомнике', selected:'Выбрано', cross:'Начать эксперимент', waiting:'Осталось', collect:'Получить семя', island:'Территория', green:'Зелёный остров', valley:'Цветочная долина', bridge:'Восстановить мост', orders:'Заказы', complete:'Выполнить', decline:'Отказаться', empty:'Пока нет заказов', reward:'Награда', nursery:'Питомник', seconds:'с' },
@@ -18,12 +19,16 @@ const button = (action:string, label:string, attrs='', disabled=false) =>
   `<button type="button" data-action="${action}" ${attrs} ${disabled?'disabled':''}>${label}</button>`
 export const evolutionErrors:Record<GameState['lang'],Record<string,string>>={
   ru:{greenhouseLocked:'Сначала улучшите теплицу.',bridgeProgress:'Условия восстановления моста ещё не выполнены.',
+    noLeaves:'Не хватает листиков.',developmentPrerequisite:'Сначала откройте предыдущее улучшение.',
+    developmentPurchased:'Улучшение уже открыто.',bridgeDevelopment:'Откройте «Новые горизонты».',
     bridgeRestored:'Мост уже восстановлен.',parentsBusy:'Родитель занят в эксперименте.',invalidParents:'Выберите два живых экземпляра одного вида.',
     sameParent:'Выберите два разных экземпляра.',crossSlotsFull:'Все селекционные слоты заняты.',crossNotReady:'Эксперимент ещё идёт.',
     orderResources:'Не хватает доступных предметов.',protectedItem:'Предмет защищён.',seedReserved:'Семена входят в резерв.',orderReserved:'Часть партии зарезервирована для заказов.',
     lastProfile:'Сохраните последнее семя этого профиля.',stallLocked:'Сначала улучшите торговую лавку.',invalidPolicy:'Проверьте настройки грядки.',
     invalidProfile:'Этот генетический профиль недоступен.',cloneParent:'Нужен живой экземпляр редкости Rare или выше в питомнике.'},
   en:{greenhouseLocked:'Upgrade the greenhouse first.',bridgeProgress:'The bridge requirements are still incomplete.',
+    noLeaves:'Not enough leaves.',developmentPrerequisite:'Unlock the prerequisite upgrade first.',
+    developmentPurchased:'The upgrade is already unlocked.',bridgeDevelopment:'Unlock New Horizons.',
     bridgeRestored:'The bridge is already restored.',parentsBusy:'A parent is busy in an experiment.',invalidParents:'Choose two living plants of the same species.',
     sameParent:'Choose two different plants.',crossSlotsFull:'All breeding slots are in use.',crossNotReady:'The experiment is still running.',
     orderResources:'The available items fall short.',protectedItem:'This item is protected.',seedReserved:'These seeds are reserved.',orderReserved:'Part of this lot is reserved for orders.',
@@ -134,26 +139,10 @@ export function greenhousePanel(state:GameState, parents:number[]):[string,strin
   return [controls,results+forecast]
 }
 
-export function evolutionPanel(state:GameState, section:'bridge'|'orders'|'stall',selectedOrder?:number) {
+export function evolutionPanel(state:GameState, section:'orders'|'stall',selectedOrder?:number) {
   const w=words[state.lang]
   const name=(id:Species)=>plantName(state.lang,id)
   let html=''
-  if (section==='bridge') {
-  html=`<h2>${w.island}</h2>`
-  html+=button('travel-green',w.green, `aria-pressed="${state.activeIsland==='green'}"`)
-  html+=state.plots.length>plotCount
-    ? button('travel-valley',uiIcon('islands')+controlLabel(w.valley),`class="primary" aria-pressed="${state.activeIsland==='valley'}"`)
-    : button('restore-bridge',uiIcon('coin')+controlLabel(`${w.bridge} · ${evolution.bridge.cost.toLocaleString(state.lang)}`),
-      'class="primary"',!!bridgeIssue(state))
-  if(state.plots.length<=plotCount) {
-    const bridge=evolution.bridge
-    html+=`<p>${state.lang==='ru'?'Виды':'Species'} ${state.planted.length}/${bridge.species} · ${state.lang==='ru'?'Грядки':'Beds'} ${state.plots.filter(p=>p.open).length}/${bridge.plots} · ${state.lang==='ru'?'Гармония':'Harmony'} ${harmony(state,'green')}/${bridge.harmony}</p>`
-  }
-  html+=`<p>${state.lang==='ru'?'Гармония сада':'Garden harmony'} ${harmony(state)} · ${state.lang==='ru'?'Зелёный остров':'Green Island'} ${harmony(state,'green')}${state.plots.length>plotCount ? ' · '+w.valley+' '+harmony(state,'valley') : ''}</p>`
-  const growth=Math.round((harmonyGrowth(state,state.activeIsland)-1)*100)
-  if (growth) html+=`<p>${state.lang==='ru'?'Рост от гармонии':'Harmony growth bonus'} +${growth}%</p>`
-  return html
-  }
   if (section==='stall') {
   html+=`<h3>${marketWords[state.lang].title} · ${w.level} ${state.stallLevel}</h3>`
   if (state.sold) html+=button('helper',state.lang==='ru'?'Листик и автоматизация':'Leafy and automation')
@@ -188,7 +177,8 @@ export function evolutionPanel(state:GameState, section:'bridge'|'orders'|'stall
       ? {market:'Обычная продажа',bonus:'Разница',partial:'Стоимость доступной части заказа'}
       : {market:'Ordinary sale',bonus:'Difference',partial:'Value of available order items'}
     const signed=(value:number)=>(value>0?'+':'')+value
-    html+=`<p>${w.reward} · ${order.reward} ◈</p>`
+    const leaves=specialOrderLeaves(state,order)
+    html+=`<p>${w.reward} · ${order.reward} ◈${leaves?` · <span class="development-order">${leafIcon()} +${leaves}</span>`: ''}</p>`
     if (quote.complete) {
       const rate=quote.marketValue ? ' ('+signed(Math.round(100*quote.bonus/quote.marketValue))+'%)' : ''
       html+=`<p>${comparison.market} · ${quote.marketValue} ◈<br>${comparison.bonus} · ${signed(quote.bonus)} ◈${rate}</p>`

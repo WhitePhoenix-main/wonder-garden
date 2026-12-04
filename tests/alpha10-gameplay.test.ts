@@ -187,5 +187,5 @@ it('migrates schema 13 without advancing either guarantee, touching the clock, o
   expect(parseSave(JSON.stringify(old))).toEqual(parsed)
   const unopened={...initialState(23),schemaVersion:13 as const}
   expect(validAlphaNine(unopened)).toBe(true)
-  expect(parseSave(JSON.stringify(unopened))).toEqual({...unopened,schemaVersion:14})
+  expect(parseSave(JSON.stringify(unopened))).toEqual({...unopened,schemaVersion:15})
 })

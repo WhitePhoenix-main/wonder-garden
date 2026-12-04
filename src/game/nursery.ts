@@ -1,3 +1,4 @@
+import { developmentEffect, rewardFirstGrowth } from './development'
 import { isSpecies, nurseryProduction, speciesInfo, valueScale } from './config'
 import { canonical, changeStock, common, fruitCount, nextRandom, plantStats, profileAllowed,
   quantity, sameProfile, stockCount, traits, validGenome } from './genetics'
@@ -102,6 +103,7 @@ export function produce(state:GameState,command:ProductionCommand):Result {
   if (command.direction==='out') {
     if (!bed.plant || bed.plant.id!==command.id) return fail('stalePlant')
     if (bed.plant.progress===1) {
+      if (!bed.plant.mature) rewardFirstGrowth(state,bed.plant.species)
       bed.plant.mature=true
       bed.plant.readySince=state.playTime
     }
@@ -131,10 +133,13 @@ export interface ProductionReport {
   workedSeconds:number
 }
 
-const cycle=(plant:Plant)=>nurseryProduction.cycleMultiplier *
-  (plant.mature ? plantStats(plant.species,plant).regrowSec : plantStats(plant.species,plant).growthSec)
+const cycle=(state:GameState,plant:Plant)=>{
+  const stats=plantStats(plant.species,plant)
+  return nurseryProduction.cycleMultiplier*(plant.mature ? stats.regrowSec : stats.growthSec)
+    /(1+developmentEffect(state,'nursery')/100)
+}
 
-export const productionSecondsLeft=(plant:Plant)=>Math.max(0,cycle(plant)*(1-plant.progress))
+export const productionSecondsLeft=(state:GameState,plant:Plant)=>Math.max(0,cycle(state,plant)*(1-plant.progress))
 
 const sessionProduction=new WeakMap<GameState,ProductionReport>()
 const emptyReport=():ProductionReport=>({fruit:0,seeds:0,spent:0,coins:0,workedSeconds:0})
@@ -175,6 +180,7 @@ export function advanceProduction(state:GameState,seconds:number):ProductionRepo
       if (!plant || protectedPlant(state,plant)) continue
       const stats=plantStats(plant.species,plant)
       const count=fruitCount(stats,plant.fruitRoll)
+      if (!plant.mature && plant.progress>=1-1e-10) rewardFirstGrowth(state,plant.species)
       if (isFull(state,a,plant)) continue
       if (plant.progress>=1-1e-10) {
         const profile=canonical(plant)
@@ -192,7 +198,7 @@ export function advanceProduction(state:GameState,seconds:number):ProductionRepo
             if (copy) addSeed(plant,profile,1)
             report.seeds+=seedYield
           } else {
-            const value=Math.round(count*price*nurseryProduction.wholesaleRate/valueScale)
+            const value=Math.round(count*price*nurseryProduction.wholesaleRate/valueScale*(1+developmentEffect(state,'trade')/100))
             if (Number.isSafeInteger(state.coins+value)) {
               state.coins+=value
               report.coins+=value
@@ -212,12 +218,12 @@ export function advanceProduction(state:GameState,seconds:number):ProductionRepo
         plant.fruitRoll=nextRandom(stream)
       }
       active.push(plant)
-      deadline=Math.min(deadline,(1-plant.progress)*cycle(plant))
+      deadline=Math.min(deadline,(1-plant.progress)*cycle(state,plant))
     }
     if (seconds<=0 || deadline===Infinity) break
     const step=Math.min(deadline,seconds)
     if (active.length) report.workedSeconds+=step
-    for (const plant of active) plant.progress=Math.min(1,plant.progress+step/cycle(plant))
+    for (const plant of active) plant.progress=Math.min(1,plant.progress+step/cycle(state,plant))
     seconds-=step
   }
   return report

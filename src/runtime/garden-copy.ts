@@ -2,7 +2,7 @@ export const gardenCopy = {
   ru: {
     green:'Зелёный остров', valley:'Цветочная долина', future:'В следующих обновлениях',
     damaged:'Мост повреждён', restored:'Мост восстановлен', beds:'Грядки',
-    garden:'Сад', genetics:'Генетика', market:'Рынок', nursery:'Питомник', islands:'Острова',
+    garden:'Сад', genetics:'Генетика', market:'Рынок', nursery:'Питомник', islands:'Остров',
     futureUpdates:'В будущих обновлениях',
     inspect:'Осмотр', inspectPrompt:'Коснитесь грядки для осмотра', plantTab:'Растение', bedTab:'Грядка',
     buildMode:'Режим стройки', buildTarget:'Выберите место для декора', cancel:'Отмена',
@@ -15,7 +15,7 @@ export const gardenCopy = {
   en: {
     green:'Green Island', valley:'Flower Valley', future:'In future updates',
     damaged:'Bridge damaged', restored:'Bridge restored', beds:'Beds',
-    garden:'Garden', genetics:'Genetics', market:'Market', nursery:'Nursery', islands:'Islands',
+    garden:'Garden', genetics:'Genetics', market:'Market', nursery:'Nursery', islands:'Island',
     futureUpdates:'In future updates',
     inspect:'Inspect', inspectPrompt:'Tap a bed to inspect it', plantTab:'Plant', bedTab:'Bed',
     buildMode:'Build mode', buildTarget:'Choose a spot for decoration', cancel:'Cancel',

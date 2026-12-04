@@ -1,6 +1,6 @@
 import { decorIds, type DecorType, type GameState } from '../../game/model'
 import { balance, decorInfo, island, valley } from '../../game/config'
-import { decorationAt, harmony } from '../../game/decor'
+import { decorSlotUnlocked, decorationAt, harmony } from '../../game/decor'
 import { journal } from '../../game/journal'
 import { gardenCopy } from '../../runtime/garden-copy'
 
@@ -107,7 +107,7 @@ export function decorPanel(state:GameState, slotId:string|null, choice:DecorChoi
   const confirm = !!type && slotId !== null && (newType !== null || item?.id !== occupant?.id)
   const location = (x:number,y:number) => String.fromCharCode(65+x) + (y+1)
   const slots = state.activeIsland==='green' ? island.decorSlots : valley.decorSlots
-  const slotButtons = slots.map(slot => {
+  const slotButtons = slots.filter(slot=>decorSlotUnlocked(state,slot.id)).map(slot => {
     const decor = decorationAt(state,slot.id)
     return `<button type="button" data-action="decor-slot" data-id="${slot.id}" aria-pressed="${slotId === slot.id}">
       ${location(slot.x,slot.y)} · ${decor ? name(decor.type) : w.empty}</button>`

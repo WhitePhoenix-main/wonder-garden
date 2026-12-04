@@ -1,3 +1,5 @@
+import type { DevelopmentState, DevelopmentUpgrade } from './development'
+
 export const baseIds = ['radish','strawberry','sunflower','blueberry','moonflower','clover'] as const
 export const hybridIds = ['solar_strawberry','moonberry','honey_clover','golden_flower','crystal_flower','star_orchid'] as const
 export type Hybrid = typeof hybridIds[number]
@@ -7,7 +9,7 @@ export type Lang = 'ru' | 'en'
 export type HelperLevel = 0 | BedLevel
 export const decorIds = ['bench','lantern','flower_arch','sakura','fountain','apiary','magic_lantern','statue'] as const
 export type DecorType = typeof decorIds[number]
-export const saveVersion = 14
+export const saveVersion = 15
 export type MarketKind = 'fruit' | 'seed'
 export interface MarketSupply {
   previousPrice?: number
@@ -192,6 +194,7 @@ export interface GameState {
   playTime: number
   nextId: number
   coins: number
+  development: DevelopmentState
   plots: Plot[]
   nursery: Plant[]
   decorations: Decoration[]
@@ -266,6 +269,7 @@ export type EvolutionCommand =
   | {type:'setAutomation';settings:GameState['automation']}
   | {type:'bulk';commands:BulkItem[]}
 export type Command =
+  | {type:'buyDevelopment'; upgrade:DevelopmentUpgrade}
   | EvolutionCommand
   | BulkItem
   | {type:'buySeeds';species:Species;count:number}

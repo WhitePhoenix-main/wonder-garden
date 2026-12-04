@@ -72,10 +72,23 @@ export function plantStats(species:Species, profile:Profile) {
   }
 }
 
-export function fruitCount(stats:Pick<ReturnType<typeof plantStats>,'fruits'|'fruitOdds'>,roll:number):number {
-  let threshold = 0
-  const index = stats.fruitOdds.findIndex(weight => roll < (threshold += weight) / 100)
-  return index < 0 ? stats.fruits[1] : stats.fruits[0] + index
+export function fruitCount(stats:Pick<ReturnType<typeof plantStats>,'fruits'|'fruitOdds'>,roll:number,bonusPercent=0):number {
+  let threshold=0
+  for (const [index,weight] of stats.fruitOdds.entries()) {
+    const start=threshold/100
+    const end=(threshold+=weight)/100
+    if (roll<end) {
+      const count=stats.fruits[0]+index
+      // The position inside the base outcome's interval gives a uniform bonus roll.
+      return bonusPercent ? boostYield(count,bonusPercent,(roll-start)/(end-start)) : count
+    }
+  }
+  return stats.fruits[1]
+}
+
+export function boostYield(count:number,percent:number,roll:number):number {
+  const extra=count*percent/100
+  return count+Math.floor(extra)+Number(roll<extra%1)
 }
 
 export function nextRandom(s:Pick<GameState,'rng'>) {

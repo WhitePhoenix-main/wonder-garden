@@ -1,13 +1,14 @@
+import { developmentEffect, type DevelopmentState } from './development'
 import { speciesInfo, valueScale } from './config'
 import { rules, traits } from './genetics'
 import { marketQuote } from './market'
 import { rarities, type GameState, type HarvestBatch, type Profile, type Species } from './model'
 
-type PricingState = Pick<GameState,'market'>
+type PricingState = Pick<GameState,'market'> & {development?:DevelopmentState}
 
 export function harvestUnitValue(batch:HarvestBatch,state?:PricingState):number {
   const percent=state ? marketQuote(state,batch.species,'fruit').pricePercent : 100
-  return batch.valueUnits*percent/(valueScale*100)
+  return batch.valueUnits*percent/(valueScale*100)*(1+(state ? developmentEffect(state,'trade') : 0)/100)
 }
 
 export function harvestSaleValue(batch:HarvestBatch,count=batch.count,state?:PricingState):number {
@@ -19,5 +20,10 @@ export function harvestSaleValue(batch:HarvestBatch,count=batch.count,state?:Pri
 export function seedSaleValue(species:Species,profile:Profile,state?:PricingState):number {
   const traitValue=1+traits(profile).length*rules.seedTraitPrice.plus-(profile.minus ? rules.seedTraitPrice.minus : 0)
   const percent=state ? marketQuote(state,species,'seed').pricePercent : 100
-  return Math.max(1,Math.round(speciesInfo[species].seedValue*rules.raritySeedPrice[rarities.indexOf(profile.rarity)]*traitValue*percent/100))
+  const base=Math.max(1,Math.round(speciesInfo[species].seedValue*rules.raritySeedPrice[rarities.indexOf(profile.rarity)]*traitValue*percent/100))
+  return base*(1+(state ? developmentEffect(state,'trade') : 0)/100)
+}
+
+export function seedPackSaleValue(species:Species,profile:Profile,count:number,state:PricingState):number {
+  return Math.round(count*seedSaleValue(species,profile,state))
 }
