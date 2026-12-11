@@ -1,0 +1,163 @@
+/* Stage 06.17 · Enchanted Twilight Storybook
+   Wait for setScreen before choosing the orientation of the clearing. */
+#stage:not([data-route])::before{content:none}
+.ink17{container-type:size;display:inline-grid;place-items:center}
+.ink17::before{content:"";width:min(100cqw,100cqh);aspect-ratio:1;background:var(--art6-hud17) var(--col17) var(--row17)/400% 300% no-repeat}
+.ink17.big6{width:86px;height:86px}
+.amount17{display:block;text-align:center;color:var(--wood);font:800 1.65em/1.2 var(--serif)}
+.amount17:empty,.gem6 .brief17{display:none}
+#stage[data-route=garden] .logo6 span{color:#fff2ab;font-weight:730;letter-spacing:-.046em;transform:translateY(-.03em) rotate(-1.2deg) scaleY(1.25);text-shadow:0 .065em .01em #411317,0 .1em .08em #4c1309,0 0 .08em #361309}
+#stage:not(.portrait6)[data-route=garden] .logo6{font-size:min(2.19cqw,4.28cqh)}
+#stage[data-route=garden] .record6{
+ background:linear-gradient(#3d1d1f 10%,#5d3221 55%,#854a24);
+ box-shadow:inset 0 .16em .21em #210c12b3,0 0 0 .11em #ffde92,0 0 0 .18em #813314,0 .21em .24em .11em #31131caa;
+ outline:none;border:.08em solid #b16b23;line-height:1;isolation:isolate}
+#stage[data-route=garden] .record6 i:not(.paint6){
+ inset:4% auto 5% 0;border-radius:4em;background:linear-gradient(#dafb61 0%,#96c625 26%,#76ac1b 48%,#598812 51%,#447014 94%);
+ box-shadow:inset 0 .075em .14em #faff9c,inset 0 -.07em .08em #1b3606}
+.record6 .crest17{position:absolute;left:-15%;height:176%;aspect-ratio:1;top:-38%;display:grid;place-items:center;background:var(--art6-crest17) center/contain no-repeat;filter:none}
+#stage[data-route=garden] .crest17 .paint6{position:relative;top:3%;left:0;width:56%;height:56%;filter:drop-shadow(0 1px 1px #4b1a06)}
+#stage[data-route=garden] .record6 b{display:block;letter-spacing:-.012em;font:800 1.03em/1 Nunito;padding-left:12%;color:#fffce7;text-shadow:0 .07em .04em #371b0e,0 0 .13em #222500}
+#stage:not(.portrait6)[data-route=garden] .record6{width:15.6%;height:4.4%;left:4.16%}
+/* The amber wells and green info studs open the existing currency details. */
+#stage[data-route=garden] .resources6{right:1%;gap:min(1.36cqw,2.15cqh)}
+#stage[data-route=garden] .gem6{
+ background:var(--art6-well17) center/100% 100% no-repeat;
+ border:0;outline:0;
+ filter:none;box-shadow:0 .15em .24em -.045em #331125aa;
+ color:#fffbea;padding:0 1.75em .08em 1.91em;
+ min-width:11.1cqw;height:calc(.86 * var(--h6))}
+#stage[data-route=garden] .gem6:nth-child(2){min-width:8.2cqw}
+#stage[data-route=garden] .gem6:nth-child(3){min-width:8.97cqw}
+#stage[data-route=garden] .gem6 b{font:800 1.05em/1 Nunito;letter-spacing:-.035em;text-shadow:0 .09em .08em #320a13}
+#stage[data-route=garden] .gem6 .paint6{height:111%;width:2.65em;left:-.6em}
+.info17{display:grid;place-items:center;right:4.15%;top:14%;height:69%;aspect-ratio:1;position:absolute;color:#fffeef;
+ font:italic 800 1.04em/.9 var(--serif);padding-bottom:.09em;text-shadow:0 .08em .08em #314603;
+ background:linear-gradient(#bee33a,#84af1b 45%,#54740c 53%,#82ab14);
+ border-radius:55%;box-shadow:0 0 0 .075em #ffc257,0 .08em .05em .064em #230c0a,inset 0 .06em .12em #ffff9e}
+#stage[data-route=garden] .gear6{background:var(--art6-cream) center/135% 140%;border:.097em solid #ffcf66;outline:.082em solid #904114;box-shadow:inset 0 .074em .13em .08em #fffaca,inset 0 0 0 .12em #c87828,0 .15em .18em .07em #351027ac;border-radius:50%}
+#stage[data-route=garden] .gear6 .paint6{width:73%;height:73%;transform:translateY(-1%);filter:drop-shadow(0 1px 1px #64320b68)}
+/* Parchment, wax seal and journal. The current goal has visual priority. */
+#stage[data-route=garden] .task6,#stage[data-route=garden] .arch6 span:not(.open6){
+ background:var(--art6-quest17) center/100% 100% no-repeat;
+ border:none;outline:none;box-shadow:0 .21em .23em -.145em #35102bc4;filter:none;border-radius:1.3em;color:#401b0d}
+#stage:not(.portrait6)[data-route=garden] .task6{
+ width:18.8%;top:10.35%;min-height:13.04%;right:.85%;padding:.55em .76em .7em .84em;gap:.37em;font-size:min(1.24cqw,2.2cqh)}
+#stage[data-route=garden] .task6 span{display:flex;flex-direction:column;justify-content:center;gap:.21em}
+#stage[data-route=garden] .task6 .paint6{width:23%;height:3.05em;filter:drop-shadow(0 .1em .05em #71330948)}
+#stage[data-route=garden] .task6 b{font:780 1.11em/.98 var(--serif);letter-spacing:-.013em;text-shadow:0 .043em #fff2ca;text-wrap:balance}
+#stage:not(.portrait6)[data-route=garden] .task6 small,#stage.portrait6[data-route=garden] .task6 small{
+ font:800 .815em/1.03 Nunito;color:#7b3d1c;margin:0;white-space:nowrap}
+#stage[data-route=garden] :is(.task6,.arch6 span) .ico{
+ display:block;background:var(--art6-amber17) center/100% 100% no-repeat;
+ color:white;stroke-width:3.1;box-shadow:none;padding:.22em;width:1.52em;height:1.52em;
+ filter:drop-shadow(0 .09em .06em #75360869)}
+#stage[data-route=garden] .arch6 span:not(.open6){width:53%;padding:.38em .48em .48em .69em}
+#stage[data-route=garden] .arch6 span .ico{width:1.36em;height:1.36em}
+#stage.portrait6[data-route=garden] .arch6 span:not(.open6){width:66%;padding:.42em .26em .48em .38em}
+#stage.portrait6[data-route=garden] .arch6 span .ico{width:1.11em;height:1.11em;padding:.15em}
+/* Increase the touch area inside the free space above and below the counter. */
+#stage.portrait6[data-route=garden] :is(.gem6,.record6)::after{content:'';position:absolute;inset:max(-1.4cqw,-.8cqh) 0}
+@container stage (max-height:540px) and (min-aspect-ratio:1.04){
+ #stage[data-route=garden] :is(.gem6,.record6)::after{content:'';position:absolute;inset:-1cqh 0}
+}
+/* Bound shadows to the panel box. Rasterizing the group of nested
+   alpha-filtered sprites every frame is expensive on software WebKit. */
+/* Action tiles, readouts and raised labels. */
+#stage[data-route=garden] .tool6{
+ --skin17:var(--art6-tile17);
+ background:var(--skin17) center/100% 100% no-repeat;
+ border:none;outline:none;box-shadow:0 .22em .24em -.105em #381523b8;filter:none;border-radius:20%;
+ gap:0;padding:.27em .15em .57em;color:#401a0b;text-shadow:0 .05em #fff4ce;letter-spacing:-.02em}
+#stage[data-route=garden] .reap6[data-act=gather]{--skin17:var(--art6-press17);color:#fffde5;text-shadow:0 .075em .05em #351702,0 0 .18em #233602}
+#stage[data-route=garden] .tool6 .paint6{height:69%;width:75%;margin-bottom:0;filter:drop-shadow(0 .06em .05em #51250f5e)}
+#stage[data-route=garden] .tool6 b{right:-.21em;top:-.29em;font-size:.93em;line-height:1;letter-spacing:-.02em;text-shadow:0 .1em .09em #612008a8;padding:.095em .24em .18em;border-color:#ffeb97;box-shadow:0 .025em 0 .085em #833016,0 .12em .16em .055em #38142899,inset 0 .06em .06em #fff88b}
+#stage[data-route=garden] .tool6:is([data-act=gather],[data-act=tidy]) b{background:linear-gradient(#ffb02d,#f45318 45%,#b8200e 65%,#e43f14)}
+/* Single five-item rail, with each tab using a separate painted texture. */
+#stage[data-route=garden] #nav{
+ gap:.07cqw;background:var(--art6-cream) center/110% 135% no-repeat,#ffe6af;
+ outline:solid max(1.5px,.31cqh) #8a3a11;border:max(1.5px,.31cqh) solid #ffca62;
+ box-shadow:0 .43cqh 0 .26cqh #62301d,0 .58cqh .8cqh .41cqh #28102696,inset 0 .28cqh .24cqh #fff9d7,inset 0 -.16cqh .29cqh #da802d;
+ bottom:max(1.56%,env(safe-area-inset-bottom))}
+#stage[data-route=garden] #nav button:is(.active,:not(.active)){
+ background:var(--tab17,var(--art6-tab17)) center/100% 100% no-repeat;
+ box-shadow:none;color:#371709;line-height:1;
+ border-radius:2.9cqh;letter-spacing:-.023em;font-size:min(1.55cqw,2.82cqh);
+ padding:.08em 0 .32em;gap:0;text-shadow:0 .055em #fffae1}
+#stage[data-route=garden] #nav button.active{
+ --tab17:var(--art6-green17);color:#ffffe9;
+ text-shadow:0 .08em .05em #3b2306,0 0 .14em #4c3b0c}
+#stage[data-route=garden] #nav button span{font-weight:760}
+#stage[data-route=garden] #nav button .paint6{width:77%;height:59%;margin-bottom:0;filter:drop-shadow(0 .07em .05em #53151469)}
+#stage[data-route=garden] #nav button.active .paint6{filter:drop-shadow(0 .05em .04em #321605e0) drop-shadow(0 0 .105em #ffff84)}
+#stage[data-route=garden] #nav button .dot{width:.73em;height:.73em;top:10%;right:9%;box-shadow:0 1px 2px #56270d}
+#nav .choices17{display:flex;align-items:center;justify-content:center}
+.choices17 em{
+ font-size:inherit;display:flex;align-items:center;justify-content:center;gap:.16em;height:1.14em;min-width:2.41em;
+ border-radius:2em;border:.09em solid #ffca58;box-shadow:0 0 0 .064em #692d15,0 .105em .055em #65211899,inset 0 .09em .13em #4e1909;
+ background:linear-gradient(#c2692b,#803813 49%,#512017 88%,#9a4625)}
+.choices17 em i{width:.43em;height:.43em;border-radius:50%;background:radial-gradient(circle at 36% 21%,#fffef2,#ffeb88 33%,#ffb128 67%,#d77715);box-shadow:0 .052em .072em .061em #461408}
+#stage:not([data-route=garden]) .choices17 em{font-size:.65em}
+@container stage (min-height:541px) and (min-aspect-ratio:1.04){
+ #stage[data-route=garden] #nav{height:13.35%;width:78.25%;padding-block:.29cqh}
+ #stage[data-route=garden] #nav:before,#stage[data-route=garden] #nav:after{background:var(--art6-leaf) center/contain no-repeat;top:23%;height:55%;width:2.28cqw}
+ #stage[data-route=garden] #nav:before{transform:rotate(-47deg)}
+ #stage[data-route=garden] #nav:after{transform:scaleX(-1) rotate(-47deg)}
+}
+@container stage (max-height:540px) and (min-aspect-ratio:1.04){
+ #stage[data-route=garden] #nav{height:13.25%;width:75%;padding:.32cqh;bottom:1.35%}
+ #stage[data-route=garden] #nav button:is(.active,:not(.active)){font-size:min(1.82cqw,3.8cqh);gap:.24em;padding:.08em .01em .24em}
+ #stage[data-route=garden] #nav button .paint6{height:67%;width:23%}
+ #stage[data-route=garden] #nav button .choices17{font-size:.69em;width:20%}
+ #stage[data-route=garden] .tool6{padding:.18em .15em .41em}
+ #stage:not(.portrait6)[data-route=garden] .task6{top:12.2%;width:19.2%;font-size:min(1.63cqw,3.05cqh);padding:.46em .64em .56em 1.05em;gap:.24em;min-height:13%}
+ #stage[data-route=garden] .task6 .paint6{display:none}
+ #stage[data-route=garden] .task6 b{font-size:1.04em}
+ #stage[data-route=garden] .task6 .ico{width:1.35em;height:1.35em}
+ #stage:not(.portrait6)[data-route=garden] .record6{height:5.45%}
+ #stage[data-route=garden] .gem6{height:calc(.9 * var(--h6));min-width:10.2cqw;padding:0 .87em .08em 2.02em}
+ #stage[data-route=garden] .info17{display:none}
+ #stage[data-route=garden] .gem6 .paint6{height:105%;width:2.36em;left:-.48em}
+ #stage[data-route=garden] .resources6{gap:min(1.83cqw,3.53cqh)}
+ #stage[data-route=garden] .arch6 span:not(.open6){width:59%}
+}
+#stage.portrait6[data-route=garden] .logo6{font-size:min(3.58cqw,2.18cqh)}
+#stage.portrait6[data-route=garden] .record6{left:6.1%;width:29.9%;height:min(6.94cqw,3.51cqh);top:7.29%}
+#stage.portrait6[data-route=garden] .resources6{gap:2.13cqw;right:1.47%}
+#stage.portrait6[data-route=garden] .gem6{min-width:0;padding:0 .28em .06em 1.69em;height:min(7.38cqw,4.38cqh)}
+#stage.portrait6[data-route=garden] .gem6 .paint6{left:-.55em;width:2.23em;height:107%}
+#stage.portrait6[data-route=garden] .gem6 b{font-size:1em}
+#stage.portrait6[data-route=garden] :is(.full17,.info17){display:none}
+#stage.portrait6[data-route=garden] .brief17{display:inline}
+#stage.portrait6[data-route=garden] .task6{right:1.27%;width:56.96%;padding:.31em .69em .45em .61em;top:5.97%;height:6.23%;gap:.39em}
+#stage.portrait6[data-route=garden] .task6 .paint6{width:16%;height:90%}
+#stage.portrait6[data-route=garden] .task6 b{font-size:1.05em;display:block}
+#stage.portrait6[data-route=garden] .task6 span{gap:.14em}
+#stage.portrait6[data-route=garden] .task6 .ico{width:1.44em;height:1.44em}
+#stage.portrait6[data-route=garden] .tool6{padding:.21em .09em .49em}
+#stage.portrait6[data-route=garden] .reap6{width:28%;left:36%;--skin17:var(--art6-tab17);font-size:min(3.87cqw,2.21cqh);gap:.17em;padding:.1em .1em .28em}
+#stage.portrait6[data-route=garden] .reap6[data-act=gather]{--skin17:var(--art6-green17)}
+#stage.portrait6[data-route=garden] .reap6 .paint6{height:84%;width:28%}
+#stage.portrait6[data-route=garden] #nav{height:9.8%;gap:0;padding:.23cqh .3cqh}
+#stage.portrait6[data-route=garden] #nav button:is(.active,:not(.active)){--tab17:var(--art6-tile17);font-size:min(3.55cqw,2.38cqh);padding:.14em 0 .48em;gap:.16em;border-radius:2.1cqh}
+#stage.portrait6[data-route=garden] #nav button.active{--tab17:var(--art6-press17)}
+#stage.portrait6[data-route=garden] #nav button .paint6{height:52%;width:78%}
+@container stage (max-height:690px) and (max-aspect-ratio:1.04){
+ #stage.portrait6[data-route=garden] .task6 small{display:none}
+ #stage.portrait6[data-route=garden] .task6{height:5.86%;top:6.28%}
+ #stage.portrait6[data-route=garden] .task6 b{font-size:1.12em}
+}
+@container stage (min-aspect-ratio:1.04) and (max-aspect-ratio:1.49){
+ #stage:not(.portrait6)[data-route=garden] .record6{height:3.96cqw}
+ #stage:not(.portrait6)[data-route=garden] .task6{font-size:1.55cqw;padding-left:1.06em}
+ #stage[data-route=garden] .task6 .paint6{display:none}
+ #stage[data-route=garden] .info17{display:none}
+ #stage[data-route=garden] .gem6{padding-right:.81em;padding-left:2.19em;height:4.7cqw}
+}
+@media(hover:hover){
+ #stage[data-route=garden] :is(.hud6,.side6,#commands6) button:not(:disabled):hover{filter:brightness(1.1)}
+ #stage[data-route=garden] #nav button:hover .paint6{transform:translateY(-3%)}
+}
+#stage[data-route=garden] :is(#hud,#nav,#commands6) button:focus-visible{outline:.13em solid white;outline-offset:.09em}
+#stage[data-route=garden] :is(#hud,#nav,#commands6) button:not(:disabled):active{filter:brightness(.95);transform:translateY(1px)}
+@media(prefers-reduced-motion:reduce){#stage[data-route=garden] button{transition:none}}

@@ -1,0 +1,74 @@
+/* 06.15 · Keep the original layered meadow until the cached background is
+   actually visible. The valley continues to use its own CSS background. */
+#under13{position:absolute;inset:0;pointer-events:none;}
+
+#stage[data-route=garden]:has(.wg6-baked)::before,
+#stage[data-route=garden]:has(.wg6-baked)::after,
+#field6:has(.wg6-baked) #under13{display:none}
+#stage[data-route=garden]:after{background:linear-gradient(#38224b16,transparent 23%,transparent 75%,#32132744)}
+.hit6 .solo13{background:radial-gradient(ellipse at 50% 5%,#d69dec,#9141a5 53%,#55286a 93%);box-shadow:0 0 0 1.4px #794027,0 2px 5px #53220899,inset 0 0 .19em #ffd3a3;color:#fff6b4;padding:.06em}
+.hit6 .solo13 .ico{filter:drop-shadow(0 1px 1px #36153d)}
+.soloNote13{font-size:.91em;font-weight:850;color:#6b307a}
+.house6 .plate6{height:2.2em;font-size:min(1.45cqw,2.68cqh);min-width:7.25em;letter-spacing:.002em;gap:.21em;filter:drop-shadow(0 .12em .115em #240d267a)}
+.house6 .plate6 b{color:#ffe4a5}
+#stage[data-route=garden] .logo6 span{letter-spacing:-.024em}
+#stage[data-route=garden] .gem6{font-variant-numeric:tabular-nums}
+#stage[data-route=garden] .task6 small{line-height:1.12}
+#stage[data-route=garden] .task6 b{font-weight:800}
+#stage[data-route=garden] .grow6{width:45%;left:27.5%;height:max(.4em,4px);bottom:4%;box-shadow:0 0 0 1.3px #eda84c,0 1px 3px #422518}
+#stage[data-route=garden] .grow6 i{background:linear-gradient(#fff4a7,#9ccd3a 48%,#7eaa2b)}
+#stage[data-route=garden] .empty6{background:#4923158c;box-shadow:0 0 0 1px #fff0bf88,0 1px 4px #270e2366}
+#stage[data-route=garden] .arch6 span{background-size:110% 124%;padding:.17em .36em .23em}
+#stage[data-route=garden] .arch6 span .ico{background:linear-gradient(#ffbf4d,#dc6411);color:#fff4ce;margin-left:.17em;box-shadow:0 1px 2px #6d251bb0,inset 0 0 0 1px #ba5721;border-radius:50%;padding:.1em}
+@media(hover:hover){
+ #stage[data-route=garden] :is(.house6,.arch6,.cub6):hover:not(:focus-visible){outline:0;background:none;box-shadow:none}
+ #stage[data-route=garden] :is(.house6,.arch6):hover span{filter:brightness(1.14) drop-shadow(0 0 .27em #ffe894)}
+ #stage[data-route=garden] .cub6:hover{background:radial-gradient(ellipse 48% 11% at 50% 90%,#fff07b59,transparent)}
+ #stage[data-route=garden] .bed:not(.focusBed):not(:disabled):hover{background:#ffe36d1a;outline:0;box-shadow:0 .17em .65em .1em #ffdd7699,inset 0 0 .3em .12em #ffed91d9;border-radius:24%/40%}
+}
+#stage:not(.portrait6)[data-route=garden] .side6{top:20%;left:1.31%;gap:1.92cqh}
+#stage:not(.portrait6)[data-route=garden] .tool6{width:min(6.8cqw,12.2cqh);height:min(6.4cqw,11.35cqh);font-size:min(1.35cqw,2.47cqh)}
+#stage:not(.portrait6)[data-route=garden] .reap6{left:1.31%;right:auto;top:calc(23.84% + min(12.8cqw,22.7cqh));bottom:auto}
+#stage:not(.portrait6)[data-route=garden] .side6:has(button:nth-child(3)){top:17.8%}
+#stage:not(.portrait6)[data-route=garden] .side6:has(button:nth-child(3))+.reap6{top:calc(23.56% + min(19.2cqw,34.05cqh))}
+#stage:not(.portrait6)[data-route=garden] .task6{top:10.8%;min-height:11.45%;width:18.15%}
+#stage:not(.portrait6)[data-route=garden] .task6 small{font-size:.91em}
+@container stage (max-height:540px) and (min-aspect-ratio:1.04) {
+ #stage:not(.portrait6)[data-route=garden] .tool6{font-size:clamp(10px,2.96cqh,14px);height:min(7.45cqw,12.45cqh);width:min(8.26cqw,16.6cqh)}
+ #stage:not(.portrait6)[data-route=garden] .reap6{top:calc(23.84% + min(14.9cqw,24.9cqh))}
+ #stage:not(.portrait6)[data-route=garden] .side6:has(button:nth-child(3))+.reap6{top:calc(23.56% + min(22.35cqw,37.35cqh))}
+ #stage:not(.portrait6)[data-route=garden] .task6{top:12.65%;font-size:clamp(10px,2.97cqh,15px);width:18.9%;right:1.12%;padding:.24em .5em}
+ .task6 .ico{display:block}
+ .house6 .plate6{font-size:min(1.65cqw,3.35cqh);height:1.99em}
+ .tool6 b{right:-.44em}
+ .gem6,.gear6{font-size:clamp(12px,3.4cqh,17px);height:clamp(24px,7.26cqh,35px)}
+ .gear6{width:clamp(30px,8.4cqh,42px);height:clamp(30px,8.4cqh,42px)}
+ .resources6{gap:min(1.8cqw,3.1cqh)}
+}
+#stage.portrait6[data-route=garden] .logo6{left:.35%;width:36.35%;height:min(9.8cqw,5.36cqh);font-size:min(3.49cqw,2.15cqh);top:.9%;padding-bottom:.39em}
+#stage.portrait6[data-route=garden] .resources6{left:39.7%;right:1.6%;display:grid;grid-template-columns:1.4fr .89fr 1.09fr min(9cqw,5.32cqh);gap:2.14cqw;top:1.14%}
+#stage.portrait6[data-route=garden] .gem6{width:100%;min-width:0;padding:0 .4em 0 1.37em;letter-spacing:-.02em;height: min(7.04cqw,4.17cqh);font-size:min(3.04cqw,1.97cqh);border-width:1.55px}
+#stage.portrait6[data-route=garden] .gem6 .paint6{width:2.28em;height:2.28em;left:-.55em}
+#stage.portrait6[data-route=garden] .gear6{height:min(9cqw,5.32cqh);width:100%}
+#stage.portrait6[data-route=garden] .record6{left:5.53%;width:29.8%;height:min(6.67cqw,3.49cqh);top:7.27%;font-size:min(3.09cqw,1.95cqh)}
+#stage.portrait6[data-route=garden] .task6{width:54.6%;right:1.9%;height:5.6%;top:6.64%;padding:.22em .47em .21em;gap:.48em;font-size:min(3.41cqw,1.78cqh)}
+#stage.portrait6[data-route=garden] .task6 small{font-size:.86em;line-height:1.05}
+#stage.portrait6[data-route=garden] .task6 b{font-size:1.04em}
+#stage.portrait6[data-route=garden] .task6 .paint6{height:90%;width:16%}
+.portrait6 .house6 .plate6{height:2.07em;padding:.08em .93em .22em;min-width:5.6em}
+.portrait6 .tool6{height:min(13.65cqw,7.23cqh);width:min(13.68cqw,8.08cqh);font-size:min(3.21cqw,1.93cqh)}
+.portrait6 .reap6{width:25%;height:5.85%;left:37.5%;top:79.42%;font-size:min(3.62cqw,2.25cqh)}
+.portrait6 .side6{top:70.65%}
+.portrait6 .arch6 span{width:61%}
+.portrait6 .side6:has(button:nth-child(3)){gap:1.35cqw}
+.portrait6 .side6:has(button:nth-child(3)) .tool6{width:min(12.52cqw,7.8cqh)}
+#stage.portrait6[data-route=garden] #nav button{font-size:min(3.35cqw,2.5cqh)}
+@container stage (max-height:690px) and (max-aspect-ratio:1.04) {
+ #stage.portrait6[data-route=garden] .task6 small{font-size:1.08em}
+}
+
+/* Keep the entire title and the progress control separately clickable. */
+#stage:not(.portrait6)[data-route=garden] .record6{top:10.1%}
+@container stage (max-width:344px) {
+ .dv .dv-check>.btn{max-width:100%;white-space:normal;line-height:1.16;padding-inline:6px;overflow-wrap:anywhere}
+}

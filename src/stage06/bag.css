@@ -1,0 +1,468 @@
+/* 06.19 | Inventory, seed cellar, harvest batches and transaction review */
+#stage:is([data-route=bag],[data-route=market]){
+ --invHit:clamp(42px,5.75cqh,52px);--invGap:clamp(7px,1.25cqh,14px);
+ --invCol:minmax(0,1.27fr) minmax(0,1fr);--invCut:78px;--inn:clamp(13px,2.4cqh,23px);
+ --bold19:#56250e;--body19:#663317;--paper19:#ffefc8;
+}
+#stage[data-route=bag]:not([data-route=menu]):not([data-route=garden])::before{inset:0;background:var(--art6-pantry19) center/cover no-repeat;filter:none}
+#stage:is([data-route=bag],[data-route=market])::after{background:linear-gradient(#26093144,#34132523 68%,#34152b55)}
+#stage:is([data-route=bag],[data-route=market]) #view{grid-template-rows:clamp(61px,10cqh,103px) minmax(0,1fr) clamp(75px,11cqh,111px)}
+#stage:is([data-route=bag],[data-route=market]) :is(#main,#hud){width:min(89%,1210px)}
+#stage:is([data-route=bag],[data-route=market]) #hud h1{display:flex;align-items:center;gap:7px;font:750 31px/1 var(--serif);background:var(--art6-badge) center/100% 100% no-repeat;padding:4px 43px 6px;color:#fff3c8}
+#stage:is([data-route=bag],[data-route=market]) #hud h1 .paint6{height:43px;width:47px}
+#stage:is([data-route=bag],[data-route=market]) #hud .round{width:45px;height:45px;border:0;background:var(--art6-amber17) center/100% 100%;padding:0;color:#6e2d0b;box-shadow:0 3px 5px #36102780}
+#stage:is([data-route=bag],[data-route=market]) .round svg{stroke-width:2.9}
+#stage:is([data-route=bag],[data-route=market]) .resources{gap:18px}
+#stage:is([data-route=bag],[data-route=market]) .resources .gem6{font:850 18px/1 Nunito;background:var(--art6-well17) center/100% 100%;border:0;box-shadow:none;height:42px;min-width:118px;padding:0 37px 1px 35px;color:#fff6d9}
+#stage:is([data-route=bag],[data-route=market]) .gem6 .paint6{height:108%;width:2.45em;filter:none}
+#stage:is([data-route=bag],[data-route=market]) #nav{
+ padding:5px 11px 7px;gap:0;background:none;border:0;
+ border-image:var(--art6-tab17) 0 97 fill / 0 48px / 0 stretch;box-shadow:0 6px 14px #2f0e1ccc;width:min(900px,89%)
+}
+#stage:is([data-route=bag],[data-route=market]) #nav button{
+ flex:1;min-width:0;color:#51240e;background:none;box-shadow:none;font:700 20px/1.05 var(--serif);
+ text-shadow:0 1px #fffddd;gap:6px;height:clamp(49px,7cqh,68px);border-radius:14px
+}
+#stage:is([data-route=bag],[data-route=market]) #nav button:not(.active)+button:not(.active)::before{content:"";position:absolute;left:0;top:13%;height:74%;width:1px;background:#a9572066}
+#stage:is([data-route=bag],[data-route=market]) #nav button.active{color:#fff6d9;text-shadow:0 1px 2px #253612;border-image:var(--art6-green17) 0 102 fill / 0 28px}
+#stage:is([data-route=bag],[data-route=market]) #nav button .paint6{width:40px;height:72%}
+#stage:is([data-route=bag],[data-route=market]) #nav .choices17{font-size:.74em;align-items:center}
+#stage:is([data-route=bag],[data-route=market]) #nav .choices17 em{font-size:1.08em}
+#stage:is([data-route=bag],[data-route=market]) #main>.sheet{
+ padding:var(--inn) calc(var(--inn) + 6px) var(--inn);box-shadow:none;border:none;background:none;isolation:isolate
+}
+#stage:is([data-route=bag],[data-route=market]) #main>.sheet:before{inset:-12px -6px -8px;z-index:-1;box-shadow:none;border:none;border-image:var(--art6-frame18) 177 fill / var(--invCut) / 0 stretch}
+#stage:is([data-route=bag],[data-route=market]) #main>.sheet:after{position:absolute;content:"";inset:15px 11px 4px;pointer-events:none;box-shadow:0 9px 22px #310b22a8;z-index:-2;border-radius:24px}
+#stage:is([data-route=bag],[data-route=market]) #page{padding:4px 3px;flex:1;overflow:hidden;color:var(--body19)}
+.inventoryUX *,.pop19 *{min-width:0}
+.inventoryUX,.invFirst{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;height:100%;gap:var(--invGap);grid-template-columns:minmax(0,1fr)}
+.invHeader,.invPanes{display:grid;grid-template-columns:var(--invCol);gap:clamp(9px,1.38cqw,21px);min-height:0}
+.invPanes{grid-template-rows:minmax(0,1fr)}
+.tabs19,.locks19,.actions19,.invSearch,.trade19,.invQty,.stockline19,.rankline19,.recap19,.basketHero19,.invBill{display:flex;align-items:center;gap:9px}
+.tabs19,.locks19,.actions19{align-items:stretch}
+.tabs19>*,.locks19>*,.actions19>*{flex:1}
+#stage[data-route=bag] :is(.inventoryUX,.pop19) .btn{
+ background:none;box-shadow:none;min-height:var(--invHit);color:var(--bold19);font:820 15px/1.1 Nunito;
+ border:0;border-radius:13px;border-image:var(--art6-tab17) 0 110 fill / 0 calc(var(--invHit)*.85);
+ gap:5px;padding:6px 11px 8px;text-shadow:0 1px #fff7cf
+}
+#stage[data-route=bag] :is(.inventoryUX,.pop19) .btn:is(.primary,.on){
+ border-image-source:var(--art6-green17);color:#ffffe9;text-shadow:0 1px 2px #354003
+}
+#stage[data-route=bag] :is(.inventoryUX,.pop19) .btn.gold{border-image:none;background:linear-gradient(#ffeeb9,#ffc44c 53%,#f5a328 88%,#cb6815);box-shadow:inset 0 0 0 1.5px #9a4f12,inset 0 0 0 3px #ffeb92,0 1px #7e3b0c;text-shadow:0 1px #ffe897}
+#stage[data-route=bag] :is(.inventoryUX,.pop19) .btn:disabled{opacity:.7;filter:saturate(.28);cursor:default}
+#stage[data-route=bag] :is(.tabs19,.actions19,.pop19) .btn{font:700 20px/1.05 var(--serif)}
+#stage[data-route=bag] .tabs19 .btn{min-height:calc(var(--invHit) + 9px);font-size:24px;gap:9px}
+#stage[data-route=bag] .inventoryUX :is(.invSearch,.invQty) .btn{border-image-width:0 22px}
+#stage[data-route=bag] :is(.inventoryUX,.pop19) input,#stage[data-route=bag] .invSelect select{
+ background:#fff8df;border:1px solid #bc7431;box-shadow:inset 0 2px 5px #85441043,0 1px #fff7db;
+ border-radius:12px;padding:5px 11px;min-height:var(--invHit);font-size:16px;color:#592914
+}
+#stage[data-route=bag] input::placeholder{color:#957157}
+#stage[data-route=bag] button:focus-visible{outline:3px solid #2484ac;outline-offset:-4px}
+:is(.inventoryUX,.pop19) .glyph18{display:inline-block;vertical-align:middle;width:26px;height:26px;flex:none;background:var(--art6-tools18) no-repeat;background-size:400% 300%}
+:is(.inventoryUX,.pop19) .btn .paint6{width:28px;height:28px}
+.inventoryUX .tabs19 .btn :is(.glyph18,.paint6){width:34px;height:34px}
+:is(.inventoryUX,.pop19) .coin19{display:inline-flex;align-items:center;white-space:nowrap;gap:2px;font:900 1em/1 Nunito}
+#stage[data-route=bag] .coin19 .paint6{height:1.34em;width:1.34em}
+#stage[data-route=bag] .inventoryUX .btn.capacity19{
+ color:#ffefbd;background:none;border-image:var(--art6-well17) 0 93 fill / 0 48px;
+ padding:3px 23px 5px;text-shadow:0 1px 1px #42131b;gap:12px
+}
+.capacity19>span{flex:1;display:grid;gap:3px}
+.capacity19>span>span:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+.capacity19 b{color:#fffbe5}
+#stage[data-route=bag] .capacity19>.paint6{width:46px;height:43px}
+.capacity19>.ico{width:29px;height:29px;flex:none;border:1.5px solid #ffd052;background:linear-gradient(#a7d12c,#486807);border-radius:50%;color:#fff6c8;stroke-width:3}
+.fill19{display:block;border-radius:12px;background:#441932;border:1px solid #be8037;overflow:hidden;height:11px;padding:1px}
+.fill19 i{display:block;height:100%;border-radius:inherit;background:linear-gradient(#ddfa7c,#75a808)}
+.fill19.full19 i{background:linear-gradient(#ffc94b,#df5d13)}
+.invSearch{gap:6px;padding:0 3px}
+.invSearch input{flex:1;width:0}
+#stage[data-route=bag] .invSearch .btn{min-width:var(--invHit);padding-inline:9px;flex:none}
+#stage[data-route=bag] .invSearch .btn[data-bag=multi]{padding-inline:17px}
+[data-bag=star] .ico,[data-bag=fav] .ico{width:20px;height:20px;stroke-width:1.4;stroke:#8e450d;color:#ffbd15}
+.invSearch [data-bag=fav]:not([aria-pressed=true]) .ico{color:#aa601f}
+.invList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:var(--invGap);min-height:0;padding:4px 5px 7px 3px;overflow:auto;overscroll-behavior:contain}
+.stock19{display:block;flex:none;aspect-ratio:1;background-size:400% 300%;background-repeat:no-repeat;pointer-events:none}
+.packets19{background-image:var(--art6-packets19)}.produce19{background-image:var(--art6-produce19)}
+.rank19-0{--rim19:#bd7531;--t19:#ffda8b;--tint19:#f9edc8;--rare19:#754124}
+.rank19-1{--rim19:#67901d;--t19:#b5cd58;--tint19:#e2f0a6;--rare19:#3b5c10}
+.rank19-2{--rim19:#4c83b8;--t19:#9bc9fd;--tint19:#dceeff;--rare19:#155482}
+.rank19-3{--rim19:#9855b2;--t19:#eda9ec;--tint19:#fce3ff;--rare19:#782592}
+.rank19-4{--rim19:#c66b0d;--t19:#ffca25;--tint19:#fff692;--rare19:#8e3a00}
+.invItem{
+ display:flex;flex-direction:column;isolation:isolate;position:relative;align-items:center;justify-content:flex-start;
+ color:#56270e;border:1.5px solid var(--rim19);border-radius:15px;
+ padding:8px 4px 6px;background:radial-gradient(ellipse at 50% 26%,#fffdeb 1%,transparent 57%),linear-gradient(175deg,var(--tint19),var(--t19) 92%);
+ box-shadow:0 2px 1px #8e491477,inset 0 0 0 2px #fff3c8,inset 0 0 7px #bd632771
+}
+.invItem:before{content:"";position:absolute;inset:3px;border-radius:11px;border:1px solid #fffce581;z-index:-1;background:var(--art6-tile17) center/100% 100% no-repeat;opacity:.32;mix-blend-mode:multiply}
+.invItem.invOn{background:radial-gradient(#fff8bc 10%,#d7e278 80%);border-color:#437016;box-shadow:0 0 0 2px #558212,0 3px 3px #56300080,inset 0 0 0 2px #fff1ad}
+.invItem .stock19{width:min(77%,clamp(70px,11.1cqh,112px));margin:1px 0 3px}
+.invItem b{font:700 18px/1.02 var(--serif);text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
+.invItem small{color:var(--rare19);font-size:12px;line-height:1.1;margin-top:3px;font-weight:900}
+.invItem.invOn small{color:#3a5510}
+.qty19{position:absolute;top:5px;right:5px;line-height:1.2;font-weight:900;font-size:14px;border:1px solid #ffc964;color:#fffbdc;border-radius:11px;background:linear-gradient(#80451a,#4e2217);padding:1px 6px;box-shadow:0 1px 2px #772f17a1}
+.marks19,.check19mark{position:absolute;top:6px;left:6px;display:grid;gap:2px;place-items:center;color:#ffbd16}
+.marks19 svg{width:23px;height:23px;stroke:#99420c;stroke-width:1.7}
+.invItem .marks19 :is(.paint6,.glyph18){width:23px;height:23px}
+.many19 .marks19{left:auto;right:6px;top:32px}
+.check19mark{width:23px;height:23px;color:#fffbd8;box-shadow:0 0 0 1px #67340e;background:#fffaeb;border:1px solid #ffdb70;border-radius:7px}
+.invOn .check19mark{background:#457311}
+.invOn .check19mark svg{stroke-width:3}
+.invDetail,.invMulti,.invHelp{
+ display:flex;flex-direction:column;position:relative;overflow:auto;min-height:0;overscroll-behavior:contain;
+ gap:var(--invGap);padding:clamp(10px,1.6cqh,18px) 16px;background:linear-gradient(#fff7dfbd,#ffedc9b5);
+ border-radius:21px;border:1px solid #bd7636;box-shadow:inset 0 0 0 2px #ffe7ae,inset 0 0 15px #bf5f1566,0 2px #bc722c65
+}
+.invDetail>*,.invMulti>*{flex-shrink:0}
+.invDetail{justify-content:space-between}
+.invReturn{display:none}
+.top19{display:flex;align-items:center;gap:18px;min-width:0}
+.top19>div+div{flex:1}
+.trophy19{display:grid;place-items:center;position:relative;isolation:isolate;
+ width:40%;height:clamp(103px,17.8cqh,205px);flex:none;border-radius:14px;overflow:hidden;
+ background:var(--art6-pantry19) center/100% 100%;border:2px solid #934410;box-shadow:0 1px 2px #8c4d1d33,inset 0 0 0 1px #ffe699}
+.trophy19:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 37% 8% at 50% 85%,#411208d4,transparent),radial-gradient(ellipse at 50% 54%,#ffefb1aa,transparent 68%)}
+.trophy19 .stock19{height:80%;margin-top:1%;position:absolute}
+.rankline19{color:#784224;font-size:14px;font-weight:800;flex-wrap:wrap;gap:6px}
+.label19{display:inline-flex;align-items:center;gap:4px;width:max-content;max-width:100%;font:900 14px/1.18 Nunito;padding:3px 9px 3px 6px;color:var(--rare19);background:var(--tint19);border:1px solid var(--rim19);border-radius:17px}
+.label19 svg{width:18px;height:18px;flex:none}
+#stage[data-route=bag] .top19 h2{margin:6px 0;font-size:clamp(26px,3.8cqh,38px);color:#5c240d;overflow-wrap:anywhere}
+.top19 p,.pop19 p,.invMulti p{margin:0;line-height:1.25;font-weight:760;color:var(--body19)}
+.metrics19,.recap19{border:1px solid #d089475e;background:#f3c2854f;border-radius:12px;font-weight:800}
+.metrics19{display:flex;align-items:center;justify-content:space-around;padding:7px 2px}
+.metrics19>span{display:flex;gap:8px;align-items:center;justify-content:center;flex:1}
+.metrics19>span+span{border-left:1px solid #c88b4d78}
+.metrics19 :is(small,b){display:block;line-height:1.19}
+.metrics19 b{color:#3d5816;font-size:17px}
+.metrics19 .glyph18{width:32px;height:32px}
+.stockline19{justify-content:space-between;gap:5px}
+.stockline19 b,.stockline19>span{font-size:16px;margin-left:4px}
+#stage[data-route=bag] .stockline19 .btn{flex:none}
+.trade19>*,.invQty input{flex:1}
+.invQty{gap:4px}
+.invQty input{width:0;min-width:40px;text-align:center}
+.invQty input::-webkit-inner-spin-button{appearance:none}
+#stage[data-route=bag] .invQty .btn{flex:none;padding-inline:8px;min-width:var(--invHit)}
+#stage[data-route=bag] .invQty .small19{font-size:24px;line-height:1}
+#stage[data-route=bag] .trade19>.btn{font-size:17px}
+.invWhy{text-align:center;font-weight:850;color:#8b3914;font-size:14px;line-height:1.18}
+.actions19 .primary{flex:1.55}
+.invHelp,.empty19{justify-content:center;align-items:center;text-align:center}
+.invHelp>.paint6{height:80px;width:80px}
+.empty19{grid-column:1/-1;display:grid;gap:9px;padding:20px 7px}
+.picks19{overflow:auto;display:grid;gap:5px}
+.picks19>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;text-align:left}
+.picks19 .stock19{width:40px}
+
+
+/* Transaction review, compare and filters share the plot folio. */
+#stage #overlay .folio18.dialog19{width:min(562px,100%);--invHit:45px}
+.pop19{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;color:#663317;min-width:0}
+.pop19 p{font-size:16px}
+.pop19 .recap19{justify-content:center;padding:9px;gap:10px;flex-wrap:wrap}
+.pop19 .recap19 b{color:#395c16}
+.pop19 #remaining19{background:#e7edaf;color:#486119}
+.pop19 .invSelect,.invCompare,.invBill{display:grid;align-items:center;gap:8px}
+.invSelect{grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);font-weight:850}
+#stage .invSelect :is(select,input){width:100%}
+.invCompare{grid-template-columns:minmax(72px,.75fr) repeat(2,minmax(0,1fr));border-bottom:1px solid #ae6c2a48;line-height:1.18;padding-bottom:6px}
+.pop19.compare19{gap:7px}
+.invCompare b{text-align:center;overflow-wrap:anywhere}
+.invCompare .stock19{width:clamp(42px,10cqh,84px);margin:auto auto 4px}
+.basketHero19>.paint6{width:105px;height:100px}
+.basketHero19>div{flex:1;display:grid;gap:8px}
+.basketHero19 .fill19{height:16px}
+.invBill{grid-template-columns:auto 1fr auto;border-bottom:1px solid #b5672363;padding-block:5px}
+.invBill .stock19{width:50px}
+.invBill small{display:block}
+.invBill strong{color:#375f13;text-align:right}
+.invBill strong.skip19{color:#8d3c11;font-size:14px;max-width:190px}
+.receipt19{max-height:44cqh;overflow:auto}
+.pop19 .buttons>.btn{min-width:35%}
+@container stage (max-width:1120px){
+ #stage:is([data-route=bag],[data-route=market]) :is(#main,#hud){width:95%}
+ #stage:is([data-route=bag],[data-route=market]) :is(#view,#overlay){--invCol:minmax(0,1.15fr) minmax(0,1fr);--invCut:66px;--symbol:22px;--inn:15px}
+ .invList{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .invDetail,.invMulti{padding:10px;gap:9px}
+ .top19{gap:11px}
+ .invItem b{font-size:16px}
+ .stockline19 b,.stockline19>span{font-size:14px}
+ #stage:is([data-route=bag],[data-route=market]) .resources{gap:13px}
+ #stage:is([data-route=bag],[data-route=market]) .resources .gem6{font-size:16px;height:38px;min-width:91px;padding-inline:31px 32px}
+ #stage:is([data-route=bag],[data-route=market]) #hud h1{font-size:26px;padding-inline:32px}
+ #stage:is([data-route=bag],[data-route=market]) #hud h1 .paint6{width:36px;height:37px}
+ #stage[data-route=bag] .inventoryUX .btn{font-size:14px;padding-inline:7px}
+ #stage[data-route=bag] .invSearch .btn[data-bag=multi]{padding-inline:11px}
+ #stage[data-route=bag] .actions19 .btn{font-size:17px}
+ #stage[data-route=bag] .tabs19 .btn{font-size:20px}
+ #stage:is([data-route=bag],[data-route=market]) #nav{width:min(92%,790px)}
+ #stage:is([data-route=bag],[data-route=market]) #nav button{font-size:18px}
+}
+@container stage (max-width:915px){
+ #stage:is([data-route=bag],[data-route=market]) :is(#view,#overlay){--invCol:repeat(2,minmax(0,1fr));--invGap:7px;--inn:12px;--invCut:54px;--invHit:40px}
+ #stage[data-route=bag] .invSearch .btn{padding-inline:6px}
+ #stage[data-route=bag] .invSearch input{font-size:14px;padding-inline:7px}
+ #stage[data-route=bag] .invSearch .btn[data-bag=multi]{padding-inline:9px;font-size:13px}
+ #stage[data-route=bag] .inventoryUX .btn.capacity19{gap:7px;padding-inline:14px}
+ #stage[data-route=bag] .capacity19>.paint6{width:32px;height:32px}
+ .capacity19>span>span:first-child{font-size:13px;gap:4px}
+ .capacity19>.ico{width:23px;height:23px}
+ #stage:is([data-route=bag],[data-route=market]) #hud h1 .paint6{display:none}
+ #stage:is([data-route=bag],[data-route=market]) #hud h1{font-size:23px;padding:11px 28px 13px}
+ #stage:is([data-route=bag],[data-route=market]) #nav{width:95%}
+ #stage:is([data-route=bag],[data-route=market]) #nav button{font-size:16px;gap:5px}
+ #stage:is([data-route=bag],[data-route=market]) #nav button .paint6{width:32px}
+ .inventoryUX .btn :is(.paint6,.glyph18){width:22px;height:22px}
+ .metrics19>span{gap:4px}
+ .metrics19 .glyph18{width:24px;height:24px}
+ .metrics19 b{font-size:15px}
+ .metrics19 small{font-size:12px}
+ .invQty{gap:3px}
+ .trade19>div{flex:1.3}
+ .invItem b{font-size:15px}
+ .invItem small{font-size:11px}
+ #stage[data-route=bag] .inventoryUX .trade19>.btn{font-size:14px}
+ #stage[data-route=bag] .inventoryUX .invQty .btn{padding-inline:6px;min-width:36px}
+ .actions19 .primary{flex:1.68}
+ .rankline19,.label19{font-size:12px;gap:3px}
+}
+@container stage (max-width:669px){
+ #stage:is([data-route=bag],[data-route=market]) :is(#view,#overlay){--invCol:minmax(0,1fr);--invHit:43px;--inn:13px;--invCut:53px;--invGap:9px}
+ #stage:is([data-route=bag],[data-route=market]) #view{grid-template-rows:clamp(52px,8.7cqh,73px) minmax(0,1fr) clamp(69px,9.6cqh,92px)}
+ #stage:is([data-route=bag],[data-route=market]) :is(#main,#hud){width:97%}
+ #stage:is([data-route=bag],[data-route=market]) #hud{padding:0 3px;gap:4px}
+ #stage:is([data-route=bag],[data-route=market]) #hud h1{background:none;padding:0 0 3px;font-size:clamp(18px,5.4cqw,26px);text-shadow:0 1px 2px #3f1004,0 0 6px #270420}
+ #stage:is([data-route=bag],[data-route=market]) #hud .resources{gap:7px}
+ #stage:is([data-route=bag],[data-route=market]) #hud .round{width:38px;height:38px;min-height:38px}
+ #stage:is([data-route=bag],[data-route=market]) #hud .gem6{height:32px;min-width:0;font-size:13px;padding-inline:22px 9px}
+ #stage:is([data-route=bag],[data-route=market]) .gem6 :is(.full17,.info17){display:none}
+ #stage:is([data-route=bag],[data-route=market]) .gem6 .brief17{display:inline}
+ #stage:is([data-route=bag],[data-route=market]) .gem6 .paint6{width:2.05em;height:98%;left:-.42em}
+ #stage:is([data-route=bag],[data-route=market]) #main>.sheet{padding:11px 12px 14px}
+ #stage:is([data-route=bag],[data-route=market]) #main>.sheet:before{inset:-7px -3px -5px}
+ #stage:is([data-route=bag],[data-route=market]) #nav{width:97%;padding:4px 7px 6px}
+ #stage:is([data-route=bag],[data-route=market]) #nav button{font-size:clamp(11px,3.42cqw,17px);gap:1px;flex-direction:column;min-height:46px;height:clamp(46px,6.45cqh,63px);padding:1px 0 4px}
+ #stage:is([data-route=bag],[data-route=market]) #nav button .paint6{height:62%;width:65%}
+ #stage:is([data-route=bag],[data-route=market]) #nav .choices17 em{font-size:1.28em}
+ #stage[data-route=bag] .inventoryUX .invHeader{grid-template-columns:1.65fr 1fr;gap:5px}
+ .tabs19{gap:2px}
+ #stage[data-route=bag] .tabs19 .btn{min-height:var(--invHit);font-size:17px;gap:3px;padding-inline:4px;border-image-width:0 19px}
+ #stage[data-route=bag] .tabs19 .btn :is(.paint6,.glyph18){width:22px;height:22px}
+ #stage[data-route=bag] .inventoryUX .btn.capacity19{padding-inline:9px;gap:4px;border-image-width:0 21px}
+ #stage[data-route=bag] .capacity19>.paint6{width:27px;height:27px}
+ .capacity19>.ico,.capacity19>span>span>span{display:none}
+ .capacity19 b{margin:auto}
+ .fill19{height:9px}
+ #stage[data-route=bag] .invSearch .btn[data-bag=multi]{padding-inline:14px}
+ .invPanes.invRead>.invFirst,.invPanes:not(.invRead)>.invDetail,.invPanes>.invHelp{display:none}
+ .invList{gap:8px;padding-right:3px}
+ .invItem{padding-inline:3px}
+ .invItem .stock19{width:min(78%,clamp(63px,9.8cqh,96px));margin-bottom:4px}
+ .invItem b{font-size:16px}
+ .invItem small{font-size:11px}
+ .qty19{font-size:13px}
+ .invDetail{justify-content:flex-start;padding:8px;gap:clamp(8px,1.7cqh,16px)}
+ .invReturn{display:block}
+ #stage[data-route=bag] .invReturn .btn{min-height:39px;padding-inline:15px}
+ .invDetail .top19{gap:10px}
+ .trophy19{height:clamp(96px,15cqh,165px)}
+ #stage[data-route=bag] .top19 h2{font-size:24px}
+ .top19 p{font-size:14px}
+ .top19 .label19{font-size:12px}
+ #stage[data-route=bag] .actions19 .btn{font-size:17px}
+ .stockline19 b,.stockline19>span{font-size:14px}
+ .invWhy{font-size:13px}
+ .many19 .invPanes{grid-template-rows:minmax(0,1fr) auto;gap:6px}
+ .many19 .invMulti{gap:6px;padding:7px}
+ .many19 .invMulti p,.many19 .picks19{display:none}
+ .pop19{gap:10px}
+ .pop19 .invBill strong.skip19{max-width:110px;font-size:12px}
+ .invBill .stock19{width:35px}
+ .invBill b{font-size:13px}
+ .pop19 .invCompare{font-size:13px;gap:3px}
+ .pop19 .label19{font-size:12px;padding-inline:4px}
+ #stage #overlay .folio18.dialog19{--invHit:43px}
+ #stage[data-route=bag] .pop19 .btn{font-size:18px}
+ .pop19 p{font-size:14px}
+ .pop19 .recap19{font-size:14px;gap:7px}
+ .invSelect{font-size:14px;grid-template-columns:1fr 1.2fr}
+ .basketHero19>.paint6{width:75px;height:80px}
+}
+@container stage (max-width:374px){
+ #stage:is([data-route=bag],[data-route=market]) :is(#view,#overlay){--invHit:40px;--invGap:6px}
+ #stage:is([data-route=bag],[data-route=market]) #hud .gem6{padding-inline:17px 6px;font-size:11px;height:29px}
+ #stage:is([data-route=bag],[data-route=market]) #hud .round{min-height:36px;height:36px;width:36px}
+ #stage:is([data-route=bag],[data-route=market]) #hud h1{font-size:17px}
+ #stage[data-route=bag] .tabs19 .btn{font-size:16px}
+ #stage[data-route=bag] .tabs19 .btn :is(.paint6,.glyph18){display:none}
+ #stage[data-route=bag] .inventoryUX .btn.capacity19{gap:2px}
+ #stage[data-route=bag] .invSearch .btn[data-bag=multi]{padding-inline:8px;font-size:12px}
+ .invSearch{gap:4px}
+ .invItem b{font-size:14px}
+ .invItem small{font-size:10.5px}
+ .invItem .stock19{width:78%}
+ .invList{gap:6px}
+ .invDetail{padding:6px;gap:6px}
+ .invDetail .trophy19{width:36%;height:90px}
+ #stage[data-route=bag] .inventoryUX .btn{font-size:13px;padding-inline:5px}
+ .inventoryUX .invDetail .btn :is(.paint6,.glyph18),.actions19 .btn :is(.paint6,.glyph18){display:none}
+ #stage[data-route=bag] .btn .coin19 .paint6{display:inline-grid}
+ #stage[data-route=bag] .inventoryUX .invQty .btn{padding-inline:3px;min-width:32px}
+ #stage[data-route=bag] .inventoryUX .trade19>.btn{font-size:12px}
+ .metrics19 .glyph18{display:none}
+ .stockline19 b,.stockline19>span,.invDetail .top19 p{font-size:12px}
+ #stage[data-route=bag] .top19 h2{font-size:20px}
+ #stage[data-route=bag] .pop19 .invCompare .label19 svg{display:none}
+ .top19 .rankline19 .label19{font-size:11px;padding:2px 4px}
+ .pop19 .invCompare .label19{font-size:11px}
+ #stage[data-route=bag] .pop19 .btn{font-size:16px}
+}
+
+
+.invItem:before{opacity:.2;mix-blend-mode:normal;inset:0}
+.invItem.invOn:before{opacity:.1}
+.invItem .stock19{width:min(74%,clamp(58px,9.5cqh,117px))}
+.invItem b{font-size:17px}
+@container stage (max-width:670px){
+ .invItem b{font-size:15px}
+ .invItem .stock19{width:min(76%,clamp(60px,9.2cqh,105px))}
+}
+@container stage (max-width:375px){
+ .invItem b{font-size:14px}
+}
+@container stage (max-height:540px) and (min-width:516px){
+ #stage[data-route=bag]{--inn:9px;--invHit:36px;--invGap:6px;--invCut:48px}
+ #stage:is([data-route=bag],[data-route=market]) #view{grid-template-rows:47px minmax(0,1fr) 51px}
+ #stage:is([data-route=bag],[data-route=market]) :is(#main,#hud){width:97%}
+ #stage:is([data-route=bag],[data-route=market]) #hud h1{font-size:21px;padding:8px 28px 10px}
+ #stage:is([data-route=bag],[data-route=market]) #hud .round{width:36px;height:36px;min-height:36px}
+ #stage:is([data-route=bag],[data-route=market]) #hud .resources{gap:12px}
+ #stage:is([data-route=bag],[data-route=market]) #hud .gem6{height:31px;font-size:14px;min-width:83px;padding-inline:24px 26px}
+ #stage:is([data-route=bag],[data-route=market]) #hud .gem6 .paint6{width:32px}
+ #stage:is([data-route=bag],[data-route=market]) #main>.sheet{padding:8px 13px 10px}
+ #stage:is([data-route=bag],[data-route=market]) #main>.sheet:before{inset:-8px -5px -4px}
+ #stage:is([data-route=bag],[data-route=market]) #nav{width:min(85%,760px);padding:4px 8px 6px;border-image-width:0 26px}
+ #stage:is([data-route=bag],[data-route=market]) #nav button{height:35px;min-height:35px;gap:4px;font-size:15px;flex-direction:row;padding:0 2px 2px}
+ #stage:is([data-route=bag],[data-route=market]) #nav button .paint6{height:74%;width:27px}
+ #stage[data-route=bag] .inventoryUX .btn{padding:3px 8px 5px;font-size:13px}
+ #stage[data-route=bag] .inventoryUX .tabs19 .btn{min-height:36px;font-size:18px;gap:6px}
+ #stage[data-route=bag] .tabs19 .btn :is(.paint6,.glyph18){width:25px;height:25px}
+ #stage[data-route=bag] .inventoryUX .btn.capacity19{padding:2px 16px 4px}
+ #stage[data-route=bag] .inventoryUX .capacity19>.paint6{width:32px;height:30px}
+ .capacity19>span{gap:2px}
+ .capacity19>span>span:first-child{font-size:13px}
+ .fill19{height:8px}
+ .invList{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding-top:3px}
+ .invItem{border-radius:12px;padding:4px 3px 5px}
+ .invItem .stock19{width:min(60%,13cqh);margin-bottom:2px}
+ .invItem b{font-size:15px}
+ .invItem small{font-size:10.5px;margin-top:1px}
+ .qty19{font-size:12px;padding:1px 4px;top:3px;right:3px}
+ .invDetail{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;align-content:start;gap:5px 7px;padding:6px 8px;border-radius:14px}
+ .invDetail>*{grid-column:1/-1}
+ .invDetail .top19{grid-column:1;grid-row:1/3;gap:6px}
+ .invDetail .rankline19{gap:2px;font-size:11px}
+ .invDetail .label19{font-size:11px;padding:2px 4px}
+ .invDetail .label19 svg{width:14px;height:14px}
+ #stage[data-route=bag] .invDetail .top19 h2{font-size:19px;line-height:1;margin:4px 0}
+ .invDetail .top19 p{font-size:12px;overflow-wrap:anywhere}
+ .invDetail .trophy19{width:38%;height:clamp(56px,18cqh,85px);border-radius:11px}
+ .invDetail .trophy19 .stock19{height:auto;width:83%}
+ .metrics19{grid-column:2;grid-row:1;padding:3px 1px}
+ .metrics19 .glyph18{display:none}
+ .metrics19>span{padding-inline:1px;text-align:center}
+ .metrics19 small{font-size:11px}
+ .metrics19 b{font-size:13px}
+ .invDetail .stockline19{grid-column:2;grid-row:2;gap:3px}
+ .invDetail:not(:has(.metrics19)) .stockline19{grid-row:1/3;flex-direction:column;justify-content:center;gap:5px}
+ .stockline19 b,.stockline19>span{font-size:12px;line-height:1.08;text-align:center;margin:0}
+ #stage[data-route=bag] .stockline19 .btn{font-size:12px;padding-inline:9px}
+ .stockline19 .btn .glyph18{display:none}
+ .invDetail .locks19,.invDetail .actions19,.trade19{gap:6px}
+ .invDetail .btn :is(.paint6,.glyph18){width:22px;height:22px}
+ .invQty{gap:4px}
+ .invWhy{font-size:12px;line-height:1.05}
+ #stage[data-route=bag] .invDetail .actions19 .btn{font-size:16px}
+ #stage[data-route=bag] .invQty .small19{font-size:19px}
+ #stage #overlay .folio18.dialog19{width:min(602px,100%);--invHit:36px}
+ .pop19{gap:7px;font-size:14px}
+ .pop19 .recap19{padding-block:5px}
+ .pop19 p{font-size:13px}
+ .pop19 .top19 .trophy19{height:75px;width:120px}
+ .pop19.reserve19{grid-template-columns:1.1fr 1fr;align-items:center;gap:9px}
+ .pop19.reserve19 .top19{grid-row:1/3;gap:8px}
+ .pop19.reserve19 .trophy19{width:40%;height:93px}
+ .pop19.reserve19 .buttons{grid-column:1/-1}
+ #stage[data-route=bag] .pop19.reserve19 h2{font-size:20px}
+ .invCompare{gap:3px;padding-bottom:3px;font-size:13px}
+ .pop19.compare19{gap:3px}
+ .invCompare .stock19{display:inline-block;vertical-align:middle;margin:0 5px 0 0;width:37px}
+ .receipt19{max-height:38cqh}
+ .invMulti,.invHelp{padding:7px 10px}
+ .invMulti p{font-size:12px}
+}
+@container stage (min-width:516px) and (max-height:540px) and (max-width:669px){
+ #stage:is([data-route=bag],[data-route=market]) #nav{width:96%}
+ #stage:is([data-route=bag],[data-route=market]) #nav button{font-size:13px}
+ #stage:is([data-route=bag],[data-route=market]) #hud .gem6{min-width:54px;padding-inline:24px 10px}
+ #stage:is([data-route=bag],[data-route=market]) #hud h1{background:var(--art6-badge) center/100% 100%;padding-inline:25px}
+ #stage[data-route=bag] .invList{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #stage[data-route=bag] .invDetail{grid-template-columns:1fr 1fr}
+ #stage[data-route=bag] .invPanes.invRead .invDetail{display:grid}
+ .invDetail .top19{grid-row:1/4;align-self:center}
+ .invDetail .invReturn{grid-column:2;grid-row:1}
+ #stage[data-route=bag] .invReturn .btn{min-height:36px;width:100%;padding-block:1px 3px}
+ .invDetail .metrics19{grid-row:2}
+ .invDetail .stockline19{grid-row:3}
+ .invDetail:not(:has(.metrics19)) .stockline19{grid-row:2/4}
+ .invDetail .actions19{grid-column:1;grid-row:4;flex-wrap:wrap}
+ .invDetail .actions19 .btn{white-space:nowrap}
+ .invDetail .locks19{grid-column:2;grid-row:4}
+ .invDetail .trade19{grid-column:1/-1;grid-row:5}
+ .invDetail .actions19 .btn .paint6,.invDetail .actions19 .glyph18,.invDetail .locks19 .btn :is(.ico,.glyph18){display:none}
+ #stage[data-route=bag] .invDetail .actions19 .btn{font-size:14px;white-space:normal}
+ .many19 .invMulti{display:grid;grid-template-columns:1fr 1fr;padding:2px 7px}
+ .many19 .invMulti h3{font-size:14px}
+ .many19 .invMulti .buttons{flex-wrap:nowrap;gap:3px}
+ .many19 .invMulti .btn{font-size:12px}
+ .many19 .invFirst{grid-template-rows:auto minmax(0,1fr)}
+}
+
+
+/* Keep complete Cyrillic labels on small screens. */
+@container stage (max-width:669px) and (min-height:541px){
+ .invItem{padding:6px 2px 5px}
+ .invItem small{margin-top:2px}
+ .invItem .stock19{width:min(74%,clamp(54px,8.1cqh,104px));margin-bottom:3px}
+ .invItem[data-kind=sunflower] b{font-size:clamp(11px,3.41cqw,15px)}
+ .invDetail{gap:clamp(7px,2cqh,21px);padding:clamp(7px,1.5cqh,15px) 9px}
+ .invDetail .trophy19{height:clamp(85px,17cqh,184px)}
+ .invDetail .top19{gap:14px}
+ .invDetail .stockline19{padding-block:3px}
+}
+@container stage (max-width:374px) and (min-height:541px){
+ .invDetail{gap:7px;padding:6px}
+ .invDetail .top19{gap:6px}
+ .invDetail .trophy19{height:88px}
+}
+@container stage (min-width:670px) and (max-height:540px){
+ .invDetail{gap:4px 7px;padding:4px 7px;grid-template-rows:auto auto auto auto}
+ #stage[data-route=bag] .inventoryUX .invDetail :is(.btn,input){min-height:36px;padding-block:2px 4px}
+ #stage[data-route=bag] .invDetail .top19 h2{font-size:18px;margin:2px 0}
+ .invDetail .trophy19{width:34%;height:clamp(55px,16cqh,86px)}
+ .invDetail .rankline19{flex-wrap:nowrap}
+ .invDetail .metrics19{padding:1px}
+ .invDetail .metrics19 :is(b,small){line-height:1.05}
+ .invDetail .top19 p{line-height:1.05}
+ .invDetail .invWhy{font-size:11.5px;line-height:1}
+ .invItem[data-kind=sunflower] b{font-size:clamp(12px,1.75cqw,15px)}
+}
+@container stage (max-width:669px) and (max-height:540px){
+ .invItem[data-kind=sunflower] b{font-size:clamp(12px,2.2cqw,15px)}
+}
+
+/* The inactive pane's overlay scrollbar must not paint over the dialog. */
+#stage:is([data-route=bag],[data-route=market]):has(#overlay:not([hidden])) #view *{scrollbar-width:none}

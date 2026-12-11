@@ -1,0 +1,10 @@
+/* Integration accessibility corrections. */
+#stage .book23 .rankpick button, #stage .book23 .folio .tabs button, #stage .dv-legacy-row {min-height:44px}
+#stage .book23 .matrix {overflow:auto}
+
+#stage .book23 .spread.empty23 {display:block}
+#stage .book23 .spread.empty23::before {display:none}
+#stage .book23 .spread.empty23 .catalog {display:flex;max-width:none}
+
+/* Keep collection targets usable on narrow phones; the table scrolls inside the book. */
+#stage .book23 .mrow {min-width:330px;grid-template-columns:minmax(90px,2.4fr) repeat(5,minmax(44px,1fr))}

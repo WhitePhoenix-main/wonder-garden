@@ -1,0 +1,4 @@
+/* Leave the cobblestones visible below the hanging sign. */
+#stage[data-route=garden] .arch6 span{top:38.7%}
+#stage.portrait6[data-route=garden] .arch6 span{top:40.5%}
+#stage[data-route=garden] .arch6:focus-visible span{box-shadow:0 0 .75em .21em #fff0aa,inset 0 0 0 1.5px #dd914e}

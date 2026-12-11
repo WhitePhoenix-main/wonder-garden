@@ -1,0 +1,410 @@
+/* Stage 06.20. The market and inventory share frame, resources, dock and input metrics. */
+#stage[data-route=market]:not([data-route=menu]):not([data-route=garden])::before{inset:0;background:var(--art6-bazaar20) center/cover no-repeat;filter:none}
+#stage[data-route=market] #hud h1 small{font:750 .67em/1 var(--serif);color:#fff0a6;margin-left:4px}
+#stage[data-route=market] #hud h1 .wares20{width:46px}
+.wares20,.buyer20{display:inline-block;flex:none;pointer-events:none;aspect-ratio:1;vertical-align:middle;width:32px;background:var(--art6-wares20) no-repeat;background-size:400% 200%}
+.buyer20{background-image:var(--art6-buyers20);background-size:300% 200%;width:clamp(68px,12.8cqh,132px);filter:drop-shadow(0 3px 2px #4e220341)}
+.market20{
+ --sep20:clamp(7px,1.32cqh,15px);--line20:#cb8b4a;--main20:#5c260e;--dark20:#6a3515;
+ --normal20:clamp(14px,1.23cqw,17px);--cell20:clamp(70px,10.78cqh,114px);
+ display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+ gap:var(--sep20);height:100%;font-size:var(--normal20);font-weight:740;line-height:1.15;color:var(--dark20)
+}
+.market20 *{min-width:0}
+.market20 :is(h2,h3){color:var(--main20)}
+.market20 .tgNote{color:#70422a}
+.market20 .btn,.market20 input,.market20 select{font-size:var(--normal20);min-height:var(--invHit)}
+.market20 .btn{
+ color:var(--main20);border:none;border-radius:14px;padding:5px 13px 7px;
+ font-weight:840;background:none;box-shadow:none;text-shadow:0 1px #fff5c5;
+ border-image:var(--art6-tab17) 0 105 fill / 0 29px;line-height:1.08;gap:6px
+}
+.market20 .btn.primary,.market20 .btn.on{border-image-source:var(--art6-green17);color:#ffffec;text-shadow:0 1px 2px #254700}
+.market20 .btn.gold{border-image:none;background:linear-gradient(#fff1bf,#ffc751 55%,#ee961b 90%,#af590e);box-shadow:inset 0 0 0 1.5px #90460e,inset 0 0 0 3px #ffec92,0 1px #7d3910}
+.market20 .btn.danger{border-image:none;background:linear-gradient(#fb7950,#b43516);box-shadow:inset 0 0 0 1.5px #82300b,inset 0 0 0 3px #ffb96a;color:#fff7df;text-shadow:0 1px 2px #4e1303}
+.market20 .btn:disabled{opacity:.74;filter:saturate(.29)}
+.market20 .btn:is(.deal20,.tgWide){font:700 clamp(18px,1.86cqw,25px)/1.06 var(--serif)}
+.market20 :is(input,select){border-radius:12px;border:1px solid #c5813c;box-shadow:inset 0 2px 5px #9950174d,0 1px #fff;color:var(--dark20);font-weight:820;background-color:#fff8df;padding-block:4px}
+.market20 input{text-align:center;padding-inline:4px}
+.market20 input::-webkit-inner-spin-button{appearance:none}
+.market20 input[aria-invalid=true],.market20 input:invalid{box-shadow:inset 0 0 0 2px #b53715;background:#ffdcc4}
+.market20 :focus-visible{outline:3px solid #23638d;outline-offset:-3px}
+.market20 .tgMoney{gap:3px;white-space:nowrap;line-height:1.15}
+.market20 .tgMoney .paint6{width:1.46em;height:1.46em;flex:none}
+.market20 .tgLine .stock19{width:44px}
+.tabs20,.count20,.pair20,.action20,.sort20,.capacity20,.modes20,.footer20,.part20,.chartCaption20,.hold20,.hold20 label,.orderHead20,.orderCounter20,.reserve20,.bonus20,.blocked20,.market20 .tgCard h3{display:flex;align-items:center;gap:var(--sep20)}
+.tabs20{gap:8px;align-items:stretch}
+.tabs20 .btn{flex:1;font:720 clamp(18px,2.05cqw,26px)/1 var(--serif);min-height:calc(var(--invHit) + 7px);gap:9px;padding:3px 8px 6px}
+.tabs20 .btn :is(.wares20,.paint6,.glyph18){width:36px;height:36px}
+.market20 .glyph18{display:inline-block;background:var(--art6-tools18) no-repeat;background-size:400% 300%;flex:none}
+.market20 .high20{color:#3f6814}
+.market20 .low20{color:#9a3218}
+.counter20{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:clamp(9px,1.5cqw,23px);min-height:0;grid-template-rows:minmax(0,1fr)}
+.shelf20{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;min-height:0;gap:var(--sep20);padding-inline:2px}
+.sort20,.hold20,.part20,.chartCaption20,.bonus20,.orderCounter20{justify-content:space-between}
+.sort20{padding:0 3px}
+.capacity20{gap:7px}
+.capacity20 .paint6{width:38px;height:36px}
+.capacity20 b{font-weight:900;color:var(--main20)}
+.each20{font-size:.94em;padding-right:8px}
+.sort20 select{min-width:34%;flex:none}
+.modes20{flex:1;gap:4px;max-width:65%}
+.modes20 .btn{flex:1}
+.footer20 .btn{flex:1}
+.footer20 .btn:first-child{flex:1.95}
+.market20 .footer20 .btn{font:750 clamp(16px,1.59cqw,21px)/1.06 var(--serif);min-height:calc(var(--invHit) + 4px)}
+.market20 .footer20 .wares20{width:1.55em}
+.catalog20,.scroll20,.ticket20{overscroll-behavior:contain;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#a25b2999 transparent;scroll-padding:7px}
+.catalog20{display:grid;gap:var(--sep20);grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;padding:4px 6px 5px 3px}
+.product20{
+ position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;
+ align-items:center;text-align:left;min-height:var(--cell20);padding:6px 10px 7px 6px;
+ box-shadow:0 2px 1px #8e49146b,inset 0 0 0 2px #fff4d1,inset 0 0 8px #d1883e6b;
+ border:1px solid var(--line20);border-radius:15px;
+ background:radial-gradient(ellipse at 25% 9%,#fffeef 1%,transparent 66%),linear-gradient(#fff4d0,#ffdd95);
+}
+.product20:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--art6-tile17) center/100% 100% no-repeat;opacity:.22}
+.product20.chosen20{border-color:#477514;background:radial-gradient(ellipse at 43% 23%,#fffad0 2%,#dcea79 93%);box-shadow:0 0 0 2px #547b14,inset 0 0 0 2px #fff9c6,0 3px 2px #613d1588}
+.product20 .stock19{width:clamp(46px,min(5.6cqw,8.3cqh),86px);filter:drop-shadow(0 2px 1px #80370b46)}
+.product20.none20:not(.chosen20){background:linear-gradient(#fff7df,#efd9b5)}
+.none20 .stock19{filter:grayscale(.54);opacity:.75}
+.goodsName20{display:grid;gap:4px}
+.goodsName20 strong{font:720 clamp(17px,1.74cqw,23px)/1.01 var(--serif);color:var(--main20);overflow-wrap:anywhere}
+.market20 .goodsName20 small{font-size:.88em;line-height:1.12}
+.price20{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900}
+.rate20{display:inline-flex;align-items:center;justify-content:center;border-radius:20px;color:#6b3a13;font-weight:900;line-height:1.22}
+.price20 .rate20{padding:1px 6px;background:#fff6d99e;border:1px solid #c4884255}
+.price20 .high20{background:#eaf3aaab;border-color:#83a44187}
+.price20 .low20{background:#ffd5b9ab;border-color:#cd643a87}
+.market20 .panel20,.market20 .tgCard,.market20 .tgEmpty{
+ background:linear-gradient(#fff7dfc9,#ffedc8b6);padding:clamp(12px,1.8cqh,22px) clamp(11px,1.38cqw,21px);
+ border-radius:20px;border:1px solid #be783b;box-shadow:inset 0 0 0 2px #fff3cd,inset 0 0 18px #bf5f1563,0 2px #bc722c65
+}
+.ticket20{display:flex;flex-direction:column;gap:var(--sep20);justify-content:space-between}
+.ticket20>*{flex-shrink:0}
+.display20{display:flex;align-items:center;gap:clamp(9px,1.35cqw,21px)}
+.stand20{flex:none;position:relative;isolation:isolate;display:grid;place-items:center;width:35%;height:clamp(108px,17.25cqh,174px);border:2px solid #813c14;border-radius:16px;overflow:hidden;background:var(--art6-bazaar20) 50% 69%/auto 154%;box-shadow:0 1px 0 #fff3b5,inset 0 0 0 2px #ffd368,inset 0 0 14px #47140798}
+.stand20:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 39% 8% at 50% 87%,#4a220cbb,transparent),radial-gradient(ellipse at 50% 56%,#fff1aeb8,transparent 73%)}
+.stand20 .stock19{position:absolute;height:84%;max-width:96%;filter:drop-shadow(0 4px 3px #42151373)}
+.describe20{flex:1}
+.describe20>small{font-size:.9em}
+.describe20 h2{font-size:clamp(23px,2.75cqw,36px);margin:3px 0 7px;overflow-wrap:anywhere;line-height:1.02}
+.marketMeta20{display:flex;gap:3px 9px;flex-wrap:wrap;font-size:.96em}
+.marketMeta20 b{font-weight:900}
+.display20>.rate20{flex-shrink:0;font:770 clamp(24px,2.66cqw,38px)/1.2 var(--serif);background:linear-gradient(#fff9d4,#ffe79d);border:1px solid #cc8d4d;border-radius:15px;box-shadow:inset 0 0 0 2px #fffbc9,0 2px 1px #85441e4d;padding:4px 10px}
+.display20>.rate20.high20{background:linear-gradient(#eff8bf,#c1da62);border-color:#7ba027}
+.display20>.rate20.low20{background:linear-gradient(#fff0bc,#ffc79f);border-color:#c5572e}
+.trend20,.purchase20{background:#f3ba6240;border:1px solid #cb7c2e70;border-radius:14px;padding:10px 12px}
+.chartCaption20{font-size:.96em;gap:6px;flex-wrap:wrap}
+.chartCaption20 strong{font-weight:900}
+.graph20>*{min-height:0;min-width:0}
+.graph20{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:auto minmax(0,1fr);gap:7px;margin-top:6px;height:clamp(74px,11cqh,117px)}
+.market20 .tgGraph{height:100%;background:transparent;border:0;border-radius:0;overflow:visible}
+.ticks20{position:relative;width:3.3em;font-size:.85em;font-weight:830}
+.ticks20 span{position:absolute;right:0;top:7.14%;transform:translateY(-50%)}
+.ticks20 span:nth-child(2){top:41.43%}
+.ticks20 span:last-child{top:92.86%}
+.part20{padding:1px 3px;gap:8px}
+.part20 b{white-space:nowrap}
+.action20,.purchase20{display:grid;gap:var(--sep20)}
+.count20{gap:6px}
+.count20 input{flex:1;width:0;font-size:1.28em;font-weight:900}
+.count20 .btn{flex:none;min-width:var(--invHit)}
+.count20 .btn:not(:last-child){font-size:24px;padding-inline:6px}
+.ticket20 .tgNote{line-height:1.1}
+.hold20{padding-top:var(--sep20);border-top:1px solid #ab601c59}
+.hold20 label{flex:1;min-width:0}
+.hold20 input{flex:1;min-width:38px;width:0}
+.blocked20{flex-wrap:wrap}
+.pair20>.btn{flex:1}
+.back20{display:none}
+.scroll20{padding:2px 4px 5px}
+.market20 .tgCard h3,.orderHead20 h3{font:720 clamp(21px,2.15cqw,30px)/1 var(--serif)}
+.market20 .tgCard .tgLine{gap:10px}
+.market20 .tgCard .tgLine .row{flex-wrap:nowrap}
+.market20 .tgProposal14{justify-content:space-evenly}
+.upgrade20>.tgSplit{margin-top:var(--sep20)}
+.market20 .tgPath14>.tgTier{padding-block:4px}
+.market20 .tgPath14>.tgTier.on{border-radius:10px;background:#dbe67773}
+.market20 .tgMeter{background:#d69a4b77;border:1px solid #b9743799;height:10px}
+.market20 .tgMeter i{background:linear-gradient(#acce47,#548314)}
+.ledger20,.need20{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:12px}
+.ledger20 .stock19,.need20 .stock19,.need20 .wares20{width:clamp(45px,7.6cqh,76px)}
+.ledger20 .tgMeter,.need20 .tgMeter{margin-top:7px}
+.net20{font-size:1.15em;font-weight:900}
+.market20 .tgBack{display:inline-flex}
+.orderCounter20{padding:2px 6px 0;margin-bottom:var(--sep20)}
+.orders20:not(.scroll20){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sep20)}
+.order20,.requests20{display:flex;flex-direction:column;gap:var(--sep20)}
+.orderHead20{border-bottom:1px solid #cd8d425e;padding-bottom:8px;gap:14px}
+.reward20{margin-left:auto;text-align:right}
+.reward20>div{display:flex;gap:9px;align-items:center;font-size:1.36em;justify-content:flex-end}
+.bonus20{font-size:.96em;margin-top:auto;flex-wrap:wrap;gap:4px}
+.reserve20{margin-top:var(--sep20);border:1px solid #bd783f80;border-radius:14px;background:#f3ba623d;padding:8px 15px}
+.reserve20>.wares20{width:50px}
+.reserve20>.btn{margin-left:auto;flex:none}
+.reserve20 small{margin-top:3px}
+.need20>b{white-space:nowrap}
+.need20 .tgMeter{max-width:99%}
+.market20 .tgEmpty{overflow:auto;margin:0 auto;align-content:start;max-width:100%}
+
+
+/* The compact price list uses a single stream of goods. */
+@container stage (min-width:1025px){
+ .market20 .tgPath14{padding:10px 15px}
+ .market20 .tgPath14>.tgTier{padding-block:3px}
+ .market20 .tgCard.tgProposal14{gap:7px}
+ .market20 .order20{gap:clamp(10px,2cqh,24px);padding:clamp(16px,2.7cqh,33px)}
+ .order20 .buyer20{width:clamp(78px,15.5cqh,150px)}
+ .order20 .need20 .stock19{width:clamp(54px,9cqh,94px)}
+ .order20 .pair20>.btn{min-height:calc(var(--invHit) + 5px)}
+ .market20 .tgDuo14 img{height:clamp(126px,21cqh,195px)}
+}
+@container stage (max-width:1160px){
+ .market20{--normal20:14px;--sep20:8px}
+ .counter20{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+ .catalog20{grid-template-columns:minmax(0,1fr)}
+ .product20{min-height:clamp(62px,9.4cqh,96px);padding:4px 11px}
+ .goodsName20 strong{font-size:19px}
+ .product20 .stock19{width:clamp(46px,7.9cqh,80px)}
+ .price20{flex-direction:row;gap:8px}
+ .price20 .tgMoney{min-width:3.6em;justify-content:flex-end}
+ .display20{gap:9px}
+ .display20>.rate20{font-size:23px;padding:4px 7px}
+ .market20 .btn{padding-inline:9px}
+ .market20 .footer20 .btn{font-size:16px;padding-inline:7px}
+ .market20 .panel20,.market20 .tgCard{padding:11px}
+ .market20 .pair20 .btn{font-size:14px}
+ .market20 .tgCard h3,.orderHead20 h3{font-size:22px}
+ .orderHead20 .buyer20{width:clamp(58px,8.6cqw,98px)}
+ .orderHead20{gap:7px}
+ .need20{gap:7px}
+}
+@container stage (max-width:915px){
+ #stage[data-route=market] #hud h1 .wares20{width:31px}
+ #stage[data-route=market] #hud h1{padding-block:5px 7px}
+ .market20 .footer20 .btn:last-child{flex:0 0 var(--invHit)}
+ .footer20 .btn:last-child span{display:none}
+ .market20 .footer20 .btn:first-child{font-size:16px}
+ .market20 .btn{gap:4px;padding-inline:8px}
+ .market20 .tgCard .tgLine{font-size:14px}
+ .market20 .btn.tgWide{font-size:17px}
+ .market20 .btn.deal20{font-size:20px}
+ .tabs20{gap:5px}
+ .tabs20 .btn{font-size:19px;gap:6px}
+ .tabs20 .btn :is(.paint6,.glyph18,.wares20){width:29px;height:29px}
+ .catalog20{gap:7px}
+ .product20{gap:6px;padding-inline:8px}
+ .product20 .stock19{width:min(54px,8cqw)}
+ .goodsName20 strong{font-size:18px}
+ .price20{gap:4px}
+ .price20 .rate20{padding:1px 4px}
+ .market20 .tgMoney{gap:2px}
+ .market20 .tgMoney .paint6{width:1.33em;height:1.33em}
+ .market20 .sort20>select{font-size:14px;min-width:0;max-width:48%;padding-left:7px}
+ .modes20 .btn{font-size:14px;padding-inline:7px}
+ .market20 .tgNote{font-size:13px}
+ .display20>.rate20{font-size:21px;padding:3px 6px}
+ .stand20{width:30%;height:clamp(80px,13cqh,134px)}
+ .stand20 .stock19{width:89%;height:auto}
+ .describe20 h2{font-size:23px}
+ .describe20>small{font-size:12px}
+ .marketMeta20{font-size:13px}
+ .chartCaption20{font-size:13px;gap:3px}
+ .trend20,.purchase20{padding:7px}
+ .count20 .btn{padding-inline:6px}
+ .orderHead20 h3{font-size:19px;overflow-wrap:anywhere}
+ .reward20>div{font-size:1.18em;flex-wrap:wrap}
+ .market20 .tgCard h3{font-size:20px}
+ .order20 .pair20>.btn{padding-inline:5px;font-size:13px}
+ .order20 .pair20 .btn:first-child{flex:1.36}
+ .order20 .buyer20{width:60px}
+ .bonus20{font-size:13px}
+ .reserve20>.wares20{width:38px}
+ .reserve20 small{font-size:12px}
+ .market20 .panel20,.market20 .tgCard{padding:9px}
+}
+@container stage (max-width:669px){
+ #stage[data-route=market] #hud h1{padding:0 0 3px 2px;gap:2px}
+ #stage[data-route=market] #hud h1 small{margin-left:2px}
+ #stage[data-route=market] #hud h1 .wares20{display:none}
+ .market20{--normal20:14px;--sep20:9px}
+ .counter20,.market20 .tgSplit,.market20 .orders20:not(.scroll20){grid-template-columns:minmax(0,1fr)}
+ .market20 .single20>.shelf20,.counter20:not(.single20)>.ticket20{display:none}
+ .tabs20{gap:3px}
+ .market20 .tabs20 .btn{font-size:clamp(15px,4.13cqw,19px);padding:4px 3px 6px;gap:2px;min-height:var(--invHit)}
+ .tabs20 .btn :is(.glyph18,.paint6,.wares20){width:22px;height:22px}
+ .shelf20{padding-inline:0}
+ .sort20{padding:0}
+ .product20{padding:5px 8px;gap:8px}
+ .product20 .stock19{width:clamp(48px,6.95cqh,68px)}
+ .price20{gap:7px}
+ .goodsName20 strong{font-size:18px}
+ .market20 .footer20 .btn:last-child{flex:1}
+ .market20 .footer20 .btn{font-size:15px;padding-inline:5px}
+ .market20 .footer20 .btn:first-child{flex:2.18}
+ .footer20 .btn:last-child span{display:inline}
+ .market20 .footer20 .wares20{width:1.36em}
+ .back20{display:block}
+ .back20 .btn{padding-inline:12px}
+ .market20 .ticket20{justify-content:flex-start;padding:clamp(8px,2cqh,16px) 12px;gap:clamp(9px,1.85cqh,25px)}
+ .market20 .ticket20 .btn{font-size:16px}
+ .market20 .ticket20 .btn.deal20{font-size:21px;min-height:calc(var(--invHit) + 5px)}
+ .market20 .ticket20 .count20 .btn:not(:last-child){font-size:21px}
+ .display20>.rate20{font-size:23px;padding:4px 6px}
+ .display20{gap:8px}
+ .stand20{width:32%;height:min(15cqh,33cqw)}
+ .market20 .display20 h2{font-size:clamp(23px,6cqw,29px)}
+ .graph20{height:clamp(81px,12cqh,146px)}
+ .chartCaption20{font-size:13px}
+ .market20 .tgReveal14,.market20 .tgSplit{gap:9px}
+ .reserve20{padding:8px}
+ .reserve20 small{font-size:11.5px}
+ .reserve20>.wares20{display:none}
+ .market20 .reserve20 .btn{max-width:39%;font-size:13px}
+ .orderHead20 .buyer20{width:clamp(66px,10cqh,102px)}
+ .market20 .order20{padding:10px}
+ .market20 .order20 h3{font-size:21px}
+ .market20 .tgCard .tgLine .stock19{width:36px}
+ .market20 .tgReserve{font-size:13px}
+}
+@container stage (max-width:419px){
+ .market20 .tabs20 .btn :is(.glyph18,.paint6,.wares20){display:none}
+ .market20 .footer20 .btn .wares20{display:none}
+ .market20 .footer20 .btn:first-child{font-size:15px}
+ .price20 .tgMoney{min-width:0}
+ .market20 .ticket20 .btn:not(.deal20){font-size:14px}
+ .market20 .ticket20 .count20 .btn:not(:last-child){font-size:20px}
+ .market20 .ticket20 .part20{font-size:13px}
+ .display20>.rate20{font-size:20px}
+ .market20 .ticket20{padding-inline:9px}
+ .market20 .tgCard h3{font-size:19px}
+ .market20 .tgCard h3 .wares20{width:27px}
+}
+@container stage (max-width:375px){
+ .market20{--sep20:6px;--normal20:13px}
+ .market20 .tabs20 .btn{font-size:15px}
+ .market20 .footer20 .btn:last-child{flex:0 0 var(--invHit)}
+ .market20 .footer20 .btn:last-child span{display:none}
+ .market20 .footer20 .btn:last-child .wares20{display:block;width:23px}
+ .market20 .footer20 .btn:first-child{font-size:15px;padding-inline:4px}
+ .capacity20 span{display:none}
+ .product20{gap:6px;padding-inline:5px}
+ .price20{gap:3px}
+ .product20 .stock19{width:43px}
+ .goodsName20 strong{font-size:16px}
+ .market20 .goodsName20 small{font-size:11px}
+ .market20 .sort20{gap:4px}
+ .market20 .sort20 :is(.btn,select){font-size:12px}
+ .market20 .sort20 select{max-width:43%;padding-right:24px}
+ .market20 .ticket20{gap:7px;padding:7px}
+ .stand20{width:28%;height:80px}
+ .market20 .display20 h2{font-size:20px}
+ .market20 .tgCard .tgLine{font-size:13px}
+ .display20>.rate20{font-size:18px}
+ .graph20{height:65px}
+ .chartCaption20{font-size:11.7px}
+ .market20 .order20{padding:8px}
+ .orderHead20 .buyer20{width:51px}
+ .orderHead20 h3{font-size:18px}
+ .market20 .order20>.pair20>.btn{font-size:12px}
+ .need20 .stock19{width:42px}
+ .market20 .pair20>.btn{font-size:13px}
+ .market20 .tgNote{font-size:12px}
+}
+
+
+@container stage (min-width:516px) and (max-height:540px){
+ #stage[data-route=market] #hud h1 .wares20{width:27px}
+ #stage[data-route=market] #hud h1{font-size:21px;gap:4px;padding:6px 34px 8px}
+ .market20{--sep20:6px;--normal20:13px}
+ .tabs20{gap:5px}
+ .market20 .tabs20 .btn{font-size:17px;min-height:36px;gap:5px;padding-block:3px 5px}
+ .market20 .tabs20 .btn :is(.paint6,.glyph18,.wares20){width:24px;height:24px}
+ .market20 .btn{padding:3px 7px 5px;min-height:36px;font-size:13px}
+ .market20 .btn.tgWide{font-size:16px}
+ .market20 .tgCard{padding:8px 10px;gap:5px}
+ .market20 .tgCard h3{font-size:18px}
+ .market20 .tgCard h3 .wares20{width:24px}
+ .market20 .tgCard .tgLine{padding-block:3px;font-size:13px}
+ .market20 .tgCard .tgLine .stock19{width:29px}
+ .market20 .tgCard .tgBalance14{font-size:12px}
+ .market20 .panel20{padding:6px 9px;border-radius:14px}
+ .counter20{gap:9px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+ .shelf20,.sort20{gap:4px;padding-inline:0}
+ .market20 .capacity20{gap:5px}
+ .market20 .capacity20 .paint6{width:29px;height:28px}
+ .market20 .sort20>select{font-size:13px}
+ .market20 .footer20 .btn{min-height:36px;font-size:15px}
+ .footer20 .btn .wares20{width:22px}
+ .product20{padding:3px 8px;gap:8px;min-height:54px;border-radius:12px}
+ .product20 .stock19{width:43px}
+ .goodsName20 strong{font-size:17px}
+ .goodsName20{gap:1px}
+ .catalog20{gap:6px}
+ .market20 .ticket20{gap:4px}
+ .stand20{width:19%;height:clamp(52px,15cqh,81px);border-radius:10px}
+ .stand20 .stock19{width:auto;height:89%}
+ .describe20>small{display:none}
+ .market20 .describe20 h2{font-size:20px;margin:1px 0 4px}
+ .marketMeta20{font-size:12px;gap:3px 8px}
+ .display20>.rate20{font-size:20px;padding:2px 6px}
+ .trend20,.purchase20{padding:4px 8px;border-radius:10px}
+ .chartCaption20{font-size:12px}
+ .graph20{height:clamp(44px,12.5cqh,65px);margin-top:2px}
+ .part20,.market20 .ticket20 .tgNote{font-size:12px}
+ .action20{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+ .count20{gap:3px}
+ .count20 .btn{min-width:34px;padding-inline:4px}
+ .count20 input{min-width:34px;font-size:14px}
+ .market20 .count20 .btn:not(:last-child){font-size:20px}
+ .market20 .ticket20 .btn.deal20{font-size:16px;min-height:36px}
+ .hold20{padding-top:4px}
+ .hold20 input{max-width:105px}
+ .orderCounter20{padding:0 2px}
+ .market20 .order20{padding:7px 9px;gap:6px}
+ .orderHead20{padding-bottom:4px}
+ .orderHead20 .buyer20{width:56px}
+ .need20 .stock19{width:37px}
+ .need20 .tgMeter{height:7px;margin-top:3px}
+ .bonus20{font-size:12px}
+ .reserve20{padding:5px 9px}
+ .market20 .tgProposal14{padding:7px;gap:4px}
+ .market20 .tgDuo14{gap:3%;padding:8px}
+ .market20 .tgDuo14 img{height:clamp(87px,29cqh,136px)}
+ .market20 .tgDuo14 figcaption{font-size:14px}
+ .purchase20 .tgLine{padding:2px 0}
+}
+@container stage (min-width:516px) and (max-width:669px) and (max-height:540px){
+ .counter20{grid-template-columns:minmax(0,1fr)}
+ .market20 .tgSplit,.orders20:not(.scroll20){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .market20 .tabs20 .btn{font-size:16px}
+ .catalog20{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .product20 .stock19{width:38px}
+ .product20{padding-inline:5px;gap:5px}
+ .product20 .price20{flex-direction:column;gap:2px;font-size:12px}
+ .product20 .goodsName20 strong{font-size:15px}
+ .market20 .ticket20{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-auto-rows:max-content;align-content:start;column-gap:8px}
+ .ticket20 .back20{grid-area:1/1}
+ .ticket20 .display20{grid-area:2/1}
+ .ticket20 .display20 .stand20{width:23%}
+ .ticket20 .display20 h2{font-size:17px}
+ .ticket20 .display20 .rate20{font-size:16px}
+ .market20 .ticket20 .trend20,.ticket20 .purchase20{grid-area:1/2/3/3;align-self:center}
+ .market20 .ticket20 .graph20{height:61px}
+ .ticket20 .chartCaption20{font-size:11px}
+ .market20 .ticket20 .part20,.ticket20 select{grid-area:3/1}
+ .market20 .ticket20 .hold20{grid-area:3/2;padding:0}
+ .ticket20 .hold20 input{max-width:59px}
+ .ticket20 .action20,.ticket20 .tgNote,.ticket20 .blocked20{grid-column:1/-1}
+ .ticket20 .action20{grid-row:4}
+ .market20 .order20 h3{font-size:17px}
+ .market20 .buyer20{width:43px}
+ .market20 .order20 .pair20>.btn{font-size:12px}
+ .market20 .tgSplit .pair20>.btn[data-tg=trade]{flex:1.8;gap:3px;padding-inline:4px;flex-wrap:wrap}
+ .market20 .tgDuo14 img{height:89px}
+ .market20 .tgDuo14 figcaption{font-size:12px;padding-inline:15px}
+ .market20 .tgProposal14 .tgGain14,.market20 .tgProposal14 .tgBalance14{font-size:12px}
+ .market20 .tgProposal14 .tgBalance14{padding-block:2px}
+ .market20 .tgReserve label{flex-wrap:wrap}
+}

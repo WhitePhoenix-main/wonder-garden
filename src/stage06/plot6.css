@@ -1,0 +1,348 @@
+/* 06.18 • The painted frame has fixed-size corners. Text is real DOM. */
+#stage #overlay .sheet.folio18{
+ --rim:87px;--pad:29px;--space:14px;--hit:51px;--symbol:29px;--headline:26px;--cta:59px;
+ isolation:isolate;flex:none;max-height:97%;padding:0 var(--pad) var(--pad);
+ width:min(608px,100%);background:none;box-shadow:none;border:0;overflow:visible;color:#4c2416;
+}
+#stage #overlay .sheet.folio18.wide18{width:min(750px,100%)}
+#stage #overlay .folio18:before{
+ inset:4px -4px -6px;z-index:-1;box-shadow:none;border:0 solid transparent;border-image:var(--art6-frame18) 177 fill / var(--rim) / 0 stretch;
+}
+.folio18::after{content:"";z-index:-2;position:absolute;inset:26px 16px 12px;border-radius:25px;box-shadow:0 12px 33px #1c081b99}
+#stage #overlay .folio18>.between{justify-content:center;flex:none;position:relative;padding-bottom:5px;min-height:61px}
+#stage #overlay .folio18 #pt{
+ width:max-content;max-width:calc(100% - 84px);min-width:58%;text-align:center;padding:11px 36px 13px;
+ font:700 var(--headline)/1.1 var(--serif);color:#fff3c2;text-shadow:0 2px 1px #260608,0 0 4px #42162b;
+ background:var(--art6-badge) center /100% 100% no-repeat
+}
+#stage #overlay .folio18 .square{
+ width:44px;height:44px;min-height:0;border:0;border-radius:50%;background:var(--art6-amber17) center /contain no-repeat;
+ box-shadow:none;position:absolute;right:-15px;top:6px;color:#742d12
+}
+.folio18 .square .ico{stroke-width:3.2;width:51%;height:51%}
+#stage #overlay .folio18 .content{padding:4px 3px 6px;overscroll-behavior:contain}
+.plot6,.p15Column,.p6Cta{display:grid;gap:var(--space);align-content:start;grid-template-columns:minmax(0,1fr);min-width:0}
+.plot6 *{min-width:0}
+.plot6 .glyph18{display:inline-block;width:var(--symbol);height:var(--symbol);vertical-align:middle;flex:none;background:var(--art6-tools18) no-repeat;background-size:400% 300%}
+#stage #overlay .plot6 .btn{
+ border:0;box-shadow:none;border-radius:14px;gap:6px;padding:6px 9px 8px;min-height:var(--hit);font:850 15px/1.12 Nunito,sans-serif;
+ background:var(--art6-tab17) center /100% 100% no-repeat;color:#592812;text-shadow:0 1px #fff9e8
+}
+#stage #overlay .plot6 .btn.primary,#stage #overlay .plot6 .btn.on{
+ background:var(--art6-green17) center /100% 100% no-repeat;color:#ffffd8;text-shadow:0 1px 1px #172105,0 1px 3px #334202
+}
+#stage #overlay .plot6 .btn.primary{min-height:var(--cta);font:700 23px/1.1 var(--serif);gap:10px}
+#stage #overlay .plot6 .btn:disabled{opacity:.69;filter:saturate(.45)}
+#stage #overlay .plot6 .btn:focus-visible{outline:3px solid #265bc0;outline-offset:-4px}
+#stage #overlay .plot6 .btn.p6Up{background-image:linear-gradient(#ffdf5433,#f7b00044),var(--art6-tab17)}
+.plot6 .btn .paint6{width:var(--symbol);height:var(--symbol)}
+.plot6 .btn.primary :is(.paint6,.glyph18){width:calc(var(--cta)*.62);height:calc(var(--cta)*.62)}
+.p15Coin{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#stage .plot6 .p15Coin .paint6{width:1.3em;height:1.3em}
+.p6Summary,.p6SeedHead,.p15Choice{display:flex;align-items:center;gap:20px}
+.p6Bio{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:9px}
+#stage .plot6 h3{color:#55220e;font:700 34px/1.02 var(--serif);overflow-wrap:anywhere}
+.p6rar,.p6State,.p6Stats>div,.p6Tools,.p6Btns,.p6Foot,.p6Pair>div,.p6Cta .soloNote13,.p6Cta .p6Warn{display:flex;align-items:center;gap:6px}
+.p6rar{border-radius:22px;box-shadow:0 0 0 1px #8e52177d,inset 0 1px #fff6da;font-size:14px;line-height:1.2;font-weight:900;background:#f6e2be;color:#693d26;padding:3px 11px 3px 5px}
+.p6rar svg,.p6rar .glyph18{width:21px;height:21px}
+.p6r1{background:#e0ed9e;color:#3f5216}.p6r2{background:#d3edff;color:#145384}.p6r3{background:#f4d1ef;color:#681968}.p6r4{background:#ffe68f;color:#7e3604}
+.p6traits,.p6SeedHead small,.p6sub{font:760 15px/1.25 Nunito,sans-serif;color:#794120}
+.p6Bio .p6traits{display:flex;flex-wrap:wrap;gap:2px 7px}
+.p6Bio .p6traits span:before{content:"✦";color:#ac6c18;margin-right:3px;font-size:.85em}
+.p6Bio .minus18{color:#9f3218}.p6Bio .minus18:before{display:none}
+.p6State{font-size:17px;font-weight:900;color:#663975;line-height:1.16}
+.p6Ready{color:#396314}.p6State .ico{stroke-width:3}.dry18{color:#8a401a}
+.p6Bar{width:100%;border-radius:16px;height:13px;box-shadow:0 1px #fff3c8,0 0 0 1px #bd741c;background:#482414;border:2px solid #683920;overflow:hidden}
+.p6Bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(#d9f366,#94bd2d 47%,#58820e)}
+.p6Stats,.p6Cost,.steps18,.count18{
+ display:grid;grid-template-columns:1.28fr .93fr 1.06fr;border:1px solid #cf944eb8;
+ box-shadow:inset 0 2px 5px #9c632826,0 1px #fffbe2;border-radius:14px;
+ background:linear-gradient(90deg,#f5c3785c,#fff6d775,#f5c3785c);padding:9px 0;text-align:center
+}
+.p6Stats>div{justify-content:center;gap:9px}
+.p6Stats>div+div,.p6Cost>span+span{border-left:1px solid #b97f4154}
+.p6Stats small{display:block;font-size:14px;color:#724022;line-height:1.12;font-weight:800}
+.p6Stats strong{display:block;font:900 20px/1.2 Nunito,sans-serif;color:#3d5516}
+.p6Stats .glyph18{width:36px;height:36px}
+.p6Stats>div>span{text-align:left}
+.p6Cta{gap:8px}
+.p6Cta .soloNote13,.p6Warn{justify-content:center;text-align:center;font-size:14px;font-weight:850;line-height:1.23;color:#723376}
+.p6Warn{color:#913914}
+.p6Tools,.p6Foot,.p6Btns{flex-wrap:wrap;gap:8px;align-items:stretch}
+.p6Tools>*{flex:1 1 30%}
+.p6Tools>.p6Up{flex-basis:35%}
+.p6Foot>*{flex:1 1 40%}
+.p6Foot .primary{flex-basis:100%}
+.p6Btns>*{flex:1}
+#stage #overlay .plot6 .p6Btns .btn{font:700 21px/1.1 var(--serif)}
+#stage #overlay .plot6 .p6Tools .btn{padding-inline:5px;gap:4px}
+#stage .p6Tools .p6Up .glyph18{width:22px;height:22px}
+.p6Decision{text-align:center}
+.p6Decision>.p15View{margin:auto}
+.p6Decision p{font-size:16px;font-weight:760;margin:0 0 4px;color:#632d16}
+.p6Pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.p6Pair>div{flex-direction:column;gap:8px}
+.p6Decision .p6Pair b{font:700 22px/1.13 var(--serif)}
+.p6Decision .p6Pair .glyph18{width:36px;height:36px;transform:translateY(-48%) rotate(90deg)}
+.p6Cost,.count18{grid-template-columns:1fr 1fr;font-size:15px;line-height:1.25;font-weight:780}
+.p6Cost b{display:flex;align-items:center;justify-content:center;font-size:20px;color:#513019}
+.steps18{grid-template-columns:1fr;padding:7px 18px}
+.p6Step,.count18{display:grid;grid-template-columns:2fr 1fr auto 1fr;gap:6px;align-items:center;text-align:center;line-height:1.72;font-size:17px}
+.p6Step span:first-child{text-align:left}
+.p6Step b:last-child,.count18 b{color:#3b6210}
+.count18{display:flex;gap:13px;justify-content:center}
+.p6SeedHead{justify-content:space-between;gap:8px}
+.p15Choice{gap:12px}
+#stage .p6SeedHead h3{font-size:26px}
+.p6SeedHead small{font-size:14px;display:block;line-height:1.16;margin-top:3px}
+.p6List{display:grid;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;max-height:min(54cqh,520px);overflow:auto;overscroll-behavior:contain;gap:8px;padding:3px 4px}
+.p6List>p{grid-column:1/-1;text-align:center}
+#stage #overlay .plot6 .p6Seed{background:linear-gradient(140deg,#fff8df,#f9e1aa);text-align:left;border:1px solid #ba772e;box-shadow:inset 0 0 0 2px #fff4ce,0 2px 1px #af692d8c;padding:7px 10px;gap:10px;justify-content:flex-start}
+#stage #overlay .plot6 .p6Seed:hover:not(:disabled){border-color:#83902b;background:#fff1b4}
+.seedArt18{width:62px;aspect-ratio:1;flex:none;display:grid;place-items:center;border-radius:11px;border:1px solid #995d1b;background:var(--art6-glade18) center/cover;box-shadow:inset 0 0 0 1.5px #ffd57c}
+#stage .plot6 .btn .seedArt18 .paint6{width:87%;height:85%;background-position:center bottom}
+.p6SeedText{display:grid;gap:3px;flex:1}
+.p6SeedText strong{font:700 20px/1.03 var(--serif)}
+.p6Seed b{font-weight:900;color:#4c6014;padding:5px;border-radius:10px;background:#dfeba283}
+.p6Seed .p6traits,.p6Seed .p6sub{font-size:14px}
+.p6Seed .p6traits{font-weight:720;color:#613d2e}
+.p6New{background:radial-gradient(ellipse at 50% 30%,#fbca6690,transparent 65%);text-align:center}
+.discovery18{width:132px;height:132px}
+.p6New p{margin-bottom:0}
+
+.p15View{
+ --earth:84%; --height:60%; --root:74%;
+ display:block;flex:none;position:relative;isolation:isolate;overflow:hidden;
+ width:44%;aspect-ratio:1.18;
+ background:linear-gradient(180deg,#2e11380a 0%,#39193611 44%,transparent 75%,#31193066),
+ var(--art6-glade18) center top/100% 100% no-repeat,#80583b;
+ border:2px solid #955025;border-radius:17px;
+ box-shadow:inset 0 0 0 2px #ffdd80,0 2px 3px #632b122b,0 0 0 1px #fffadf;
+}
+.p15View:before,.p15View:after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+}
+.p15View:before{
+ background:radial-gradient(ellipse 39% 34% at 50% 51%,var(--halo,#ffe48744),transparent),
+  radial-gradient(ellipse 72% 63% at 50% 47%,transparent 49%,#37102b67 115%);
+}
+.p15View:after{box-shadow:inset 0 0 17px #2a102351,inset 0 0 0 1.5px #ffdb81}
+.p15View .paint6,.p15Shade{
+ display:block;position:absolute;left:50%;transform:translateX(-50%);margin:0;
+}
+.p15View .p15Bed{
+ width:var(--earth);height:42%;background-size:100% 100%;bottom:9%;
+ filter:drop-shadow(0 3px 2px #3c0e20a6);
+}
+.p15View .p15Plant{
+ bottom:calc(100% - var(--root));height:var(--height);width:73%;background-position:center bottom;
+ filter:drop-shadow(0 2px 1px #41121f80) drop-shadow(0 0 4px var(--light,transparent));
+}
+.p15Shade{
+ bottom:calc(94% - var(--root));width:calc(var(--height) * 1.1);height:14%;
+ background:radial-gradient(ellipse,#2a0e1ce6 11%,transparent 74%)
+}
+.p15View[data-phase="bare"] .p15Bed{bottom:19%;height:46%}
+.p15View .p15Lock{width:28%;height:51%;bottom:26%;filter:drop-shadow(0 3px 2px #3b110d8a)}
+.p15View[data-phase="ripe"]{--height:61%}
+.p15View[data-phase="young"]{--height:46%}
+.p15View[data-phase="sprout"]{--height:35%}
+.p15View[data-phase="seed"]{--height:19%;--root:71%}
+.p15View[data-phase="dried"]{--height:42%;--halo:#99725770}
+.p15View[data-phase="bare"]{--halo:#ffe29c33}
+.p6Pair .p15View{width:100%;aspect-ratio:1.42}
+.p6Decision>.p15View{width:min(202px,78%);aspect-ratio:1.35}
+
+.p6Summary .p15View[data-phase=ripe]{--height:64%}
+.p15Choice .p15View{width:105px;aspect-ratio:1.48;border-radius:12px}
+#stage #overlay .plot6 .btn.primary{
+ background:none;border-image:var(--art6-green17) 0 104 0 104 fill / 0 calc(var(--cta)*.75) / 0 stretch
+}
+.p6Cta .btn.primary{width:100%;justify-self:center}
+#stage #overlay .plot6 .p6Foot .btn:not(.primary){background:none;border-image:var(--art6-tab17) 0 104 fill / 0 36px / 0 stretch}
+@container stage (min-width:640px) and (min-height:537px) {
+ .p6List{max-height:min(calc(100cqh - 282px),520px)}
+ .p6Empty{gap:10px}
+ .p6SeedHead{padding-inline:4px}
+ .p6Seed .seedArt18{width:clamp(48px,7.1cqh,63px)}
+ .p6SeedHead .p6Up{padding-inline:14px}
+}
+@container stage (max-width:639px) {
+ #stage #overlay{padding:4px}
+ #stage #overlay .sheet.folio18{--pad:16px;--space:12px;--rim:60px;--headline:21px;--hit:48px;--symbol:24px;--cta:54px;padding-bottom:24px}
+ #stage #overlay .folio18>.between{min-height:52px;padding-bottom:2px}
+ #stage #overlay .folio18 #pt{min-width:65%;padding:9px 23px 11px;max-width:calc(100% - 66px)}
+ #stage #overlay .folio18 .square{width:40px;height:40px;top:5px;right:-10px}
+ #stage #overlay .folio18 .content{padding-inline:4px}
+ .p6Bio{gap:6px}
+ .p6Summary{gap:12px}
+ .p6Summary .p15View{width:43%;aspect-ratio:.95}
+ #stage .plot6 h3{font-size:25px}
+ .p6rar{font-size:13px}
+ .p6rar svg,.p6rar .glyph18{width:19px;height:19px}
+ .p6traits,.p6State,.p6Warn,.p6Cta .soloNote13{font-size:13px}
+ .p6Bio .p6traits{line-height:1.16}
+ .p6Bar{height:10px}
+ .p6Stats,.p6Cost{padding:8px 0}
+ .p6Stats small{font-size:12px}
+ .p6Stats strong{font-size:17px}
+ .p6Stats .glyph18{width:24px;height:24px}
+ .p6Stats>div{gap:4px}
+ .p6Tools>*{flex-basis:46%}
+ .p6Tools>.p6Up{flex-basis:49%}
+ .p6Tools>.p6Up:only-child{flex-basis:100%}
+ #stage #overlay .plot6 .btn{font-size:14px;padding:4px 5px 7px;gap:4px}
+ #stage #overlay .plot6 .btn.primary{font-size:21px}
+ #stage #overlay .plot6 .p6Tools .btn{gap:4px}
+ #stage #overlay .plot6 .p6Tools .p6Up{gap:3px;font-size:13px}
+ .p6Pair{gap:5px}
+ .p6Pair .p15View{aspect-ratio:1.12}
+ .p6Decision .p6Pair b{font-size:19px}
+ .p6Decision .p6Pair .glyph18{width:24px;height:24px}
+ .p6Cost b,.p6Step,.count18{font-size:16px}
+ .count18{gap:10px}
+ .p6Step{line-height:1.73}
+ .steps18{padding:7px 12px}
+ .p6Cost{font-size:14px}
+ #stage #overlay .plot6 .p6Btns .btn{font-size:19px;gap:5px}
+ #stage #overlay .plot6 .p6Btns .btn.primary .glyph18{width:25px;height:25px}
+ .p6List{grid-template-columns:minmax(0,1fr);max-height:min(calc(100cqh - 260px),560px);gap:8px}
+ .p6SeedHead{gap:4px}
+ .p15Choice{gap:8px}
+ .p15Choice .p15View{width:66px;aspect-ratio:1.08}
+ #stage .p6SeedHead h3{font-size:19px;line-height:1.05}
+ .p6SeedHead small{font-size:12px}
+ #stage #overlay .plot6 .p6SeedHead .p6Up{flex:none;flex-wrap:wrap;max-width:35%;padding:6px 10px 8px;gap:2px 4px;font-size:13px}
+ .p6SeedHead .p6Up .glyph18{width:18px;height:18px}
+ .seedArt18{width:57px}
+ .p6SeedText strong{font-size:19px}
+ .p6Seed .p6traits,.p6Seed .p6sub{font-size:13px}
+}
+@container stage (max-width:515px) and (max-height:690px){
+ #stage #overlay .sheet.folio18{--pad:13px;--space:8px;--rim:52px;--hit:43px;--cta:47px;--symbol:21px;--headline:20px;padding-bottom:18px}
+ #stage #overlay .folio18>.between{min-height:46px}
+ .p6Bio{gap:4px}
+ .p6Summary .p15View{width:39%}
+ .p6Cta{gap:5px}
+ #stage .plot6 h3{font-size:22px}
+ .p6Stats{padding:6px 0}
+ .p6Tools,.p6Foot{gap:6px}
+ .p6Warn,.p6Cta .soloNote13{font-size:12px}
+ .p6List{max-height:calc(100cqh - 229px)}
+ .p6Decision p{font-size:14px}
+ .p6Decision>.p15View{width:165px}
+}
+@container stage (max-width:378px){
+ #stage #overlay .folio18 #pt{font-size:18px;padding-inline:18px}
+ #stage #overlay .sheet.folio18{--symbol:21px}
+ .p6Stats .glyph18{width:19px;height:19px}
+ .p6Stats small{font-size:11px}
+ .p6Stats strong{font-size:16px}
+ .p6Stats>div{gap:2px}
+ .p6Tools .p6Up .glyph18,.p6SeedHead .p6Up .glyph18{display:none}
+ .p6Bio .p6traits,.p6State{font-size:12px}
+ .p6Step,.count18{font-size:14px}
+ #stage #overlay .plot6 .p6Btns .btn{font-size:17px}
+ #stage #overlay .plot6 .p6Tools .btn,#stage #overlay .plot6 .p6Foot .btn:not(.primary){font-size:13px;gap:3px}
+ #stage #overlay .plot6 .p6Btns .btn.primary .glyph18{width:21px;height:21px}
+ .p15Choice .p15View{width:47px}
+ #stage .p6SeedHead h3{font-size:18px}
+ #stage #overlay .plot6 .p6SeedHead .p6Up{padding-inline:4px}
+ .seedArt18{width:48px}
+}
+@container stage (min-width:516px) and (max-height:536px){
+ #stage #overlay{padding:4px}
+ #stage #overlay .sheet.folio18{width:min(780px,100%);--space:11px;--pad:23px;--rim:65px;--symbol:25px;--headline:22px;--hit:44px;--cta:50px;padding-bottom:24px}
+ #stage #overlay .folio18>.between{min-height:49px;padding-bottom:0}
+ #stage #overlay .folio18 #pt{min-width:44%;padding:9px 33px 11px}
+ #stage #overlay .folio18 .square{width:40px;height:40px;top:6px;right:-12px}
+ .p6Plant,.p6Decision{grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+ .p15Column{gap:12px}
+ .p6Summary{gap:12px}
+ .p6Summary .p15View{width:41%;aspect-ratio:1}
+ .p6Bio,.p6Cta{gap:6px}
+ #stage .plot6 h3{font-size:24px}
+ .p6traits,.p6Cta .soloNote13,.p6Warn{font-size:13px}
+ .p6rar{font-size:13px}.p6State{font-size:14px}
+ .p6Stats small{font-size:12px}.p6Stats strong{font-size:17px}
+ .p6Stats .glyph18{width:24px;height:24px}.p6Stats>div{gap:4px}
+ .p6Tools{gap:7px}
+ .p6Tools>*,.p6Tools>.p6Up{flex-basis:46%}
+ #stage #overlay .plot6 .btn{font-size:14px;padding:4px 6px 6px;gap:4px}
+ #stage #overlay .plot6 .p6Up{font-size:13px;gap:3px}
+ #stage #overlay .plot6 .btn.primary{font-size:20px}
+ .p6Pair .p15View{aspect-ratio:1.12}
+ .p6Pair{gap:6px}
+ .p6Decision{gap:9px 17px}
+ .p6Decision>:not(.p6Pair,.p15View){grid-column:2}
+ .p6Decision>.p6Pair,.p6Decision>.p15View{grid-area:1/1/5/2}
+ .p6Decision .p6Pair .glyph18{width:26px;height:26px}
+ .p6Decision .p6Pair b{font-size:19px}
+ .p6Decision p{font-size:14px}
+ .steps18{padding:6px 12px}
+ .p6Step,.count18{font-size:15px;line-height:1.5}
+ .p6Cost{padding:6px 0;font-size:14px}
+ .p6Cost b{font-size:17px}
+ #stage #overlay .plot6 .p6Btns .btn{font-size:18px}
+ .p6Empty{gap:6px}
+ .p6List{max-height:calc(100cqh - 212px);grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .p6SeedHead{gap:4px}
+ .p15Choice{gap:9px}
+ .p15Choice .p15View{width:70px;aspect-ratio:1.5}
+ .p15Choice>div{display:flex;align-items:center;gap:10px}
+ #stage .p6SeedHead h3{font-size:20px}
+ .p6SeedHead small{font-size:13px;margin-top:0}
+ .seedArt18{width:47px}
+ #stage #overlay .plot6 .p6Seed{padding:5px 8px}
+ .p6SeedText strong{font-size:18px}
+ .p6Seed .p6sub,.p6Seed .p6traits{font-size:13px}
+ .discovery18{width:75px;height:75px}
+}
+@container stage (min-width:516px) and (max-height:536px) and (max-width:751px){
+ #stage #overlay .sheet.folio18{--pad:15px;--rim:51px;--hit:39px;--symbol:21px;--cta:44px;--headline:20px;padding-bottom:18px}
+ .p6Plant,.p6Decision{gap:10px}
+ .p6Summary{gap:8px}
+ .p6Summary .p15View{width:38%}
+ .p6Stats{padding:6px 0}.p6Stats small{font-size:11px}.p6Stats strong{font-size:16px}
+ .p6Stats .glyph18{display:none}.p6Stats>div>span{text-align:center}
+ .p6Bio,.p6Cta{gap:4px}
+ #stage .plot6 h3{font-size:20px}
+ .p6Tools>*:is(.p6Up) .glyph18{display:none}
+ .p6Tools,.p6Btns{gap:5px}
+ #stage #overlay .plot6 .p6Tools .btn{font-size:12px;gap:3px;padding-inline:3px}
+ .p6Cta .p6Warn,.p6Cta .soloNote13,.p6traits,.p6State,.p6rar{font-size:12px;line-height:1.16}
+ .p6rar svg,.p6rar .glyph18{width:16px;height:16px}
+ .p6Decision .p6Pair b{font-size:16px}
+ .steps18{padding:4px 6px}
+ .p6Step,.count18{font-size:14px}
+ #stage #overlay .plot6 .p6Btns .btn{font-size:16px;gap:2px}
+ .p6Btns .glyph18{display:none}
+ .p15Choice>div{display:block}
+ .p6Empty .p6List{max-height:calc(100cqh - 189px)}
+ .p6Seed .p6sub,.p6Seed .p6traits{font-size:12px}
+ .p6SeedText strong{font-size:16px}
+ .p6SeedHead .p6Up{max-width:45%}
+ #stage #overlay .p6Empty .p6SeedHead .p6Up{padding:4px 8px 7px;flex-wrap:nowrap}
+}
+@container stage (min-width:516px) and (max-height:355px){
+ #stage #overlay .sheet.folio18{--space:6px;--hit:36px;--cta:41px;--rim:48px;--pad:14px;--symbol:19px;padding-bottom:16px}
+ #stage #overlay .folio18>.between{min-height:43px}
+ .p15Column,.p6Decision{gap:6px 10px}
+ .p6Summary .p15View{width:36%}
+ .p6Decision p{font-size:13px}
+ .p6Cost{padding:4px 0}
+ #stage .plot6 h3{font-size:18px}
+ .p6Bio .p6traits{line-height:1.13}
+ .p6Tools .p6Up .glyph18{display:none}
+ .p6Cta .soloNote13,.p6Cta .p6Warn{font-size:12px;line-height:1.1}
+}
+
+
+#stage #overlay .folio18>.between .square{padding:0}
+#stage #overlay .folio18 .square .ico{width:21px;height:21px}
+@container stage (max-width:515px){
+ .p6Stats small{font-size:12px}
+ .p6Stats>div:first-child{gap:6px}
+}
+@container stage (min-width:516px) and (max-height:536px){
+}

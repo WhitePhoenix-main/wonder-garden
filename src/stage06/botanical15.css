@@ -1,0 +1,6 @@
+/* Move the indicator off the gold leaf and amethyst on the front rail. */
+@media(min-height:540px) and (min-width:650px){
+ #stage[data-route=garden]:not(.portrait6) .grow6{bottom:-1%;height:max(.365em,4px)}
+}
+#stage[data-route=garden] .empty6{top:40%;background:radial-gradient(#5d2b1bc2,#32181099)}
+#stage[data-route=garden] .bed:focus-visible .empty6{box-shadow:0 0 0 1.5px #fff4a9,0 0 1.3em .3em #ffc857b0}
