@@ -1,0 +1,849 @@
+{
+  "active": {
+    "file": "active.webp",
+    "w": 820,
+    "h": 148,
+    "bytes": 31606,
+    "alpha": true
+  },
+  "amber17": {
+    "file": "amber17.webp",
+    "w": 96,
+    "h": 99,
+    "bytes": 6352,
+    "alpha": true
+  },
+  "apiary": {
+    "file": "apiary.webp",
+    "w": 393,
+    "h": 455,
+    "bytes": 100292,
+    "alpha": true
+  },
+  "badge": {
+    "file": "badge.webp",
+    "w": 820,
+    "h": 135,
+    "bytes": 37742,
+    "alpha": true
+  },
+  "bag": {
+    "file": "bag.webp",
+    "w": 152,
+    "h": 148,
+    "bytes": 14418,
+    "alpha": true
+  },
+  "basket": {
+    "file": "basket.webp",
+    "w": 148,
+    "h": 152,
+    "bytes": 15192,
+    "alpha": true
+  },
+  "bazaar20": {
+    "file": "bazaar20.webp",
+    "w": 1520,
+    "h": 855,
+    "bytes": 511980,
+    "alpha": false
+  },
+  "bear": {
+    "file": "bear.webp",
+    "w": 553,
+    "h": 675,
+    "bytes": 116148,
+    "alpha": true
+  },
+  "bed_0": {
+    "file": "bed_0.webp",
+    "w": 470,
+    "h": 197,
+    "bytes": 51960,
+    "alpha": true
+  },
+  "bed_1": {
+    "file": "bed_1.webp",
+    "w": 526,
+    "h": 169,
+    "bytes": 51100,
+    "alpha": true
+  },
+  "bed_2": {
+    "file": "bed_2.webp",
+    "w": 526,
+    "h": 175,
+    "bytes": 47904,
+    "alpha": true
+  },
+  "bed_3": {
+    "file": "bed_3.webp",
+    "w": 526,
+    "h": 178,
+    "bytes": 48466,
+    "alpha": true
+  },
+  "bed_4": {
+    "file": "bed_4.webp",
+    "w": 526,
+    "h": 176,
+    "bytes": 48156,
+    "alpha": true
+  },
+  "bed_5": {
+    "file": "bed_5.webp",
+    "w": 526,
+    "h": 174,
+    "bytes": 46648,
+    "alpha": true
+  },
+  "bench": {
+    "file": "bench.webp",
+    "w": 537,
+    "h": 386,
+    "bytes": 95228,
+    "alpha": true
+  },
+  "blueberry": {
+    "file": "blueberry.webp",
+    "w": 384,
+    "h": 284,
+    "bytes": 72572,
+    "alpha": true
+  },
+  "blueberry_b": {
+    "file": "blueberry_b.webp",
+    "w": 290,
+    "h": 170,
+    "bytes": 33588,
+    "alpha": true
+  },
+  "blueberry_v": {
+    "file": "blueberry_v.webp",
+    "w": 230,
+    "h": 121,
+    "bytes": 20012,
+    "alpha": true
+  },
+  "book": {
+    "file": "book.webp",
+    "w": 152,
+    "h": 110,
+    "bytes": 11026,
+    "alpha": true
+  },
+  "buyers20": {
+    "file": "buyers20.webp",
+    "w": 768,
+    "h": 512,
+    "bytes": 192232,
+    "alpha": true
+  },
+  "cheer": {
+    "file": "cheer.webp",
+    "w": 570,
+    "h": 676,
+    "bytes": 121826,
+    "alpha": true
+  },
+  "clover": {
+    "file": "clover.webp",
+    "w": 384,
+    "h": 327,
+    "bytes": 81204,
+    "alpha": true
+  },
+  "clover_b": {
+    "file": "clover_b.webp",
+    "w": 290,
+    "h": 205,
+    "bytes": 40628,
+    "alpha": true
+  },
+  "clover_v": {
+    "file": "clover_v.webp",
+    "w": 230,
+    "h": 139,
+    "bytes": 23752,
+    "alpha": true
+  },
+  "coin": {
+    "file": "coin.webp",
+    "w": 152,
+    "h": 151,
+    "bytes": 12058,
+    "alpha": true
+  },
+  "cream": {
+    "file": "cream.webp",
+    "w": 820,
+    "h": 155,
+    "bytes": 32390,
+    "alpha": true
+  },
+  "crest17": {
+    "file": "crest17.webp",
+    "w": 152,
+    "h": 148,
+    "bytes": 11460,
+    "alpha": true
+  },
+  "crystal": {
+    "file": "crystal.webp",
+    "w": 142,
+    "h": 152,
+    "bytes": 9798,
+    "alpha": true
+  },
+  "crystal_flower": {
+    "file": "crystal_flower.webp",
+    "w": 384,
+    "h": 306,
+    "bytes": 69496,
+    "alpha": true
+  },
+  "crystal_flower_b": {
+    "file": "crystal_flower_b.webp",
+    "w": 290,
+    "h": 188,
+    "bytes": 33862,
+    "alpha": true
+  },
+  "crystal_flower_v": {
+    "file": "crystal_flower_v.webp",
+    "w": 230,
+    "h": 109,
+    "bytes": 17160,
+    "alpha": true
+  },
+  "fence": {
+    "file": "fence.webp",
+    "w": 523,
+    "h": 294,
+    "bytes": 71596,
+    "alpha": true
+  },
+  "flower_arch": {
+    "file": "flower_arch.webp",
+    "w": 473,
+    "h": 452,
+    "bytes": 116242,
+    "alpha": true
+  },
+  "fountain": {
+    "file": "fountain.webp",
+    "w": 474,
+    "h": 463,
+    "bytes": 107528,
+    "alpha": true
+  },
+  "foxgloves": {
+    "file": "foxgloves.webp",
+    "w": 463,
+    "h": 470,
+    "bytes": 97622,
+    "alpha": true
+  },
+  "frame18": {
+    "file": "frame18.webp",
+    "w": 852,
+    "h": 852,
+    "bytes": 199458,
+    "alpha": true
+  },
+  "garden": {
+    "file": "garden.webp",
+    "w": 152,
+    "h": 131,
+    "bytes": 12400,
+    "alpha": true
+  },
+  "gate": {
+    "file": "gate.webp",
+    "w": 598,
+    "h": 470,
+    "bytes": 113434,
+    "alpha": true
+  },
+  "gear": {
+    "file": "gear.webp",
+    "w": 152,
+    "h": 148,
+    "bytes": 13006,
+    "alpha": true
+  },
+  "genetics": {
+    "file": "genetics.webp",
+    "w": 111,
+    "h": 152,
+    "bytes": 9738,
+    "alpha": true
+  },
+  "glade18": {
+    "file": "glade18.webp",
+    "w": 528,
+    "h": 528,
+    "bytes": 130836,
+    "alpha": false
+  },
+  "golden_flower": {
+    "file": "golden_flower.webp",
+    "w": 384,
+    "h": 300,
+    "bytes": 67860,
+    "alpha": true
+  },
+  "golden_flower_b": {
+    "file": "golden_flower_b.webp",
+    "w": 290,
+    "h": 176,
+    "bytes": 33790,
+    "alpha": true
+  },
+  "golden_flower_v": {
+    "file": "golden_flower_v.webp",
+    "w": 230,
+    "h": 111,
+    "bytes": 17506,
+    "alpha": true
+  },
+  "green17": {
+    "file": "green17.webp",
+    "w": 416,
+    "h": 147,
+    "bytes": 19702,
+    "alpha": true
+  },
+  "greenhouse": {
+    "file": "greenhouse.webp",
+    "w": 638,
+    "h": 475,
+    "bytes": 139066,
+    "alpha": true
+  },
+  "greenhouse_1": {
+    "file": "greenhouse_1.webp",
+    "w": 619,
+    "h": 475,
+    "bytes": 118650,
+    "alpha": true
+  },
+  "greenhouse_3": {
+    "file": "greenhouse_3.webp",
+    "w": 628,
+    "h": 475,
+    "bytes": 153780,
+    "alpha": true
+  },
+  "greenhouse_4": {
+    "file": "greenhouse_4.webp",
+    "w": 633,
+    "h": 502,
+    "bytes": 156958,
+    "alpha": true
+  },
+  "greenhouse_5": {
+    "file": "greenhouse_5.webp",
+    "w": 661,
+    "h": 513,
+    "bytes": 184172,
+    "alpha": true
+  },
+  "grove": {
+    "file": "grove.webp",
+    "w": 853,
+    "h": 1844,
+    "bytes": 691398,
+    "alpha": false
+  },
+  "hammer": {
+    "file": "hammer.webp",
+    "w": 134,
+    "h": 152,
+    "bytes": 9510,
+    "alpha": true
+  },
+  "honey_clover": {
+    "file": "honey_clover.webp",
+    "w": 384,
+    "h": 300,
+    "bytes": 69132,
+    "alpha": true
+  },
+  "honey_clover_b": {
+    "file": "honey_clover_b.webp",
+    "w": 290,
+    "h": 165,
+    "bytes": 31922,
+    "alpha": true
+  },
+  "honey_clover_v": {
+    "file": "honey_clover_v.webp",
+    "w": 230,
+    "h": 126,
+    "bytes": 18512,
+    "alpha": true
+  },
+  "hud17": {
+    "file": "hud17.webp",
+    "w": 640,
+    "h": 480,
+    "bytes": 180442,
+    "alpha": true
+  },
+  "journal": {
+    "file": "journal.webp",
+    "w": 151,
+    "h": 152,
+    "bytes": 11346,
+    "alpha": true
+  },
+  "laboratory": {
+    "file": "laboratory.webp",
+    "w": 635,
+    "h": 480,
+    "bytes": 135630,
+    "alpha": true
+  },
+  "lantern": {
+    "file": "lantern.webp",
+    "w": 284,
+    "h": 439,
+    "bytes": 56292,
+    "alpha": true
+  },
+  "leaf": {
+    "file": "leaf.webp",
+    "w": 137,
+    "h": 152,
+    "bytes": 12030,
+    "alpha": true
+  },
+  "leafyStrip": {
+    "file": "leafyStrip.webp",
+    "w": 1776,
+    "h": 695,
+    "bytes": 385000,
+    "alpha": true
+  },
+  "lock": {
+    "file": "lock.webp",
+    "w": 128,
+    "h": 152,
+    "bytes": 11202,
+    "alpha": true
+  },
+  "magic_lantern": {
+    "file": "magic_lantern.webp",
+    "w": 290,
+    "h": 466,
+    "bytes": 77120,
+    "alpha": true
+  },
+  "map": {
+    "file": "map.webp",
+    "w": 152,
+    "h": 131,
+    "bytes": 13424,
+    "alpha": true
+  },
+  "meadow": {
+    "file": "meadow.webp",
+    "w": 1672,
+    "h": 941,
+    "bytes": 730184,
+    "alpha": false
+  },
+  "menu": {
+    "file": "menu.webp",
+    "w": 1672,
+    "h": 941,
+    "bytes": 473112,
+    "alpha": false
+  },
+  "moonberry": {
+    "file": "moonberry.webp",
+    "w": 384,
+    "h": 268,
+    "bytes": 64576,
+    "alpha": true
+  },
+  "moonberry_b": {
+    "file": "moonberry_b.webp",
+    "w": 290,
+    "h": 162,
+    "bytes": 32250,
+    "alpha": true
+  },
+  "moonberry_v": {
+    "file": "moonberry_v.webp",
+    "w": 230,
+    "h": 116,
+    "bytes": 18038,
+    "alpha": true
+  },
+  "moonflower": {
+    "file": "moonflower.webp",
+    "w": 384,
+    "h": 312,
+    "bytes": 74046,
+    "alpha": true
+  },
+  "moonflower_b": {
+    "file": "moonflower_b.webp",
+    "w": 290,
+    "h": 185,
+    "bytes": 35780,
+    "alpha": true
+  },
+  "moonflower_v": {
+    "file": "moonflower_v.webp",
+    "w": 230,
+    "h": 120,
+    "bytes": 19772,
+    "alpha": true
+  },
+  "packets19": {
+    "file": "packets19.webp",
+    "w": 832,
+    "h": 624,
+    "bytes": 321744,
+    "alpha": true
+  },
+  "pantry19": {
+    "file": "pantry19.webp",
+    "w": 1520,
+    "h": 855,
+    "bytes": 452306,
+    "alpha": false
+  },
+  "press17": {
+    "file": "press17.webp",
+    "w": 216,
+    "h": 210,
+    "bytes": 16824,
+    "alpha": true
+  },
+  "produce19": {
+    "file": "produce19.webp",
+    "w": 832,
+    "h": 624,
+    "bytes": 296732,
+    "alpha": true
+  },
+  "quest17": {
+    "file": "quest17.webp",
+    "w": 552,
+    "h": 159,
+    "bytes": 31132,
+    "alpha": true
+  },
+  "radish": {
+    "file": "radish.webp",
+    "w": 384,
+    "h": 292,
+    "bytes": 66178,
+    "alpha": true
+  },
+  "radish_b": {
+    "file": "radish_b.webp",
+    "w": 290,
+    "h": 177,
+    "bytes": 34816,
+    "alpha": true
+  },
+  "radish_v": {
+    "file": "radish_v.webp",
+    "w": 230,
+    "h": 127,
+    "bytes": 20746,
+    "alpha": true
+  },
+  "ruin": {
+    "file": "ruin.webp",
+    "w": 586,
+    "h": 457,
+    "bytes": 136540,
+    "alpha": true
+  },
+  "sakura": {
+    "file": "sakura.webp",
+    "w": 493,
+    "h": 446,
+    "bytes": 123298,
+    "alpha": true
+  },
+  "sapling": {
+    "file": "sapling.webp",
+    "w": 242,
+    "h": 226,
+    "bytes": 30788,
+    "alpha": true
+  },
+  "seed": {
+    "file": "seed.webp",
+    "w": 232,
+    "h": 132,
+    "bytes": 18028,
+    "alpha": true
+  },
+  "seedling": {
+    "file": "seedling.webp",
+    "w": 152,
+    "h": 144,
+    "bytes": 12564,
+    "alpha": true
+  },
+  "seeds": {
+    "file": "seeds.webp",
+    "w": 133,
+    "h": 152,
+    "bytes": 12366,
+    "alpha": true
+  },
+  "smile": {
+    "file": "smile.webp",
+    "w": 553,
+    "h": 675,
+    "bytes": 114986,
+    "alpha": true
+  },
+  "solar_strawberry": {
+    "file": "solar_strawberry.webp",
+    "w": 384,
+    "h": 295,
+    "bytes": 67364,
+    "alpha": true
+  },
+  "solar_strawberry_b": {
+    "file": "solar_strawberry_b.webp",
+    "w": 290,
+    "h": 178,
+    "bytes": 34360,
+    "alpha": true
+  },
+  "solar_strawberry_v": {
+    "file": "solar_strawberry_v.webp",
+    "w": 230,
+    "h": 135,
+    "bytes": 20666,
+    "alpha": true
+  },
+  "sprout": {
+    "file": "sprout.webp",
+    "w": 232,
+    "h": 155,
+    "bytes": 15300,
+    "alpha": true
+  },
+  "stall": {
+    "file": "stall.webp",
+    "w": 626,
+    "h": 417,
+    "bytes": 123818,
+    "alpha": true
+  },
+  "stall_1": {
+    "file": "stall_1.webp",
+    "w": 573,
+    "h": 382,
+    "bytes": 95634,
+    "alpha": true
+  },
+  "stall_3": {
+    "file": "stall_3.webp",
+    "w": 632,
+    "h": 447,
+    "bytes": 146396,
+    "alpha": true
+  },
+  "stall_4": {
+    "file": "stall_4.webp",
+    "w": 660,
+    "h": 477,
+    "bytes": 156660,
+    "alpha": true
+  },
+  "stall_5": {
+    "file": "stall_5.webp",
+    "w": 700,
+    "h": 480,
+    "bytes": 185012,
+    "alpha": true
+  },
+  "star_orchid": {
+    "file": "star_orchid.webp",
+    "w": 384,
+    "h": 307,
+    "bytes": 71046,
+    "alpha": true
+  },
+  "star_orchid_b": {
+    "file": "star_orchid_b.webp",
+    "w": 290,
+    "h": 164,
+    "bytes": 29960,
+    "alpha": true
+  },
+  "star_orchid_v": {
+    "file": "star_orchid_v.webp",
+    "w": 230,
+    "h": 104,
+    "bytes": 16030,
+    "alpha": true
+  },
+  "statue": {
+    "file": "statue.webp",
+    "w": 469,
+    "h": 457,
+    "bytes": 99880,
+    "alpha": true
+  },
+  "stones": {
+    "file": "stones.webp",
+    "w": 396,
+    "h": 393,
+    "bytes": 72286,
+    "alpha": true
+  },
+  "strawberry": {
+    "file": "strawberry.webp",
+    "w": 384,
+    "h": 287,
+    "bytes": 67506,
+    "alpha": true
+  },
+  "strawberry_b": {
+    "file": "strawberry_b.webp",
+    "w": 290,
+    "h": 182,
+    "bytes": 35218,
+    "alpha": true
+  },
+  "strawberry_v": {
+    "file": "strawberry_v.webp",
+    "w": 230,
+    "h": 129,
+    "bytes": 23012,
+    "alpha": true
+  },
+  "sunflower": {
+    "file": "sunflower.webp",
+    "w": 384,
+    "h": 334,
+    "bytes": 83722,
+    "alpha": true
+  },
+  "sunflower_b": {
+    "file": "sunflower_b.webp",
+    "w": 290,
+    "h": 212,
+    "bytes": 41380,
+    "alpha": true
+  },
+  "sunflower_v": {
+    "file": "sunflower_v.webp",
+    "w": 230,
+    "h": 127,
+    "bytes": 21500,
+    "alpha": true
+  },
+  "tab17": {
+    "file": "tab17.webp",
+    "w": 416,
+    "h": 147,
+    "bytes": 20930,
+    "alpha": true
+  },
+  "thicket_1": {
+    "file": "thicket_1.webp",
+    "w": 470,
+    "h": 185,
+    "bytes": 52762,
+    "alpha": true
+  },
+  "thicket_2": {
+    "file": "thicket_2.webp",
+    "w": 470,
+    "h": 185,
+    "bytes": 52638,
+    "alpha": true
+  },
+  "thicket_3": {
+    "file": "thicket_3.webp",
+    "w": 470,
+    "h": 185,
+    "bytes": 56686,
+    "alpha": true
+  },
+  "tile17": {
+    "file": "tile17.webp",
+    "w": 216,
+    "h": 211,
+    "bytes": 18224,
+    "alpha": true
+  },
+  "title": {
+    "file": "title.webp",
+    "w": 820,
+    "h": 162,
+    "bytes": 61906,
+    "alpha": true
+  },
+  "tools18": {
+    "file": "tools18.webp",
+    "w": 640,
+    "h": 480,
+    "bytes": 192320,
+    "alpha": true
+  },
+  "trophy": {
+    "file": "trophy.webp",
+    "w": 152,
+    "h": 145,
+    "bytes": 13504,
+    "alpha": true
+  },
+  "verge": {
+    "file": "verge.webp",
+    "w": 768,
+    "h": 512,
+    "bytes": 247528,
+    "alpha": true
+  },
+  "wares20": {
+    "file": "wares20.webp",
+    "w": 608,
+    "h": 304,
+    "bytes": 110004,
+    "alpha": true
+  },
+  "well17": {
+    "file": "well17.webp",
+    "w": 352,
+    "h": 88,
+    "bytes": 9468,
+    "alpha": true
+  },
+  "withered": {
+    "file": "withered.webp",
+    "w": 232,
+    "h": 205,
+    "bytes": 25510,
+    "alpha": true
+  },
+  "nursery21": {
+    "w": 1440,
+    "h": 810,
+    "alpha": false,
+    "bytes": 222602,
+    "file": "nursery21.webp"
+  },
+  "lab22": {
+    "file": "lab22.webp",
+    "w": 1439,
+    "h": 810,
+    "bytes": 226440,
+    "alpha": false
+  }
+}

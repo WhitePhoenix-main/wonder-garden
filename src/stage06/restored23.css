@@ -1,0 +1,22 @@
+/* Stage 06.23: legacy development list. The Stage 06.24 tree is intentionally absent. */
+#stage[data-route=dev] #main {width:min(94%,1220px)}
+#stage[data-route=dev] #main>.sheet {background:linear-gradient(90deg,#f6dfb4 0%,#fffae8 12%,#fff5db 48%,#efcf98 50%,#fff3d4 52%,#fff8e4 89%,#f2d5a5 100%);box-shadow:0 0 0 3px #71421f,0 0 0 5px #edc576,0 0 0 8px #4f2c2d,0 10px 24px #24132b96;overflow:hidden}
+#stage[data-route=dev] .dv-legacy{color:#5d4435;display:flex;flex-direction:column;gap:12px;padding:12px;min-height:100%}
+#stage[data-route=dev] .dv-legacy-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 14px;border-bottom:1px solid #c9ab7f}
+#stage[data-route=dev] .dv-legacy-header h2{color:#603b2c;font:800 30px/1.1 Georgia,serif;margin:0}
+#stage[data-route=dev] .dv-legacy-header p{margin:4px 0 0;font:700 13px/1.4 Nunito,Arial}
+#stage[data-route=dev] .dv-legacy-main{display:grid;grid-template-columns: minmax(0,1.8fr) minmax(240px,1fr);gap:15px;flex:1;min-height:0}
+#stage[data-route=dev] .dv-legacy-catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:auto;align-content:start;scrollbar-color:#b8a17b transparent;padding:2px 3px 6px}
+#stage[data-route=dev] .dv-legacy-group{min-width:0;background:#fff8e8b3;border:1px solid #d5b68b;border-radius:12px;padding:10px;box-shadow:inset 0 0 0 2px #fffbee}
+#stage[data-route=dev] .dv-legacy-group h3{margin:0 0 8px;text-align:center;color:#68412d;font:800 19px/1.1 Georgia,serif}
+#stage[data-route=dev] .dv-legacy-row{width:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;margin:6px 0;padding:9px 10px;color:#604734;border:1px solid #d4b28b;border-radius:9px;background:linear-gradient(#fff9e9,#efe0bc);font:800 13px/1.3 Nunito,Arial;cursor:pointer}
+#stage[data-route=dev] .dv-legacy-row small{color:#866c50;font:700 11px/1.3 Nunito,Arial}
+#stage[data-route=dev] .dv-legacy-row[aria-pressed=true]{border:2px solid #67904b;padding:8px 9px;background:#eff3d9}
+#stage[data-route=dev] .dv-legacy-row[data-state=developmentPurchased]{background:#e5efcc}
+#stage[data-route=dev] .dv-legacy-detail{align-self:start;display:flex;flex-direction:column;gap:13px;border:1px solid #cba979;border-radius:13px;background:#fffae5;padding:20px;box-shadow:inset 0 0 0 3px #fffdf5}
+#stage[data-route=dev] .dv-legacy-detail h3{color:#67452f;font:800 27px/1.1 Georgia,serif;margin:0}
+#stage[data-route=dev] .dv-legacy-detail p{margin:0;line-height:1.4}
+#stage[data-route=dev] .dv-legacy-detail .btn.primary{background:linear-gradient(#6f9a4f,#396b35);color:#fffadd;border:2px solid #b5c77e;border-radius:9px;min-height:43px}
+#stage[data-route=dev] .dv-legacy-detail .btn:disabled{opacity:.68}
+@media (max-width:760px){#stage[data-route=dev] .dv-legacy-main{display:flex;flex-direction:column;overflow:auto}#stage[data-route=dev] .dv-legacy-catalog{overflow:visible;display:flex;flex-direction:column}#stage[data-route=dev] .dv-legacy-group{display:flex;flex-direction:column}#stage[data-route=dev] .dv-legacy-row{min-height:43px}#stage[data-route=dev] .dv-legacy-detail{order:-1}#stage[data-route=dev] .dv-legacy-header h2{font-size:23px}}
+@media (max-height:430px){#stage[data-route=dev] .dv-legacy{padding:5px}#stage[data-route=dev] .dv-legacy-header h2{font-size:20px}#stage[data-route=dev] .dv-legacy-detail{padding:10px}#stage[data-route=dev] .dv-legacy-row{min-height:35px}}

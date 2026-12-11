@@ -1,0 +1,14 @@
+go('bag');
+const click=(n,i=0)=>{const el=document.querySelectorAll('[data-bag="'+n+'"]')[i];if(!el||el.disabled)throw Error('blocked/absent '+n);el.click()};
+const chk=t=>{if(!t)throw Error('failed check '+t)};
+click('item');click('star');chk(S.favorites.length);
+click('lock');chk(S.protectedProfiles.length);click('lock');chk(!S.protectedProfiles.length);
+click('res');$('inv-res').value=3;click('reserve');chk(Object.values(S.reserves)[0]===3);
+const old=S.seeds.radish;click('sell');click('accept');chk(S.seeds.radish===old-1);
+click('multi');click('item');click('item',1);click('compare');click('cancel');click('mass');click('accept');
+click('filters');$('inv-r').value='rare';click('apply');
+click('filters');click('clear');let u=WG.basketCount(S);click('harvest');click('item');click('extract');click('accept');chk(WG.basketCount(S)<u);
+click('capacity');click('upgrade');chk(S.basketLevel===1);
+click('multi');click('all');click('massExtract');click('accept');
+console.log('success',S.coins,WG.basketCount(S),S.seeds.radish);
+reset('mid');go('bag');

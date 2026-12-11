@@ -1,0 +1,44 @@
+/* 06.14 • Lettering and affordances are separate from the painted silhouettes. */
+#hits6 .house6 .name14{
+ min-width:0;display:flex;flex-direction:column;gap:.04em;
+ font-size:min(1.44cqw,2.56cqh);line-height:.91;
+ padding:.04em .48em .18em;justify-content:center;
+ color:#fff2ce;letter-spacing:0;text-shadow:0 .055em .06em #270f1b;
+ filter:drop-shadow(0 .11em .105em #301125aa);
+}
+#hits6 .name14 strong{font-weight:800}
+#hits6 .name14 b{color:#ffe6a5;font:800 .805em/1 Nunito;letter-spacing:.005em;margin:0}
+#hits6 .name14.next14{padding-right:.89em}
+#hits6 .name14.closed14 b{color:#ffc995}
+#hits6 .name14.lab14.busy b{color:#f0c4ff}
+#hits6 .name14.lab14.ready b{color:#fff185}
+#hits6 .lab-ready .name14{filter:drop-shadow(0 .1em .15em #381628) drop-shadow(0 0 .17em #ffd766)}
+#hits6 .offer14{display:grid;place-items:center;overflow:visible;z-index:1;border-radius:50%;padding:0}
+#hits6 .offer14 i{border-radius:100%;width:82%;height:82%;display:grid;place-items:center;background:linear-gradient(#c8e147,#76a51a 48%,#49710a 77%,#5d8618);border:1.6px solid #ffde65;box-shadow:0 0 0 1.5px #763e14,inset 0 2px 2px #e5fa7f,0 2px 5px #39182994}
+#hits6 .offer14 svg{color:#fffcdf;width:87%;filter:drop-shadow(0 1px 1px #385607);stroke-linecap:round}
+#hits6 .offer14:is(:hover,:focus-visible) i{filter:brightness(1.19)}
+#hits6 .offer14:active i{transform:translateY(1px)}
+#hits6 .house6:not(:disabled):hover .name14{filter:brightness(1.13) drop-shadow(0 .12em .17em #6e3814aa)}
+@container stage (max-height:540px) and (min-aspect-ratio:1.04){
+ #hits6 .house6 .name14{font-size:min(1.78cqw,3.21cqh);flex-direction:row;gap:.21em}
+ #hits6 .house6 .lab14:is(.busy,.ready){flex-direction:column;font-size:min(1.44cqw,2.73cqh);gap:0;line-height:1}
+ #hits6 .name14.next14{padding-right:1.03em}
+ #hits6 .offer14 i{width:76%;height:76%;border-width:1px}
+}
+.portrait6 #hits6 .house6 .name14{flex-direction:row;gap:.24em;font-size:min(3.27cqw,2.02cqh);padding:.01em .33em .08em}
+.portrait6 #hits6 .house6 .name14.next14{padding-right:1.01em}
+.portrait6 #hits6 .house6 .lab14:is(.busy,.ready){flex-direction:column;font-size:min(2.98cqw,1.73cqh);gap:.03em;line-height:.96}
+.portrait6 #hits6 .offer14 i{width:74%;height:74%;border-width:1.3px}
+#stage[data-route=garden] .record6{background:linear-gradient(#55242b,#5c3120 70%,#96542b)}
+#stage[data-route=garden] .record6 i:not(.paint6){background:linear-gradient(#e2dc62,#8cab22 22%,#65860e 52%,#45660b);box-shadow:inset 0 1px 1px #fceca3}
+#stage[data-route=garden] .tool6 .paint6{width:76%;height:66%;margin-bottom:-.08em}
+#stage.portrait6[data-route=garden] .reap6 .paint6{width:27%;height:90%}
+#stage[data-route=garden] #nav button span{font-weight:800}
+#stage[data-route=garden] #nav button:not(.active){background-size:117% 138%}
+#stage:not(.portrait6)[data-route=garden] #nav button span{font-size:1.02em}
+#stage[data-route=garden] #nav{border-color:#ffcc71}
+@container stage (min-height:541px) and (min-aspect-ratio:1.04){
+ #stage[data-route=garden] #nav{height:12.95%;width:77%;padding-block:.37cqh;bottom:1.23%}
+ #stage[data-route=garden] #nav button .paint6{height:60%;margin-bottom:0}
+ #stage[data-route=garden] #nav .more6{font-size:1.31em}
+}

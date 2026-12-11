@@ -1,0 +1,23 @@
+// Stage 06.21. Isolated game-state tests; the nursery view uses original engine commands.
+let checks21=0;
+const ok21=(condition,label)=>{if(!condition)throw Error('NURSERY21 '+label);checks21++};
+const tap21=(key)=>{const b=document.querySelector('[data-tg="'+key+'"]');ok21(b&&!b.disabled,'action '+key);b.click()};
+reset('mid');go('nursery');
+ok21(!!document.querySelector('.nursery21'),'nursery interface');
+ok21(S.passive.beds.length===4,'nursery level III auto beds');
+ok21(document.querySelectorAll('.n21-bed').length===4,'all bed actions present');
+ok21(document.querySelectorAll('.n21-stat').length===4,'dashboard metrics');
+let before21=JSON.stringify(S);
+tap21('slot:0');ok21(!!document.querySelector('.n21-editor'),'auto editor');
+tap21('production:seed');ok21(!!document.querySelector('.n21-mode.chosen'),'mode highlighted');
+tap21('assign');ok21(S.passive.beds[0].assignment.mode==='seed','seed assignment');
+tap21('slot:0');tap21('pause');ok21(!S.passive.beds[0].assignment,'pause');
+tap21('slot:0');const id21=S.passive.beds[0].plant.id;tap21('out:'+id21);ok21(S.nursery.some(x=>x.id===id21),'store live plant');
+let snapshot21=JSON.stringify(S);
+tap21('offline');tap21('hours:24');ok21(document.querySelector('.n21-offline')!==null,'offline preview');tap21('back');ok21(JSON.stringify(S)===snapshot21,'preview leaves GameState unchanged');
+tap21('tab:storage');ok21(!!document.querySelector('[data-tg="move:'+id21+'"]'),'stored plant listed');tap21('move:'+id21);tap21('in:0');ok21(S.passive.beds[0].plant?.id===id21,'return to production bed');
+tap21('tab:upgrade');ok21(document.querySelector('.tgDuo14')!==null,'upgrade visual comparison');
+reset('first');go('nursery');ok21(document.querySelectorAll('.n21-bed').length===0,'locked production until first hybrid');ok21(document.querySelector('.tgReveal14')!==null,'locked presentation');
+reset('late');go('nursery');ok21(S.passive.beds.length===6,'level IV production bed count');ok21(document.querySelectorAll('.n21-bed').length===6,'level IV physical cards');
+for(const mode21 of ['fruit','seed','wholesale'])ok21(WG.productionModesFor(S).includes(mode21),'available mode '+mode21);
+console.info('PASS nursery 06.21 · '+checks21+' checks');

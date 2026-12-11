@@ -19,6 +19,7 @@
     "phaser": "3.90.0"
   },
   "devDependencies": {
+    "@types/node": "22.15.30",
     "typescript": "5.8.3",
     "vite": "6.4.1",
     "vitest": "3.2.6"

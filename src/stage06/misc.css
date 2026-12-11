@@ -1,0 +1,75 @@
+#stage::before{background-position:88% 98%;background-size:297% 236%}
+.linkList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(254px,100%),1fr));gap:10px}
+.library{padding:7px 10px;max-width:1140px;margin:auto}
+.library .kicker{font-size:12px;margin-top:9px}
+.linkList button{text-align:left;min-height:94px}.linkList h3{margin:0 0 4px}.linkList small{font-weight:650;color:var(--muted);line-height:1.3}
+.linkList img,.mapMark{width:58px;height:58px;object-fit:cover;border-radius:16px;border:2px solid #c39962;flex:none}
+.mapMark{display:grid;place-items:center;background:linear-gradient(145deg,#f6d989,#d69952);color:#673c21;box-shadow:inset 0 0 0 3px #ffe6ab}
+.mapContainer{max-width:940px;margin:0 auto}.mapInfo,.helpGrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.valleyArt{min-height:300px;align-self:stretch;border-radius:12px;background:var(--valley) center/cover}
+.homeArt{background:var(--painting) 84% 99% / 355% 258%}
+.settingsPanel,.helpGrid{max-width:700px;margin:10px auto}.helpGrid{grid-template-columns:.8fr 1.2fr;max-width:960px}
+.coach{justify-items:center;text-align:center;max-width:390px;margin:0 auto}.coach img{width:125px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px double #c6944c}
+.helpGrid details summary{font-weight:900;cursor:pointer;font-size:16px}.helpGrid details p{margin:8px 0}
+#stage[data-route=menu] #view{display:block}#stage[data-route=menu] #hud,#stage[data-route=menu] #nav{display:none}
+#stage[data-route=menu] #main{width:100%;height:100%}
+.titlePage{position:relative;isolation:isolate;display:flex;align-items:center;height:100%;background:#352124;overflow:auto}
+.titlePage:after{content:"";position:absolute;z-index:-2;inset:0 0 0 27%;background:var(--painting) 94.4% 98.7% / 275% 257% no-repeat}
+.titlePage:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#2e1e27 6%,#472c30 25%,transparent 50%),linear-gradient(#24192966,transparent 30%,transparent 83%,#22182777)}
+.titleButtons{display:flex;flex-direction:column;gap:clamp(7px,1.65cqh,15px);width:clamp(270px,32%,460px);margin-left:6%;text-align:center;padding:16px 0}
+.titleButtons h1{font:700 clamp(44px,10cqh,95px)/.87 var(--serif);letter-spacing:-.03em;color:#ffedc2;text-shadow:0 4px #643822,0 0 18px #a95224}
+.flourish{font:normal 36px/.9 var(--serif);color:#edc781}.titleButtons .btn{font:700 clamp(18px,3.3cqh,37px) var(--serif);border:2px solid #e5af65;min-height:clamp(46px,8cqh,80px);border-radius:50px;gap:15px;box-shadow:inset 0 0 0 2px #89552780,0 3px 0 2px #381919}
+.titleButtons small{display:block;font:750 .57em Nunito}
+.version{position:absolute;top:12px;right:14px;background:#38222ec9;color:#ffefcb;padding:6px 12px;border-radius:15px;border:1px solid #eaca84}
+#stage.phone .titlePage{align-items:flex-end;justify-content:center}#stage.phone .titlePage:after{inset:0 0 28%;background-size:383% 277%;background-position:88% 98%}
+#stage.phone .titlePage:before{background:linear-gradient(#221423a6,transparent 30%,transparent 43%,#352126 70%)}
+#stage.phone .titleButtons{width:77%;margin:0;gap:8px;padding-bottom:4cqh}#stage.phone .titleButtons h1{position:absolute;top:4%;left:5%;font-size:clamp(37px,7cqh,62px)}
+#stage.phone .flourish{display:none}#stage.phone .titleButtons .btn{min-height:6.9cqh;font-size:clamp(17px,2.7cqh,22px);padding:5px 10px}
+#stage.short .titleButtons h1{font-size:9.5cqh}#stage.short .titleButtons .btn{min-height:37px;padding:3px 10px;font-size:17px}#stage.short .flourish{display:none}
+@container(max-width:670px){.mapInfo,.helpGrid{grid-template-columns:minmax(0,1fr);gap:10px}.valleyArt{min-height:185px}.linkList button{min-height:68px;padding:7px 10px}.linkList img,.mapMark{width:46px;height:46px}.library{padding:0 2px}.helpGrid{margin:2px 0}.settingsPanel{margin:0}.settingsPanel .tabs button{font-size:12px;padding:5px 8px!important}}
+@container stage (max-width:365px){#stage.phone #hud h1{font-size:15px}#stage.phone .resource{padding:2px 4px;font-size:11px}#stage.phone #hud .row{gap:3px}#stage.phone #hud .round{width:31px;height:33px;min-height:33px}#stage.phone #hud .btn{min-height:36px;width:34px}}
+#stage.phone .plantGrid{grid-template-rows:auto}
+#stage.phone .bed small{font-size:10px}
+#stage .beds:before{background:radial-gradient(ellipse,#e2c46c42,#8996418a 65%,transparent)}
+#stage .spot{filter:drop-shadow(0 2px 4px #1d1728a8)}
+#stage.short .gardenBtns:has(button:nth-child(4))>button:nth-child(2){display:inline-flex}
+#stage.short .pickbar{bottom:0;right:0;left:auto;width:16%;font-size:11px;flex-direction:column;padding:3px;gap:2px}
+#stage.short .pickbar button{padding:2px 7px;min-height:29px}
+#stage[data-route=garden] .pasture:not(.valley) .worldArt:not(.mascot,.gate) img{object-position:50% 55%}
+#stage[data-route=garden] .grounds .bed{border-radius:17px}
+#stage[data-route=garden] #hud h1{white-space:normal}
+#stage.phone #hud h1{font-size:clamp(15px,4.75cqw,25px)}
+#stage.phone #hud h1:only-child{overflow-wrap:normal}
+#stage[data-route=book] .folio{scrollbar-gutter:stable}
+#stage.short .bookTop{padding-right:3px}
+#stage.phone .page:has(.bookShell) .bookTop .tabs{overflow-x:auto}
+@container stage (max-height:565px) and (max-width:669px){.titlePage .version{display:none}#stage.phone .titleButtons .btn{font-size:15px;min-height:32px}#stage.phone .titleButtons h1{font-size:31px}#stage.phone .titleButtons{gap:4px}#stage.phone .titleButtons svg{height:17px}}
+
+#stage::before{background-position:88% 93.3%}
+#stage .bed .crop{height:84%;bottom:21%}
+#stage .bedlabel{z-index:1}
+#stage[data-route=garden] .worldArt span{z-index:2}
+#stage[data-route=garden] .beds{padding-block:0}
+#stage:not(.phone):not(.short) .beds{gap:6px 4%}
+#stage:not(.phone):not(.short) .bed .soil{bottom:0;height:91%;width:96%;left:2%}
+#stage .titlePage:after{inset:auto 0 auto auto;width:78cqw;height:min(100%,44cqw);background-size:243% auto;background-position:95.8% 93.5%;mask-image:linear-gradient(transparent,#000 9%,#000 93%,transparent)}
+#stage .titlePage{background:radial-gradient(ellipse at 67% 30%,#c37c5b,#513444 55%,#291e28)}
+#stage .titlePage:before{background:linear-gradient(90deg,#301c29 6%,#472c30 23%,transparent 44%)}
+#stage.phone .titlePage:after{inset:7% 0 auto;height:min(58cqh,104cqw);width:100%;background-size:auto 245%;background-position:75.8% 92.2%}
+#stage.phone .titlePage:before{background:linear-gradient(#291925 1%,#58324399 13%,transparent 31%,transparent 48%,#372431 68%)}
+#stage.phone .titleButtons h1{top:2.5%;font-size:min(6.6cqh,13cqw)}
+#stage.phone .version{font-size:11px;right:4%;top:3%;padding:4px 9px}
+#stage .homeArt{background-position:88% 92%}
+#stage.short #tutor{max-width:46%;font-size:12.5px}
+#stage.short .bed .crop{height:85%}#stage.short .bed .soil{width:86%;left:7%}
+#stage.short .bedlabel{bottom:-1px}
+#stage .bed.focusBed .crop{height:90%}
+#stage .btn:not(:disabled):focus-visible, #stage .tabs button:focus-visible{outline-offset:1px;outline:2px solid #7f5296}
+@container stage (max-width:365px){#stage.phone #hud h1{font-size:15px}#stage.phone #hud .resource{padding:2px 4px;font-size:11px}}
+@container stage (min-aspect-ratio:2/1){#stage:not(.phone) .titlePage:after{width:68cqw;height:100cqh;background-size:auto 243%;background-position:94% 93%}}
+
+#stage:not(.phone) .titlePage:after{mask-image:radial-gradient(ellipse 22% 17% at 94% 0%,transparent 46%,#000 94%),linear-gradient(transparent,#000 11%,#000 91%,transparent),linear-gradient(90deg,transparent,#000 12%);mask-composite:intersect}
+#stage:not(.phone) .titlePage:before{background:linear-gradient(90deg,#301c29 6%,#472c30 23%,transparent 44%),radial-gradient(ellipse 23% 20% at 100% 0%,#412334ad,transparent)}
+#stage .bed .bedlabel{white-space:nowrap}
+#stage .titleButtons .btn:focus-visible{outline-color:#fff5ad}
+#stage.short .gardenBtns button{font-size:12px}

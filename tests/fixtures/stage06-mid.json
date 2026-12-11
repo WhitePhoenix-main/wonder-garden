@@ -1,0 +1,1521 @@
+{
+  "passive": {
+    "beds": [
+      {
+        "assignment": {
+          "species": "strawberry",
+          "profile": {
+            "rarity": "common",
+            "plus": [],
+            "minus": null
+          },
+          "mode": "fruit"
+        },
+        "plant": {
+          "id": 44,
+          "species": "strawberry",
+          "rarity": "common",
+          "plus": [],
+          "minus": null,
+          "lives": 4,
+          "maxLives": 5,
+          "fruitRoll": 0.6238686451688409,
+          "progress": 0.15555555555555564,
+          "mature": true,
+          "readySince": null
+        }
+      },
+      {
+        "assignment": {
+          "species": "radish",
+          "profile": {
+            "rarity": "common",
+            "plus": [],
+            "minus": null
+          },
+          "mode": "seed"
+        },
+        "plant": {
+          "id": 48,
+          "species": "radish",
+          "rarity": "common",
+          "plus": [],
+          "minus": null,
+          "lives": 1,
+          "maxLives": 1,
+          "fruitRoll": 0.3357419273816049,
+          "progress": 0.15333333333333338,
+          "mature": false,
+          "readySince": null
+        }
+      },
+      {
+        "assignment": null,
+        "plant": null
+      },
+      {
+        "assignment": null,
+        "plant": null
+      }
+    ],
+    "basket": [
+      {
+        "id": 47,
+        "species": "strawberry",
+        "valueUnits": 80000,
+        "count": 1,
+        "profile": {
+          "rarity": "common",
+          "plus": [],
+          "minus": null
+        },
+        "lots": [
+          {
+            "size": 1,
+            "remaining": 1,
+            "seedYield": 1,
+            "copyChance": 0.3,
+            "copyPending": false
+          }
+        ]
+      }
+    ],
+    "seeds": [
+      {
+        "species": "radish",
+        "rarity": "common",
+        "plus": [],
+        "minus": null,
+        "count": 4
+      }
+    ],
+    "checkpoint": 1797021776999,
+    "labSeconds": 0,
+    "rng": 1442000598
+  },
+  "research": {
+    "recipes": {
+      "solar_strawberry:main": {
+        "attempts": 1,
+        "successes": 1
+      },
+      "moonberry:main": {
+        "attempts": 1,
+        "successes": 1
+      },
+      "honey_clover:main": {
+        "attempts": 1,
+        "successes": 1
+      }
+    }
+  },
+  "tutorialSeen": [],
+  "schemaVersion": 16,
+  "market": {
+    "tick": 9,
+    "remaining": 15,
+    "goods": {
+      "radish": {
+        "fruit": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 120
+        },
+        "seed": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 120
+        }
+      },
+      "strawberry": {
+        "fruit": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 110
+        },
+        "seed": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 110
+        }
+      },
+      "sunflower": {
+        "fruit": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 105
+        },
+        "seed": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 105
+        }
+      },
+      "blueberry": {
+        "fruit": {
+          "saturated": 2,
+          "delivered": 0,
+          "previousPrice": 90
+        },
+        "seed": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 100
+        }
+      },
+      "moonflower": {
+        "fruit": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 100
+        },
+        "seed": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 100
+        }
+      },
+      "clover": {
+        "fruit": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 95
+        },
+        "seed": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 95
+        }
+      },
+      "solar_strawberry": {
+        "fruit": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 90
+        },
+        "seed": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 90
+        }
+      },
+      "moonberry": {
+        "fruit": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 100
+        },
+        "seed": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 100
+        }
+      },
+      "honey_clover": {
+        "fruit": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 100
+        },
+        "seed": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 100
+        }
+      },
+      "golden_flower": {
+        "fruit": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 95
+        },
+        "seed": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 95
+        }
+      },
+      "crystal_flower": {
+        "fruit": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 105
+        },
+        "seed": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 105
+        }
+      },
+      "star_orchid": {
+        "fruit": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 100
+        },
+        "seed": {
+          "saturated": 0,
+          "delivered": 0,
+          "previousPrice": 100
+        }
+      }
+    }
+  },
+  "tutorialBranch": null,
+  "pendingHybrid": null,
+  "basketLevel": 0,
+  "firstHarvest": true,
+  "firstExtraction": false,
+  "firstSeedPlanting": true,
+  "firstPropagation": false,
+  "musicMuted": true,
+  "tutorialSkipped": false,
+  "occupiedHintShown": false,
+  "muted": true,
+  "development": {
+    "leaves": 200,
+    "purchased": [],
+    "claimed": [
+      "grown:radish",
+      "grown:strawberry",
+      "grown:sunflower",
+      "grown:blueberry",
+      "grown:moonflower",
+      "grown:clover",
+      "grown:solar_strawberry",
+      "grown:moonberry",
+      "first-cross",
+      "hybrid:solar_strawberry",
+      "hybrid:moonberry",
+      "hybrid:honey_clover",
+      "tier:2",
+      "research:solar_strawberry:main",
+      "research:moonberry:main",
+      "research:honey_clover:main",
+      "task:advancedStall",
+      "task:advancedGreenhouse",
+      "task:harmony100",
+      "stage:1",
+      "stage:2"
+    ]
+  },
+  "activeIsland": "green",
+  "greenhouseLevel": 3,
+  "stallLevel": 3,
+  "crosses": [],
+  "clones": [],
+  "rarityProgress": {},
+  "orders": [
+    {
+      "id": 49,
+      "buyer": "merchant",
+      "requirements": [
+        {
+          "kind": "fruit",
+          "species": "strawberry",
+          "count": 7
+        }
+      ],
+      "reward": 84
+    },
+    {
+      "id": 50,
+      "buyer": "florist",
+      "requirements": [
+        {
+          "kind": "fruit",
+          "species": "sunflower",
+          "count": 7
+        }
+      ],
+      "reward": 168
+    }
+  ],
+  "orderRefreshAt": 0,
+  "ordersCompleted": 0,
+  "collection": [
+    {
+      "species": "radish",
+      "rarity": "common",
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "planted": 9,
+      "harvested": 17,
+      "profiles": [
+        {
+          "rarity": "common",
+          "plus": [],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "radish",
+      "rarity": "uncommon",
+      "profile": {
+        "rarity": "uncommon",
+        "plus": [
+          "early"
+        ],
+        "minus": null
+      },
+      "planted": 9,
+      "harvested": 8,
+      "profiles": [
+        {
+          "rarity": "uncommon",
+          "plus": [
+            "early"
+          ],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "radish",
+      "rarity": "rare",
+      "profile": {
+        "rarity": "rare",
+        "plus": [
+          "fruitful"
+        ],
+        "minus": null
+      },
+      "planted": 10,
+      "harvested": 8,
+      "profiles": [
+        {
+          "rarity": "rare",
+          "plus": [
+            "fruitful"
+          ],
+          "minus": null
+        },
+        {
+          "rarity": "rare",
+          "plus": [
+            "seedy"
+          ],
+          "minus": "small"
+        }
+      ]
+    },
+    {
+      "species": "strawberry",
+      "rarity": "common",
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "planted": 8,
+      "harvested": 13,
+      "profiles": [
+        {
+          "rarity": "common",
+          "plus": [],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "strawberry",
+      "rarity": "uncommon",
+      "profile": {
+        "rarity": "uncommon",
+        "plus": [
+          "fruitful"
+        ],
+        "minus": null
+      },
+      "planted": 8,
+      "harvested": 7,
+      "profiles": [
+        {
+          "rarity": "uncommon",
+          "plus": [
+            "fruitful"
+          ],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "strawberry",
+      "rarity": "rare",
+      "profile": {
+        "rarity": "rare",
+        "plus": [
+          "seedy"
+        ],
+        "minus": null
+      },
+      "planted": 9,
+      "harvested": 7,
+      "profiles": [
+        {
+          "rarity": "rare",
+          "plus": [
+            "seedy"
+          ],
+          "minus": null
+        },
+        {
+          "rarity": "rare",
+          "plus": [
+            "stable"
+          ],
+          "minus": "small"
+        }
+      ]
+    },
+    {
+      "species": "strawberry",
+      "rarity": "epic",
+      "profile": {
+        "rarity": "epic",
+        "plus": [
+          "hardy",
+          "stable"
+        ],
+        "minus": null
+      },
+      "planted": 8,
+      "harvested": 7,
+      "profiles": [
+        {
+          "rarity": "epic",
+          "plus": [
+            "hardy",
+            "stable"
+          ],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "sunflower",
+      "rarity": "common",
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "planted": 7,
+      "harvested": 15,
+      "profiles": [
+        {
+          "rarity": "common",
+          "plus": [],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "sunflower",
+      "rarity": "uncommon",
+      "profile": {
+        "rarity": "uncommon",
+        "plus": [
+          "seedy"
+        ],
+        "minus": null
+      },
+      "planted": 7,
+      "harvested": 6,
+      "profiles": [
+        {
+          "rarity": "uncommon",
+          "plus": [
+            "seedy"
+          ],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "blueberry",
+      "rarity": "common",
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "planted": 6,
+      "harvested": 14,
+      "profiles": [
+        {
+          "rarity": "common",
+          "plus": [],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "blueberry",
+      "rarity": "uncommon",
+      "profile": {
+        "rarity": "uncommon",
+        "plus": [
+          "stable"
+        ],
+        "minus": null
+      },
+      "planted": 6,
+      "harvested": 5,
+      "profiles": [
+        {
+          "rarity": "uncommon",
+          "plus": [
+            "stable"
+          ],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "blueberry",
+      "rarity": "rare",
+      "profile": {
+        "rarity": "rare",
+        "plus": [
+          "hardy"
+        ],
+        "minus": null
+      },
+      "planted": 7,
+      "harvested": 5,
+      "profiles": [
+        {
+          "rarity": "rare",
+          "plus": [
+            "hardy"
+          ],
+          "minus": null
+        },
+        {
+          "rarity": "rare",
+          "plus": [
+            "quality"
+          ],
+          "minus": "small"
+        }
+      ]
+    },
+    {
+      "species": "moonflower",
+      "rarity": "common",
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "planted": 5,
+      "harvested": 13,
+      "profiles": [
+        {
+          "rarity": "common",
+          "plus": [],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "moonflower",
+      "rarity": "uncommon",
+      "profile": {
+        "rarity": "uncommon",
+        "plus": [
+          "hardy"
+        ],
+        "minus": null
+      },
+      "planted": 5,
+      "harvested": 4,
+      "profiles": [
+        {
+          "rarity": "uncommon",
+          "plus": [
+            "hardy"
+          ],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "clover",
+      "rarity": "common",
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "planted": 4,
+      "harvested": 9,
+      "profiles": [
+        {
+          "rarity": "common",
+          "plus": [],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "solar_strawberry",
+      "rarity": "common",
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "planted": 3,
+      "harvested": 11,
+      "profiles": [
+        {
+          "rarity": "common",
+          "plus": [],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "solar_strawberry",
+      "rarity": "uncommon",
+      "profile": {
+        "rarity": "uncommon",
+        "plus": [
+          "early"
+        ],
+        "minus": null
+      },
+      "planted": 3,
+      "harvested": 2,
+      "profiles": [
+        {
+          "rarity": "uncommon",
+          "plus": [
+            "early"
+          ],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "moonberry",
+      "rarity": "common",
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "planted": 2,
+      "harvested": 1,
+      "profiles": [
+        {
+          "rarity": "common",
+          "plus": [],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "moonberry",
+      "rarity": "uncommon",
+      "profile": {
+        "rarity": "uncommon",
+        "plus": [
+          "fruitful"
+        ],
+        "minus": null
+      },
+      "planted": 2,
+      "harvested": 1,
+      "profiles": [
+        {
+          "rarity": "uncommon",
+          "plus": [
+            "fruitful"
+          ],
+          "minus": null
+        }
+      ]
+    },
+    {
+      "species": "moonberry",
+      "rarity": "rare",
+      "profile": {
+        "rarity": "rare",
+        "plus": [
+          "seedy"
+        ],
+        "minus": null
+      },
+      "planted": 3,
+      "harvested": 1,
+      "profiles": [
+        {
+          "rarity": "rare",
+          "plus": [
+            "seedy"
+          ],
+          "minus": null
+        },
+        {
+          "rarity": "rare",
+          "plus": [
+            "stable"
+          ],
+          "minus": "small"
+        }
+      ]
+    }
+  ],
+  "achievements": [
+    "foundRare",
+    "foundEpic",
+    "multiTrait",
+    "cleanRare",
+    "advancedStall",
+    "advancedGreenhouse",
+    "harmony100"
+  ],
+  "rank": 2,
+  "protectedPlants": [],
+  "protectedProfiles": [],
+  "favorites": [],
+  "reserves": {},
+  "trading": {
+    "strategy": "quick",
+    "minimum": 95,
+    "overflow": false,
+    "reserveOrders": false
+  },
+  "automation": {
+    "enabled": false,
+    "replant": false,
+    "extractBreeding": false,
+    "sellSeeds": false,
+    "preferred": null,
+    "sellFruit": false,
+    "saleRarity": null,
+    "cleanup": true
+  },
+  "decorations": [
+    {
+      "id": 42,
+      "type": "lantern",
+      "slot": "southwest"
+    },
+    {
+      "id": 43,
+      "type": "bench",
+      "slot": null
+    }
+  ],
+  "helperLevel": 2,
+  "autoSell": true,
+  "harvestRemaining": 2,
+  "sellRemaining": 10,
+  "balanceVersion": 5,
+  "playTime": 0,
+  "nextId": 51,
+  "coins": 2450,
+  "plots": [
+    {
+      "open": false,
+      "level": 1,
+      "plant": null
+    },
+    {
+      "open": false,
+      "level": 1,
+      "plant": null
+    },
+    {
+      "open": false,
+      "level": 1,
+      "plant": null
+    },
+    {
+      "open": false,
+      "level": 1,
+      "plant": null
+    },
+    {
+      "open": true,
+      "level": 1,
+      "plant": {
+        "id": 9,
+        "species": "strawberry",
+        "rarity": "epic",
+        "plus": [
+          "hardy",
+          "stable"
+        ],
+        "minus": null,
+        "lives": 7,
+        "maxLives": 7,
+        "fruitRoll": 0.01897981623187661,
+        "progress": 0.18,
+        "mature": false,
+        "readySince": null
+      }
+    },
+    {
+      "open": true,
+      "level": 1,
+      "plant": null
+    },
+    {
+      "open": true,
+      "level": 2,
+      "plant": {
+        "id": 10,
+        "species": "blueberry",
+        "rarity": "rare",
+        "plus": [
+          "hardy"
+        ],
+        "minus": null,
+        "lives": 8,
+        "maxLives": 8,
+        "fruitRoll": 0.6146813372615725,
+        "progress": 0.73,
+        "mature": false,
+        "readySince": null
+      }
+    },
+    {
+      "open": true,
+      "level": 1,
+      "plant": null
+    },
+    {
+      "open": true,
+      "level": 2,
+      "plant": {
+        "id": 5,
+        "species": "radish",
+        "rarity": "rare",
+        "plus": [
+          "fruitful"
+        ],
+        "minus": null,
+        "lives": 1,
+        "maxLives": 1,
+        "fruitRoll": 0.6021755873225629,
+        "progress": 1,
+        "mature": true,
+        "readySince": 0
+      }
+    },
+    {
+      "open": true,
+      "level": 1,
+      "plant": {
+        "id": 6,
+        "species": "clover",
+        "rarity": "common",
+        "plus": [],
+        "minus": null,
+        "lives": 5,
+        "maxLives": 5,
+        "fruitRoll": 0.5555560619104654,
+        "progress": 0.4,
+        "mature": false,
+        "readySince": null
+      }
+    },
+    {
+      "open": true,
+      "level": 3,
+      "plant": {
+        "id": 7,
+        "species": "solar_strawberry",
+        "rarity": "uncommon",
+        "plus": [
+          "early"
+        ],
+        "minus": null,
+        "lives": 6,
+        "maxLives": 6,
+        "fruitRoll": 0.1900194901973009,
+        "progress": 0.8,
+        "mature": false,
+        "readySince": null
+      }
+    },
+    {
+      "open": true,
+      "level": 2,
+      "plant": {
+        "id": 8,
+        "species": "moonberry",
+        "rarity": "rare",
+        "plus": [
+          "seedy"
+        ],
+        "minus": null,
+        "lives": 6,
+        "maxLives": 6,
+        "fruitRoll": 0.42798863514326513,
+        "progress": 1,
+        "mature": true,
+        "readySince": 0
+      }
+    },
+    {
+      "open": true,
+      "level": 1,
+      "plant": {
+        "id": 1,
+        "species": "strawberry",
+        "rarity": "epic",
+        "plus": [
+          "hardy",
+          "stable"
+        ],
+        "minus": null,
+        "lives": 7,
+        "maxLives": 7,
+        "fruitRoll": 0.45891061844304204,
+        "progress": 1,
+        "mature": true,
+        "readySince": 0
+      }
+    },
+    {
+      "open": true,
+      "level": 1,
+      "plant": {
+        "id": 2,
+        "species": "sunflower",
+        "rarity": "uncommon",
+        "plus": [
+          "seedy"
+        ],
+        "minus": null,
+        "lives": 1,
+        "maxLives": 1,
+        "fruitRoll": 0.4332318773958832,
+        "progress": 0.68,
+        "mature": false,
+        "readySince": null
+      }
+    },
+    {
+      "open": true,
+      "level": 2,
+      "plant": {
+        "id": 3,
+        "species": "moonflower",
+        "rarity": "uncommon",
+        "plus": [
+          "hardy"
+        ],
+        "minus": null,
+        "lives": 8,
+        "maxLives": 8,
+        "fruitRoll": 0.5267903553321958,
+        "progress": 1,
+        "mature": true,
+        "readySince": 0
+      }
+    },
+    {
+      "open": true,
+      "level": 1,
+      "plant": {
+        "id": 4,
+        "species": "blueberry",
+        "rarity": "rare",
+        "plus": [
+          "hardy"
+        ],
+        "minus": null,
+        "lives": 8,
+        "maxLives": 8,
+        "fruitRoll": 0.9522772959899157,
+        "progress": 0.57,
+        "mature": false,
+        "readySince": null
+      }
+    }
+  ],
+  "nursery": [
+    {
+      "id": 39,
+      "species": "strawberry",
+      "rarity": "rare",
+      "plus": [
+        "seedy"
+      ],
+      "minus": null,
+      "lives": 5,
+      "maxLives": 5,
+      "fruitRoll": 0,
+      "progress": 0,
+      "mature": false,
+      "readySince": null
+    },
+    {
+      "id": 40,
+      "species": "strawberry",
+      "rarity": "uncommon",
+      "plus": [
+        "fruitful"
+      ],
+      "minus": null,
+      "lives": 5,
+      "maxLives": 5,
+      "fruitRoll": 0,
+      "progress": 0,
+      "mature": false,
+      "readySince": null
+    },
+    {
+      "id": 41,
+      "species": "moonberry",
+      "rarity": "rare",
+      "plus": [
+        "seedy"
+      ],
+      "minus": null,
+      "lives": 6,
+      "maxLives": 6,
+      "fruitRoll": 0,
+      "progress": 0,
+      "mature": false,
+      "readySince": null
+    }
+  ],
+  "basket": [
+    {
+      "id": 12,
+      "species": "radish",
+      "valueUnits": 48000,
+      "count": 9,
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "lots": [
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 3,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 11,
+            "protected": false
+          }
+        },
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 3,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 13,
+            "protected": false
+          }
+        },
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 2,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 14,
+            "protected": false
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "species": "strawberry",
+      "valueUnits": 96000,
+      "count": 6,
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "lots": [
+        {
+          "size": 2,
+          "remaining": 2,
+          "seedYield": 1,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 15,
+            "protected": false
+          }
+        },
+        {
+          "size": 2,
+          "remaining": 2,
+          "seedYield": 2,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 17,
+            "protected": false
+          }
+        },
+        {
+          "size": 2,
+          "remaining": 2,
+          "seedYield": 1,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 18,
+            "protected": false
+          }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "species": "sunflower",
+      "valueUnits": 168000,
+      "count": 9,
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "lots": [
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 3,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 19,
+            "protected": false
+          }
+        },
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 3,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 21,
+            "protected": false
+          }
+        },
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 2,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 22,
+            "protected": false
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "species": "blueberry",
+      "valueUnits": 192000,
+      "count": 9,
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "lots": [
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 2,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 23,
+            "protected": false
+          }
+        },
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 2,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 25,
+            "protected": false
+          }
+        },
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 2,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 26,
+            "protected": false
+          }
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "species": "moonflower",
+      "valueUnits": 216000,
+      "count": 9,
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "lots": [
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 1,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 27,
+            "protected": false
+          }
+        },
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 1,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 29,
+            "protected": false
+          }
+        },
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 1,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 30,
+            "protected": false
+          }
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "species": "clover",
+      "valueUnits": 156000,
+      "count": 6,
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "lots": [
+        {
+          "size": 2,
+          "remaining": 2,
+          "seedYield": 1,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 31,
+            "protected": false
+          }
+        },
+        {
+          "size": 2,
+          "remaining": 2,
+          "seedYield": 1,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 33,
+            "protected": false
+          }
+        },
+        {
+          "size": 2,
+          "remaining": 2,
+          "seedYield": 2,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 34,
+            "protected": false
+          }
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "species": "solar_strawberry",
+      "valueUnits": 180000,
+      "count": 9,
+      "profile": {
+        "rarity": "common",
+        "plus": [],
+        "minus": null
+      },
+      "lots": [
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 1,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 35,
+            "protected": false
+          }
+        },
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 1,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 37,
+            "protected": false
+          }
+        },
+        {
+          "size": 3,
+          "remaining": 3,
+          "seedYield": 1,
+          "copyChance": 0.3,
+          "copyPending": false,
+          "origin": {
+            "plot": 8,
+            "mode": "manual",
+            "specimen": 38,
+            "protected": false
+          }
+        }
+      ]
+    }
+  ],
+  "sold": true,
+  "planted": [
+    "radish",
+    "strawberry",
+    "sunflower",
+    "blueberry",
+    "moonflower",
+    "clover",
+    "solar_strawberry",
+    "moonberry"
+  ],
+  "revealed": [
+    "solar_strawberry",
+    "moonberry",
+    "honey_clover"
+  ],
+  "seeds": {
+    "radish": 5,
+    "strawberry": 8,
+    "sunflower": 9,
+    "blueberry": 10,
+    "moonflower": 11,
+    "clover": 12,
+    "solar_strawberry": 2,
+    "moonberry": 2,
+    "honey_clover": 1,
+    "golden_flower": 0,
+    "crystal_flower": 0,
+    "star_orchid": 0
+  },
+  "variants": [
+    {
+      "species": "moonberry",
+      "rarity": "rare",
+      "plus": [
+        "seedy"
+      ],
+      "minus": null,
+      "count": 3
+    },
+    {
+      "species": "strawberry",
+      "rarity": "rare",
+      "plus": [
+        "seedy"
+      ],
+      "minus": null,
+      "count": 4
+    }
+  ],
+  "failures": {
+    "solar_strawberry": 0,
+    "moonberry": 0,
+    "honey_clover": 0,
+    "golden_flower": 0,
+    "crystal_flower": 0,
+    "star_orchid": 0
+  },
+  "rng": 2800036981,
+  "lang": "ru"
+}
