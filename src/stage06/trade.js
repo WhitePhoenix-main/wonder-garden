@@ -46,10 +46,13 @@ if(import.meta.env.DEV) window.seedTrade=()=>{
  }
  w.beginObservation(S);
 };
-function tab(r,t){currentTrade=r;orderId=0;
+function tab(r,t,fromBag){currentTrade=r;orderId=0;
  detail='';amount=1;buy=false;selectKey='';cached=null;
  if(r==='market'){
   M=t==='buy'?'seeds':t;buy=t==='buy';
+  if(fromBag && route==='bag' && w.speciesInfo[fromBag]){
+   species=fromBag;if(stage.classList.contains('phone')) detail='item'
+  }
   if(buy&&route==='book'&&book?.s&&w.seedUnlocked(S,book.s)&&w.speciesInfo[book.s].seedPrice){
    species=book.s;if(stage.classList.contains('phone'))detail='item'
   }
@@ -108,7 +111,7 @@ const shade20=q=>q>100?'high20':q<100?'low20':''
 const rate20=q=>`<span class="rate20 ${shade20(q.pricePercent)}">${q.pricePercent}%</span>`
 function marketHeader20(){
  hud.innerHTML=`<div class="row"><button class="round" data-act="back" aria-label="Назад">${icon('back')}</button><h1>${emblem20(0)}Рынок <small>${no[S.stallLevel]}</small></h1></div><div class="row resources">${counter17('coin',S.coins,'Монеты')+counter17('crystal',null,'Кристаллы')+counter17('leaf',S.development.leaves,'Листики')}<button class="round tohome" data-act="home" aria-label="Вернуться в сад">${icon('close',22)}</button></div>`
- const icons=[ink17('basket'),glyph18('seed'),emblem20(1),emblem20(0)]
+ const icons=[ink17('basket'),glyph18('seed'),stampM2('mail'),emblem20(0)]
  const list=[['harvest','Урожай'],['seeds','Семена'],['orders','Заказы'],['upgrade','Лавка']]
  return `<div class="tabs20" role="group" aria-label="Разделы рынка">${list.map(([id,t],i)=>btn('tab:'+id,icons[i]+t,M===id?'primary':'',false,'aria-pressed="'+(M===id)+'"')).join('')}</div>`
 }
@@ -135,10 +138,11 @@ function kindRow(r,sel){
  const selected=r===sel&&(!stage.classList.contains('phone')||detail==='item')
  const caption=buy?'В запасе '+fmt(r.stock):r.stock?'Доступно '+fmt(r.n)+' из '+fmt(r.stock):'Нет в запасе'
  const value=buy?'Цена за штуку': 'Выручка за весь доступный запас'
- return `<button class="product20 ${selected?'chosen20':''} ${!r.n?'none20':''}" data-tg="item:${r.s}" aria-pressed="${selected}" aria-label="${nameOf(r.s)}. ${caption}. ${buy?'':r.quote.pricePercent+'%. '}${value} — ${fmt(r.v)} мон.">
-  ${goods20(r.s)}<span class="goodsName20"><strong>${nameOf(r.s)}</strong><small>${caption}</small></span>
-  <span class="price20">${buy?'<small>за шт.</small>':rate20(r.quote)}${coin(r.v)}</span></button>`
+ return `<button type="button" class="product20 ${selected?'chosen20':''} ${!r.n?'none20':''}" data-tg="item:${r.s}" aria-pressed="${selected}" aria-label="${nameOf(r.s)}. ${caption}. ${buy?'':r.quote.pricePercent+'%. '}${value} — ${fmt(r.v)} мон." title="${caption}. ${value} — ${fmt(r.v)} мон.">
+ ${goods20(r.s)}<span class="mLabel">${nameOf(r.s)}</span><span class="mAmount">${buy||r.stock===r.n&&r.n?'× '+fmt(r.stock):r.stock?fmt(r.n)+' / '+fmt(r.stock):'Нет'}</span>
+ <span class="mPrice">${buy?'<small>за шт.</small>':rate20(r.quote)}${coin(r.v)}</span>${selected?stampM2('done'):''}</button>`
 }
+
 function unit(r){
  const q=r.quote
  const p=r.parts.find(y=>y.key===selectKey)||r.parts[0]
@@ -151,16 +155,18 @@ function unit(r){
  const caption=buy?'Обычные семена':kind==='seed'?'Продажа семян':'Продажа урожая'
  const art=`<div class="stand20">${goods20(r.s)}</div>`
  const meta=buy?`<span>Цена за штуку ${coin(r.v)}</span>`:`<span>Спрос <b>${q.demand}%</b></span><span>Насыщение <b>${q.saturation}%</b></span>`
- const head=`<div class="display20">${art}<div class="describe20"><small>${caption}</small><h2>${nameOf(r.s)}</h2><div class="marketMeta20">${meta}</div></div>${buy?'':rate20(q)}</div>`
+ const head=`<div class="display20">${art}<div class="describe20"><small>${caption}</small><h2 class="${nameOf(r.s).length>11?'longM2':''}">${nameOf(r.s)}</h2><div class="marketMeta20">${meta}</div></div>${buy?'':rate20(q)}</div>`
+
  const parts=r.parts.length>1?select('part','Партия для продажи',r.parts.map((y,i)=>[y.key,(i+1)+'. '+desc(y.prof)+' × '+y.n]),selectKey):p?`<div class="part20"><span>${desc(p.prof)}</span><b>Доступно ${fmt(max)} шт.</b></div>`:''
  const qty=`<div class="count20">${btn('minus','−','',amount<=1,'aria-label="Уменьшить количество"')}<input type="number" inputmode="numeric" required step="1" data-tg-select="quantity" aria-label="Количество" min="1" max="${max}" value="${amount}">${btn('plus','+','',amount>=max,'aria-label="Увеличить количество"')+btn('max','Макс.','',amount===max)}</div>`
  const submit=btn('trade',(buy?'Купить ':'Продать ')+fmt(amount)+' шт. · '+coin(price),'primary deal20')
  const block=buy?'Не хватает монет.':r.stock?'Продажа ограничена. Проверьте защиту, резерв и последний источник семян.':'В наличии нет товара.'
+ const proceeds=!buy&&max?`<div class="purchase20 mReceipt">${row('Монет после продажи',coin(S.coins+price))}</div>`:''
  const buyer=`<div class="purchase20">${row('В запасе',fmt(r.stock)+' шт.')+row('Хватит на',fmt(max)+' шт.')+row('Останется монет',coin(S.coins-price))}</div>`
  const reserve=!buy&&kind==='seed'&&S.stallLevel>=3?`<div class="hold20"><label>Резерв вида<input aria-label="Резерв вида" required type="number" inputmode="numeric" min="0" step="1" value="${S.reserves[r.s]||0}" data-tg-reserve></label>${btn('save-reserve','Сохранить')}</div>`:''
  const floor=!buy&&r.stock>r.n&&max?note('В запасе останется не меньше '+fmt(r.stock-r.n)+' шт.'):''
  const action=max?`<div class="action20">${qty}${submit}</div>`:`<div class="blocked20">${note(block)}${nav(buy?'garden':'bag',buy?'В сад':'В инвентарь')}</div>`
- return `<section class="ticket20 panel20 ${buy?'isBuy20':''}" data-scroll="unit-${M}-${buy}-${r.s}">${detail==='item'?'<div class="back20">'+back('К товарам')+'</div>':''}${head}${buy?buyer:graph(r)+parts}${action}${floor}${reserve}</section>`
+ return `<section tabindex="0" aria-label="Сделка" class="ticket20 panel20 ${buy?'isBuy20':''}" data-scroll="unit-${M}-${buy}-${r.s}">${detail==='item'?'<div class="back20">'+back('К товарам')+'</div>':''}${head}${buy?buyer:graph(r)+parts+proceeds}${action}${floor}${reserve}</section>`
 }
 function review20(rows,total,qty){
  const command={type:'bulk',commands:rows.flatMap(r=>r.parts.map(p=>commandFor(p,p.n)))}
@@ -180,10 +186,10 @@ function marketList(){
  const mode=M==='seeds'?`<div class="modes20">${btn('mode:sell','Продать',!buy?'primary':'',false,`aria-pressed="${!buy}"`)}${btn('mode:buy','Купить',buy?'primary':'',false,`aria-pressed="${buy}"`)}</div>`:
  `<span class="capacity20">${ink17('basket')}<span>Корзина</span><b>${fmt(w.basketCount(S))} / ${fmt(w.basketCapacity(S))}</b></span>`
  const sortBy=buy?'<b class="each20">Цена за штуку</b>':select('sort','Сортировка товаров',[['price','По цене, %'],['value','По выручке']],sort)
- const controls=`<div class="sort20">${mode}${sortBy}</div>`
- const actions=buy?'':`<div class="footer20">${btn('all',emblem20(2)+'Продать доступное · '+coin(total),'gold',!qty,'aria-label="Проверить продажу доступного запаса за '+fmt(total)+' монет"')}${btn('stats',emblem20(4)+'<span>Статистика</span>','','','aria-label="Статистика продаж"')}</div>`
+ const controls=`<div class="sort20">${mode}${buy?"":`<small class="mSum">Сумма за партию</small>`}${sortBy}</div>`
+ const actions=buy?'':`<div class="footer20">${btn('all',emblem20(2)+'К продаже · '+coin(total),'gold',!qty,'aria-label="Проверить продажу доступного запаса за '+fmt(total)+' монет"')}${btn('stats',emblem20(4)+'<span>Статистика</span>','','','aria-label="Статистика продаж"')}</div>`
  if(!selected)return `<div class="scroll20">${controls}${empty('На прилавке пока пусто','Посадите первые семена и соберите урожай.',btn('buy','Купить семена','primary')+nav('garden','В сад'))}</div>`
- return `<div class="counter20 ${detail==='item'?'single20':''}"><div class="shelf20">${controls}<div class="catalog20" data-scroll="goods-${kind}-${buy}-${sort}">${rows.map(r=>kindRow(r,selected)).join('')}</div>${actions}</div>${unit(selected)}</div>`
+ return `<div class="counter20 ${detail==='item'?'single20':''}"><div class="shelf20">${controls}<div class="catalog20" tabindex="0" aria-label="Прилавок" data-scroll="goods-${kind}-${buy}-${sort}">${rows.map(r=>kindRow(r,selected)).join('')}</div>${actions}</div>${unit(selected)}</div>`
 }
 function stats(){
  const {elapsed,total:t,crops}=w.sessionStats(S,span)
@@ -209,7 +215,7 @@ function orders(){
    return `<div class="need20">${r.species?goods20(r.species,r.kind):emblem20(7)}<span><b>${label}</b>${extra?'<small>'+extra+'</small>':''}${bar(count,r.count)}</span><strong class="${count>=r.count?'high20':'low20'}">${count} / ${r.count}</strong></div>`
   }).join('')
   const reward=coin(o.reward)+(leaves?' <span class="tgMoney">'+ink17('leaf')+'+'+leaves+'</span>':'')
-  const head=`<div class="orderHead20">${portrait20(o.buyer)}<h3>${buyers[o.buyer]}</h3><div class="reward20"><small>Награда</small><div>${reward}</div></div></div>`
+  const head=`<div class="orderHead20"><div class="mBuyer">${portrait20(o.buyer)}</div><h3>${buyers[o.buyer]}</h3><div class="reward20"><small>Награда</small><div>${reward}</div></div></div>`
   const bonus=q.complete?`<span>На рынке ${coin(q.marketValue)}</span><b class="${q.bonus<0?'low20':'high20'}">Разница ${q.bonus>0?'+':''}${fmt(q.bonus)}</b>`:'Соберите недостающие товары.'
   const actions=orderId===o.id?btn('refuse:'+o.id,'Подтвердить отказ','danger')+btn('cancel','Отмена'):btn('fulfill:'+o.id,'Передать товары','primary',!q.complete)+btn('decline:'+o.id,'Отказаться')
   return `<section class="card order20 panel20">${head}<div class="requests20">${lines}</div><div class="bonus20">${bonus}</div><div class="pair20">${actions}</div></section>`
@@ -283,30 +289,43 @@ const n21Bar=(v,max)=>`<span class="n21-meter" role="meter" aria-valuemin="0" ar
 const n21Stat=(title,val,iconName,hint='')=>`<div class="n21-stat">${N21(iconName,24)}<span><small>${title}</small><b>${val}</b>${hint?`<em>${hint}</em>`:''}</span></div>`;
 function nurseryHeader21(){
  const l=w.productionLevel(S);
- hud.innerHTML=`<div class="row"><button class="round" data-act="back" aria-label="Назад">${icon('back')}</button><h1>${N21('nursery',29)} Питомник <small>Ур. ${no[S.greenhouseLevel]}</small></h1></div><div class="row resources">${counter17('coin',S.coins,'Монеты')+counter17('crystal',null,'Кристаллы')+counter17('leaf',S.development.leaves,'Листики')}<button class="round tohome" data-act="home" aria-label="Вернуться в сад">${icon('close',22)}</button></div>`;
+ hud.innerHTML=`<div class="row"><button class="round" data-act="back" aria-label="Назад">${icon('back')}</button><h1>${ink17('greenhouse')}Питомник <small>Ур. ${no[S.greenhouseLevel]}</small></h1></div><div class="row resources">${counter17('coin',S.coins,'Монеты')+counter17('crystal',null,'Кристаллы')+counter17('leaf',S.development.leaves,'Листики')}<button class="round tohome" data-act="home" aria-label="Вернуться в сад">${icon('close',22)}</button></div>`;
  const list=[['beds','Автогрядки','garden'],['storage','Живые растения','bag'],['upgrade','Улучшения','dev']];
- return `<div class="n21-tabs" role="group" aria-label="Разделы питомника">${list.map(([id,label,mark])=>btn('tab:'+id,N21(mark,23)+label,N===id?'primary':'',false,'aria-pressed="'+(N===id)+'"')).join('')}</div>`;
+ return `<div class="n21-tabs" role="group" aria-label="Разделы питомника">${list.map(([id,label,mark])=>btn('tab:'+id,ink17(mark==='dev'?'hammer':mark)+label,N===id?'primary':'',false,'aria-pressed="'+(N===id)+'"')).join('')}</div>`;
 }
+let benchR2=0;
 function nurseryHome(){
  const l=w.productionLevel(S),beds=S.passive.beds,fr=w.productionCount(S),sd=w.seedProductionCount(S),sCap=w.seedProductionCapacity(S),p=w.productionCollectionPlan(S),stats=w.productionSession(S);
  if(!l.beds)return `<div class="n21-empty"><div class="n21-upgrade-art">${facadeImage14(true,S.greenhouseLevel)}</div><section class="card n21-panel"><h2>Первые автогрядки</h2><p>Хранилище живых растений уже доступно. На II уровне питомника появятся две автоматические грядки и производство урожая до двух часов вне игры.</p><div class="n21-actions">${btn('tab:upgrade','Улучшить питомник','primary')}${btn('tab:storage','Хранилище растений')}</div></section></div>`;
- const statusNames={...reasons,ready:'Ждёт семена',growing:'Растёт'};
+ const statusNames={...reasons,idle:'Пауза',ready:'К посадке'};
+ if(beds.length<=4)benchR2=0;
+ const banks=beds.length>4?'<div class="banks">'+[0,1].map(n=>btn('bench:'+n,'Грядки '+(n*4+1)+'–'+Math.min(n*4+4,beds.length),n===benchR2?'primary':'',false,'aria-pressed="'+(benchR2===n)+'"')).join('')+'</div>':'';
  const bedsMarkup=beds.map(({assignment:a,plant:t},i)=>{
+  if(Math.floor(i/4)!==benchR2)return '';
   const s=t?.species||a?.species,status=w.productionStatus(S,i),hasPlant=!!t,full=status.reason==='full';
   const modeName=a?modes[a.mode]:'Без задания';
   const timer=hasPlant&&status.reason==='growing'?time(w.productionSecondsLeft(S,t)):statusNames[status.reason]||'Ожидает';
   const crop=s?`<img class="n21-crop" src="${FLORA[alias[s]||s]}" alt="">`:`<span class="n21-slot-plus">${N21('plus',32)}</span>`;
   const plantText=s?nameOf(s):'Свободная грядка';
-  return `<button type="button" class="n21-bed ${a?'n21-assigned':''} n21-${status.reason}" data-tg="slot:${i}" aria-label="Автогрядка ${i+1}. ${plantText}. ${modeName}. ${timer}"><span class="n21-bed-top"><b>№ ${String(i+1).padStart(2,'0')}</b><em>${modeName}</em></span><span class="n21-bed-scene"><img class="n21-soil" src="${A6.bed_2}" alt="">${crop}</span><span class="n21-bed-title">${plantText}</span><span class="n21-bed-foot"><small>${timer}</small><span class="n21-status ${full?'n21-warn':''}">${N21(a?'check':'plus',17)}</span></span>${n21Bar(t?.progress||0,1)}</button>`;
+  return `<button type="button" class="n21-bed ${t&&!a?"paused":""} ${a?'n21-assigned':''} n21-${status.reason}" data-tg="slot:${i}" aria-label="Автогрядка ${i+1}. ${plantText}. ${modeName}. ${timer}"><span class="n21-bed-top"><b>№ ${String(i+1).padStart(2,'0')}</b><em>${modeName}</em></span><span class="n21-bed-scene"><img class="n21-soil" src="${A6.bed_2}" alt="">${crop}</span><span class="n21-bed-title">${beds.length>4?(i+1)+" · ":""}${beds.length>4&&!s?"Свободно":plantText}</span><span class="n21-bed-foot"><small>${timer}</small><span class="n21-status ${full?'n21-warn':''}">${N21(a?'check':'plus',17)}</span></span>${n21Bar(t?.progress||0,1)}</button>`;
  }).join('');
  const space=Math.max(0,w.basketCapacity(S)-w.basketCount(S)),uncollected=fr-p.fruit,items=p.fruit+sd;
  const free=w.freeGreenhouseSlots(S);
  return `<div class="n21-dashboard">
- <div class="n21-summary">${n21Stat('Автогрядки',beds.length+' мест','garden')}${n21Stat('Автономно',l.hours+' ч','clock')}${n21Stat('Свободно в лаборатории',free+' / '+w.labCapacity(S),'genetics')}${n21Stat('Уровень оранжереи',no[S.greenhouseLevel]+' / V','nursery')}</div>
- <section class="n21-main"><div class="n21-garden"><div class="n21-heading"><h2>Автоматическое выращивание</h2><p>Нажмите на грядку, чтобы выбрать растение и режим работы.</p></div><div class="n21-beds">${bedsMarkup}</div></div>
- <div class="n21-warehouse"><section class="card n21-panel"><header>${N21('bag',25)}<h2>Склад питомника</h2></header><div class="n21-stock"><div class="n21-stock-image">${ink17('basket')}</div><div class="n21-stock-data"><div class="between"><b>Урожай</b><strong>${fr} / ${l.capacity}</strong></div>${n21Bar(fr,l.capacity)}</div></div>${S.greenhouseLevel>=3?`<div class="n21-stock"><div class="n21-stock-image">${glyph18('seed')}</div><div class="n21-stock-data"><div class="between"><b>Семена</b><strong>${sd} / ${sCap}</strong></div>${n21Bar(sd,sCap)}</div></div>`:''}<p class="n21-hint">Корзина: свободно ${space} мест.${uncollected?' На складе останется '+uncollected+' плодов — партии перемещаются целиком.':''}</p>${btn('collect',N21('bag',21)+' Забрать продукцию · '+items,'primary tgWide',!items,'aria-label="Забрать '+items+' единиц продукции"')}${uncollected?btn('go:bag','Освободить корзину'):''}</section>
- <section class="card n21-panel n21-report"><header>${N21('clock',25)}<h2>За игровую сессию</h2></header><div class="n21-report-grid"><div><small>Плоды</small><b>${stats.fruit}</b></div><div><small>Семена</small><b>${stats.seeds}</b></div><div><small>Посеяно</small><b>${stats.spent}</b></div><div><small>Монеты</small><b>${fmt(stats.coins)}</b></div></div>${btn('offline','Отчёт вне игры '+N21('chev',19),'tgWide n21-outline')}</section></div></section></div>`;
+<section class="n21-main"><div class="n21-garden">${banks}<div class="n21-beds">${bedsMarkup}</div></div>
+ <div class="shelf">
+ <div class="r2-store"><img class="trug" alt="" src="${A6.trugR2}"><div><h2>Склад питомника</h2><small>В корзине свободно ${space} мест</small></div></div>
+ <div class="r2-counts">
+ <div>${glyph18('fruit')}<div><div class="between"><b>Урожай</b><strong>${fr} / ${l.capacity}</strong></div>${n21Bar(fr,l.capacity)}</div></div>
+ ${S.greenhouseLevel>=3?`<div>${glyph18('seed')}<div><div class="between"><b>Семена</b><strong>${sd} / ${sCap}</strong></div>${n21Bar(sd,sCap)}</div></div>`:''}</div>
+ <div class="r2-get">${btn('collect',ink17('bag')+' Забрать · '+items,'primary tgWide',!items,'aria-label="Забрать '+items+' единиц продукции"')}
+ ${uncollected?btn('go:bag','Освободить корзину'):''}</div>
+ <div class="r2-diary">${btn('offline',ink17('journal')+' Отчёт вне игры','tgWide')}<button class="r2-more wg-button" type="button" aria-expanded="${sessionR2}" data-tg="session">${sessionR2?'Скрыть статистику':'За игровую сессию'} ${icon('chev',16)}</button></div>
+ ${uncollected?'<p class="r2-rest">На складе останется '+uncollected+' плодов. Партии перемещаются целиком.</p>':''}
+ ${sessionR2?`<div class="r2-session"><span>Плоды <b>${stats.fruit}</b></span><span>Семена <b>${stats.seeds}</b></span><span>Посеяно <b>${stats.spent}</b></span><span>Монеты <b>${fmt(stats.coins)}</b></span><span>Свободно в лаборатории <b>${free} / ${w.labCapacity(S)}</b></span><span>Автономно <b>${l.hours} ч</b></span></div>`:''}
+ </div></section></div>`;
 }
+let sessionR2=false;
 function autoEditor(){
  const bed=S.passive.beds[slot];if(!bed)return nurseryHome();
  const t=bed.plant,a=bed.assignment;
@@ -319,30 +338,78 @@ function autoEditor(){
  if(!opts.includes(mode))mode='fruit';
  const stats=w.plantStats(p.species,p);
  const choose=t?note('Чтобы сменить вид, переместите живое растение в хранилище.'):select('pick','Вид и профиль',pool.map(d=>[profileId(d),nameOf(d.species)+' · '+desc(d)+' × '+d.count]),pick);
- const isProtected=t&&w.isProtectedPlant(S,t),modesHtml=opts.map(o=>`<button type="button" data-tg="production:${o}" class="n21-mode ${mode===o?'chosen':''}" aria-pressed="${mode===o}">${N21(o==='fruit'?'bag':o==='seed'?'garden':'coin',22)}<b>${modes[o]}</b><small>${({fruit:'На склад',seed:'Создать семена',wholesale:'Сразу монеты'})[o]}</small></button>`).join('');
- return `<div class="n21-editor"><div class="n21-heading"><h2>Автогрядка № ${slot+1}</h2><p>Выберите живое растение или семена и настройте производство.</p></div><div class="n21-editor-grid"><section class="card n21-panel n21-picker"><header>${N21('garden',23)}<h2>Растение и профиль</h2></header><div class="n21-preview"><img src="${FLORA[alias[p.species]||p.species]}" alt=""><div><h3>${nameOf(p.species)}</h3><span>${desc(p)}</span>${n21Bar(t?.progress||0,1)}</div></div>${choose}<div class="n21-facts">${row('Свободно семян',available+' из '+stock)}${row('Первый рост',time(w.nurseryProduction.cycleMultiplier*stats.growthSec/speed))}${t?row('Осталось сборов',String(t.lives))+row('Состояние',a?reasons[status.reason]:'Пауза'):row('Состояние',reasons[status.reason])}</div>${back('К грядкам')}</section><section class="card n21-panel n21-config"><header>${N21('nursery',23)}<h2>Режим работы</h2></header><div class="n21-modes">${modesHtml}</div><p class="n21-hint">${({fruit:'Урожай поступает на склад питомника.',seed:'Семена поступают на склад питомника.',wholesale:'Оптовая продажа приносит монеты сразу по текущим правилам.'})[mode]}</p><p class="n21-hint">На новую посадку расходуется одно свободное семя; защита и резерв действуют и здесь.</p>${isProtected?'<p class="n21-warning">Защищённое растение не участвует в автоматическом производстве.</p>':!t&&!available?'<p class="n21-warning">Автогрядка будет ожидать свободных семян выбранного профиля.</p>':''}${btn('assign',a?'Сохранить режим':'Назначить растение','primary tgWide')}<div class="n21-actions">${a?btn('pause','Остановить производство'):''}${t?btn('out:'+t.id,'В хранилище'):''}${!t&&S.nursery.length?btn('tab:storage','Выбрать из хранилища'):''}</div></section></div></div>`;
+ const isProtected=t&&w.isProtectedPlant(S,t),modesHtml=opts.map(o=>`<button type="button" data-tg="production:${o}" class="n21-mode ${mode===o?'chosen':''}" aria-pressed="${mode===o}">${o==='fruit'?'<img alt="" src="'+A6.trugR2+'">':o==='seed'?glyph18('seed'):ink17('coin')}<b>${modes[o]}</b><small>${({fruit:'На склад',seed:'Создать семена',wholesale:'Сразу монеты'})[o]}</small></button>`).join('');
+ return `<div class="n21-editor"><div class="n21-editor-grid"><section class="card n21-panel n21-picker"><header>${glyph18("trowel")}<h2>Автогрядка № ${slot+1}</h2></header><div class="pot"><img src="${FLORA[alias[p.species]||p.species]}" alt=""><b>${nameOf(p.species)}</b></div><div class="lineR2">${desc(p)}${t?n21Bar(t.progress,1):""}</div>${choose}<div class="n21-facts">${row(glyph18('seed')+' Свободно семян',available+' из '+stock)}${row(glyph18('time')+' Первый рост',time(w.nurseryProduction.cycleMultiplier*stats.growthSec/speed))}${t?row('Осталось сборов',String(t.lives))+row('Состояние',a?reasons[status.reason]:'Пауза'):row('Состояние',reasons[status.reason])}</div>${back('К грядкам')}</section><section class="card n21-panel n21-config"><header>${glyph18("nursery")}<h2>Режим работы</h2></header><div class="n21-modes" style="--options:${opts.length}">${modesHtml}</div><p class="n21-hint">${({fruit:'Урожай поступает на склад питомника.',seed:'Семена поступают на склад питомника.',wholesale:'Оптовая продажа приносит монеты сразу по текущим правилам.'})[mode]}</p><p class="n21-hint">На каждую посадку уходит одно свободное семя. Резерв и защита сохраняются.</p>${isProtected?'<p class="n21-warning">Защищённое растение не участвует в автоматическом производстве.</p>':!t&&!available?'<p class="n21-warning">Автогрядка будет ожидать свободных семян выбранного профиля.</p>':''}${btn('assign',a?'Сохранить режим':'Назначить растение','primary tgWide')}<div class="n21-actions">${a?btn('pause','Остановить производство'):''}${t?btn('out:'+t.id,'В хранилище'):''}${!t&&S.nursery.length?btn('tab:storage','Выбрать из хранилища'):''}</div></section></div></div>`;
+}
+function benchPlant(t){
+ return `<div class="m4-sprout">${pic(t.species,210)}</div>`
 }
 function storeView(){
+ const info=t=>`<h2>${nameOf(t.species)} <small>№ ${t.id}</small></h2>
+  <div class="m4-traits">${desc(t)}</div>
+  <div class="m4-state"><span>Сборов · ${t.lives}</span><span>${w.isBusy(S,t.id)?'Идёт опыт':'Рост · '+Math.floor(100*t.progress)+'%'}</span></div>
+  ${bar(t.progress*100,100)}`
  if(detail==='return'||detail==='move'){
-  const t=S.nursery.find(x=>x.id===transferId);
+  const t=S.nursery.find(x=>x.id===transferId)
   if(t){
-   const move=detail==='move',targets=move?S.passive.beds.flatMap((b,i)=>!b.plant&&(!b.assignment||(b.assignment.species===t.species&&w.sameProfile(b.assignment.profile,t)))?[i]:[]):w.plotIndices(S.activeIsland).filter(i=>S.plots[i]?.open&&!S.plots[i].plant);
-   return block(nameOf(t.species)+' · '+(move?'выберите автогрядку':'выберите грядку'),note('Прогресс роста и запас сборов сохранятся.')+
-    (targets.length?'<div class="tgActions">'+targets.map(i=>btn((move?'in':'return')+':'+i,(move?'Авто ':'Грядка ')+(i+1),'primary')).join('')+'</div>':note('Нет подходящих свободных грядок.'))+back('К растениям'))
+   const move=detail==='move',targets=move?S.passive.beds.flatMap((b,i)=>!b.plant&&(!b.assignment||(b.assignment.species===t.species&&w.sameProfile(b.assignment.profile,t)))?[i]:[]):w.plotIndices(S.activeIsland).filter(i=>S.plots[i]?.open&&!S.plots[i].plant)
+   const target=i=>`<button class="m4-field" type="button" data-tg="${move?'in':'return'}:${i}"><img src="${A6.bed_2}" alt=""><span class="wg-button primary">${move?'Автогрядка':'Грядка'} ${i+1}</span></button>`
+   return `<div class="m4-store m4-carry">
+    <article class="m4-exhibit"><div class="m4-window m4-img">${benchPlant(t)}</div><div class="m4-caption m4-panel">${info(t)}</div></article>
+    <div class="m4-destination m4-panel">
+     <h2>${move?'Выберите автогрядку':'Выберите грядку'}</h2>
+     <p>Прогресс роста и запас сборов сохранятся.</p>
+     <div class="m4-targets" data-scroll="transfer-${t.id}">${targets.length?targets.map(target).join(''):'<p>Нет подходящих свободных грядок.</p>'}</div>
+     ${back('К растениям')}
+    </div>
+   </div>`
   }
  }
- if(!S.nursery.length)return empty('Хранилище пока пусто','Здесь можно оставить живое растение с сохранением роста и запаса сборов.',nav('garden','В сад'),'nursery');
- return '<div class="tgGrid">'+S.nursery.map(t=>{
-  const busy=w.isBusy(S,t.id);
-  return block(nameOf(t.species),'<div class="row">'+pic(t.species,78)+'<div><b>'+desc(t)+'</b>'+note('№ '+t.id+' · осталось сборов '+t.lives+(busy?' · идёт опыт':''))+'</div></div>'+bar(t.progress*100,100)+'<div class="tgActions">'+btn('take:'+t.id,'В сад','primary',busy)+(S.passive.beds.length?btn('move:'+t.id,'На автогрядку','',busy):'')+'</div>')
- }).join('')+'</div>'
+ if(!S.nursery.length)return `<div class="m4-store m4-free">
+  <div class="m4-window m4-img"></div><div class="m4-panel"><h2>Хранилище пока пусто</h2>
+  <p>Здесь можно оставить живое растение. Прогресс роста и запас сборов сохранятся.</p>${nav('garden','В сад')}</div></div>`
+ const plant=t=>{
+  const busy=w.isBusy(S,t.id)
+  return `<article class="m4-living" data-plant="${t.id}">
+   ${benchPlant(t)}
+   <div class="m4-caption m4-panel">
+    ${info(t)}
+    <div class="m4-two">${btn('take:'+t.id,'В сад','primary',busy)}${S.passive.beds.length?btn('move:'+t.id,'На автогрядку','',busy):''}</div>
+   </div>
+  </article>`
+ }
+ return `<div class="m4-store m4-stock" data-scroll="living-plants">${Array.from({length:Math.ceil(S.nursery.length/3)},(_,i)=>`<section class="m4-shelf">${S.nursery.slice(i*3,i*3+3).map(plant).join('')}</section>`).join('')}</div>`
 }
+
 function offline(){
- const d=structuredClone(S);d.passive.checkpoint=1;
- const r=w.catchUp(d,1+hours*3600000),a=w.productionLevel(S);
- const worked=r?.workedSeconds||0;
- return `<div class="n21-offline"><div class="n21-heading"><h2>Отчёт вне игры</h2><p>Предварительный расчёт. Сохранение, баланс и склад не меняются.</p></div>${tags([1,4,8,24].map(h=>[h,h+' ч']),hours,'hours')}<div class="n21-summary">${n21Stat('Максимум работы',a.hours+' ч','clock')}${n21Stat('Учтено',time(worked),'clock')}${n21Stat('Созреет в саду',r?.ready||0,'garden')}${n21Stat('Готовых опытов',r?.experiments||0,'genetics')}</div><section class="card n21-panel"><header>${N21('nursery',24)}<h2>Производство за время отсутствия</h2></header><div class="n21-report-grid n21-big"><div><small>Урожай</small><b>${r?.fruit||0}</b></div><div><small>Семена</small><b>${r?.seeds||0}</b></div><div><small>Посадок</small><b>${r?.spent||0}</b></div><div><small>Монеты от опта</small><b>${fmt(r?.coins||0)}</b></div></div><p class="n21-hint">${a.beds?d.passive.beds.map((b,i)=>'№ '+(i+1)+' · '+reasons[w.productionStatus(d,i).reason].toLowerCase()).join(' / '):'Автогрядки откроются с уровня II.'}</p>${back('Вернуться в питомник')}</section></div>`;
+ const d=structuredClone(S);d.passive.checkpoint=1
+ const r=w.catchUp(d,1+hours*3600000),a=w.productionLevel(S),worked=r?.workedSeconds||0
+ const item=(k,t,v)=>`<div>${spriteM2(k,28)}<span>${t}</span><b>${v}</b></div>`
+ const status=a.beds?d.passive.beds.map((b,i)=>'№ '+(i+1)+' · '+reasons[w.productionStatus(d,i).reason].toLowerCase()).join(' / '):'Автогрядки откроются с уровня II.'
+ return `<section class="m4-almanac">
+  <div class="m4-watch"><div class="m4-night m4-img"></div>
+   <div class="m4-clock m4-panel">
+    <h2>Отчёт вне игры</h2>
+    ${tags([1,4,8,24].map(h=>[h,h+' ч']),hours,'hours')}
+    <p>Предварительный расчёт. Сохранение, баланс и склад не меняются.</p>
+   </div>
+  </div>
+  <div class="m4-totals m4-panel">
+   <div class="m4-scroll" data-scroll="night-${hours}">
+    <h2>Прогноз на ${hours} ч</h2>
+    <div class="m4-span">${spriteM2('time',28)} Учтено ${time(worked)} · лимит ${a.hours} ч</div>
+    <div class="m4-income">
+     ${item('fruit','Урожай',r?.fruit||0)}${item('seed','Семена',r?.seeds||0)}
+     ${item('trowel','Посадок',r?.spent||0)}${item('coin','Монеты от опта',fmt(r?.coins||0))}
+     ${item('garden','Созреет в саду',r?.ready||0)}${item('genetics','Готовых опытов',r?.experiments||0)}
+    </div>
+    <p>${status}</p>
+   </div>
+   ${back('Вернуться в питомник')}
+  </div>
+ </section>`
 }
+
 window.tradeView=r=>{
  record();cached=null;
  const market=r==='market',k=market?M:N;
@@ -440,8 +507,10 @@ document.addEventListener('click',e=>{
  case 'auto':return run({type:'setAutomation',settings:{...S.automation,sellFruit:!S.automation.sellFruit}},'Настройки лавки сохранены');
  case 'overflow':return policy({overflow:!S.trading.overflow});
  case 'upgrade':return run({type:route==='market'?'upgradeStall':'upgradeGreenhouse',target:k+1},'Открыт уровень '+no[k+1]);
+ case 'session':sessionR2=!sessionR2;redraw();if(sessionR2)main.querySelector('.r2-session')?.scrollIntoView({block:'nearest'});return;
+ case 'bench':benchR2=k;return redraw(true);
  case 'slot':{
-  slot=k;detail='edit';const bed=S.passive.beds[k],p=bed.assignment;
+  benchR2=Math.floor(k/4);slot=k;detail='edit';const bed=S.passive.beds[k],p=bed.assignment;
   mode=p?.mode||'fruit';pick=p?w.profileKey(p.species,p.profile):'';break
  }
  case 'collect':return run({type:'collectProduction'},'Запасы перенесены в инвентарь');

@@ -15,7 +15,7 @@ for(const level of [1,3,5]){
  ok(modal.querySelectorAll('.p6Seed').length===packs.length,'packs')
  packs.forEach((v,j)=>{
   const button=act('seed/5/'+j)
-  ok(!!button.querySelector('.p6-'+v.species),'seed art '+v.species)
+  ok(!!button.querySelector(`.seedArt18 .packets19[data-species="${v.species}"]`),'seed art '+v.species)
   const why=WG.stockPlantingIssue(S,5,v.species,v)
   ok(button.disabled===!!why,'eligibility')
   if(why)return

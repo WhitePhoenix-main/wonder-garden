@@ -7,8 +7,8 @@
 #stage[data-route=genetics] #page{scroll-padding-top:82px;padding-bottom:7px}
 .lab22{color:#5d3728;gap:12px;padding:0 3px 6px;font-size:clamp(14px,1.22cqw,16px)}
 .lab22 h2,.lab22 h3,.lab22 h4{color:#5b3526}
-.lab22 .btn,.lab22 .tabs button{border:0;box-shadow:none;background:none;border-image:var(--art6-tab17) 0 105 fill / 0 26px;color:#5a321f;min-height:44px;padding:6px 12px 8px;text-shadow:0 1px #fff5d8;font-weight:840;line-height:1.13;white-space:normal}
-.lab22 .btn.primary,.lab22 .tabs button.active{border-image-source:var(--art6-green17);color:#fffce6;text-shadow:0 1px 2px #294000}
+.lab22 .btn,.lab22 .tabs button{border:0;box-shadow:none;background:none;border-image:var(--wg-paper) 0 105 fill / 0 26px;color:#5a321f;min-height:44px;padding:6px 12px 8px;text-shadow:0 1px #fff5d8;font-weight:840;line-height:1.13;white-space:normal}
+.lab22 .btn.primary,.lab22 .tabs button.active{border-image-source:var(--wg-moss);color:#fffce6;text-shadow:0 1px 2px #294000}
 .lab22 .btn:disabled,.lab22 .tabs button:disabled{opacity:.68;filter:saturate(.36)}
 .lab22 .btn.flat{border-image:none;border:1px solid #b88d55;background:#fff2d6d9;border-radius:10px;text-shadow:none}
 .lab22 .btn.tiny{min-height:44px}

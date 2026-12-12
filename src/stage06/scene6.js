@@ -5,7 +5,7 @@ const story6=['Собрать первый урожай','Посадить кл�
 const slots6=['southwest','garden_clearing','southeast','northeast','northwest']
 const art6=(k,cl='')=>`<i aria-hidden="true" class="paint6 p6-${k} ${cl}"></i>`
 // Stage 06.17: one RGBA sheet, one accessible hit target per action.
-const signs17=['coin','crystal','leaf','gear','garden','genetics','book','bag','trophy','hammer','basket','journal']
+const signs17=atlasesM2.hud.flat()
 function ink17(k,cl=''){
  const i=signs17.indexOf(k)
  return i<0?art6(k,cl):`<i class="paint6 ink17 hud-${k} ${cl}" style="--col17:${i%4*100/3}%;--row17:${Math.floor(i/4)*50}%" aria-hidden="true"></i>`
@@ -43,6 +43,7 @@ function explain6(k){
  const desc={coin:['Монеты','Покупайте семена, расчищайте участки и улучшайте постройки. На рынке можно продать урожай.','market'],leaf:['Листики','Выращивайте новые виды, проводите опыты и выполняйте заказы. Листики открывают улучшения сада.','dev'],crystal:['Кристаллы','В этой версии кристаллы пока недоступны.']}
  const [t,d,r]=desc[k],value=k==='crystal'?'':fmt(k==='coin'?S.coins:S.development.leaves)
  pop(t,`<div class="center">${ink17(k,'big6')}<strong class="amount17">${value}</strong></div><p>${d}</p>`+(r?navBtn(r,names[r],'primary'):btn('close','Понятно','primary')))
+ modal.firstElementChild.classList.add('folio18','dialog19','vellumM1')
 }
 function openNext6(){mapTab=S.activeIsland==='green'?'valley':'green';go('map')}
 const patch6=(node,html)=>{if(node._html!==html){node._html=html;node.innerHTML=html}}
@@ -62,12 +63,29 @@ function navigation6(){
  const exp=[...S.crosses,...S.clones].some(j=>!j.collected&&j.readyAt<=WG.greenhouseTime(S))
  return primary.map(k=>`<button data-act="nav/${k}" class="${k==='garden'?'active':''}" ${k==='garden'?'aria-current="page"':''}>${navIcon6(k)}<span>${names[k]}</span>${k==='genetics'&&exp?'<i class="dot"></i>':''}</button>`).join('')
 }
+// This is an interface preference only. Exported game saves are unchanged.
+function readLabelsM6(){
+ try{return !QA&&localStorage.getItem('wg.ui.plotLabels.v1')==='1'}catch{return false}
+}
+function toggleLabelsM6(){
+ const control=document.activeElement,restoreFocus=control?.matches(':focus-visible')
+ autoText=!autoText
+ try{if(!QA)localStorage.setItem('wg.ui.plotLabels.v1',autoText?'1':'0')}catch{}
+ render()
+ if(restoreFocus)stage.querySelector('[data-act="switch/indicators"]')?.focus({preventScroll:true})
+}
+function labelControlM6(){
+ const hint=(autoText?'Скрыть':'Показать')+' уровни грядок, время роста и цены'
+ return `<button type="button" class="tool6 m6-labels" data-act="switch/indicators" title="${hint}" aria-label="Метки на грядках" aria-pressed="${autoText}"><i class="m6-lens" aria-hidden="true"></i><span>Метки</span></button>`
+}
+
 function actions6(){
  const active=S.activeIsland,fruit=WG.gardenBatchTargets(S,active,'harvest').length,dead=WG.gardenBatchTargets(S,active,'cleanup').length
- const control=(act,img,title,label='',cls='')=>`<button class="tool6 ${cls}" data-act="${act}" title="${act==='gather'?'Собрать урожай с грядок с зелёной галочкой':title}" aria-label="${title} ${label}">${ink17(img)}<span>${title}</span>${label!==''?'<b>'+label+'</b>':''}</button>`
- const buttons=control('achieve','trophy','Медали')+control('go/decor','hammer','Декор')+(dead?control('tidy','withered','Убрать',dead):'')
- const harvest=fruit?control('gather','basket','Собрать',fruit,'reap6'):control('go/bag','basket','Урожай',WG.basketCount(S),'reap6')
- return `<div class="side6">${buttons}</div>${pick?`<div class="prompt6"><span>${pick.kind==='move'?'Перенести растение':nameOf(pick.pack.species)} · выберите грядку</span>${btn('cancelPick','Отмена','tiny')}</div>`:harvest}`
+ const control=(act,img,title,label='',cls='')=>`<button class="tool6 ${cls}" data-act="${act}" title="${act==='singleM1'?'Выбрать грядку для ручного сбора':act==='gather'?'Собрать урожай с грядок с зелёной галочкой':title}" aria-label="${title} ${label}">${ink17(img)}<span>${title}</span>${label!==''?'<b>'+label+'</b>':''}</button>`
+ const singles=manualM1();
+ const buttons=control('achieve','trophy','Медали')+control('go/decor','hammer','Декор')+(dead?control('tidy','withered','Убрать',dead):'')+(singles.length&&!guide&&!pick?control('singleM1','berryM1','По одной',singles.length,'oneM1'):'')
+ const harvest=fruit?control('gather','basket','Собрать',fruit,'reap6'):control('go/bag','basket','Корзина',WG.basketCount(S),'reap6')
+ return `<div class="m6-rack"><div class="side6">${buttons}</div>${pick?`<div class="prompt6"><span>${pick.kind==='move'?'Перенести растение':nameOf(pick.pack.species)} · выберите грядку</span>${btn('cancelPick','Отмена','tiny')}</div>`:harvest}${!pick&&!guide?labelControlM6():''}</div>`
 }
 function growth6(p){
  if(!p.lives)return 'withered'
@@ -92,6 +110,8 @@ function showWorld6(){
  patch6(hud,header6(mapKey));patch6(nav,navigation6());patch6($('commands6'),actions6())
  const objs=[],hits=[],buildings=[],coords={},SCALE=port?Math.min(w/390,h/740):Math.min(w/1600,h/900)
  const scene=$('field6'),sx=w/1600,sy=h/900
+ scene.classList.toggle('m6-info',autoText&&!pick&&!guide)
+ scene.classList.toggle('m6-pick',!!pick||!!guide)
  const img=(key,x,bottom,bw,bh=0,props={})=>{
   const height=bh||bw/(aspect6[key]||1)
   const it={src:A6[key],x:x-bw/2,y:bottom-height,w:bw,h:height,...props}
@@ -105,16 +125,16 @@ function showWorld6(){
  const plantH=port?Math.min(.079*h,w*.163):Math.min(h*.089,w*.062)
  const bedw=port?Math.min(.224*w,.16*h):Math.min(w*178/1600,h*.235)
  const bedh=port?Math.min(.063*h,bedw*.505):Math.min(76*sy,bedw*.515)
- const firstY=port?h*.363:h<360?h*.396:h*365/900
- const yStep=port?h*.092:Math.max(Math.min(44,h*.1375),100*sy)
+ const firstY=port?h*.363:valley?(h<360?h*.396:h*365/900):h*.42
+ const yStep=port?h*.092:Math.max(Math.min(44,h*(valley?.1375:.123)),100*sy)
  const houseY=port?h*.293:h*310/900
  if(!valley){
    buildings14({w,h,port,tiny,houseY,img,hit,buildings,warm})
  }else{
    const size=port?Math.min(.4*w,h*.18):.21*w
-   hit('travel/green','На стартовую поляну','back6',w*.5,port?.207*h:.234*h,port?w*.73:w*.294,port?62:68,'<strong>Цветочная долина</strong><span>‹ На стартовую поляну</span>')
+   hit('travel/green','На стартовую поляну','back6',w*.5,port?.216*h:.225*h,port?Math.min(w*.74,340):Math.max(207,Math.min(w*.27,385)),port?Math.min(69,h*.092):Math.max(44,Math.min(79,h*.107)),'<strong>Цветочная долина</strong><span>‹ На стартовую поляну</span>')
  }
- const bx=port?.179*w:250*sx,by=port?.852*h:658*sy
+ const bx=port?.173*w:250*sx,by=port?.852*h:658*sy
  const bw=port?Math.min(.30*w,.143*h):Math.min(207*sx,225*sy),bh=bw*1.173
  const bearFrames=[4,596,1188].map(x=>({x,y:4,w:584,h:687}))
  const celebrates=performance.now()<cheer6
@@ -149,16 +169,17 @@ function showWorld6(){
  landIDs().forEach((i,n)=>{
    const row=Math.floor(n/4),col=n%4
    const {open,level,plant:p}=S.plots[i],ready=p?.readySince!=null
-   const cx=port?w*(.142+.239*col):sx*(450+220*col)
+   const depth=port||valley?1:1+(row-1.3)*.033
+   const cx=port?w*(.142+.239*col):sx*(780+220*(col-1.5)*depth)
    const cy=firstY+(row+(valley?.72:0))*yStep
    const ok=pick&&open&&(pick.kind==='move'?i!==pick.from&&p?.lives!==0:!p),muted=pick&&!ok
-   coords[i]={x:cx,y:cy,w:bedw,h:bedh}
-   const bw=bedw,bh=bedh
+   const bw=bedw*depth,bh=bedh*depth
+   coords[i]={x:cx,y:cy,w:bw,h:bh}
    const a=muted?.62:1
    const b=img(open?'bed_'+level:fallow14(i),cx,cy+bh/2,bw,bh,{alpha:a,shadow:{x:cx,y:cy+bh*.355,w:bw*1.113,h:bh*.454,alpha:.77,color:'#4c270e'}})
    const state=(!open?'Закрыто':!p?'Посадить':!p.lives?'Убрать':ready?'Собрать':WG.secondsLeft(S,i)+' с')
    const manual=ready&&!batch13.has(i)
-   const label='Грядка '+(i+1)+(p?' · '+nameOf(p.species)+' · '+rare(p.rarity):'')+' · '+state+(manual?' вручную':ready?' · входит в общий сбор':'')
+   const label='Грядка '+(i+1)+(open?' · уровень '+rom[level-1]:S.sold&&WG.adjacent(i).some(j=>S.plots[j].open)?' · '+fmt(WG.expansionCost(S,i))+' монет':'')+(p&&WG.isProtectedPlant(S,p)?' · под защитой':'')+(p?' · '+nameOf(p.species)+' · '+rare(p.rarity):'')+' · '+state+(manual?' вручную':ready?' · входит в общий сбор':'')
    let badge=''
    if(!open){
     const l=Math.min(bh*.61,bw*.285)
@@ -169,11 +190,11 @@ function showWorld6(){
     const phase=growth6(p),live=!!p.lives
     growView15({phase,img,cx,cy,bw,bh,plantH,yStep,row,port,a,warm})
     if(!live)badge='<span class="dried6">Убрать</span>'
-    else if(ready)badge=`<span class="ripe6${manual?' solo13':''}">${manual?'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1C13.5 8 16 10.5 23 12C16 13.5 13.5 16 12 23C10.5 16 8 13.5 1 12C8 10.5 10.5 8 12 1Z"/></svg>':icon('check',17)}</span>`
+    else if(ready)badge=`<span class="ripe6${manual?' solo13':''}">${manual?art6('berryM1'):icon('check',17)}</span>`
     else badge=`<span class="grow6"><i style="width:${p.progress*100}%"></i></span><span class="seconds6">${state}</span>`
     if(WG.isProtectedPlant(S,p))badge+=art6('lock','guard6')
-   }else badge=`<span class="empty6">${icon('plus',20)}</span>`
-   if(open&&level>1&&autoText)badge+=`<span class="lv6">${rom[level-1]}</span>`
+   }else badge=`<span aria-hidden="true" class="empty6"></span>`
+   if(open)badge+=`<span class="lv6">${rom[level-1]}</span>`
    hit('plot/'+i,label,'bed '+(ok?'eligible ':'')+(ready?'isReady ':'')+(open?'opened ':'')+(muted?'dim6':''),cx,cy,bw,Math.min(yStep,Math.max(port?48:44,bh)),badge,!!muted)
  })
  if(!valley){fringe16(img,coords,port,buildings);breeze16(objs,w,h,port)}

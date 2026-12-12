@@ -1,0 +1,419 @@
+:root{--m5-bench:url(/art/stage06/m5-bench.webp);
+ --m5-cabinet:url(/art/stage06/m5-cabinet.webp);
+ --m5-engraving:url(/art/stage06/m5-engraving.webp);
+ --m5-glove:url(/art/stage06/m5-glove.webp);
+ --m5-harvest:url(/art/stage06/m5-harvest.webp);
+ --m5-meadow:url(/art/stage06/m5-meadow.webp);
+ --m5-sow:url(/art/stage06/m5-sow.webp);}
+/* Garden actions. Keep the whole bed interactive, independent of symbol size. */
+#stage[data-route=garden] .bed .empty6{
+ top:39%;width:clamp(23px,2.38em,44px);height:clamp(24px,2.64em,49px);
+ background:var(--m5-sow) center/contain no-repeat;box-shadow:none;padding:0;
+ filter:drop-shadow(0 2px 2px #461b12a6);pointer-events:none
+}
+#stage[data-route=garden] .bed:is(:hover,:focus-visible,.eligible) .empty6{
+ filter:drop-shadow(0 1px 3px #643900) drop-shadow(0 0 4px #ffed71);box-shadow:none
+}
+#stage[data-route=garden] .bed:focus-visible{outline:2px solid #fff9a6;outline-offset:1px}
+#stage[data-route=garden] .bed .lv6{
+ top:9%;font-size:max(10px,.87em);min-width:1.55em;padding:.35em .34em .33em;line-height:1;
+ border:none;background:var(--wg-well) center/100% 100% no-repeat;text-shadow:0 1px 2px #240018;color:#fff4b2
+}
+#stage[data-route=garden] .bed .value6{border:0;background:var(--wg-well) center/100% 100% no-repeat;padding:.26em .68em}
+#stage[data-route=garden] .bed .grow6{height:max(5px,.5em);width:48%;left:26%;bottom:3%;box-shadow:0 0 0 1px #ffce58,0 1px 3px 1px #35130e}
+#stage[data-route=garden] .bed .grow6 i,.plot6 .p6Bar i{background:var(--wg-moss) center/110% 178% no-repeat}
+#stage .paint6.p6-berryM1,.m5-jewel{background:var(--m5-glove) center/contain no-repeat}
+#stage[data-route=garden] .hit6 .ripe6.solo13{width:2.06em;height:2.06em;min-width:20px;min-height:20px;filter:drop-shadow(0 1px 1px #350d11) drop-shadow(0 0 2px #ffcf54)}
+#stage[data-route=garden] .oneM1.tool6 b{background:#81226a}
+.m5-jewel{display:inline-block;width:1.55em;height:1.55em;flex:none}
+.m5-pick,.m5-bench,.m5-still{
+ display:block;border-radius:13px;border:2px solid #954714;box-shadow:inset 0 0 0 1.5px #ffdc77,0 1px 2px #65310055;
+ background:var(--m1-leafy) center 48%/cover no-repeat;flex:none
+}
+.m5-bench{background-image:var(--m5-bench)}
+#stage #overlay .sheet.folio18:has(.manualM1){width:min(680px,100%)}
+.manualM1 .manualLead{margin:0;gap:18px}
+.manualM1 .manualLead h3{display:flex;align-items:center;gap:8px;font-size:26px;margin:0 0 5px}
+.manualM1 .manualLead .paint6{width:30px;height:30px}
+.manualM1 .m5-pick{width:47%;aspect-ratio:1.68}
+.manualM1 .manualLead p{font-size:15px;margin:0;font-weight:750}
+.manualM1 .manualRows{max-height:47cqh;overflow:auto;overscroll-behavior:contain}
+.manualM1 .manualItem{padding:7px 18px}
+@container stage (max-width:670px) and (min-height:541px){
+ .manualM1 .manualLead{flex-direction:column;gap:9px}
+ .manualM1 .m5-pick{width:100%;height:min(24cqh,60cqw)}
+ .manualM1 .manualLead h3{font-size:21px;justify-content:center}
+ .manualM1 .manualLead p{font-size:13px;text-align:center}
+ .manualM1 .manualItem{padding:5px 12px}
+ .manualM1 .manualItem b{font-size:17px}
+ .manualM1 .manualItem img{width:44px;height:44px}
+}
+@container stage (max-height:540px) and (min-width:540px){
+ #stage #overlay .sheet.folio18:has(.manualM1){width:min(840px,100%)}
+ .plot6.manualM1{grid-template-columns:37% 1fr;gap:13px;align-items:center}
+ .manualM1 .manualLead{flex-direction:column;gap:6px}
+ .manualM1 .manualLead p{font-size:clamp(11px,3.35cqh,14px)}
+ .manualM1 .manualLead h3{font-size:17px}
+ .manualM1 .manualLead .paint6{width:21px;height:21px}
+ .manualM1 .m5-pick{width:100%;height:31cqh}
+ .manualM1 .manualRows{max-height:62cqh}
+ .manualM1 .manualItem{padding:4px 11px}
+ .manualM1 .manualItem img{width:42px;height:42px}
+ .manualM1 .manualItem b{font-size:16px}
+ .manualM1 .manualItem small{font-size:12px}
+}
+
+/* One live plant portrait, using the same atlas, phase and level as the field. */
+.plot6 .p15View{background:var(--m5-meadow) center/100% 100% no-repeat;--earth:74%;--root:70%}
+.plot6 .p15View:before{background:none}
+.plot6 .p15View .p15Bed{height:44%;bottom:11%}
+.plot6 .p15View[data-phase=bare] .p15Bed{height:45%;bottom:16%}
+.plot6 .p15View[data-phase=bare] .p15Lock{bottom:29%;height:46%}
+.plot6 .p15View .p15Plant{width:60%;max-height:58%}
+.plot6 .p15View .p15Shade{height:12%;width:39%}
+#stage #overlay .sheet.folio18:has(.p6Plant){width:min(958px,100%)}
+#stage #overlay .sheet.folio18:has(.p6Decision){width:min(762px,100%)}
+.plot6.p6Plant{grid-template-columns:minmax(0,1fr)}
+.p6Plant .p6Summary{
+ display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+ grid-template-areas:'vista bio' 'vista stats' 'vista cta';gap:12px 20px;align-items:center
+}
+.p6Plant .p6Summary .p15View{grid-area:vista;width:100%;height:100%;aspect-ratio:auto;min-height:clamp(245px,38cqh,320px)}
+.p6Plant .p6Bio{grid-area:bio;gap:7px}
+.p6Plant .p6Stats{grid-area:stats}
+.p6Plant .p6Cta{grid-area:cta;align-self:end}
+.m5-rank{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+#stage .plot6.p6Plant h3{font-size:clamp(29px,4.35cqh,39px);line-height:1.05}
+.p6Plant .p6traits{font-size:16px}
+.p6Plant .p6Stats .glyph18{width:30px;height:30px}
+.p6Plant .p6Stats>div{gap:5px}
+.p6Plant .p6Stats small{font-size:13px}
+.p6Plant .p6Tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 11px}
+#stage #overlay .p6Plant .p6Tools .btn{font-size:16px;gap:7px}
+.p6Plant .p6Tools .btn:nth-child(4):last-child{grid-column:1/-1}
+.p6Plant .p6Tools .btn:nth-child(5):last-child{grid-column:2/-1}
+#stage .plot6.p6Decision .p6Pair .p15View{aspect-ratio:1.52}
+#stage .p6Decision>.p15View{width:min(70%,305px);aspect-ratio:1.55}
+@container stage (max-width:810px){
+ .p6Plant .p6Summary{gap:9px 13px;grid-template-columns:.94fr 1.1fr}
+ .p6Plant .p6Stats small{font-size:12px}
+ .p6Plant .p6Stats .glyph18{width:23px;height:23px}
+ .p6Plant .p6traits{font-size:14px}
+ .p6Plant .p6State{font-size:14px}
+ #stage #overlay .p6Plant .p6Tools .btn{font-size:14px;gap:4px}
+}
+@container stage (max-width:670px) and (min-height:541px){
+ .p6Plant .p6Summary{
+  grid-template-areas:'vista' 'bio' 'stats' 'cta';grid-template-columns:minmax(0,1fr);gap:clamp(6px,1.1cqh,12px)
+ }
+ .p6Plant .p6Summary .p15View{height:clamp(130px,min(53cqw,26cqh),273px);min-height:0}
+ .p6Plant .p6Bio{align-items:center;gap:5px;text-align:center}
+ .p6Plant .p6Bio .p6traits,.m5-rank{justify-content:center}
+ .p6Plant .p6Tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .p6Plant .p6Tools .btn:nth-child(4):last-child{grid-column:auto}
+ .p6Plant .p6Tools .btn:nth-child(5):last-child{grid-column:1/-1}
+ #stage .plot6.p6Plant h3{font-size:clamp(22px,6.8cqw,29px)}
+ .p6Plant .p6Cta{gap:5px}
+ .p6Plant .p6Stats .glyph18{width:22px;height:22px}
+ #stage #overlay .p6Plant .p6Tools .btn{font-size:clamp(12px,3.6cqw,16px)}
+ .p6Plant .p6Stats>div{gap:3px}
+ .p6Plant .p6Stats small{font-size:clamp(10px,3.1cqw,13px)}
+ .p6Plant .p6Bar{height:9px}
+}
+@container stage (max-height:540px) and (min-width:540px){
+ #stage #overlay .sheet.folio18:has(.p6Plant){width:min(952px,100%);--space:6px;--hit:clamp(34px,10.5cqh,45px);--cta:clamp(36px,11cqh,52px)}
+ .p6Plant .p6Summary{grid-template-columns:40% 1fr;gap:4px 13px}
+ .p6Plant .p6Summary .p15View{min-height:0;height:100%}
+ .p6Plant .p6Stats{padding:4px 0}
+ .p6Plant .p6Stats small{font-size:11px}
+ .p6Plant .p6Stats .glyph18{width:21px;height:21px}
+ .p6Plant .p6Bio,.p6Plant .p6Cta{gap:3px}
+ #stage .plot6.p6Plant h3{font-size:clamp(19px,5.5cqh,27px)}
+ .p6Plant .p6traits,.p6Plant .p6State{font-size:13px}
+ .p6Plant .p6Tools{gap:4px 6px}
+ .p6Plant .p6Bar{height:7px}
+ #stage #overlay .p6Plant .p6Tools .btn{font-size:clamp(12px,1.77cqw,15px);padding-block:3px 5px}
+ #stage #overlay .p6Plant .p6Cta .btn.primary{font-size:18px;padding:4px 7px 6px}
+ #stage .plot6.p6Decision .p6Pair .p15View{aspect-ratio:1.22}
+ #stage .p6Decision>.p15View{width:100%;max-height:48cqh}
+}
+
+#stage #overlay .sheet.folio18:has(.p6Empty){width:min(1012px,100%)}
+.p6Empty .p6SeedHead{gap:12px;padding-inline:4px}
+.p6Empty .p15Choice{flex:1;gap:17px}
+.p6Empty .m5-bench{width:49%;max-width:339px;aspect-ratio:3.1}
+.p6Empty .p6List{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:min(56cqh,536px)}
+#stage #overlay .p6Empty .btn.p6Seed{padding:9px 13px 10px 9px;min-height:clamp(74px,10.5cqh,97px);gap:8px}
+.p6Empty .p6Seed .seedArt18{
+ width:clamp(52px,7.88cqh,76px);border:0;box-shadow:none;background:none;display:block
+}
+.p6Empty .seedArt18 .stock19{width:100%;margin:0;filter:drop-shadow(0 2px 1.5px #7f350a54)}
+.p6Empty .p6SeedText{white-space:normal;gap:3px}
+.p6Empty .p6SeedText strong{font-size:clamp(17px,2.1cqw,20px)}
+.p6Empty .p6Seed .p6sub{font-size:14px;font-weight:850}
+.p6Empty .p6Seed .p6traits{display:block;font-size:12px;line-height:1.13;color:#5e3457}
+.p6Empty .rank18-2 .p6sub{color:#175880}
+.p6Empty .rank18-3 .p6sub{color:#71216c}
+.p6Empty .rank18-4 .p6sub{color:#943b1b}
+.p6Empty .p6Seed b{flex:none;padding:5px 8px 6px;font-size:14px;background:var(--wg-well) center/100% 100% no-repeat;color:#fff4ab;text-shadow:0 1px 1px #351015}
+@container stage (max-width:907px){
+ .p6Empty .p6List{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .p6Empty .p15Choice{gap:9px}
+ .p6Empty .m5-bench{width:42%;aspect-ratio:2.6}
+}
+@container stage (max-width:670px) and (min-height:541px){
+ .p6Empty .p6List{grid-template-columns:1fr;max-height:min(60cqh,calc(100cqh - 300px));gap:5px}
+ .p6Empty .p6SeedHead{gap:3px;display:grid;grid-template-columns:1fr auto}
+ .p6Empty .p15Choice{display:contents}
+ .p6Empty .m5-bench{grid-column:1/-1;width:100%;height:min(11.45cqh,28cqw);max-width:100%;margin-bottom:4px}
+ #stage #overlay .p6Empty .p6SeedHead .btn.p6Up{max-width:115px;min-height:40px;padding-inline:6px;gap:3px}
+ #stage #overlay .p6Empty .btn.p6Seed{min-height:68px;padding:7px 12px 9px 9px}
+ .p6Empty .p6Seed .seedArt18{width:48px}
+ .p6Empty .p6SeedText strong{font-size:18px}
+ .p6Empty .p6Seed .p6sub{font-size:13px}
+}
+@container stage (max-height:540px) and (min-width:540px){
+ .p6Empty .m5-bench{height:14cqh;width:38%;max-width:205px}
+ .p6Empty .p6List{max-height:calc(100cqh - 199px);gap:4px}
+ .p6Empty .p6Seed .seedArt18{width:42px}
+ .p6Empty .p6SeedText strong{font-size:17px}
+ .p6Empty .p6Seed .p6sub{font-size:12px}
+ #stage #overlay .p6Empty .btn.p6Seed{min-height:58px;padding:5px 10px 6px 6px;gap:6px}
+ .p6Empty .p6Seed .p6traits{font-size:11.5px}
+ .p6Empty .p6Seed b{font-size:13px}
+}
+
+/* A dark apothecary niche for seed packs and a sunlit board for produce. */
+#stage .top19 .trophy19{background:var(--m5-cabinet) center/100% 100% no-repeat}
+#stage .top19 .trophy19.m5-crops{background-image:var(--m5-harvest)}
+#stage .top19 .trophy19:before{display:none}
+#stage .top19 .trophy19 .stock19{
+ width:auto;max-width:87%;height:69%;margin:0;bottom:22%;left:50%;
+ transform:translateX(-50%);filter:drop-shadow(0 3px 2px #3a0c1a8a)
+}
+#stage .top19 .trophy19.m5-crops .stock19{bottom:29%;height:61%;filter:drop-shadow(0 4px 2px #70200783)}
+#stage .invItem .qty19{
+ border:0;background:var(--wg-well) center/100% 100% no-repeat;
+ padding:.3em .53em;color:#fff7c0;line-height:1.06;font-variant-numeric:tabular-nums
+}
+#stage .picks19 small{display:block;font-size:13px;color:#754121;font-weight:760}
+#stage .picks19>div{border-bottom:1px solid #9950214a;padding:3px 1px 6px}
+#stage .invMulti .picks19{flex:1;min-height:0;align-content:start}
+#stage .basketHero19 .m5-pick{width:43%;aspect-ratio:1.48}
+.m5-specimen{
+ display:grid;place-items:center;position:relative;width:min(100%,165px);aspect-ratio:1.57;margin:0 auto 6px;
+ background:var(--m5-cabinet) center/100% 100%;border:1.5px solid #8e491e;
+ box-shadow:inset 0 0 0 1px #ffd881;border-radius:12px
+}
+#stage .invCompare .m5-specimen .stock19{position:absolute;height:69%;bottom:22%;margin:0;width:auto;filter:drop-shadow(0 2px 1px #471313a1)}
+.m5-still{width:100%;height:min(25cqh,210px)}
+.m5-still.m5-bench{height:min(21cqh,175px)}
+.invMulti:has(.m5-still){justify-content:space-evenly}
+#stage .invMulti:has(.m5-still) .picks19{display:none}
+@container stage (min-width:970px) and (min-height:690px){
+ #stage .inventoryUX .invDetail .trophy19{width:48%;height:clamp(117px,min(20cqh,12.25cqw),218px)}
+ #stage .inventoryUX .invDetail .top19{gap:15px}
+ #stage[data-route=bag] .invDetail .top19 h2{font-size:clamp(23px,min(2.4cqw,3.8cqh),36px);overflow-wrap:normal}
+ #stage .invDetail .top19 p{font-size:clamp(14px,1.15cqw,17px)}
+}
+@container stage (max-width:670px) and (min-height:541px){
+ #stage .basketHero19{flex-direction:column;align-items:stretch}
+ #stage .basketHero19 .m5-pick{width:100%;height:min(26cqh,205px)}
+ #stage .invMulti .m5-still{display:none}
+ #stage .invDetail .trophy19{width:44%;height:min(26cqw,15cqh)}
+}
+@container stage (max-height:540px){
+ .m5-still{height:23cqh}
+ .m5-still.m5-bench{height:20cqh}
+ #stage .invCompare .m5-specimen{max-width:86px}
+ #stage .basketHero19 .m5-pick{width:32%;max-height:26cqh}
+}
+
+/* Second art pass. Extra room on the portrait page goes to the exhibit. */
+.invFirst,.invMulti{position:relative;isolation:isolate}
+.invFirst:before,.invMulti:not(:has(.m5-still)):not(:has(.picks19>div:nth-child(4))):before{
+ content:"";position:absolute;inset:30% 0 0;background:var(--m5-engraving) no-repeat center bottom/100% auto;
+ opacity:.24;mix-blend-mode:multiply;z-index:-1;pointer-events:none
+}
+.invMulti:before{margin:0 12px 14px}
+@container stage (min-height:755px) and (max-width:670px){
+ #stage .inventoryUX .invDetail .top19{display:grid;grid-template-columns:1fr;gap:8px;align-items:center}
+ #stage .inventoryUX .invDetail .trophy19{width:100%;height:min(40cqw,18cqh);border-radius:13px;background-size:100% 110%;background-position:center 55%}
+ #stage .invDetail .top19>div:last-child{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+ #stage .top19 .trophy19 .stock19{height:74%;bottom:21%}
+ #stage .top19 .trophy19.m5-crops .stock19{height:65%;bottom:27%}
+ #stage .invDetail .rankline19{margin:0;gap:6px}
+ #stage[data-route=bag] .invDetail .top19 h2{margin:0;font-size:23px}
+ #stage .invDetail .top19 p{width:100%;font-size:14px}
+ #stage .inventoryUX .invDetail{gap:clamp(7px,1.26cqh,13px)}
+}
+@container stage (min-width:540px) and (max-height:540px){
+ #stage .invCompare .m5-specimen{max-width:70px;margin:0 6px 0 0;display:inline-grid;vertical-align:middle}
+ #stage .pop19.compare19{gap:2px}
+ #stage .pop19.compare19 .invCompare{padding-bottom:2px}
+ #stage .invCompare:first-child b{display:flex;align-items:center;justify-content:center;text-align:left}
+ #stage #overlay .sheet.folio18:has(.compare19){width:min(810px,100%)}
+ #stage .p6Plant .p6Bio .p6traits{font-size:12px}
+ #stage .p6Plant .m5-rank .p6rar{padding-block:1px}
+ #stage #overlay .p6Plant .p6Tools .btn{min-height:clamp(32px,9.7cqh,42px)}
+ #stage .p6Plant .p6Summary{gap:3px 12px}
+ #stage .p6Plant .p6Cta:has(.soloNote13) .m5-jewel{width:1.28em;height:1.28em}
+ #stage #overlay .p6Empty .p15Choice>div{display:block}
+ #stage .invMulti:before{display:none}
+}
+@container stage (max-width:670px){
+ #stage .invMulti:before{display:none}
+}
+@container stage (max-width:370px) and (min-height:541px){
+ .p6Plant .p6Summary .p15View{height:23cqh}
+ .p6Plant .p6Summary{gap:5px}
+ .p6Plant .p6Bio{gap:3px}
+ .p6Plant .p6Bio .p6traits{font-size:12px}
+ .p6Plant .p6Bio .p6State{font-size:13px}
+}
+@container stage (max-width:660px) and (min-width:540px) and (max-height:540px){
+ .p6Plant .p6Summary{grid-template-columns:36% 1fr}
+ .p6Plant .p6Summary .p15View{background-size:cover}
+ .p6Plant .p6Summary .p15Bed{height:37%;bottom:14%}
+ .p6Plant .p6Summary .p15Plant{max-height:57%}
+}
+/* Type ascenders and short screens. */
+#stage .plot6.p6Plant .p6Bio h3{line-height:1.26}
+@container stage (min-height:541px) and (max-width:670px){
+ .plot6.p6Empty .p6List{max-height:min(58cqh,calc(100cqh - 303px))}
+}
+@container stage (min-width:516px) and (max-height:540px){
+ #stage .plot6.p6Plant .p6Bio h3{line-height:1.12}
+ #stage .plot6.p6Empty .p6List{max-height:calc(100cqh - 219px)}
+ #stage .p6Empty .p6SeedHead .p15Choice>div{display:block}
+ #stage .p6Empty .p6SeedHead small{display:block;margin:2px 0 0}
+ #stage .invPanes .invMulti{gap:6px}
+}
+@container stage (max-height:360px) and (min-width:516px){
+ #stage .plot6.p6Empty .p6List{max-height:calc(100cqh - 199px)}
+ #stage #overlay .sheet.folio18:has(.p6Plant){--hit:32px;--cta:34px;--space:4px;--pad:13px;padding-bottom:15px}
+ #stage .plot6.p6Plant .p6Bio h3{font-size:18px}
+ #stage .plot6.p6Plant .p6Summary{gap:2px 10px}
+ #stage .plot6.p6Plant .p6Stats{padding:2px 0}
+ #stage .plot6.p6Plant .p6Cta:has(.p6Warn){gap:2px}
+ #stage .pop19.compare19{gap:1px}
+ #stage .pop19.compare19 .invCompare{padding-bottom:1px;font-size:12px}
+ #stage .pop19.compare19 .invCompare:first-child .m5-specimen{max-width:54px}
+}
+@container stage (max-width:669px) and (min-width:516px) and (max-height:540px){
+ #stage .inventoryUX.many19 .invMulti .m5-still{display:none}
+ #stage .inventoryUX.many19 .invMulti{grid-template-columns:46% 1fr;align-items:center;gap:8px;padding:2px 5px}
+ #stage .inventoryUX.many19 .invMulti .btn{min-height:35px;padding:4px 9px 5px}
+ #stage .inventoryUX.many19 .invMulti .buttons{margin:0;gap:4px}
+ #stage .inventoryUX.many19 .invMulti h3{font-size:13px;white-space:nowrap;margin:0}
+ #stage .inventoryUX.many19 .invFirst{gap:3px}
+ #stage .inventoryUX .invSearch :is(.btn,input){min-height:33px;height:33px}
+ #stage[data-route=bag] .invPanes.invRead .invDetail{
+   grid-template-columns:43% 18% 1fr;gap:clamp(2px,calc(6cqh - 17px),6px) 5px;align-content:space-evenly;
+   grid-template-rows:repeat(4,max-content);padding:3px 6px
+ }
+ #stage[data-route=bag] .inventoryUX .invDetail :is(.btn,input){
+   min-height:clamp(31px,calc(14cqh - 14px),39px);height:auto;padding:2px 6px 4px;line-height:1.04;font-size:12px
+ }
+ #stage .invDetail .invReturn{grid-area:1/2}
+ #stage .invDetail .metrics19{grid-area:1/3;padding:1px}
+ #stage .invDetail .metrics19 :is(b,small){line-height:1.06}
+ #stage .invDetail .stockline19{grid-area:2/2/3/4}
+ #stage .invDetail .top19{grid-area:1/1/3/2}
+ #stage .invDetail .top19 .trophy19{width:39%;height:clamp(57px,19cqh,83px)}
+ #stage .invDetail .rankline19{gap:3px;flex-wrap:wrap}
+ #stage .invDetail .rankline19 .label19{font-size:10px;padding-block:0}
+ #stage[data-route=bag] .invDetail .top19 h2{margin:2px 0;font-size:17px}
+ #stage .invDetail .actions19{grid-area:3/1;gap:3px;flex-wrap:nowrap}
+ #stage .invDetail .locks19{grid-area:3/2/4/4}
+ #stage .invDetail .trade19{grid-area:4/1/5/4}
+ #stage .invDetail .invWhy{grid-area:5/1/6/4}
+ #stage[data-route=bag] .inventoryUX .invDetail .actions19 .btn{padding-inline:5px;font-size:clamp(11.5px,2.1cqw,14px)}
+ #stage .invDetail .actions19 .btn:first-child{flex-basis:60%}
+ #stage .invDetail .actions19 .btn:last-child{flex-basis:34%}
+ #stage .invDetail .invQty .small19{width:35px}
+}
+@container stage (min-width:670px) and (max-height:380px){
+ #stage[data-route=bag] .inventoryUX .invDetail :is(.btn,input){min-height:33px;line-height:1.04;padding-block:2px 3px}
+ #stage .inventoryUX .invDetail{gap:3px 6px;padding:3px 6px}
+}
+@container stage (max-height:600px) and (max-width:410px){
+ #stage .p6Plant .p6Summary .p15View{height:20.2cqh}
+ #stage #overlay .sheet.folio18:has(.p6Plant){--pad:15px;--space:6px;--hit:39px;--cta:42px}
+ #stage #overlay .p6Plant .p6Tools .btn{min-height:39px}
+ #stage .p6Plant .p6Stats{padding:4px 0}
+ #stage .invDetail .top19 .trophy19{height:68px;width:40%}
+ #stage[data-route=bag] .inventoryUX .invDetail :is(.btn,input){min-height:37px;padding-block:3px 5px}
+ #stage[data-route=bag] .inventoryUX .invDetail .invReturn .btn{min-height:33px}
+}
+
+#stage[data-route=bag] .pop19.reserve19 .top19 h2{line-height:1.26}
+@container stage (max-height:350px) and (min-width:516px) and (max-width:669px){
+ #stage[data-route=bag] .inventoryUX.many19 .invList{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 7px;scroll-snap-type:y proximity}
+ #stage .inventoryUX.many19 .invList .invItem{
+   display:grid;grid-template-columns:45px 1fr;grid-template-rows:auto auto;
+   align-items:center;align-content:center;justify-items:start;gap:0 6px;padding:3px 35px 3px 21px;min-height:51px;scroll-snap-align:start;
+ }
+ #stage .inventoryUX.many19 .invItem .stock19{grid-row:1/3;grid-column:1;width:42px;margin:0}
+ #stage .inventoryUX.many19 .invItem b{align-self:end;text-align:left;font-size:14px}
+ #stage .inventoryUX.many19 .invItem small{align-self:start;text-align:left;font-size:11px}
+ #stage .inventoryUX.many19 .invItem .marks19{left:4px;top:auto;bottom:2px}
+ #stage[data-route=bag] .inventoryUX .invDetail .stockline19 .btn{font-size:11.5px}
+ #stage[data-route=bag] .inventoryUX .invDetail .stockline19 b{font-size:11px}
+}
+@container stage (max-height:600px) and (max-width:370px){
+ #stage .inventoryUX .invDetail{gap:4px}
+ #stage .inventoryUX .invDetail .metrics19{padding-block:3px}
+}
+
+/* Tablet-scale text and short desktop viewports. */
+@container stage (min-height:541px){
+ #stage[data-route=bag] .invDetail .top19 h2{line-height:1.26}
+}
+@container stage (min-width:670px) and (min-height:541px) and (max-height:660px){
+ #stage #overlay .sheet.folio18:has(.p6Decision,.p6Empty){--space:9px;--pad:23px;--rim:60px;--hit:43px;--cta:50px}
+ #stage #overlay .sheet.folio18:has(.p6Decision){width:min(670px,100%)}
+ #stage #overlay .sheet.folio18:has(.p6Decision) .p6Pair .p15View{aspect-ratio:1.66}
+ #stage .plot6.p6Empty .p6List{max-height:calc(100cqh - 285px)}
+ #stage .plot6.p6Empty .m5-bench{max-width:275px}
+ #stage .inventoryUX .invDetail{gap:4px;padding-block:6px}
+ #stage .inventoryUX .invDetail .trophy19{height:min(14cqh,99px);width:38%}
+ #stage[data-route=bag] .inventoryUX .invDetail :is(.btn,input){min-height:36px;padding-block:3px 4px}
+ #stage[data-route=bag] .inventoryUX .invDetail .top19 h2{margin-block:2px;font-size:23px}
+ #stage .inventoryUX .invDetail .metrics19{padding-block:3px}
+}
+@container stage (min-width:670px) and (min-height:537px) and (max-height:540px){
+ #stage .plot6.p6Decision{grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+ #stage .p6Decision>:not(.p6Pair,.p15View){grid-column:2}
+ #stage .p6Decision>.p6Pair,#stage .p6Decision>.p15View{grid-area:1/1/5/2}
+ #stage #overlay .sheet.folio18:has(.p6Decision){width:min(920px,100%);--hit:42px;--cta:44px}
+ #stage #overlay .p6Decision .p6Btns .btn{font-size:17px}
+}
+@container stage (min-width:670px) and (min-height:381px) and (max-height:540px){
+ #stage .inventoryUX .invDetail{align-content:space-evenly}
+ #stage .inventoryUX .invDetail .top19{gap:5px}
+ #stage .inventoryUX .invDetail .top19 .trophy19{width:42%;height:clamp(62px,18.3cqh,98px)}
+ #stage[data-route=bag] .inventoryUX .invDetail .top19 h2{font-size:clamp(16px,2.1cqw,20px)}
+}
+@container stage (min-width:670px) and (max-height:380px){
+ #stage #overlay .p6Plant .p6Tools .btn{min-height:34px}
+ #stage .p6Plant .p6Stats{padding:2px 0}
+ #stage .inventoryUX .invDetail .metrics19{padding:0}
+ #stage .inventoryUX .invDetail .stockline19 .btn{padding-inline:6px}
+ #stage .inventoryUX .invDetail .stockline19 b{font-size:11.5px}
+ #stage .inventoryUX .invDetail .top19 .trophy19{height:55px}
+}
+@container stage (min-width:670px) and (min-height:370px) and (max-height:415px){
+ #stage #overlay .plot6.p6Empty .p6Seed{min-height:clamp(45px,calc((100cqh - 234px)/3),57px);padding:3px 11px 4px 8px}
+ #stage .p6Empty .p6Seed .seedArt18{width:clamp(34px,10.3cqh,41px)}
+}
+@container stage (min-width:516px) and (max-width:669px) and (max-height:350px){
+ #stage[data-route=bag] .invPanes.invRead .invDetail{row-gap:2px;padding-block:1px}
+ #stage[data-route=bag] .inventoryUX .invDetail .metrics19{padding-block:0}
+ #stage .inventoryUX .invDetail .stockline19 b{font-size:11px}
+}
+@container stage (min-height:351px) and (max-height:380px) and (min-width:670px){
+ #stage .inventoryUX .invMulti .m5-still{height:clamp(39px,calc(100cqh - 320px),59px)}
+ #stage .inventoryUX .invMulti{padding-block:5px;gap:4px}
+ #stage .inventoryUX .invMulti p{line-height:1.15}
+}

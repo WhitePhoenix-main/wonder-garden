@@ -16,25 +16,25 @@
  background:var(--art6-badge) center /100% 100% no-repeat
 }
 #stage #overlay .folio18 .square{
- width:44px;height:44px;min-height:0;border:0;border-radius:50%;background:var(--art6-amber17) center /contain no-repeat;
+ width:44px;height:44px;min-height:0;border:0;border-radius:50%;background:var(--wg-round) center /contain no-repeat;
  box-shadow:none;position:absolute;right:-15px;top:6px;color:#742d12
 }
 .folio18 .square .ico{stroke-width:3.2;width:51%;height:51%}
 #stage #overlay .folio18 .content{padding:4px 3px 6px;overscroll-behavior:contain}
 .plot6,.p15Column,.p6Cta{display:grid;gap:var(--space);align-content:start;grid-template-columns:minmax(0,1fr);min-width:0}
 .plot6 *{min-width:0}
-.plot6 .glyph18{display:inline-block;width:var(--symbol);height:var(--symbol);vertical-align:middle;flex:none;background:var(--art6-tools18) no-repeat;background-size:400% 300%}
+.plot6 .glyph18{display:inline-block;width:var(--symbol);height:var(--symbol);vertical-align:middle;flex:none;background:var(--wg-tools) no-repeat;background-size:400% 300%}
 #stage #overlay .plot6 .btn{
  border:0;box-shadow:none;border-radius:14px;gap:6px;padding:6px 9px 8px;min-height:var(--hit);font:850 15px/1.12 Nunito,sans-serif;
- background:var(--art6-tab17) center /100% 100% no-repeat;color:#592812;text-shadow:0 1px #fff9e8
+ background:var(--wg-paper) center /100% 100% no-repeat;color:#592812;text-shadow:0 1px #fff9e8
 }
 #stage #overlay .plot6 .btn.primary,#stage #overlay .plot6 .btn.on{
- background:var(--art6-green17) center /100% 100% no-repeat;color:#ffffd8;text-shadow:0 1px 1px #172105,0 1px 3px #334202
+ background:var(--wg-moss) center /100% 100% no-repeat;color:#ffffd8;text-shadow:0 1px 1px #172105,0 1px 3px #334202
 }
 #stage #overlay .plot6 .btn.primary{min-height:var(--cta);font:700 23px/1.1 var(--serif);gap:10px}
 #stage #overlay .plot6 .btn:disabled{opacity:.69;filter:saturate(.45)}
 #stage #overlay .plot6 .btn:focus-visible{outline:3px solid #265bc0;outline-offset:-4px}
-#stage #overlay .plot6 .btn.p6Up{background-image:linear-gradient(#ffdf5433,#f7b00044),var(--art6-tab17)}
+#stage #overlay .plot6 .btn.p6Up{background-image:linear-gradient(#ffdf5433,#f7b00044),var(--wg-paper)}
 .plot6 .btn .paint6{width:var(--symbol);height:var(--symbol)}
 .plot6 .btn.primary :is(.paint6,.glyph18){width:calc(var(--cta)*.62);height:calc(var(--cta)*.62)}
 .p15Coin{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
@@ -156,10 +156,10 @@
 .p6Summary .p15View[data-phase=ripe]{--height:64%}
 .p15Choice .p15View{width:105px;aspect-ratio:1.48;border-radius:12px}
 #stage #overlay .plot6 .btn.primary{
- background:none;border-image:var(--art6-green17) 0 104 0 104 fill / 0 calc(var(--cta)*.75) / 0 stretch
+ background:none;border-image:var(--wg-moss) 0 104 0 104 fill / 0 calc(var(--cta)*.75) / 0 stretch
 }
 .p6Cta .btn.primary{width:100%;justify-self:center}
-#stage #overlay .plot6 .p6Foot .btn:not(.primary){background:none;border-image:var(--art6-tab17) 0 104 fill / 0 36px / 0 stretch}
+#stage #overlay .plot6 .p6Foot .btn:not(.primary){background:none;border-image:var(--wg-paper) 0 104 fill / 0 36px / 0 stretch}
 @container stage (min-width:640px) and (min-height:537px) {
  .p6List{max-height:min(calc(100cqh - 282px),520px)}
  .p6Empty{gap:10px}

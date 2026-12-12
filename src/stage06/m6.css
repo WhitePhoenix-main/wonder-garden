@@ -1,0 +1,256 @@
+:root{--m6-lens:url(/art/stage06/m6-lens.webp);
+ --m6-loam:url(/art/stage06/m6-loam.webp);
+ --m6-moonroom:url(/art/stage06/m6-moonroom.webp);
+ --m6-moonwide:url(/art/stage06/m6-moonwide.webp);}
+/* A single set of plot hit targets and data in both modes. Keep the action
+   indicators, wilt markers and protection visible even in the quiet view. */
+.m6-lens{display:block;background:var(--m6-lens) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 1px 1px #46102573)}
+#stage .tool6 .m6-lens{width:72%;height:64%;margin:1% auto 3%}
+#stage[data-route=garden] .m6-labels{position:absolute;top:68.1%;left:80.15%}
+#stage[data-route=garden] .m6-labels[aria-pressed=true]{--skin17:var(--wg-tile-on);color:#fffde5;text-shadow:0 1px 2px #351702}
+#stage[data-route=garden] .m6-rack{display:contents}
+#stage[data-route=garden] .bed :is(.lv6,.grow6,.seconds6,.value6){display:none;pointer-events:none}
+#stage[data-route=garden] #field6:not(.m6-pick) :is(.m6-info .bed,.bed:focus-visible) :is(.lv6,.grow6,.seconds6,.value6){display:flex}
+#stage[data-route=garden] .bed .seconds6{
+ top:auto;bottom:1%;font-size:clamp(10px,1.04em,18px);font-weight:900;min-width:42%;padding:.28em .62em .32em;
+ background:var(--wg-well) center/100% 100% no-repeat;border:none;box-shadow:none;color:#fff4b1;font-variant-numeric:tabular-nums
+}
+#stage[data-route=garden] .bed .grow6{height:max(3px,.3em);bottom:0;box-shadow:0 0 0 1px #dfa341,0 1px 2px #401018}
+#stage[data-route=garden] .bed .lv6{left:8%;top:5%}
+#stage[data-route=garden] .bed .value6{font-size:max(10px,.95em)}
+@media(hover:hover) and (pointer:fine){
+ #stage[data-route=garden] #field6:not(.m6-pick) .bed:hover :is(.lv6,.grow6,.seconds6,.value6){display:flex}
+}
+#stage.portrait6[data-route=garden] #commands6 .m6-rack:has(.m6-labels){
+ display:flex;flex-flow:row wrap;position:absolute;left:50%;top:70.3%;transform:translateX(-50%);
+ width:min(34.8cqw,22.7cqh);justify-content:center;align-content:start;column-gap:min(.92cqw,.58cqh)
+}
+#stage.portrait6[data-route=garden] #commands6 .m6-rack:has(.m6-labels) .side6{display:contents}
+#stage.portrait6[data-route=garden] #commands6 .m6-rack:has(.m6-labels):before{content:"";flex:0 0 100%;height:1.75cqh;order:2}
+#stage.portrait6[data-route=garden] #commands6 .m6-rack:has(.m6-labels) button.tool6{
+ position:relative;inset:auto;order:1;flex:0 0 30.75%;width:auto;height:clamp(36px,6.54cqh,13cqw);
+ font-size:clamp(8.9px,min(2.78cqw,1.8cqh),17px);padding:.2em .04em .48em;gap:0;flex-direction:column
+}
+#stage.portrait6[data-route=garden] #commands6 .m6-rack:has(.m6-labels) button.tool6:is(.reap6,.oneM1,[data-act=tidy]){order:3;--skin17:var(--wg-tile)}
+#stage.portrait6[data-route=garden] #commands6 .m6-rack:has(.m6-labels) button.tool6[data-act=gather]{--skin17:var(--wg-tile-on)}
+#stage.portrait6[data-route=garden] #commands6 .m6-rack:has(.m6-labels) button.tool6 .paint6{width:74%;height:65%}
+#stage.portrait6[data-route=garden] #commands6 .m6-rack:has(.m6-labels):not(:has(.oneM1,[data-act=tidy])) button.reap6{flex-basis:73%;flex-direction:row;gap:3px;--skin17:var(--wg-paper);font-size:min(3.64cqw,2.1cqh)}
+#stage.portrait6[data-route=garden] #commands6 .m6-rack:has(.m6-labels):not(:has(.oneM1,[data-act=tidy])) button.reap6[data-act=gather]{--skin17:var(--wg-moss)}
+#stage.portrait6[data-route=garden] #commands6 .m6-rack:has(.m6-labels):not(:has(.oneM1,[data-act=tidy])) button.reap6 .paint6{width:27%;height:84%}
+
+/* A real full-thumbnail button. Its small emblem uses the garden's lens. */
+#stage .trophy19 .m6-inspect{
+ position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:flex-end;
+ border:none;padding:0;width:100%;height:100%;background:none;box-shadow:none;border-radius:inherit
+}
+#stage .m6-inspect:focus-visible{outline:3px solid #fff293;outline-offset:-3px}
+#stage .m6-inspect .m6-lens{width:clamp(23px,min(3.1cqw,5.4cqh),42px);height:auto;aspect-ratio:1;margin:4px;filter:drop-shadow(0 1px 2px #48140e)}
+@media(hover:hover){
+ #stage .m6-inspect:hover{box-shadow:inset 0 0 0 2px #ffeb8c}
+ #stage .m6-inspect:hover .m6-lens{filter:brightness(1.13) drop-shadow(0 1px 3px #371011)}
+}
+@container stage (max-width:669px) and (min-height:541px){
+ #stage .m6-inspect .m6-lens{width:clamp(25px,9cqw,38px)}
+}
+@container stage (min-width:670px) and (max-height:540px){
+ #stage[data-route=bag] .invPanes .invDetail{
+   grid-template-columns:31.5% minmax(0,1fr) clamp(36px,5.1cqw,46px);
+   grid-template-rows:auto auto auto auto auto;gap:4px 7px;align-content:space-evenly
+ }
+ #stage[data-route=bag] .invPanes .invDetail .top19{display:contents}
+ #stage[data-route=bag] .invPanes .invDetail .top19 .trophy19{grid-area:1/1/4/2;width:100%;height:100%;min-height:90px}
+ #stage[data-route=bag] .invPanes .invDetail .top19>div+div{grid-area:1/2;min-width:0;align-self:center}
+ #stage[data-route=bag] .invPanes .invDetail .top19 h2{margin:0 0 2px;font-size:clamp(16px,min(2.2cqw,4.96cqh),21px);line-height:1.15;overflow-wrap:normal}
+ #stage[data-route=bag] .invPanes .invDetail .rankline19{float:right;gap:1px 3px;margin:0 0 1px 3px}
+ #stage[data-route=bag] .invPanes .invDetail .rankline19>span+span{font-size:10px}
+ #stage[data-route=bag] .invPanes .invDetail .label19{font-size:11px;padding:1px 3px}
+ #stage[data-route=bag] .invPanes .invDetail .top19 p{font-size:12px;line-height:1.08;overflow-wrap:normal}
+ #stage[data-route=bag] .invPanes .invDetail .metrics19{grid-area:2/2;align-self:center;padding:2px 0}
+ #stage[data-route=bag] .invPanes .invDetail .stockline19{grid-area:3/2}
+ #stage[data-route=bag] .invPanes .invDetail .locks19{grid-area:1/3/4/4;display:flex;flex-direction:column;justify-content:space-evenly;gap:5px}
+ #stage[data-route=bag] .invPanes .locks19 .btn{flex:none;padding:1px 0 3px;min-height:0;height:clamp(35px,10.45cqh,48px);--cap:13px}
+ #stage[data-route=bag] .invPanes .locks19 .btn>span{display:none}
+ #stage[data-route=bag] .invPanes .locks19 .btn :is(.ico,.glyph18){display:block;width:24px;height:24px}
+ #stage[data-route=bag] .invPanes .invDetail .trade19{grid-area:4/1/5/4}
+ #stage[data-route=bag] .invPanes .invDetail .invWhy{grid-area:auto/1/auto/4}
+ #stage[data-route=bag] .invPanes .invDetail .actions19{grid-area:auto/1/auto/4}
+ #stage .m6-inspect .m6-lens{width:clamp(23px,3.8cqw,33px);margin:2px}
+ #stage .top19 .trophy19.m5-seeds .stock19{height:64%;bottom:21%}
+ #stage .top19 .trophy19.m5-crops .stock19{height:55%;bottom:29%}
+}
+@container stage (min-width:670px) and (max-height:378px){
+ #stage[data-route=bag] .invPanes .invDetail{gap:3px 5px}
+ #stage[data-route=bag] .invPanes .invDetail .metrics19{padding:1px 0}
+ #stage[data-route=bag] .invPanes .invDetail .rankline19>span+span{display:none}
+ #stage[data-route=bag] .invPanes .invDetail .top19 h2{font-size:16px}
+}
+@container stage (min-width:540px) and (max-width:669px) and (max-height:540px){
+ #stage[data-route=bag] .invPanes .invDetail .top19 .trophy19{width:48%;height:clamp(60px,22cqh,104px)}
+ #stage .m6-inspect .m6-lens{width:23px;margin:1px}
+}
+
+/* Mounted into the existing dialog and the original 06.18 painted frame. */
+#stage #overlay .sheet.folio18.m6-folio{width:min(985px,100%);--invHit:46px}
+#stage #overlay .m6-view{
+ display:grid;grid-template-columns:55% minmax(0,1fr);align-items:stretch;gap:clamp(10px,1.66cqw,26px);
+ font-size:clamp(15px,1.4cqw,18px);color:var(--body19);line-height:1.16
+}
+.m6-picture,.m6-profile{display:flex;flex-direction:column;gap:12px;min-width:0;justify-content:space-between}
+#stage .m6-window{
+ width:100%;aspect-ratio:1.5;overflow:hidden;position:relative;
+ border:2px solid #833917;border-radius:16px;box-shadow:0 1px 2px #68361044,inset 0 0 0 1px #ffdc84;
+ background:var(--m6-moonroom) center/100% 100% no-repeat
+}
+#stage .m6-window.m6-crop{background-image:var(--m5-harvest)}
+#stage .m6-window.m6-pack{background-image:var(--m5-cabinet)}
+#stage .m6-window :is(.paint6,.stock19){
+ position:absolute;width:auto;height:68%;left:50%;bottom:21%;transform:translateX(-50%);margin:0;
+ filter:drop-shadow(0 5px 3px #340d1e8c)
+}
+#stage .m6-window.m6-crop .stock19{height:61%;bottom:29%}
+#stage .m6-window .paint6{width:75%;height:68%;bottom:20.8%;background-position:center bottom;background-size:contain;background-repeat:no-repeat}
+#stage .m6-window[data-phase="1"] .paint6{width:51%;height:45%}
+#stage .m6-window[data-phase="2"] .paint6{width:64%;height:55%}
+.m6-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#stage[data-route=bag] #overlay .m6-view .m6-steps .btn{
+ --cap:20px;display:flex;flex-direction:column;gap:3px;font:700 clamp(16px,1.4cqw,20px)/1 var(--serif);
+ min-width:0;padding:6px 1px 10px
+}
+#stage .m6-steps .btn :is(.stock19,.paint6){
+ width:clamp(38px,4.6cqw,56px);height:clamp(32px,3.8cqw,46px);
+ filter:drop-shadow(0 2px 1px #58211455);margin:0
+}
+#stage .m6-steps .btn .paint6{background-position:center;background-size:contain;background-repeat:no-repeat}
+#stage .m6-steps .btn .stock19{width:auto}
+.m6-title{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:63px}
+.m6-title>div{flex:1}
+.m6-title small,.m6-done>span{display:block;color:#894513;font-size:.88em;font-weight:850;font-variant-numeric:tabular-nums}
+#stage #overlay .m6-view h3{margin:.16em 0 0;color:#62240f;font:700 clamp(23px,2.4cqw,32px)/1.21 var(--serif);overflow-wrap:normal}
+#stage .m6-title .round{
+ width:44px;height:44px;min-height:0;display:grid;place-items:center;flex:none;color:#742d12;
+ padding:0;border:0;border-radius:50%
+}
+#stage .m6-title .round .ico{width:54%;height:auto;stroke-width:3}
+#stage .m6-title .round[data-m6=prev] .ico{transform:rotate(180deg)}
+.m6-traits{text-align:center}
+.m6-traits .rankline19{justify-content:center;gap:8px}
+.m6-traits .rankline19>.ico{color:#e69913;stroke:#9c5716}
+.m6-traits .rankline19>.glyph18{width:23px;height:23px}
+#stage #overlay .m6-view .m6-traits p{font-size:.93em;margin:.36em 0 0;line-height:1.17}
+.m6-stats{display:grid;list-style:none;padding:0 5%;margin:0;gap:0;line-height:1.15;font-size:.98em}
+.m6-stats li{display:flex;align-items:center;gap:10px;padding:.3em 0;font-weight:800}
+.m6-stats li+li{border-top:1px solid #ba79254a}
+.m6-stats li b{font-weight:950;color:#3b5b13;white-space:nowrap;margin-left:auto}
+#stage .m6-stats .glyph18{width:1.6em;height:1.6em;flex:none}
+.m6-done{display:grid;text-align:center;gap:8px}
+#stage #overlay .m6-done .btn{font:700 clamp(18px,1.6cqw,25px)/1 var(--serif);gap:8px;padding:4px 12px 7px}
+#stage #overlay .m6-done .btn .paint6{width:1.34em;height:1.34em}
+@container stage (min-width:670px) and (max-width:860px) and (min-height:541px){
+ #stage #overlay .m6-view{grid-template-columns:52% 1fr}
+ #stage #overlay .m6-view h3{font-size:21px}
+ .m6-profile{gap:7px}
+ .m6-picture{justify-content:center}
+ .m6-stats{padding:0 2%}
+}
+@container stage ((max-width:669px) and (min-height:541px)) or (max-width:539px){
+ #stage #overlay .sheet.folio18.m6-folio{width:min(464px,100%);--invHit:42px}
+ #stage #overlay .m6-view{display:flex;flex-direction:column;font-size:clamp(13px,3.8cqw,17px);gap:10px}
+ #stage #overlay .m6-folio #pt{padding-inline:19px;font-size:clamp(16px,4.8cqw,23px)}
+ #stage .m6-window{aspect-ratio:1.55;border-radius:13px;width:min(100%,42cqh);align-self:center}
+ .m6-picture,.m6-profile{gap:7px}
+ .m6-steps{gap:3px}
+ #stage[data-route=bag] #overlay .m6-view .m6-steps .btn{font-size:clamp(13px,3.7cqw,16px);padding:3px 1px 6px;--cap:14px;gap:1px}
+ #stage .m6-steps .btn :is(.stock19,.paint6){height:clamp(23px,3.8cqh,39px)}
+ #stage .m6-title .round{height:38px;width:38px}
+ .m6-title{min-height:40px}
+ #stage #overlay .m6-view h3{font-size:clamp(19px,5.45cqw,25px);margin-top:2px}
+ .m6-done{gap:4px}
+ .m6-stats{padding:0 4%}
+ .m6-stats li{padding:.2em 0}
+ .m6-traits .rankline19{font-size:13px}
+}
+@container stage (max-width:669px) and (max-height:700px) and (min-height:541px){
+ #stage #overlay .m6-view{gap:6px}
+ .m6-profile,.m6-picture{gap:4px}
+ #stage .m6-window{width:min(100%,42cqh);aspect-ratio:1.73}
+ .m6-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 8px;padding:0;font-size:.92em}
+ .m6-stats li{display:grid;grid-template-columns:auto 1fr;gap:0 5px;text-align:left;padding:.21em 0;border-top:1px solid #ba79254a}
+ #stage .m6-stats li .glyph18{grid-row:1/3}
+ .m6-stats li b{margin:0;font-size:1.08em}
+ #stage #overlay .m6-view .m6-traits p{margin-top:2px}
+ #stage .m6-steps .btn :is(.stock19,.paint6){height:21px}
+}
+@container stage (min-width:540px) and (max-height:540px){
+ #stage #overlay .sheet.folio18.m6-folio{width:min(100%,222cqh,945px);--invHit:clamp(31px,9.3cqh,44px)}
+ #stage #overlay .m6-view{grid-template-columns:54% 1fr;gap:clamp(7px,1.65cqw,18px);font-size:clamp(12px,min(3.76cqh,1.86cqw),17px)}
+ .m6-profile,.m6-picture{gap:clamp(3px,1.1cqh,7px);justify-content:space-evenly}
+ #stage .m6-window{aspect-ratio:auto;height:min(50cqh,27cqw);border-radius:11px}
+ .m6-steps{gap:4px}
+ #stage[data-route=bag] #overlay .m6-view .m6-steps .btn{font-size:clamp(12px,1.91cqw,17px);padding:4px 0 7px;--cap:13px;gap:2px}
+ #stage .m6-steps .btn :is(.stock19,.paint6){height:clamp(18px,6.8cqh,35px);width:clamp(32px,5cqw,52px)}
+ #stage .m6-steps .btn .stock19{width:auto}
+ .m6-title{min-height:34px}
+ #stage #overlay .m6-view h3{font-size:clamp(17px,2.62cqw,24px);margin-top:2px}
+ #stage .m6-title .round{height:clamp(33px,10.6cqh,43px);width:clamp(33px,10.6cqh,43px)}
+ .m6-traits{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 8px}
+ .m6-traits .rankline19{font-size:12px;gap:5px}
+ .m6-traits .label19{font-size:12px;padding:1px 4px;gap:2px}
+ #stage #overlay .m6-view .m6-traits p{margin:0}
+ .m6-stats{padding:0 2%}
+ .m6-stats li{padding:.13em 0;gap:6px}
+ #stage .m6-stats .glyph18{width:1.45em;height:1.45em}
+ .m6-done{gap:3px}
+ #stage #overlay .m6-done .btn{font-size:clamp(16px,2cqw,20px);padding:3px 9px 5px}
+}
+
+/* A separately painted front edge tucks the cut base of the stems into the soil. */
+#stage .m6-window.m6-moon:after{
+ content:"";position:absolute;bottom:17.2%;height:5.7%;width:42%;left:29%;
+ background:var(--m6-loam) center/100% 100% no-repeat;pointer-events:none
+}
+#stage .m6-window.m6-moon[data-phase="1"]:after{width:32%;left:34%}
+#stage .m6-window.m6-moon[data-kind=radish][data-phase="3"]:after{height:4%;bottom:16.5%}
+#stage .m6-window.m6-moon[data-kind=radish][data-phase="3"] .paint6{bottom:19.2%}
+@container stage (min-width:540px) and (max-height:540px){
+ #stage .m6-window.m6-moon{background-image:var(--m6-moonwide)}
+ #stage .m6-window.m6-moon .paint6{bottom:17.4%;height:73%}
+ #stage .m6-window.m6-moon[data-phase="1"] .paint6{height:46%}
+ #stage .m6-window.m6-moon[data-phase="2"] .paint6{height:60%}
+ #stage .m6-window.m6-moon:after{bottom:13%;height:6%;width:32%;left:34%}
+ #stage .m6-window.m6-moon[data-kind=radish][data-phase="3"]:after{bottom:12.9%;height:4%}
+ #stage .m6-window.m6-moon[data-kind=radish][data-phase="3"] .paint6{bottom:16.3%}
+}
+#stage .m6-window.m6-moon .paint6{filter:drop-shadow(0 3px 1.5px #280c13a6)}
+#stage .m6-inspect .m6-lens{filter:drop-shadow(0 1px 2px #4e0b15) drop-shadow(0 0 1px #fff3ac)}
+#stage .m6-view .m6-picture{justify-content:center}
+#stage .m6-view .m6-profile{justify-content:space-evenly}
+@container stage (min-width:670px) and (max-height:540px){
+ #stage[data-route=bag] .invPanes .invDetail .top19.m6-long>div+div{display:flex;align-items:center;justify-content:space-between;gap:1px 3px;flex-wrap:wrap}
+ #stage[data-route=bag] .invPanes .invDetail .top19.m6-long h2{flex-basis:100%;order:-1;line-height:1.13;font-size:clamp(15px,2.1cqw,20px);margin:0}
+ #stage[data-route=bag] .invPanes .invDetail .top19.m6-long .rankline19{margin:0}
+ #stage[data-route=bag] .invPanes .invDetail .top19.m6-long p{font-size:clamp(11px,1.35cqw,13px)}
+}
+@container stage (min-width:670px) and (max-height:380px){
+ #stage[data-route=bag] .invPanes .invDetail{padding-block:3px}
+ #stage[data-route=bag] .invPanes .invDetail .top19.m6-long>div+div{gap:0}
+ #stage[data-route=bag] .invPanes .invDetail .label19 svg{display:none}
+}
+#stage .m6-window{touch-action:pan-y pinch-zoom}
+#stage .m6-window .paint6{pointer-events:none}
+/* Let the trading controls clear the bottom rim for long names on short screens. */
+@container stage (min-height:541px) and (max-height:705px) and (max-width:669px){
+ #stage[data-route=bag] .invPanes .invDetail{gap:clamp(4px,calc((100cqh - 612px)*.117),10px);padding-block:6px}
+ #stage[data-route=bag] .invPanes .invDetail .top19{gap:9px}
+ #stage[data-route=bag] .invPanes .invDetail .top19 h2{line-height:1.16;margin-block:3px}
+}
+@container stage (min-width:540px) and (max-width:669px) and (max-height:350px){
+ #stage[data-route=bag] .invPanes .invDetail .top19 .trophy19{height:63px;width:46%}
+ #stage[data-route=bag] .invPanes .invDetail .top19 .rankline19{white-space:nowrap;gap:3px;font-size:10px}
+ #stage[data-route=bag] .invPanes .invDetail .top19 .rankline19 .label19{padding:1px 3px}
+ #stage[data-route=bag] .invPanes .invDetail .top19 .rankline19 .label19 svg{display:none}
+ #stage[data-route=bag] .invPanes .invDetail .top19 h2{font-size:15px;line-height:1.13}
+}
+@container stage (min-width:670px) and (max-height:380px){
+ #stage[data-route=bag] .invPanes .invDetail .harvestM1 small{font-size:10.5px}
+ #stage[data-route=bag] .invPanes .invDetail:has(.harvestM1){row-gap:2px}
+}

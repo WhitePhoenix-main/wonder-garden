@@ -12,8 +12,8 @@ function canopy15(phase,ratio,bw,bh,plantH,yStep,row,port){
  // Keep the roots just behind the top of the front plank. The view on a narrow
  // phone can use some of the free space above a plot, but never the row above.
  const root=bh*(seed?.023:phase==='radish'?.101:.068)
- const limit=yStep*((row||port)?1.011:.977)-bh*.459
- const h=Math.min(plantH*scale,limit,bw*(maxW+(port?.048:0))/ratio)
+ const limit=yStep*((row||port)?1.036:1.003)-bh*.44
+ const h=Math.min(plantH*scale*1.07,limit,bw*(maxW+(port?.066:.032))/ratio)
  return {h,w:h*ratio,root}
 }
 function growView15({phase,img,cx,cy,bw,bh,plantH,yStep,row,port,a,warm}){

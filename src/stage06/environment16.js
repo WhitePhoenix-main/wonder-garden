@@ -75,10 +75,10 @@ const verge16=Object.freeze({
   }
 })
 function passage16(w,h,port){
- const aw=port?Math.min(.326*w,.18*h):Math.min(.194*w,341*h/900)
+ const aw=port?Math.min(.318*w,.18*h):Math.min(.194*w,341*h/900)
  // Register the opening to the curve on each painting. Keep the arch off the
  // right HUD panel even on very narrow landscapes.
- return {ax:w*(port?.813:1435/1600),ay:h*(port?.84:.586),aw}
+ return {ax:w*(port?.833:1435/1600),ay:h*(port?.84:.586),aw}
 }
 function meadowDetails16(w,h,port,coords,buildings){
  const stamps=[]

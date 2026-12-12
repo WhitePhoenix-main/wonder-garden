@@ -26,12 +26,20 @@ document.addEventListener('click',e=>{
  bookActions(k,v,w,b);gardenActions(k,v,w);miscActions(k,v)
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){e.preventDefault();if(guide&&modal.hidden)stopGuide();else back()}
+ if(e.key==='Escape'){e.preventDefault();if(guide&&modal.hidden){stopGuide();render()}else back()}
  if(!modal.hidden&&e.key==='Tab'){
  let a=[...modal.querySelectorAll('button:not(:disabled),input,select')].filter(x=>x.getClientRects().length);if(e.shiftKey&&a[0]===document.activeElement){a.at(-1)?.focus();e.preventDefault()}else if(!e.shiftKey&&a.at(-1)===document.activeElement){a[0]?.focus();e.preventDefault()}
  }
 });
-window.addEventListener('resize',()=>setScreen('auto'))
+window.addEventListener('resize',()=>{
+ setScreen('auto')
+ if(S&&route==='garden')render()
+ if(route==='bag'&&stage.classList.contains('phone')&&modal.querySelector('.m6-view')&&!bag.open){
+  bag.listTop=main.querySelector('.invList')?.scrollTop||0
+  bag.open=true
+  main.querySelector('.invPanes')?.classList.add('invRead')
+ }
+})
 document.addEventListener('visibilitychange',syncAudio)
 document.addEventListener('pointerdown',()=>{if(!audioSys&&!S.muted){audioSys=WG.gardenAudio();soundReady=true;syncAudio()}},{passive:true})
 // Keep the main game's 100 ms logic clock and hidden-tab semantics.

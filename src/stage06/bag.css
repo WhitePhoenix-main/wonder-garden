@@ -1,39 +1,39 @@
 /* 06.19 | Inventory, seed cellar, harvest batches and transaction review */
-#stage:is([data-route=bag],[data-route=market]){
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]){
  --invHit:clamp(42px,5.75cqh,52px);--invGap:clamp(7px,1.25cqh,14px);
  --invCol:minmax(0,1.27fr) minmax(0,1fr);--invCut:78px;--inn:clamp(13px,2.4cqh,23px);
  --bold19:#56250e;--body19:#663317;--paper19:#ffefc8;
 }
 #stage[data-route=bag]:not([data-route=menu]):not([data-route=garden])::before{inset:0;background:var(--art6-pantry19) center/cover no-repeat;filter:none}
-#stage:is([data-route=bag],[data-route=market])::after{background:linear-gradient(#26093144,#34132523 68%,#34152b55)}
-#stage:is([data-route=bag],[data-route=market]) #view{grid-template-rows:clamp(61px,10cqh,103px) minmax(0,1fr) clamp(75px,11cqh,111px)}
-#stage:is([data-route=bag],[data-route=market]) :is(#main,#hud){width:min(89%,1210px)}
-#stage:is([data-route=bag],[data-route=market]) #hud h1{display:flex;align-items:center;gap:7px;font:750 31px/1 var(--serif);background:var(--art6-badge) center/100% 100% no-repeat;padding:4px 43px 6px;color:#fff3c8}
-#stage:is([data-route=bag],[data-route=market]) #hud h1 .paint6{height:43px;width:47px}
-#stage:is([data-route=bag],[data-route=market]) #hud .round{width:45px;height:45px;border:0;background:var(--art6-amber17) center/100% 100%;padding:0;color:#6e2d0b;box-shadow:0 3px 5px #36102780}
-#stage:is([data-route=bag],[data-route=market]) .round svg{stroke-width:2.9}
-#stage:is([data-route=bag],[data-route=market]) .resources{gap:18px}
-#stage:is([data-route=bag],[data-route=market]) .resources .gem6{font:850 18px/1 Nunito;background:var(--art6-well17) center/100% 100%;border:0;box-shadow:none;height:42px;min-width:118px;padding:0 37px 1px 35px;color:#fff6d9}
-#stage:is([data-route=bag],[data-route=market]) .gem6 .paint6{height:108%;width:2.45em;filter:none}
-#stage:is([data-route=bag],[data-route=market]) #nav{
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help])::after{background:linear-gradient(#26093144,#34132523 68%,#34152b55)}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #view{grid-template-rows:clamp(61px,10cqh,103px) minmax(0,1fr) clamp(75px,11cqh,111px)}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) :is(#main,#hud){width:min(89%,1210px)}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud h1{display:flex;align-items:center;gap:7px;font:750 31px/1 var(--serif);background:var(--art6-badge) center/100% 100% no-repeat;padding:4px 43px 6px;color:#fff3c8}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud h1 .paint6{height:43px;width:47px}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud .round{width:45px;height:45px;border:0;background:var(--wg-round) center/100% 100%;padding:0;color:#6e2d0b;box-shadow:0 3px 5px #36102780}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) .round svg{stroke-width:2.9}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) .resources{gap:18px}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) .resources .gem6{font:850 18px/1 Nunito;background:var(--wg-well) center/100% 100%;border:0;box-shadow:none;height:42px;min-width:118px;padding:0 37px 1px 35px;color:#fff6d9}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) .gem6 .paint6{height:108%;width:2.45em;filter:none}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav{
  padding:5px 11px 7px;gap:0;background:none;border:0;
- border-image:var(--art6-tab17) 0 97 fill / 0 48px / 0 stretch;box-shadow:0 6px 14px #2f0e1ccc;width:min(900px,89%)
+ border-image:var(--wg-paper) 0 97 fill / 0 48px / 0 stretch;box-shadow:0 6px 14px #2f0e1ccc;width:min(900px,89%)
 }
-#stage:is([data-route=bag],[data-route=market]) #nav button{
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav button{
  flex:1;min-width:0;color:#51240e;background:none;box-shadow:none;font:700 20px/1.05 var(--serif);
  text-shadow:0 1px #fffddd;gap:6px;height:clamp(49px,7cqh,68px);border-radius:14px
 }
-#stage:is([data-route=bag],[data-route=market]) #nav button:not(.active)+button:not(.active)::before{content:"";position:absolute;left:0;top:13%;height:74%;width:1px;background:#a9572066}
-#stage:is([data-route=bag],[data-route=market]) #nav button.active{color:#fff6d9;text-shadow:0 1px 2px #253612;border-image:var(--art6-green17) 0 102 fill / 0 28px}
-#stage:is([data-route=bag],[data-route=market]) #nav button .paint6{width:40px;height:72%}
-#stage:is([data-route=bag],[data-route=market]) #nav .choices17{font-size:.74em;align-items:center}
-#stage:is([data-route=bag],[data-route=market]) #nav .choices17 em{font-size:1.08em}
-#stage:is([data-route=bag],[data-route=market]) #main>.sheet{
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav button:not(.active)+button:not(.active)::before{content:"";position:absolute;left:0;top:13%;height:74%;width:1px;background:#a9572066}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav button.active{color:#fff6d9;text-shadow:0 1px 2px #253612;border-image:var(--wg-moss) 0 102 fill / 0 28px}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav button .paint6{width:40px;height:72%}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav .choices17{font-size:.74em;align-items:center}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav .choices17 em{font-size:1.08em}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #main>.sheet{
  padding:var(--inn) calc(var(--inn) + 6px) var(--inn);box-shadow:none;border:none;background:none;isolation:isolate
 }
-#stage:is([data-route=bag],[data-route=market]) #main>.sheet:before{inset:-12px -6px -8px;z-index:-1;box-shadow:none;border:none;border-image:var(--art6-frame18) 177 fill / var(--invCut) / 0 stretch}
-#stage:is([data-route=bag],[data-route=market]) #main>.sheet:after{position:absolute;content:"";inset:15px 11px 4px;pointer-events:none;box-shadow:0 9px 22px #310b22a8;z-index:-2;border-radius:24px}
-#stage:is([data-route=bag],[data-route=market]) #page{padding:4px 3px;flex:1;overflow:hidden;color:var(--body19)}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #main>.sheet:before{inset:-12px -6px -8px;z-index:-1;box-shadow:none;border:none;border-image:var(--art6-frame18) 177 fill / var(--invCut) / 0 stretch}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #main>.sheet:after{position:absolute;content:"";inset:15px 11px 4px;pointer-events:none;box-shadow:0 9px 22px #310b22a8;z-index:-2;border-radius:24px}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #page{padding:4px 3px;flex:1;overflow:hidden;color:var(--body19)}
 .inventoryUX *,.pop19 *{min-width:0}
 .inventoryUX,.invFirst{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;height:100%;gap:var(--invGap);grid-template-columns:minmax(0,1fr)}
 .invHeader,.invPanes{display:grid;grid-template-columns:var(--invCol);gap:clamp(9px,1.38cqw,21px);min-height:0}
@@ -43,11 +43,11 @@
 .tabs19>*,.locks19>*,.actions19>*{flex:1}
 #stage[data-route=bag] :is(.inventoryUX,.pop19) .btn{
  background:none;box-shadow:none;min-height:var(--invHit);color:var(--bold19);font:820 15px/1.1 Nunito;
- border:0;border-radius:13px;border-image:var(--art6-tab17) 0 110 fill / 0 calc(var(--invHit)*.85);
+ border:0;border-radius:13px;border-image:var(--wg-paper) 0 110 fill / 0 calc(var(--invHit)*.85);
  gap:5px;padding:6px 11px 8px;text-shadow:0 1px #fff7cf
 }
 #stage[data-route=bag] :is(.inventoryUX,.pop19) .btn:is(.primary,.on){
- border-image-source:var(--art6-green17);color:#ffffe9;text-shadow:0 1px 2px #354003
+ border-image-source:var(--wg-moss);color:#ffffe9;text-shadow:0 1px 2px #354003
 }
 #stage[data-route=bag] :is(.inventoryUX,.pop19) .btn.gold{border-image:none;background:linear-gradient(#ffeeb9,#ffc44c 53%,#f5a328 88%,#cb6815);box-shadow:inset 0 0 0 1.5px #9a4f12,inset 0 0 0 3px #ffeb92,0 1px #7e3b0c;text-shadow:0 1px #ffe897}
 #stage[data-route=bag] :is(.inventoryUX,.pop19) .btn:disabled{opacity:.7;filter:saturate(.28);cursor:default}
@@ -60,13 +60,13 @@
 }
 #stage[data-route=bag] input::placeholder{color:#957157}
 #stage[data-route=bag] button:focus-visible{outline:3px solid #2484ac;outline-offset:-4px}
-:is(.inventoryUX,.pop19) .glyph18{display:inline-block;vertical-align:middle;width:26px;height:26px;flex:none;background:var(--art6-tools18) no-repeat;background-size:400% 300%}
+:is(.inventoryUX,.pop19) .glyph18{display:inline-block;vertical-align:middle;width:26px;height:26px;flex:none;background:var(--wg-tools) no-repeat;background-size:400% 300%}
 :is(.inventoryUX,.pop19) .btn .paint6{width:28px;height:28px}
 .inventoryUX .tabs19 .btn :is(.glyph18,.paint6){width:34px;height:34px}
 :is(.inventoryUX,.pop19) .coin19{display:inline-flex;align-items:center;white-space:nowrap;gap:2px;font:900 1em/1 Nunito}
 #stage[data-route=bag] .coin19 .paint6{height:1.34em;width:1.34em}
 #stage[data-route=bag] .inventoryUX .btn.capacity19{
- color:#ffefbd;background:none;border-image:var(--art6-well17) 0 93 fill / 0 48px;
+ color:#ffefbd;background:none;border-image:var(--wg-well) 0 93 fill / 0 48px;
  padding:3px 23px 5px;text-shadow:0 1px 1px #42131b;gap:12px
 }
 .capacity19>span{flex:1;display:grid;gap:3px}
@@ -97,7 +97,7 @@
  padding:8px 4px 6px;background:radial-gradient(ellipse at 50% 26%,#fffdeb 1%,transparent 57%),linear-gradient(175deg,var(--tint19),var(--t19) 92%);
  box-shadow:0 2px 1px #8e491477,inset 0 0 0 2px #fff3c8,inset 0 0 7px #bd632771
 }
-.invItem:before{content:"";position:absolute;inset:3px;border-radius:11px;border:1px solid #fffce581;z-index:-1;background:var(--art6-tile17) center/100% 100% no-repeat;opacity:.32;mix-blend-mode:multiply}
+.invItem:before{content:"";position:absolute;inset:3px;border-radius:11px;border:1px solid #fffce581;z-index:-1;background:var(--wg-tile) center/100% 100% no-repeat;opacity:.32;mix-blend-mode:multiply}
 .invItem.invOn{background:radial-gradient(#fff8bc 10%,#d7e278 80%);border-color:#437016;box-shadow:0 0 0 2px #558212,0 3px 3px #56300080,inset 0 0 0 2px #fff1ad}
 .invItem .stock19{width:min(77%,clamp(70px,11.1cqh,112px));margin:1px 0 3px}
 .invItem b{font:700 18px/1.02 var(--serif);text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
@@ -183,26 +183,26 @@
 .receipt19{max-height:44cqh;overflow:auto}
 .pop19 .buttons>.btn{min-width:35%}
 @container stage (max-width:1120px){
- #stage:is([data-route=bag],[data-route=market]) :is(#main,#hud){width:95%}
- #stage:is([data-route=bag],[data-route=market]) :is(#view,#overlay){--invCol:minmax(0,1.15fr) minmax(0,1fr);--invCut:66px;--symbol:22px;--inn:15px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) :is(#main,#hud){width:95%}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) :is(#view,#overlay){--invCol:minmax(0,1.15fr) minmax(0,1fr);--invCut:66px;--symbol:22px;--inn:15px}
  .invList{grid-template-columns:repeat(3,minmax(0,1fr))}
  .invDetail,.invMulti{padding:10px;gap:9px}
  .top19{gap:11px}
  .invItem b{font-size:16px}
  .stockline19 b,.stockline19>span{font-size:14px}
- #stage:is([data-route=bag],[data-route=market]) .resources{gap:13px}
- #stage:is([data-route=bag],[data-route=market]) .resources .gem6{font-size:16px;height:38px;min-width:91px;padding-inline:31px 32px}
- #stage:is([data-route=bag],[data-route=market]) #hud h1{font-size:26px;padding-inline:32px}
- #stage:is([data-route=bag],[data-route=market]) #hud h1 .paint6{width:36px;height:37px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) .resources{gap:13px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) .resources .gem6{font-size:16px;height:38px;min-width:91px;padding-inline:31px 32px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud h1{font-size:26px;padding-inline:32px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud h1 .paint6{width:36px;height:37px}
  #stage[data-route=bag] .inventoryUX .btn{font-size:14px;padding-inline:7px}
  #stage[data-route=bag] .invSearch .btn[data-bag=multi]{padding-inline:11px}
  #stage[data-route=bag] .actions19 .btn{font-size:17px}
  #stage[data-route=bag] .tabs19 .btn{font-size:20px}
- #stage:is([data-route=bag],[data-route=market]) #nav{width:min(92%,790px)}
- #stage:is([data-route=bag],[data-route=market]) #nav button{font-size:18px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav{width:min(92%,790px)}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav button{font-size:18px}
 }
 @container stage (max-width:915px){
- #stage:is([data-route=bag],[data-route=market]) :is(#view,#overlay){--invCol:repeat(2,minmax(0,1fr));--invGap:7px;--inn:12px;--invCut:54px;--invHit:40px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) :is(#view,#overlay){--invCol:repeat(2,minmax(0,1fr));--invGap:7px;--inn:12px;--invCut:54px;--invHit:40px}
  #stage[data-route=bag] .invSearch .btn{padding-inline:6px}
  #stage[data-route=bag] .invSearch input{font-size:14px;padding-inline:7px}
  #stage[data-route=bag] .invSearch .btn[data-bag=multi]{padding-inline:9px;font-size:13px}
@@ -210,11 +210,11 @@
  #stage[data-route=bag] .capacity19>.paint6{width:32px;height:32px}
  .capacity19>span>span:first-child{font-size:13px;gap:4px}
  .capacity19>.ico{width:23px;height:23px}
- #stage:is([data-route=bag],[data-route=market]) #hud h1 .paint6{display:none}
- #stage:is([data-route=bag],[data-route=market]) #hud h1{font-size:23px;padding:11px 28px 13px}
- #stage:is([data-route=bag],[data-route=market]) #nav{width:95%}
- #stage:is([data-route=bag],[data-route=market]) #nav button{font-size:16px;gap:5px}
- #stage:is([data-route=bag],[data-route=market]) #nav button .paint6{width:32px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud h1 .paint6{display:none}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud h1{font-size:23px;padding:11px 28px 13px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav{width:95%}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav button{font-size:16px;gap:5px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav button .paint6{width:32px}
  .inventoryUX .btn :is(.paint6,.glyph18){width:22px;height:22px}
  .metrics19>span{gap:4px}
  .metrics19 .glyph18{width:24px;height:24px}
@@ -230,23 +230,23 @@
  .rankline19,.label19{font-size:12px;gap:3px}
 }
 @container stage (max-width:669px){
- #stage:is([data-route=bag],[data-route=market]) :is(#view,#overlay){--invCol:minmax(0,1fr);--invHit:43px;--inn:13px;--invCut:53px;--invGap:9px}
- #stage:is([data-route=bag],[data-route=market]) #view{grid-template-rows:clamp(52px,8.7cqh,73px) minmax(0,1fr) clamp(69px,9.6cqh,92px)}
- #stage:is([data-route=bag],[data-route=market]) :is(#main,#hud){width:97%}
- #stage:is([data-route=bag],[data-route=market]) #hud{padding:0 3px;gap:4px}
- #stage:is([data-route=bag],[data-route=market]) #hud h1{background:none;padding:0 0 3px;font-size:clamp(18px,5.4cqw,26px);text-shadow:0 1px 2px #3f1004,0 0 6px #270420}
- #stage:is([data-route=bag],[data-route=market]) #hud .resources{gap:7px}
- #stage:is([data-route=bag],[data-route=market]) #hud .round{width:38px;height:38px;min-height:38px}
- #stage:is([data-route=bag],[data-route=market]) #hud .gem6{height:32px;min-width:0;font-size:13px;padding-inline:22px 9px}
- #stage:is([data-route=bag],[data-route=market]) .gem6 :is(.full17,.info17){display:none}
- #stage:is([data-route=bag],[data-route=market]) .gem6 .brief17{display:inline}
- #stage:is([data-route=bag],[data-route=market]) .gem6 .paint6{width:2.05em;height:98%;left:-.42em}
- #stage:is([data-route=bag],[data-route=market]) #main>.sheet{padding:11px 12px 14px}
- #stage:is([data-route=bag],[data-route=market]) #main>.sheet:before{inset:-7px -3px -5px}
- #stage:is([data-route=bag],[data-route=market]) #nav{width:97%;padding:4px 7px 6px}
- #stage:is([data-route=bag],[data-route=market]) #nav button{font-size:clamp(11px,3.42cqw,17px);gap:1px;flex-direction:column;min-height:46px;height:clamp(46px,6.45cqh,63px);padding:1px 0 4px}
- #stage:is([data-route=bag],[data-route=market]) #nav button .paint6{height:62%;width:65%}
- #stage:is([data-route=bag],[data-route=market]) #nav .choices17 em{font-size:1.28em}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) :is(#view,#overlay){--invCol:minmax(0,1fr);--invHit:43px;--inn:13px;--invCut:53px;--invGap:9px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #view{grid-template-rows:clamp(52px,8.7cqh,73px) minmax(0,1fr) clamp(69px,9.6cqh,92px)}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) :is(#main,#hud){width:97%}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud{padding:0 3px;gap:4px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud h1{background:none;padding:0 0 3px;font-size:clamp(18px,5.4cqw,26px);text-shadow:0 1px 2px #3f1004,0 0 6px #270420}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud .resources{gap:7px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud .round{width:38px;height:38px;min-height:38px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud .gem6{height:32px;min-width:0;font-size:13px;padding-inline:22px 9px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) .gem6 :is(.full17,.info17){display:none}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) .gem6 .brief17{display:inline}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) .gem6 .paint6{width:2.05em;height:98%;left:-.42em}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #main>.sheet{padding:11px 12px 14px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #main>.sheet:before{inset:-7px -3px -5px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav{width:97%;padding:4px 7px 6px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav button{font-size:clamp(11px,3.42cqw,17px);gap:1px;flex-direction:column;min-height:46px;height:clamp(46px,6.45cqh,63px);padding:1px 0 4px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav button .paint6{height:62%;width:65%}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav .choices17 em{font-size:1.28em}
  #stage[data-route=bag] .inventoryUX .invHeader{grid-template-columns:1.65fr 1fr;gap:5px}
  .tabs19{gap:2px}
  #stage[data-route=bag] .tabs19 .btn{min-height:var(--invHit);font-size:17px;gap:3px;padding-inline:4px;border-image-width:0 19px}
@@ -292,10 +292,10 @@
  .basketHero19>.paint6{width:75px;height:80px}
 }
 @container stage (max-width:374px){
- #stage:is([data-route=bag],[data-route=market]) :is(#view,#overlay){--invHit:40px;--invGap:6px}
- #stage:is([data-route=bag],[data-route=market]) #hud .gem6{padding-inline:17px 6px;font-size:11px;height:29px}
- #stage:is([data-route=bag],[data-route=market]) #hud .round{min-height:36px;height:36px;width:36px}
- #stage:is([data-route=bag],[data-route=market]) #hud h1{font-size:17px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) :is(#view,#overlay){--invHit:40px;--invGap:6px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud .gem6{padding-inline:17px 6px;font-size:11px;height:29px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud .round{min-height:36px;height:36px;width:36px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud h1{font-size:17px}
  #stage[data-route=bag] .tabs19 .btn{font-size:16px}
  #stage[data-route=bag] .tabs19 .btn :is(.paint6,.glyph18){display:none}
  #stage[data-route=bag] .inventoryUX .btn.capacity19{gap:2px}
@@ -335,18 +335,18 @@
 }
 @container stage (max-height:540px) and (min-width:516px){
  #stage[data-route=bag]{--inn:9px;--invHit:36px;--invGap:6px;--invCut:48px}
- #stage:is([data-route=bag],[data-route=market]) #view{grid-template-rows:47px minmax(0,1fr) 51px}
- #stage:is([data-route=bag],[data-route=market]) :is(#main,#hud){width:97%}
- #stage:is([data-route=bag],[data-route=market]) #hud h1{font-size:21px;padding:8px 28px 10px}
- #stage:is([data-route=bag],[data-route=market]) #hud .round{width:36px;height:36px;min-height:36px}
- #stage:is([data-route=bag],[data-route=market]) #hud .resources{gap:12px}
- #stage:is([data-route=bag],[data-route=market]) #hud .gem6{height:31px;font-size:14px;min-width:83px;padding-inline:24px 26px}
- #stage:is([data-route=bag],[data-route=market]) #hud .gem6 .paint6{width:32px}
- #stage:is([data-route=bag],[data-route=market]) #main>.sheet{padding:8px 13px 10px}
- #stage:is([data-route=bag],[data-route=market]) #main>.sheet:before{inset:-8px -5px -4px}
- #stage:is([data-route=bag],[data-route=market]) #nav{width:min(85%,760px);padding:4px 8px 6px;border-image-width:0 26px}
- #stage:is([data-route=bag],[data-route=market]) #nav button{height:35px;min-height:35px;gap:4px;font-size:15px;flex-direction:row;padding:0 2px 2px}
- #stage:is([data-route=bag],[data-route=market]) #nav button .paint6{height:74%;width:27px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #view{grid-template-rows:47px minmax(0,1fr) 51px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) :is(#main,#hud){width:97%}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud h1{font-size:21px;padding:8px 28px 10px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud .round{width:36px;height:36px;min-height:36px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud .resources{gap:12px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud .gem6{height:31px;font-size:14px;min-width:83px;padding-inline:24px 26px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud .gem6 .paint6{width:32px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #main>.sheet{padding:8px 13px 10px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #main>.sheet:before{inset:-8px -5px -4px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav{width:min(85%,760px);padding:4px 8px 6px;border-image-width:0 26px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav button{height:35px;min-height:35px;gap:4px;font-size:15px;flex-direction:row;padding:0 2px 2px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav button .paint6{height:74%;width:27px}
  #stage[data-route=bag] .inventoryUX .btn{padding:3px 8px 5px;font-size:13px}
  #stage[data-route=bag] .inventoryUX .tabs19 .btn{min-height:36px;font-size:18px;gap:6px}
  #stage[data-route=bag] .tabs19 .btn :is(.paint6,.glyph18){width:25px;height:25px}
@@ -405,10 +405,10 @@
  .invMulti p{font-size:12px}
 }
 @container stage (min-width:516px) and (max-height:540px) and (max-width:669px){
- #stage:is([data-route=bag],[data-route=market]) #nav{width:96%}
- #stage:is([data-route=bag],[data-route=market]) #nav button{font-size:13px}
- #stage:is([data-route=bag],[data-route=market]) #hud .gem6{min-width:54px;padding-inline:24px 10px}
- #stage:is([data-route=bag],[data-route=market]) #hud h1{background:var(--art6-badge) center/100% 100%;padding-inline:25px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav{width:96%}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #nav button{font-size:13px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud .gem6{min-width:54px;padding-inline:24px 10px}
+ #stage:is([data-route=bag],[data-route=market],[data-route=nursery], [data-route=genetics],[data-route=book],[data-route=medals],[data-route=dev],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]) #hud h1{background:var(--art6-badge) center/100% 100%;padding-inline:25px}
  #stage[data-route=bag] .invList{grid-template-columns:repeat(5,minmax(0,1fr))}
  #stage[data-route=bag] .invDetail{grid-template-columns:1fr 1fr}
  #stage[data-route=bag] .invPanes.invRead .invDetail{display:grid}
@@ -465,4 +465,4 @@
 }
 
 /* The inactive pane's overlay scrollbar must not paint over the dialog. */
-#stage:is([data-route=bag],[data-route=market]):has(#overlay:not([hidden])) #view *{scrollbar-width:none}
+#stage:is([data-route=bag],[data-route=market],[data-route=nursery],[data-route=helper],[data-route=decor],[data-route=map],[data-route=more],[data-route=settings],[data-route=help]):has(#overlay:not([hidden])) #view *{scrollbar-width:none}

@@ -1,0 +1,91 @@
+#stage[data-route=nursery]::before{background:url("/art/stage06/gardenR2.webp") center center/100% 100% no-repeat!important}
+#stage[data-route=nursery]::after{background:none}
+#stage[data-route=nursery] #main>.sheet:has(.n21-dashboard){padding:0}
+#stage[data-route=nursery] #main>.sheet:has(.n21-dashboard):before,#stage[data-route=nursery] #main>.sheet:has(.n21-dashboard):after,.n21-bed:before{display:none}
+.n21-tabs .paint6,.n21-warehouse .btn .paint6{width:1.55em;height:1.45em}
+.n21-tabs{max-width:880px;width:94%;margin:auto}
+.n21-scroll:has(.n21-dashboard){padding:0 12px 10px}
+.n21-dashboard,.n21-dashboard .n21-main{height:100%;display:block}
+.n21-dashboard .n21-main{display:flex;flex-direction:column;justify-content:end;justify-content:safe end;gap:2cqh}
+.n21-beds{grid-template-columns:repeat(4,minmax(0,1fr));gap:1cqw;justify-content:center}
+.n21-beds:has(>:only-child),.n21-beds:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,26%)}
+.n21-beds .n21-bed{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;min-height:0;padding:0 0 4px;background:none;border:none;box-shadow:none;overflow:visible}
+.n21-bed:hover .n21-bed-scene{transform:translateY(-4px);filter:brightness(1.09)}
+.n21-beds .n21-bed-scene{height:clamp(72px,17cqh,155px);max-width:330px;margin:0;filter:drop-shadow(0 5px 4px #391108b5);transition:transform .2s}
+.n21-beds .n21-soil{width:100%;left:0;height:68%;bottom:0;opacity:1;object-position:center bottom}
+.n21-beds .n21-crop{height:85%;bottom:19%;max-width:70%}
+.n21-beds .n21-slot-plus{background:var(--wg-round) center/contain no-repeat;top:auto;bottom:15%;border:0;color:#7a3704;box-shadow:none}
+.n21-beds .n21-bed-title{background:var(--art6-badge) center/100% 100%;width:100%;text-align:center;padding:11px 9%;color:#fff7d1;font-size:clamp(15px,1.52cqw,22px);text-shadow:0 2px 2px #421204}
+.n21-bed .n21-bed-top{display:none}
+.n21-bed-foot{background:var(--wg-well) center/100% 100%;color:#fff1cf;font-weight:800;justify-content:center;padding:5px 16px;min-width:60%;gap:8px}
+.n21-bed-foot small{font-size:.92em}
+.n21-bed-foot .n21-status{color:#c3ef74}
+.n21-beds .n21-meter{width:60%;height:7px;margin-top:-3px}
+.n21-bed:not(.n21-assigned) .n21-meter,.n21-bed:not(.n21-assigned) .n21-bed-foot{visibility:hidden}
+.n21-warehouse{display:grid;grid-template-columns:2.4fr 1fr;gap:1.4cqw;padding:0 5px 4px}
+.nursery21 .n21-warehouse .n21-panel{position:relative;display:grid;align-content:center;align-items:center;gap:7px 14px;padding:19px 30px;background:none;border:0;border-image:var(--art6-frame18) 177 fill / 45px / 6px stretch;box-shadow:none;filter:drop-shadow(0 4px 5px #3a151799)}
+.n21-warehouse .n21-panel:first-child{grid-template-columns:1fr 1fr}
+.n21-warehouse header .paint6{width:36px;height:36px}
+.n21-warehouse header{grid-area:1/1}
+.n21-warehouse .n21-stock{grid-column:2}
+.n21-warehouse .n21-hint{grid-area:2/1}
+.n21-warehouse .btn{grid-column:1/-1}
+.n21-report{text-align:center}
+.n21-report summary{cursor:pointer;color:#75421d;font:700 1.15em var(--serif)}
+.n21-report details[open] p{font-size:.84em;margin:6px 0}
+.n21-report small{font-weight:bold}
+.n21-dashboard:has(details[open]),.n21-dashboard:has(.n21-bed:nth-child(5)){height:auto}
+.n21-dashboard:has(details[open]) .n21-main,.n21-dashboard:has(.n21-bed:nth-child(5)) .n21-main{height:auto}
+.n21-dashboard .n21-main{align-items:stretch}
+.n21-garden,.n21-warehouse{flex:none}
+.n21-beds .n21-bed-scene{height:15cqh}
+.n21-bed .n21-bed-top{display:block;position:absolute;top:0;right:4%;z-index:2}
+.n21-bed-top b,.n21-bed:not(.n21-assigned) .n21-bed-top{display:none}
+.n21-bed-top em{background:var(--wg-well) center/100% 100%;color:#fff3ca;padding:6px 12px}
+#stage.portrait6[data-route=nursery]::before{background-image:url("/art/stage06/gardenR2-tall.webp")!important}
+@container stage (max-width:690px) or (max-aspect-ratio:1/1){
+.n21-dashboard .n21-beds{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.n21-beds .n21-bed-scene{height:10cqh}
+.n21-bed .n21-bed-top{top:0;right:0;font-size:12px}
+.n21-beds .n21-bed-title{font-size:clamp(12px,3.5cqw,18px);padding:8px 8%}
+.n21-bed-foot{font-size:12px;padding:3px 12px}
+.n21-warehouse{grid-template-columns:100%;gap:12px}
+.nursery21 .n21-warehouse .n21-panel{padding:10px 15px;border-image-width:28px;gap:4px 8px}
+.n21-warehouse header,.n21-warehouse .n21-hint{grid-area:auto;grid-column:1/-1;justify-content:center;text-align:center}
+.n21-warehouse .n21-stock{grid-column:auto;grid-template-columns:26px 1fr;gap:4px;font-size:12px}
+.n21-warehouse .n21-stock-image>*{max-width:26px}
+.n21-warehouse header .paint6{display:none}
+.n21-warehouse header h2{font-size:19px}
+.n21-warehouse .n21-report{grid-template-columns:1fr 1fr;font-size:12px}
+.n21-warehouse .n21-report .btn{grid-column:2;grid-row:1/3;font-size:14px}
+.n21-report details[open]{grid-column:1/-1;grid-row:3}
+.n21-tabs{width:100%}
+.n21-tabs .paint6{display:none}
+.n21-tabs>.btn{font-size:14px}
+}
+@container stage (max-height:510px) and (min-width:691px){
+.n21-tabs>.btn{font-size:16px;min-height:33px;padding:1px 5px 3px}
+.n21-tabs{width:76%}
+.n21-dashboard .n21-main{gap:4px}
+.n21-beds .n21-bed-scene{height:16cqh}
+.n21-beds .n21-bed-title{padding:6px 8%;font-size:14px}
+.n21-bed-foot{font-size:11px;padding:1px 11px}
+.n21-bed .n21-bed-top{top:1px;font-size:12px}
+.nursery21 .n21-warehouse .n21-panel{padding:9px 16px;gap:3px 7px;border-image-width:28px}
+.n21-warehouse .n21-panel:first-child{grid-template-columns:1fr 1fr 1fr}
+.n21-warehouse header,.n21-warehouse .n21-hint{grid-area:auto}
+.n21-warehouse header h2{font-size:15px}
+.n21-warehouse header .paint6,.n21-warehouse .n21-stock-image,.n21-report small{display:none}
+.n21-warehouse .n21-stock{grid-column:auto;display:block;font-size:12px}
+.n21-warehouse .n21-hint{grid-column:1/3;font-size:11px}
+.n21-warehouse .btn.tgWide{grid-column:auto;min-height:30px;font-size:15px}
+.n21-report summary{font-size:13px}
+.n21-scroll:has(.n21-dashboard){padding-bottom:2px}
+}
+.n21-stock-image img{width:100%;height:34px;object-fit:contain}
+.n21-beds .n21-bed:not(.n21-assigned) .n21-bed-foot{visibility:hidden}
+@container stage (min-width:691px){
+.n21-beds:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.n21-beds:has(>:nth-child(5)) .n21-bed-scene{height:clamp(64px,11cqh,115px)}
+.n21-beds:has(>:nth-child(5)) .n21-bed-title{max-width:285px}
+}

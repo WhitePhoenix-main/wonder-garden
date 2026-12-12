@@ -17,7 +17,7 @@ function homeView(){
  const level=S.helperLevel,next=WG.helperLevels[level+1],pace=lv=>WG.evolution.helperThroughput[lv]+' за '+WG.helperLevels[lv].intervalSec+' с'
  const spent=WG.basketCount(S),max=WG.basketCapacity(S)
  const hint=!level?'Помогу собирать урожай, пока ты занимаешься селекцией.':!S.automation.enabled?'Сбор приостановлен':spent>=max?'Корзина полна':'Следующий цикл через '+Math.ceil(S.harvestRemaining)+' с'
- const hero='<div class="card stack"><div class="row"><img alt="Листик в капюшоне" src="'+ART.helper+'" class="lf-face"><div class="grow"><h2>'+(level?'Листик · '+roman[level]:'Помощник')+'</h2><p>'+hint+'</p></div></div>'+
+ const hero='<div class="card stack lf-m1"><div class="lf-scene" role="img" aria-label="Листик собирает клубнику в вечернем саду"></div><div class="row"><div class="grow"><h2>'+(level?'Листик · '+roman[level]:'Помощник')+'</h2><p>'+hint+'</p></div></div>'+
  (level?'<div class="between">Сбор с грядок <b>'+pace(level)+'</b></div>':'')+(next?'<div class="between">Уровень '+roman[level+1]+' <b>'+pace(level+1)+'</b></div>'+cost(level?'Улучшить':'Нанять',next.upgradeCost,'upgrade'):'<b>Высший уровень</b>')+
  '<hr><div class="between"><h3>Корзина</h3><b>'+spent+' / '+max+'</b></div>'+b('basket','К инвентарю')+'</div>'
  const rules=cards.map(([key,label,need,stall])=>{

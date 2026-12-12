@@ -10,7 +10,7 @@ const now=()=>w.greenhouseTime(S), jobs=()=>[...S.crosses.filter(o=>!o.collected
 const stats=()=>'<span class="lab-cap22" title="Свободные слоты / общая ёмкость">'+icon('genetics',16)+'<b>'+Math.max(0,w.freeGreenhouseSlots(S))+'/'+w.labCapacity(S)+'</b><small>Свободно</small></span>';
 const pct=v=>(v*100).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%';
 const title=r=>check(r).labelKnown?nameOf(r.result):'Неизвестный вид';
-const art=(id,size)=>id?pic(id,size):'<span class="lab-mystery" style="--dim:'+size+'px" aria-label="Неизвестный вид">?</span>';
+const art=(id,size)=>id?pic(id,size):'<img class="artwork flaskR2" src="'+A6.flaskR2+'" width="'+size+'" height="'+size+'" alt="Неизвестный вид">';
 const el=(a,t,cl='',d=false,id='')=>'<button type="button" data-lab="'+a+'" data-lid="'+id+'" class="'+cl+'"'+(d?' disabled':'')+(['recipe','main','alt','recipes','selection','research','queue','within','clone'].includes(a)?' aria-pressed="'+(cl==='active'||cl.includes('chosen'))+'"':'')+'>'+t+'</button>';
 const bt=(a,t,cl='',d=false,id='')=>el(a,t,'btn '+cl,d,id);
 const named=(x,y)=>'<div class="between lab-line"><span>'+x+'</span><b>'+y+'</b></div>';
@@ -61,7 +61,7 @@ window.resetLab=reset;window.selectRecipe=chooseRecipe;window.labBack=back;reset
 
 function recipeList(){
  const list=routes().filter(r=>r.alternate===alt);
- return '<section class="lab-list"><div class="between"><h3>Гибриды</h3>'+small('Открыто '+S.revealed.length+'/6')+'</div>'+
+ return '<section class="lab-list" data-scroll="r2List"><div class="between"><h3>Гибриды</h3>'+small('Открыто '+S.revealed.length+'/6')+'</div>'+
  '<div class="tabs lab-mini">'+el('main','Основные',!alt?'active':'')+el('alt','Другие способы',alt?'active':'',!routes().some(r=>r.alternate))+'</div>'+
  (list.length?list.map(r=>{const z=check(r);
  return el('recipe',art(z.labelKnown?r.result:null,54)+'<span class="grow"><b>'+title(r)+'</b>'+small('Тир '+tiers[z.progress.tier]+(!z.labelKnown?' · №'+(w.hybridIds.indexOf(r.result)+1):'')+' · '+(z.available?'Доступен':'Закрыт'))+'</span>'+(z.available?icon('chev',18):icon('lock',16)),'lab-choice '+(r.id===recipeId?'chosen':''),false,w.breedingRecipes.indexOf(r))
@@ -73,14 +73,25 @@ function req(r){
  const row=(t,a,b)=>named(t,(a>=b?'✓ ':'')+a+'/'+b);
  return card('<h4>Условия опыта</h4>'+row('Изучены родители',z.parents.filter(s=>S.planted.includes(s)).length,z.parents.length)+row('Виды младших тиров',c.species,d.species)+row('Открытые грядки',c.plots,d.plots)+row('Питомник',c.greenhouse,d.greenhouse)+(r.minBedLevel>1?row('Лучшая грядка',z.bedLevel,r.minBedLevel):'')+'<div class="buttons">'+bt('garden','К грядкам','primary')+(c.greenhouse<d.greenhouse?bt('nursery','В питомник'):'')+'</div>');
 }
+// The glass is part of the painted station. Its contents are the actual specimens.
 function parentDeck(){
- const ids=field(),locked=mode==='recipes'&&!check(current()).available;
- return '<div class="lab-parents" style="--parents:'+ids.length+'">'+ids.map((s,i)=>{
- const p=get(i),shown=parentKnown(s)&&s;
- return el('pick','<span class="kicker">'+(mode==='clone'?'Исходный экземпляр':'Родитель '+pickSlot(i))+'</span>'+framed(shown||null,100)+'<b>'+(shown?nameOf(s):'Неизвестно')+(p?' №'+p.id:'')+'</b>'+
- (p?profile(p)+small(location(p)+' · Сборов '+p.lives):'')+(locked?'':'<span class="lab-call">'+(p?'Заменить':'Выбрать')+'</span>'),'lab-parent '+(p?'selected':''),locked,i)
- }).join('')+'</div>';
+ const clone=mode==='clone'
+ return `<div class="m4-vault ${clone?'single':''}">${field().map((s,i)=>{
+  const p=get(i), label=clone?'Растение':'Родитель '+pickSlot(i)
+  const call=p?'№ '+p.id+' · Заменить':clone?'Выбрать растение':'Выбрать '+pickSlot(i)
+  const inside=p?art(p.species,170):'<span class="m4-add">'+icon('plus',30)+'</span>'
+  return el('pick',inside+'<span class="wg-button '+(p?'active':'')+'">'+call+'</span>',
+    'lab-parent m4-bell '+(p?'placed':''),false,i)
+   .replace('type="button"','type="button" aria-label="'+label+' · '+nameOf(s)+' · '+call+'"')
+ }).join('')}</div>`
 }
+function pickedProfiles(){
+ return field().map((_,i)=>{
+   const p=get(i)
+   return p?`<div class="m4-id"><strong>${mode==='clone'?'':pickSlot(i)+' · '}№ ${p.id}</strong>${profile(p)}<small>Сборов ${p.lives}</small></div>`:''
+ }).join('')
+}
+
 function quote(){
  const clone=mode==='clone',cross=mode==='recipes',ids=models[mode],r=current();
  const offer=clone?null:w.experimentQuote(S,ids,cross?r.id:undefined), q=offer?.quote;
@@ -108,85 +119,207 @@ function prognosis(o){
 }
 function launch(o){
  const {tariff:t,issue,msg,clone,missing}=o;
- return '<div class="lab-bottom"><div class="lab-cost"><b>'+icon('coin',18)+' '+t.cost+' монет</b><span>'+icon('clock',17)+' '+t.seconds+' с</span></div>'+
+ return '<div class="lab-bottom"><div class="lab-cost"><b>'+ink17('coin')+' '+t.cost+' монет</b><span>'+glyph18('time')+' '+t.seconds+' с</span></div>'+
  (issue==='crossSlotsFull'?bt('queue','К опытам'):bt('start',clone?'Клонировать':'Начать опыт','primary',!!issue))+'</div>'+
  (msg&&!missing?'<p class="lab-warn" role="status">'+msg+'</p>':'');
 }
-function recipeDetail(){
- const r=current(),z=check(r),o=quote();
- const intro=w.isGuidedCross(S,r.id,r.result)?'Первое скрещивание гарантировано.':z.chance===1?'Гарантия сработает на этой попытке.':'До гарантии с учётом этой попытки · '+Math.max(1,z.pity-z.failures);
- return '<div class="lab-right"><div class="lab-mobile-menu">'+bt('return',icon('back',16)+'Все рецепты','tiny flat')+'</div>'+
- '<div class="lab-hero">'+framed(z.labelKnown?r.result:null,126)+'<div class="grow"><span class="kicker">Тир '+tiers[z.progress.tier]+' · '+(r.alternate?'Другой способ':'Основной рецепт')+'</span><h2>'+title(r)+'</h2><p>'+intro+'</p></div>'+chance(z.chance,'Шанс успеха')+'</div>'+
- (detail?'<div class="between lab-section22"><h3>Родители</h3>'+small('Сад и хранилище')+'</div>'+parentDeck()+(z.available?(o.missing?'<div class="note">Для расчёта выберите живые растения. После опыта они останутся у вас.</div>':prognosis(o))+launch(o):req(r)):'<div class="lab-section22"><h3>Рецепт</h3><p>Для нового гибрида нужны живые растения соответствующих видов.</p></div>'+(!z.available?req(r):'<div class="lab-recipe22">'+z.parents.map((s,i)=>'<div>'+framed(parentKnown(s)?s:null,82)+'<b>'+(parentKnown(s)?nameOf(s):'Неизвестно')+'</b><small>Родитель '+pickSlot(i)+'</small></div>').join('<span>×</span>')+'</div>'+bt('selection','Подобрать родителей','primary')))+'</div>';
+// The interactive scene only displays game state. Quotes, permissions and costs
+// still come from the simulation and use the same validated action handlers.
+function glassTable(r,z){
+ const known=z.labelKnown;
+ const trio=z.parents.length===3;
+ const parentSlots=z.parents.map((s,i)=>{
+  const p=get(i), label=parentKnown(s)?nameOf(s):'Неизвестно';
+  const position=i===0?'west':i===1?'east':'middle';
+  const prompt=p?'№ '+p.id:z.available?'Выбрать':'Недоступно';
+  const caption=detail&&z.available?(p?label+' №'+p.id:'Выбрать'):label;
+  return el('pick',art(parentKnown(s)?s:null,128)+'<span>'+caption+'</span>',
+   'sample '+position+(p?' placed':''),!z.available,i)
+   .replace('type="button"','type="button" aria-label="Родитель '+pickSlot(i)+' · '+label+' · '+prompt+'"');
+ }).join('');
+ return '<div class="vial-scene '+(trio?'trio':'')+'">'+
+ '<div class="vial-result">'+art(known?r.result:null,210)+'</div>'+
+ '<h2>'+title(r)+'</h2>'+parentSlots+
+ '<div class="r2-rate"><small>Шанс</small> '+pct(z.chance)+'</div></div>';
 }
 function recipesView(){
- return '<div class="lab-grid '+(detail?'hasDetail':'')+'">'+recipeList()+recipeDetail()+'</div>';
+ const r=current(),z=check(r),o=quote();
+ const intro=w.isGuidedCross(S,r.id,r.result)?'Первое скрещивание гарантировано':z.chance===1?'Гарантия на этой попытке':'До гарантии с учётом этой попытки · '+Math.max(1,z.pity-z.failures);
+ const panel=detail?'<section class="r2-form" data-scroll="parentInfo">'+
+ bt('return',icon('back',17)+' Все рецепты','r2-return')+
+ (z.available?'<h3>Родители</h3>'+z.parents.map((s,i)=>{
+  const p=get(i);
+  return el('pick',(p?livingPortrait(s):art(parentKnown(s)?s:null,56))+'<span class="grow"><b>'+(parentKnown(s)?nameOf(s):'Неизвестно')+(p?' №'+p.id:'')+'</b>'+
+  (p?profile(p)+small(location(p)+' · Сборов '+p.lives):small('Выбрать растение'))+'</span>'+icon('chev',16),'lab-choice '+(p?'chosen':''),false,i)
+ }).join('')+(o.missing?'<div class="m4-guide"><div class="research-art"></div><p class="note">Выберите живые растения в саду или хранилище. После опыта они останутся у вас.</p></div>':prognosis(o)):req(r))+'</section>':recipeList();
+ const below=detail&&z.available?launch(o):!detail?bt('selection',z.available?'Подобрать родителей':'Условия открытия','primary r2-select'):'';
+ return '<div class="r2-recipes '+(detail?'picking':'')+'">'+panel+
+ '<div class="r2-board">'+glassTable(r,z)+'<div class="r2-under"><div class="r2-odds"><b>Тир '+tiers[z.progress.tier]+' · '+(r.alternate?'Другой способ':'Основной рецепт')+'</b><small>'+intro+'</small></div>'+below+'</div></div></div>';
 }
 function researchView(){
- chooseLine();
- const c=mode==='clone',n=c?3:2,locked=S.greenhouseLevel<n;
- const menu='<div class="tabs lab-sub">'+el('within','Внутри вида',!c?'active':'')+el('clone','Клонирование',c?'active':'')+'</div>';
- const desc=c?'Выберите редкий, эпический или легендарный экземпляр из хранилища питомника.':'Нужны два разных живых растения одного вида из хранилища питомника.';
- const block=locked?'Потребуется питомник уровня '+tiers[n]+'. Улучшите его, чтобы начать.':'Отправьте в хранилище растения с грядок сада.';
- if(locked||!line)return menu+blank(locked?'Питомник '+tiers[n]:'В хранилище нет растений',desc+' '+block,bt(locked?'nursery':'garden',locked?'В питомник':'В сад','primary'));
- const o=quote();
- return menu+'<div class="lab-grid lab-research"><div class="lab-right"><label class="lab-type"><b>Вид</b><select data-lab-line aria-label="Вид растения">'+lineList().map(s=>'<option value="'+s+'" '+(s===line?'selected':'')+'>'+nameOf(s)+' · '+S.nursery.filter(p=>p.lives&&p.species===s).length+'</option>').join('')+'</select></label>'+small(desc)+parentDeck()+'</div>'+
- '<div class="lab-right"><h3>'+(c?'Точная копия профиля':'Прогноз потомства')+'</h3>'+(!o.missing?prognosis(o):'<div class="note">'+(c?'Копия появится в инвентаре в виде семени.':'Выберите обоих родителей для расчёта вероятностей. Возможны новые признаки.')+'</div>')+
- small('Растения остаются в хранилище. До окончания опыта они заняты.')+launch(o)+'</div></div>';
+ chooseLine()
+ const clone=mode==='clone', n=clone?3:2,locked=S.greenhouseLevel<n
+ const menu='<div class="tabs m4-modes">'+el('within','Внутри вида',!clone?'active':'')+el('clone','Клонирование',clone?'active':'')+'</div>'
+ const rule=clone?'Подойдёт растение из хранилища питомника редкой или более высокой редкости.':'Выберите два разных растения одного вида из хранилища питомника.'
+ if(locked||!line){
+  const msg=locked?'Для опыта улучшите питомник до уровня '+tiers[n]+'.':'Перенесите живое растение с грядки в хранилище питомника.'
+  return `<section class="m4-study"><div class="m4-work">${menu}<div class="m4-vault empty ${clone?'single':''}"></div></div>
+  <div class="m4-notes m4-req"><div class="m4-read"><div class="research-art"></div>
+  <h2>${locked?'Требуется питомник '+tiers[n]:'Хранилище пусто'}</h2><p>${msg}</p><small>${rule}</small></div>
+  ${bt(locked?'nursery':'garden',locked?'В питомник':'В сад','primary')}</div></section>`
+ }
+ const o=quote(),chosen=pickedProfiles()
+ const select=`<label class="m4-variety">${icon('sapling',26)}<span>Вид</span><select data-lab-line aria-label="Вид растения">${lineList().map(s=>'<option value="'+s+'" '+(s===line?'selected':'')+'>'+nameOf(s)+' · '+S.nursery.filter(p=>p.lives&&p.species===s).length+'</option>').join('')}</select></label>`
+ const info=clone?'Все признаки выбранного растения сохранятся в одном семени.':'После выбора пары появятся шансы на каждую редкость и прогноз наследования признаков.'
+ const head=clone?'Копия растения':'Прогноз потомства'
+ const text=o.missing?`<div class="m4-intro"><h2>${head}</h2>
+  <p>${!clone&&chosen?'Выберите второе растение того же вида.':rule}</p><p class="m4-help">${info}</p></div>`:prognosis(o)
+ return `<section class="m4-study ${o.missing?'waiting':'calculated'}">
+   <div class="m4-work">${menu}${parentDeck()}${select}</div>
+   <div class="m4-notes">
+     <div class="m4-read" data-scroll="study-${mode}-${models[mode].join('-')}">
+       ${o.missing?'<div class="research-art"></div>':''}
+       ${chosen?'<div class="m4-profiles">'+chosen+'</div>':''}
+       ${text}<p class="m4-fine">До конца опыта растения заняты, затем их можно использовать снова.</p>
+     </div>
+     <div class="m4-launch">${launch(o)}</div>
+   </div>
+ </section>`
+}
+// The long text is independently scrollable. Keep cost and launch visible.
+function connectStudyScroll(){
+ const pane=main.querySelector('.m4-study .m4-read'), bottom=main.querySelector('.m4-launch .lab-bottom')
+ if(!pane||!bottom)return
+ pane.tabIndex=0
+ pane.id='m4-report'
+ pane.setAttribute('aria-label','Параметры опыта')
+ const next=document.createElement('button')
+ next.type='button'
+ next.className='wg-button m4-more'
+ next.setAttribute('aria-controls',pane.id)
+ next.hidden=true
+ bottom.append(next)
+ const sync=()=>{
+  if(!pane.isConnected)return
+  const rest=pane.scrollHeight-pane.clientHeight
+  next.hidden=rest<5
+  const up=pane.scrollTop>=rest-2
+  if(next.dataset.direction===(up?'up':'down'))return
+  next.dataset.direction=up?'up':'down'
+  next.setAttribute('aria-label',up?'К началу прогноза':'Подробнее об опыте')
+  next.innerHTML=(up?'Вверх':'Ещё')+icon('chev',14)
+ }
+ next.onclick=()=>{pane.scrollTop=next.dataset.direction==='up'?0:pane.scrollTop+Math.max(30,pane.clientHeight-21);sync()}
+ pane.onscroll=sync
+ sync()
+ requestAnimationFrame(sync)
+ document.fonts.ready.then(sync)
+}
+window.wgStudyScroll=connectStudyScroll
+
+function livingPortrait(s){
+ return '<span class="m4-pot">'+art(s,136)+'</span>'
 }
 function pickerView(){
- const s=field()[picker],c=mode==='clone',all=plants().filter(p=>p.species===s);
- const species=all.filter(p=>(pickerRarity==='all'||p.rarity===pickerRarity)&&(pickerWhere==='all'||(pickerWhere==='garden')===S.plots.some(x=>x.plant?.id===p.id)));
- const eligible=p=>!w.parentIssue(S,p,models[mode],picker,mode==='recipes'?recipeId:undefined)&&(!c||w.canClone(p));
+ const s=field()[picker],c=mode==='clone',cross=mode==='recipes',all=plants().filter(p=>p.species===s)
+ const species=all.filter(p=>(pickerRarity==='all'||p.rarity===pickerRarity)&&(pickerWhere==='all'||(pickerWhere==='garden')===S.plots.some(x=>x.plant?.id===p.id)))
+ const reason=p=>!p.lives?'Увяло':w.isBusy(S,p.id)?'Идёт опыт':c&&!w.canClone(p)?'Нужна редкая или выше':models[mode].some((id,i)=>i!==picker&&id===p.id)?'Уже выбрано':w.parentIssue(S,p,models[mode],picker,cross?recipeId:undefined)?'Недоступно':''
  const option=p=>{
- const reason=!p.lives?'Увяло':w.isBusy(S,p.id)?'Занято':c&&!w.canClone(p)?'Нужна редкая или выше':models[mode].some((id,i)=>i!==picker&&id===p.id)?'Уже выбрано':'';
- return el('choose',framed(p.species,78)+'<span class="grow"><b>'+nameOf(s)+' №'+p.id+'</b>'+profile(p)+small(location(p)+' · Сборов '+p.lives)+'</span><span class="lab-item-action">'+(reason||'Выбрать')+'</span>','lab-choice '+(models[mode][picker]===p.id?'chosen':''),!!reason,p.id)
- };
- return '<div class="lab-picker"><div class="row">'+before()+'<h3>'+(c?'Исходное растение':'Родитель '+pickSlot(picker))+'</h3></div><p>'+(mode==='recipes'?'Подойдут живые растения из сада и хранилища.':'Подойдут только живые растения из хранилища питомника.')+'</p><div class="lab-filters22"><label>Редкость<select data-lab-filter="rarity">'+options([['all','Все'],...w.rarities.map(r=>[r,rare(r)])],pickerRarity)+'</select></label>'+(mode==='recipes'?'<label>Расположение<select data-lab-filter="where">'+options([['all','Все'],['garden','Сад'],['nursery','Хранилище']],pickerWhere)+'</select></label>':'')+'<span>'+species.filter(eligible).length+' доступно / '+species.length+'</span></div><div class="lab-options">'+species.map(option).join('')+'</div>'+
- (!species.length?blank('Нет подходящих экземпляров',all.length?'Попробуйте другие фильтры.':nameOf(s)+' · Посадите растение в саду.'+(mode==='recipes'?'':' Затем перенесите его в хранилище.')):'')+
- '<div class="buttons">'+bt('garden','В сад','flat')+bt('nursery','В питомник','flat')+'</div></div>';
+  const why=reason(p),selected=models[mode][picker]===p.id
+  return el('choose',livingPortrait(s)+`<span class="m4-tag">
+   <strong>№ ${p.id} · ${location(p)}</strong>${profile(p)}
+   <span class="m4-fine">Осталось сборов · ${p.lives}</span>
+   <span class="wg-button ${why?'':selected?'gold':'active'}" aria-disabled="${!!why}">${why||(selected?'Выбрано':'Выбрать')}</span>
+  </span>`,'m4-take m4-panel',!!why,p.id)
+ }
+ const who=c?'Исходное растение':'Родитель '+pickSlot(picker)
+ const count=species.filter(p=>!reason(p)).length
+ const empty=`<div class="m4-empty"><div class="research-art"></div><h2>Нет подходящих растений</h2><p>${all.length?'Попробуйте другие фильтры.':'Посадите растение в саду.'+(cross?'':' Затем перенесите его в хранилище.')}</p></div>`
+ return `<section class="m4-pick">
+  <aside class="m4-sort m4-panel">
+   <div class="m4-heading">${before()}<b>${who}</b></div>
+   <div class="m4-identity">${art(s,80)}<div><h2>${nameOf(s)}</h2><span class="m4-fine">Доступно ${count} из ${species.length}</span></div></div>
+   <div class="m4-filters"><label>Редкость<select aria-label="Редкость" data-lab-filter="rarity">${options([['all','Все'],...w.rarities.map(r=>[r,rare(r)])],pickerRarity)}</select></label>
+   ${cross?'<label>Где растёт<select aria-label="Расположение" data-lab-filter="where">'+options([['all','Везде'],['garden','Сад'],['nursery','Хранилище']],pickerWhere)+'</select></label>':''}</div>
+   <p class="m4-fine">${cross?'Подойдут живые растения с грядок и из хранилища.':'Выберите живое растение из хранилища питомника.'}</p>
+   <div class="m4-two">${bt('garden','В сад','flat')}${bt('nursery','В питомник','flat')}</div>
+  </aside>
+  <div class="m4-catalog" data-scroll="options-${mode}-${s}-${picker}-${pickerWhere}-${pickerRarity}">${species.map(option).join('')||empty}</div>
+ </section>`
 }
+
 function confirmView(){
- const o=quote(),t=o.tariff;
- return '<div class="lab-confirm">'+card('<h2>'+(o.clone?'Клонировать растение?':'Начать опыт?')+'</h2>'+
- '<div class="lab-family">'+o.ids.map((_,i)=>get(i)?'<div>'+art(get(i).species,80)+'<b>'+nameOf(get(i).species)+' №'+get(i).id+'</b>'+profile(get(i))+'</div>':'').join('<span>×</span>')+'</div>'+
- named('Результат',o.cross?title(current()):nameOf(line))+named('Шанс получить семя',pct(o.q?.chance??1))+named('Время',t.seconds+' с')+named('Останется монет',Math.max(0,S.coins-t.cost))+
- '<p class="note">Оплата спишется сразу. После завершения опыта растения можно использовать снова.</p>'+
- (o.msg?'<p class="lab-warn">'+o.msg+'</p>':'')+'<div class="buttons">'+bt('back','Отмена','flat')+bt('pay','Подтвердить · '+icon('coin',18)+' '+t.cost,'primary',!!o.issue)+'</div>')+'</div>';
+ const o=quote(),t=o.tariff
+ const specimen=(id,i)=>{
+  const p=get(i)
+  return p?`<div>${livingPortrait(p.species)}<strong>${nameOf(p.species)} №${p.id}</strong>${profile(p)}</div>`:''
+ }
+ return `<section class="m4-spread lab-confirm">
+  <div class="m4-parents m4-read" data-scroll="payment-plants">${o.ids.map(specimen).join('')}</div>
+  <div class="m4-panel m4-check">
+   <div class="m4-read" data-scroll="payment">
+    <h2>${o.clone?'Клонировать растение?':'Начать опыт?'}</h2>
+    ${named('Результат',o.cross?title(current()):nameOf(line))+named('Шанс получить семя',pct(o.q?.chance??1))+named('Время',t.seconds+' с')+named('Останется монет',Math.max(0,S.coins-t.cost))}
+    <p class="m4-fine">Оплата спишется сразу. После опыта растения снова будут доступны.</p>
+    ${o.msg?'<p class="lab-warn">'+o.msg+'</p>':''}
+   </div>
+   <div class="m4-two">${bt('back','Отмена','flat')+bt('pay','Подтвердить · '+icon('coin',18)+' '+t.cost,'primary',!!o.issue)}</div>
+  </div>
+ </section>`
 }
+
 function jobKind(j){return 'parent' in j?'Клонирование':j.quote?.recipeId?'Селекция':'Внутри вида'}
 function jobLabel(j){
  const r=j.quote?.recipeId?w.breedingRecipe(j.quote.recipeId):null;
  return r&&!check(r).labelKnown?null:j.species;
 }
 function jobRow(j){
- const left=Math.max(0,Math.ceil(j.readyAt-now())),v=left?Math.min(1,Math.max(0,(now()-j.startsAt)/(j.readyAt-j.startsAt))):1,s=jobLabel(j);
- return card('<div class="row">'+framed(s,80)+'<div class="grow"><span class="kicker">'+jobKind(j)+'</span><h4>'+(s?nameOf(s):'Неизвестный вид')+'</h4>'+small('Экземпляры · '+(j.parents||[j.parent]).map(id=>'№'+id).join(', '))+'</div></div>'+
- '<div class="lab-meter"><i style="width:'+v*100+'%"></i></div>'+
- '<div class="between"><b>'+(left?'Осталось '+left+' с':'Готово')+'</b>'+bt('collect',left?'В процессе':'Получить результат','primary',!!left,j.id)+'</div>',left?'lab-running22':'lab-ready22');
+ const left=Math.max(0,Math.ceil(j.readyAt-now())),v=left?Math.min(1,Math.max(0,(now()-j.startsAt)/(j.readyAt-j.startsAt))):1,s=jobLabel(j)
+ return `<article class="m4-job">
+  <div class="m4-line">${art(s,73)}<div><strong>${s?nameOf(s):'Неизвестный вид'}</strong>
+  <div class="m4-fine">${jobKind(j)} · ${(j.parents||[j.parent]).map(id=>'№'+id).join(', ')}</div></div></div>
+  <div class="lab-meter"><i style="width:${v*100}%"></i></div>
+  <div class="m4-status"><b>${left?'Осталось '+left+' с':'Готово'}</b>${bt('collect',left?'В процессе':'Получить результат','primary',!!left,j.id)}</div></article>`
 }
 function queue(){
- const history=[...S.crosses.filter(o=>o.collected),...cloned].sort((a,b)=>b.id-a.id),active=jobs();
- return '<div class="lab-grid lab-queue"><div class="lab-right"><div class="between"><h3>Текущие опыты</h3>'+stats()+'</div>'+
- (active.length?active.map(jobRow).join(''):blank('Пока всё тихо','Подберите пару растений и начните опыт.',bt('main','К рецептам','primary')))+
- '<div class="note">После завершения опыта родители свободны. Чтобы освободить слот, получите результат.</div></div>'+
- '<div class="lab-right"><h3>История опытов</h3>'+(history.length?history.map(o=>{
- const s=jobLabel(o);
- return el('history',art(s,51)+'<span class="grow"><b>'+(o.profile&&s?nameOf(s):'Без семени')+'</b>'+small(jobKind(o)+(o.profile?' · '+rare(o.profile.rarity):' · Неудача'))+'</span>'+icon('chev',17),'lab-choice',false,o.id);
- }).join(''):'<p class="muted">Здесь появятся результаты завершённых опытов.</p>')+'</div></div>';
+ const history=[...S.crosses.filter(o=>o.collected),...cloned].sort((a,b)=>b.id-a.id),active=jobs()
+ const log=o=>{
+  const s=jobLabel(o)
+  return el('history',art(s,61)+`<span><strong>${o.profile&&s?nameOf(s):'Без семени'}</strong>${small(jobKind(o)+(o.profile?' · '+rare(o.profile.rarity):' · Неудача'))}</span>`+icon('chev',18),'m4-journal wg-button',false,o.id)
+ }
+ const blank=`<p>Выберите рецепт и подберите родителей для нового опыта.</p>${bt('main','К рецептам','primary')}`
+ return `<div class="m4-spread m4-queue">
+  <section class="m4-panel m4-page">
+   <div class="m4-sand"></div><h2>Текущие опыты</h2>
+   <div class="m4-records" data-scroll="jobs">${active.length?active.map(jobRow).join(''):blank}</div>
+   <p class="m4-fine">После опыта родители снова доступны. Получите результат, чтобы освободить место.</p>
+  </section>
+  <section class="m4-panel m4-page">
+   <div class="history-art"></div><h2>История опытов</h2>
+   <div class="m4-log" data-scroll="previous">${history.length?history.map(log).join(''):'<p>Здесь появятся результаты завершённых опытов.</p>'}</div>
+  </section>
+ </div>`
 }
+
 function receipt(){
  const {job:j,discovery,history}=received,s=j.species,p=j.profile,clone='parent' in j,alive=p&&w.stockCount(S,s,p)>0;
  const parents=j.parentProfiles??[],from=new Set(parents.flatMap(t=>[...w.traits(t),t.minus])),features=p?[...w.traits(p),p.minus].filter(Boolean):[];
  const list=flag=>features.filter(t=>from.has(t)===flag).map(t=>T[t]).join(', ')||'—';
  const r=j.quote?.recipeId?w.breedingRecipe(j.quote.recipeId):null;
- const stat=r&&check(r),next=stat?'Следующая попытка · '+pct(stat.chance)+'. До гарантии с учётом следующего опыта · '+(stat.chance===1?1:Math.max(1,stat.pity-stat.failures))+'.':'';
- return '<div class="lab-confirm">'+card('<div class="lab-family"><div>'+(p?seedArt(s):art(jobLabel(j),105))+'<span class="kicker">'+(discovery?'Новый гибрид':jobKind(j))+'</span><h2>'+(p?nameOf(s):'Семя не получено')+'</h2>'+(p?profile(p):'')+'</div></div>'+
- (p?named('Результат','1 семя')+(clone?'<p>Профиль исходного растения полностью сохранён.</p>':named('Унаследовано',list(true))+named('Новые признаки',list(false)))+
- (!S.planted.includes(s)?'<p class="note">Посадите семя, чтобы добавить вид в коллекцию Альманаха.</p>':!S.collection.some(a=>a.species===s&&a.rarity===p.rarity)?'<p class="note">При посеве откроется новая редкость для этого вида.</p>':''):
- '<p class="note">Растения остались у вас. '+next+'</p>')+
- '<div class="buttons">'+bt('back','К опытам','flat')+(p?bt('book','Альманах')+(history||!alive?bt('bag','Инвентарь','primary'):bt('sow','Посадить','primary')):bt('retry','К рецепту','primary'))+'</div>')+'</div>';
+ const stat=r&&check(r),next=stat?named('Рецепт',title(r))+named('Шанс следующей попытки',pct(stat.chance))+named('До гарантии, включая следующую попытку',stat.chance===1?1:Math.max(1,stat.pity-stat.failures)):''
+ const notes=p?named('Результат','1 семя')+(clone?'<p>Все признаки исходного растения сохранены.</p>':named('Унаследовано',list(true))+named('Новые признаки',list(false)))+
+  (!S.planted.includes(s)?'<p class="m4-fine">Посадите семя, чтобы добавить вид в коллекцию Альманаха.</p>':!S.collection.some(a=>a.species===s&&a.rarity===p.rarity)?'<p class="m4-fine">При посеве откроется новая редкость для этого вида.</p>':''):
+  next+'<p>Растения остались у вас.</p>'
+ const actions=bt('back','К опытам','flat')+(p?bt('book','Альманах')+(history||!alive?bt('bag','Инвентарь','primary'):bt('sow','Посадить','primary')):bt('retry','К рецепту','primary'))
+ return `<section class="m4-spread lab-confirm">
+  <div class="m4-gift m4-img ${p?'':'again'}">${p?stockArt19(s,true):''}
+  <span class="m4-well">${discovery?'Новый гибрид':jobKind(j)}</span></div>
+  <div class="m4-panel m4-check"><div class="m4-read" data-scroll="receipt-${j.id}">
+   <h2>${p?nameOf(s):'Семя не получено'}</h2>${p?profile(p):''}${notes}
+  </div><div class="m4-two">${actions}</div></div>
+ </section>`
 }
+
 window.openQueue14=()=>{
  picker=-1;confirmation=received=null;mode='queue'
 }
@@ -195,9 +328,9 @@ window.labView=()=>{
  if(mode==='within'||mode==='clone')chooseLine();
  if(picker>=0&&!field()[picker])picker=-1;
  const tabs=[['recipes','Рецепты','book'],['selection','Селекция','garden'],['research','Исследования','genetics'],['queue','Опыты','clock']];
- const top='<div class="lab-top"><div class="tabs lab-tabs">'+tabs.map(([id,t,g])=>el(id,(g==='clock'?icon('clock',21):ink17(g))+'<span>'+t+'</span>'+(id==='queue'&&n?'<b class="lab-count22 '+(ready?'ready':'')+'" aria-label="'+ready+' готово">'+n+'</b>':''),family()===id?'active':'')).join('')+'</div><div class="lab-summary">'+icon('nursery',19)+'<span>Питомник '+tiers[S.greenhouseLevel]+'</span>'+stats()+'</div></div>';
+ const top='<div class="lab-top"><div class="tabs lab-tabs">'+tabs.map(([id,t,g])=>el(id,(g==='clock'?glyph18('time'):ink17(g))+'<span>'+t+'</span>'+(id==='queue'&&n?'<b class="lab-count22 '+(ready?'ready':'')+'" aria-label="'+ready+' готово">'+n+'</b>':''),family()===id?'active':'')).join('')+'</div><div class="lab-summary">'+glyph18('nursery')+'<span>Питомник '+tiers[S.greenhouseLevel]+'</span>'+stats()+'</div></div>';
  const content=received?receipt():confirmation?confirmView():picker!==-1?pickerView():mode==='queue'?queue():mode==='recipes'?recipesView():researchView();
- return '<div class="lab-wrap lab22" data-lab-mode="'+family()+'">'+top+content+'</div>';
+ return '<div class="lab-wrap lab22" data-lab-mode="'+family()+'">'+top+(content.startsWith('<div class="r2-recipes')?content:'<section class="m4-body">'+content+'</section>')+'</div>';
 };
 document.addEventListener('change',e=>{
  if(route!=='genetics')return;
@@ -233,6 +366,7 @@ document.addEventListener('click',e=>{
   const clone='parent' in j,discovery=!!j.profile&&!!j.quote?.recipeId&&!S.revealed.includes(j.species);
   if(!run({type:clone?'collectClone':'collectCross',id}))return;
   if(discovery&&S.pendingHybrid===j.species)run({type:'dismissHybrid'});
+  if($('message').textContent==='Опыт начат')$('message').hidden=true;
   if(clone)cloned.push(j);received={job:j,discovery};
  }else if(a==='history'){
   const j=[...S.crosses.filter(x=>x.collected),...cloned].find(v=>v.id===id);if(j)received={job:j,history:true};
@@ -244,9 +378,10 @@ document.addEventListener('click',e=>{
   toast('Это семя уже использовано.');
  }
  refresh();
+ if(a==='main'||a==='alt'){const list=main.querySelector('.lab-list');if(list)list.scrollTop=0}
  if(a==='choose'){
   const next=models[mode].findIndex((id,i)=>!get(i));
-  const el=next<0?document.querySelector('.lab-bottom'):document.querySelector('[data-lab="pick"][data-lid="'+next+'"]');
+  const el=next<0?document.querySelector('.r2-form .lab-forecast,.lab-bottom'):document.querySelector('[data-lab="pick"][data-lid="'+next+'"]');
   el?.scrollIntoView({block:'nearest'});
  }
 });

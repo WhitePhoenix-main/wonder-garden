@@ -29,7 +29,7 @@ const rank=x=>R.indexOf(x.p.rarity),status=x=>!x.pack&&!x.o.profile?'Без пр
  money=n=>'<span class="coin19">'+ink17('coin')+fmt(n)+'</span>',
  ribbon=x=>`<span class="label19 rank19-${rank(x)}">${plot6Flower(rank(x))}${status(x)}</span>`,
  press=v=>'aria-pressed="'+!!v+'"',
- portrait=(x,mini=false)=>`<div class="top19 ${mini?'mini19':''}"><div class="trophy19">${art(x)}</div><div><div class="rankline19">${ribbon(x)} <span>Тир ${tier(x.s)}</span></div><h2>${nameOf(x.s)}</h2><p>${x.pack||x.o.profile?traitsText(x.p):'Партия без признаков'}</p></div></div>`
+ portrait=(x,mini=false)=>`<div class="top19 ${nameOf(x.s).length>12?"m6-long ":""}${mini?'mini19':''}"><div class="trophy19 ${x.pack?'m5-seeds':'m5-crops'}">${art(x)}${mini?'':lensButtonM6(x)}</div><div><div class="rankline19">${ribbon(x)} <span>Тир ${tier(x.s)}</span></div><h2>${nameOf(x.s)}</h2><p>${x.pack||x.o.profile?traitsText(x.p):'Партия без признаков'}</p></div></div>`
 function popup(title,html,extra=''){
  pop(title,`<div class="pop19 ${extra}">${html}</div>`)
  modal.firstElementChild.classList.add('folio18','dialog19')
@@ -63,7 +63,7 @@ function ask(list,extract,bulk){
 function compare(){
  const a=selected();if(a.length!==2)return
  const line=(key,f)=>'<div class="invCompare"><span>'+key+'</span>'+a.map(x=>'<b>'+f(x,w.plantStats(x.s,x.p))+'</b>').join('')+'</div>'
- popup('Сравнение профилей',line('Вид',x=>art(x)+nameOf(x.s))+line('Редкость',x=>ribbon(x))+line('Признаки',x=>traitsText(x.p))+line('Доступно',x=>available(x)+' / '+x.n)+line('Первый рост',(x,s)=>roundT(s.growthSec))+line('Повторно',(x,s)=>s.regrowSec?roundT(s.regrowSec):'—')+line('Плоды',(x,s)=>range(s.fruits))+line('Сборы',(x,s)=>s.maxLives)+line('Копия',(x,s)=>Math.round(s.copyChance*100)+'%')+B('cancel','Закрыть','primary'),'compare19')
+ popup('Сравнение профилей',line('Вид',x=>'<span class="m5-specimen">'+art(x)+'</span>'+nameOf(x.s))+line('Редкость',x=>ribbon(x))+line('Признаки',x=>traitsText(x.p))+line('Доступно',x=>available(x)+' / '+x.n)+line('Первый рост',(x,s)=>roundT(s.growthSec))+line('Повторно',(x,s)=>s.regrowSec?roundT(s.regrowSec):'—')+line('Плоды',(x,s)=>range(s.fruits))+line('Сборы',(x,s)=>s.maxLives)+line('Копия',(x,s)=>Math.round(s.copyChance*100)+'%')+B('cancel','Закрыть','primary'),'compare19')
 }
 function filters(){
  const pick=(id,label,pairs)=>'<label class="invSelect">'+label+'<select id="inv-'+id+'">'+options(pairs,bag[id]||'')+'</select></label>'
@@ -83,34 +83,123 @@ function previewReserve(x){
 }
 function capacity19(){
  const j=w.basketLevels[S.basketLevel+1],c=w.basketCapacity(S),n=w.basketCount(S),after=j&&j.capacity+w.developmentEffect(S,'storage')
- popup('Корзина урожая',`<div class="basketHero19">${ink17('basket')}<div><h3>Занято ${fmt(n)} из ${fmt(c)}</h3>${meter(n,c)}<p>Семена хранятся отдельно.</p></div></div>`+
+ popup('Корзина урожая',`<div class="basketHero19"><i class="m5-pick" aria-hidden="true"></i><div><h3>Занято ${fmt(n)} из ${fmt(c)}</h3>${meter(n,c)}<p>Свободно ${fmt(Math.max(0,c-n))} мест. Семена хранятся отдельно.</p></div></div>`+
  (j?`<div class="recap19">Вместимость <b>${fmt(c)} → ${fmt(after)}</b></div><div class="recap19">Монеты ${money(S.coins)}</div>`+(!S.sold?msg('Сначала продайте урожай.'):j.upgradeCost>S.coins?msg('Не хватает монет · '+fmt(j.upgradeCost-S.coins)):'')+B('upgrade',glyph18('up')+'Улучшить '+money(j.upgradeCost),'primary',!S.sold||S.coins<j.upgradeCost):msg('Открыт последний уровень корзины.')))
 }
 const meter=(n,c)=>`<span class="fill19 ${n>=c?'full19':''}" aria-hidden="true"><i style="width:${Math.min(100,100*n/Math.max(c,1))}%"></i></span>`
+function hintM6(t){return `aria-label="${esc(t)}" title="${esc(t)}"`}
+function lensButtonM6(x){
+ return `<button type="button" class="m6-inspect" data-bag="loupe" aria-haspopup="dialog" ${hintM6('Рассмотреть · '+nameOf(x.s))}><i class="m6-lens" aria-hidden="true"></i></button>`
+}
+// Scoped to the same filtered inventory as the grid. Browsing never changes a
+// sale quantity or selection. Only a deliberate "К предмету" selects a row.
+function inspectM6(source){
+ if(!source||bag.multi)return
+ const list=filtered()
+ let at=list.findIndex(v=>v.id===source.id),phase=0
+ if(at<0)return
+ const btn6=(a,text,c='',extras='')=>`<button type="button" data-m6="${a}" class="${c}" ${extras}>${text}</button>`
+ const scene=(v,i)=>i===0?art(v):art6(v.s+['','_v','_b',''][i])
+ const arrow=(a,t)=>list.length>1?btn6(a,icon('chev',23),'round m6-arrow',hintM6(t)):''
+ const facts=(k,t,v)=>`<li>${glyph18(k)}<span>${t}</span><b>${v}</b></li>`
+ const view=()=>{
+  const x=list[at],valid=x.pack||!!x.o.profile,s=w.plantStats(x.s,x.p)
+  const labels=[x.pack?'Семена':'Плоды','Всходы','Рост','Зрелость']
+  const step=labels.map((t,i)=>btn6('step'+i,scene(x,i)+'<span>'+t+'</span>','btn',press(i===phase))).join('')
+  const frame=phase?'moon':x.pack?'pack':'crop'
+  const caption=(x.pack?'Семена':'Урожай')+' · '+(at+1)+' из '+list.length
+  const n=fmt(x.n),q=x.pack?'В наличии '+n+' · доступно '+fmt(available(x)):'В партии '+n+' шт.'
+  const line=valid?traitsText(x.p):'Характеристики базового вида'
+  return `<div class="m6-picture">
+   <div role="img" aria-label="${nameOf(x.s)} · ${labels[phase]}" class="m6-window m6-${frame}" data-phase="${phase}" data-kind="${x.s}">${scene(x,phase)}</div>
+   <div class="m6-steps" role="group" aria-label="Предмет и стадии роста">${step}</div>
+  </div>
+  <div class="m6-profile">
+   <div class="m6-title">${arrow('prev','Предыдущий предмет')}<div aria-live="polite" aria-atomic="true"><small>${caption}</small><h3>${nameOf(x.s)}</h3></div>${arrow('next','Следующий предмет')}</div>
+   <div class="m6-traits"><div class="rankline19">${ribbon(x)} <span>Тир ${tier(x.s)}</span>${fav(x)?star:''}${protectedX(x)?glyph18('shield'):''}</div><p>${line}</p></div>
+   <ul class="m6-stats">${facts('time','Первый рост',roundT(s.growthSec))}${facts('bloom','Повторный рост',s.maxLives>1?roundT(s.regrowSec):'—')}${facts('heart','Запас сборов',s.maxLives)}${facts('fruit','Плодов за сбор',range(s.fruits))}</ul>
+   <div class="m6-done"><span>${q}</span>${btn6('choose',ink17('bag')+'К предмету','btn primary')}</div>
+  </div>`
+ }
+ popup('Лупа садовника',view(),'m6-view')
+ const el=modal.querySelector('.m6-view'),dialog=modal.firstElementChild
+ dialog.classList.add('m6-folio')
+ function handle(a){
+  if(a==='choose'){
+   const v=list[at]
+   if(!filtered().some(x=>x.id===v.id)){closePop();render();return}
+   const scroll=main.querySelector('.invList')?.scrollTop||0
+   if(v.id!==source.id)bag.amount=1
+   if(!stage.classList.contains('phone'))bag.listTop=scroll
+   bag.id=v.id;bag.open=stage.classList.contains('phone')
+   closePop(false);render()
+   main.querySelector('.invItem.invOn')?.scrollIntoView({block:'nearest'})
+   main.querySelector('[data-bag=loupe]')?.focus({preventScroll:true})
+   return
+  }
+  if(a.startsWith('step'))phase=Number(a.slice(-1))
+  else if(a==='prev'||a==='next')at=(at+(a==='next'?1:-1)+list.length)%list.length
+  else return
+  el.innerHTML=view()
+  el.querySelector(`[data-m6="${a}"]`)?.focus({preventScroll:true})
+ }
+ el.addEventListener('click',ev=>{
+  const action=ev.target.closest('[data-m6]')
+  if(action)handle(action.dataset.m6)
+ })
+ let start=null
+ el.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||!e.target.closest('.m6-window'))return
+  start=[e.pointerId,e.clientX,e.clientY]
+  el.setPointerCapture(e.pointerId)
+ })
+ el.addEventListener('pointercancel',()=>start=null)
+ el.addEventListener('pointerup',e=>{
+  if(!start||e.pointerId!==start[0])return
+  const dx=e.clientX-start[1],dy=e.clientY-start[2]
+  start=null
+  if(Math.abs(dx)>Math.max(28,1.35*Math.abs(dy)))handle('step'+((phase+(dx<0?1:3))%4))
+ })
+ dialog.addEventListener('keydown',ev=>{
+  if(ev.altKey||ev.ctrlKey||ev.metaKey||!['ArrowLeft','ArrowRight'].includes(ev.key))return
+  ev.preventDefault()
+  const right=ev.key==='ArrowRight'
+  if(ev.target.closest('.m6-steps'))handle('step'+((phase+(right?1:3))%4))
+  else if(list.length>1)handle(right?'next':'prev')
+ })
+}
+
 function details(x){
  const p=x.p,stats=w.plantStats(x.s,p),n=qty(x),locked=protectedX(x),pr=w.protectedProfile(S,x.s,x.p),q=reason(x,n),seeds=x.pack?0:w.extractionYield(x.o,n).seeds
  const head=`<div class="invReturn">${B('list',icon('back',17)+'К списку')}</div>${portrait(x)}`
- const locks='<div class="locks19">'+B('star',star+(fav(x)?'В избранном':'В избранное'),fav(x)?'gold':'',false,press(fav(x)))+B('lock',glyph18('shield')+(pr?'Снять защиту':'Защитить'),pr?'on':'',!x.pack&&!x.o.profile,press(pr))+'</div>'
+ const locks='<div class="locks19">'+B('star',star+'<span>'+(fav(x)?'В избранном':'В избранное')+'</span>',fav(x)?'gold':'',false,press(fav(x))+' '+hintM6(fav(x)?'Убрать из избранного':'В избранное'))+B('lock',glyph18('shield')+'<span>'+(pr?'Снять защиту':'Защитить')+'</span>',pr?'on':'',!x.pack&&!x.o.profile,press(pr)+' '+hintM6(pr?'Снять защиту':'Защитить'))+'</div>'
  const metric=(k,t,v)=>`<span>${glyph18(k)}<span><small>${t}</small><b>${v}</b></span></span>`
  const info=`<div class="metrics19">${metric('time','Рост',roundT(stats.growthSec))}${metric('heart','Сборов',stats.maxLives)}${metric('fruit','Плодов',range(stats.fruits))}</div>`
  const stock=x.pack?`<div class="stockline19"><b>Доступно ${fmt(available(x))} из ${fmt(x.n)}</b>${B('res',glyph18('seed')+'Резерв · '+fmt(reserve(x)))}</div>`:
- `<div class="stockline19"><b>В партии ${fmt(x.n)} шт.</b><span>Цена рынка · ${w.marketQuote(S,x.s,'fruit').pricePercent}%</span></div>`
+ `<div class="stockline19"><b class="balanceM1">Останется ${fmt(x.n-n)} шт.</b>${B('market',glyph18('stall')+'На рынок')}</div>`
  const adjust=`<div class="invQty">${B('minus','−','small19',n===1,'aria-label="Уменьшить"')}<input type="number" inputmode="numeric" id="invAmount" aria-label="Количество" min="1" max="${x.n}" value="${n}">${B('plus','+','small19',n===x.n,'aria-label="Увеличить"')+B('max','Все','',x.n===n)}</div>`
- const sale=B('sell','Продать '+money(sellValue(x,n)),'gold',!!q||locked)
+ const sale=B('sell','<span class="sellLabelM1">Продать '+fmt(n)+' шт.</span> '+money(sellValue(x,n)),'gold',!!q||locked)
  const mainButton=x.pack?B('sow',ink17('garden')+'Посадить на грядку','primary',!available(x)):B('extract',glyph18('seed')+'Извлечь семена · '+seeds,'primary',!seeds||locked)
  const why=locked?(!pr?'Урожай защищён вместе с растением.':'Профиль под защитой.'):q?reason19(q):!x.pack&&!seeds?'Из выбранного количества нельзя извлечь семена.':''
- return `<article class="invDetail" data-scroll="view-${x.id}" style="${tone(x)}">${head}${x.pack?info:''}${locks}${stock}<div class="trade19">${adjust}${sale}</div><span class="invWhy" role="status" ${!why?'hidden':''}>${why}</span><div class="actions19">${mainButton}${B('book',ink17('book')+'Альманах','','','aria-label="Открыть в Альманахе"')}</div></article>`
+ return `<article class="invDetail" data-scroll="view-${x.id}" style="${tone(x)}">${head}${x.pack?info:`<div class="metrics19 harvestM1">${metric('fruit','В партии',fmt(x.n))}${metric('stall','Рынок',w.marketQuote(S,x.s,'fruit').pricePercent+'%')}${metric('coin','За партию',fmt(sellValue(x,x.n)))}</div>`}${locks}${stock}<div class="trade19">${adjust}${sale}</div><span class="invWhy" role="status" ${!why?'hidden':''}>${why}</span><div class="actions19">${mainButton}${B('book',ink17('book')+'Альманах','','','aria-label="Открыть в Альманахе"')}</div></article>`
 }
 function listRow(x){
  const selected=bag.multi?bag.checked.includes(x.id):bag.id===x.id&&!stage.classList.contains('phone')
  const icons=(fav(x)?star:'')+(protectedX(x)?art6('lock'):x.pack&&reserve(x)?glyph18('seed'):'')
  const label=[nameOf(x.s),status(x),traitsText(x.p),x.n+' шт.',fav(x)?'В избранном':'',protectedX(x)?'Под защитой':'',x.pack&&reserve(x)?'Резерв '+reserve(x):''].filter(Boolean).join(' · ')
- return `<button data-kind="${x.s}" class="invItem rank19-${rank(x)} ${selected?'invOn':''}" data-bag="item" data-i="${x.id}" aria-pressed="${selected}" aria-label="${esc(label)}" title="${esc(label)}">${art(x)}<span class="qty19">×${fmt(x.n)}</span><span class="marks19">${icons}</span><b>${nameOf(x.s)}</b><small>${status(x)}</small>${bag.multi?'<i class="check19mark">'+(selected?icon('check',17):'')+'</i>':''}</button>`
+ return `<button data-kind="${x.s}" class="invItem rank19-${rank(x)} ${selected?'invOn':''}" data-bag="item" data-i="${x.id}" aria-pressed="${selected}" aria-label="${esc(label)}" title="${esc(label)}">${art(x)}<span class="qty19">×${fmt(x.n)}</span><span class="marks19">${icons}</span><b>${nameOf(x.s)}</b><small>${status(x)}</small>${bag.multi||selected?'<i class="check19mark">'+(selected?icon('check',17):'')+'</i>':''}</button>`
 }
 function multiView(a){
  const ar=selected(),seed=bag.tab==='seeds'
- return `<div class="invMulti"><div class="stockline19"><h3>Выбрано · ${ar.length}</h3>${B('all',ar.length===a.length?'Снять все':'Выбрать все','',!a.length)}</div><p>Отметьте целые партии. Перед списанием вы увидите итог и исключения.</p><div class="buttons">${B('mass','Продать','gold',!ar.length)+(seed?B('compare','Сравнить два','primary',ar.length!==2):B('massExtract','Извлечь семена','primary',!ar.length))}</div><div class="picks19">${ar.map(x=>`<div>${art(x)}<b>${nameOf(x.s)} · ${status(x)}</b><strong>×${x.n}</strong></div>`).join('')}</div></div>`
+ const ribbon=`<i class="m5-still ${seed?'m5-bench':'m5-pick'}" aria-hidden="true"></i>`
+ const count=ar.reduce((n,x)=>n+x.n,0)
+ const title=`<div class="stockline19"><h3>Выбрано · ${ar.length}</h3>${B('all',ar.length===a.length?'Снять все':'Выбрать все','',!a.length)}</div>`
+ const note=ar.length?`<p>В партиях ${fmt(count)} шт. Перед списанием проверьте итог и исключения.</p>`:`<p>${seed?'Отметьте две партии для сравнения признаков. Для продажи можно выбрать больше.':'Отметьте партии для продажи или извлечения семян. Перед списанием можно проверить итог.'}</p>`
+ const actions=B('mass','Продать','gold',!ar.length)+(seed?B('compare','Сравнить два','primary',ar.length!==2):B('massExtract','Извлечь семена','primary',!ar.length))
+ const picks=ar.map(x=>`<div>${art(x)}<span><b>${nameOf(x.s)} · ${status(x)}</b><small>${protectedX(x)?'Под защитой · ':x.pack&&reserve(x)?'Резерв '+reserve(x)+' · ':''}${traitsText(x.p)}</small></span><strong>×${x.n}</strong></div>`).join('')
+ return `<div class="invMulti">${title}${ar.length?'':ribbon}${note}<div class="buttons">${actions}</div><div class="picks19">${picks}</div></div>`
 }
+
 window.bagView=()=>{
  if(!bag.checked)bag.checked=[]
  const list=filtered(),seed=bag.tab==='seeds',count=w.basketCount(S),capacity=w.basketCapacity(S)
@@ -120,11 +209,11 @@ window.bagView=()=>{
  hud.innerHTML=`<div class="row"><button class="round" data-act="back" aria-label="Назад">${icon('back')}</button><h1>${ink17('bag')}Инвентарь</h1></div><div class="row resources">${counter17('coin',S.coins,'Монеты')+counter17('crystal',null,'Кристаллы')+counter17('leaf',S.development.leaves,'Листики')}<button class="round tohome" data-act="home" aria-label="Вернуться в сад">${icon('close',22)}</button></div>`
  const filters=[bag.r,bag.tier,bag.trait,bag.minimum,bag.sort].filter(Boolean).length
  const tabs=['seeds','harvest'].map(t=>B(t,t==='seeds'?glyph18('seed')+'Семена':ink17('basket')+'Урожай',bag.tab===t?'primary':'',false,press(bag.tab===t))).join('')
- const basket=B('capacity',`${ink17('basket')}<span><span><span>Корзина урожая</span> <b>${fmt(count)} / ${fmt(capacity)}</b></span>${meter(count,capacity)}</span>${icon('plus',19)}`,'capacity19',false,'aria-label="Корзина урожая. Занято '+count+' из '+capacity+'. Проверить вместимость"')
+ const basket=B('capacity',`${ink17('basket')}<span><span><span>Корзина урожая</span> <b>${fmt(count)} / ${fmt(capacity)}<small class="spareM1"> · свободно ${fmt(Math.max(0,capacity-count))}</small></b></span>${meter(count,capacity)}</span>${icon('plus',19)}`,'capacity19',false,'aria-label="Корзина урожая. Занято '+count+' из '+capacity+'. Проверить вместимость"')
  const head=`<div class="invHeader"><div class="tabs19">${tabs}</div>${basket}</div>`
  const tools=`<div class="invSearch"><input type="search" id="invSearch" value="${esc(bag.q||'')}" placeholder="Вид или признак" aria-label="Поиск по виду или признаку">${B('fav',star,bag.fav?'gold':'',false,'aria-label="Избранное" '+press(bag.fav))}${B('filters',icon('filter',19)+(filters?' '+filters:''),filters?'on':'',false,'aria-label="Фильтры и сортировка"')}${B('multi',bag.multi?'Отмена':'Выбрать',bag.multi?'on':'')}</div>`
  const blank=items().length?'<h3>Ничего не найдено</h3>'+B('clear','Убрать фильтры'):'<h3>'+(seed?'Семян пока нет':'Корзина пуста')+'</h3>'+B(seed?'buy':'garden',seed?'Купить семена':'Перейти в сад','primary')
- const filler=`<div class="invHelp">${ink17('bag')}<h3>Инвентарь</h3>${msg('Место в корзине занимают только плоды.')}${B('market',glyph18('stall')+'На рынок')}</div>`
+ const filler=`<div class="invHelp"><i class="m5-still ${seed?'m5-bench':'m5-pick'}" aria-hidden="true"></i><h3>Инвентарь</h3>${msg('Место в корзине занимают только плоды.')}${B('market',glyph18('stall')+'На рынок')}</div>`
  return `<div class="inventoryUX ${bag.multi?'many19':''}">${head}<div class="invPanes ${bag.open?'invRead':''}"><div class="invFirst">${tools}<div class="invList" data-scroll="ilist-${bag.tab}">${list.length?list.map(listRow).join(''):'<div class="empty19">'+blank+'</div>'}</div></div>${bag.multi?multiView(list):active?details(active):filler}</div></div>`
 }
 
@@ -144,6 +233,8 @@ document.addEventListener('input',e=>{
  if(e.target.id==='invAmount'){
   const x=lookup();if(!x)return;bag.amount=Math.trunc(+e.target.value)||1;
   const tpl=document.createElement('template');tpl.innerHTML=details(x);
+  const rest=main.querySelector('.balanceM1')
+  if(rest)rest.textContent=tpl.content.querySelector('.balanceM1').textContent
   const prev=main.querySelector('.invWhy'),next=tpl.content.querySelector('.invWhy');if(prev&&next)prev.replaceWith(next.cloneNode(true));
   for(const k of ['sell','extract','plus','minus','max']){
    const s='[data-bag="'+k+'"]',a=main.querySelector(s),b=tpl.content.querySelector(s);if(a&&b){a.disabled=b.disabled;a.innerHTML=b.innerHTML}
@@ -158,6 +249,7 @@ document.addEventListener('click',e=>{
  switch(a){
  case 'item':if(bag.multi){const k=b.dataset.i;bag.checked=bag.checked.includes(k)?bag.checked.filter(v=>v!==k):[...bag.checked,k];return render()}bag.listTop=main.querySelector('.invList')?.scrollTop||0;bag.id=b.dataset.i;bag.amount=1;bag.open=stage.classList.contains('phone');break;
  case 'list':return window.bagBack();
+ case 'loupe':return inspectM6(x);
  case 'multi':if(a==='multi'&&!bag.multi){clear();bag.multi=true}else clear();break;
  case 'all':bag.checked=selected().length===filtered().length?[]:filtered().map(x=>x.id);return render();
  case 'harvest':case 'seeds':resetBag();bag.tab=a;break;
@@ -177,7 +269,7 @@ document.addEventListener('click',e=>{
  case 'max':bag.amount=x.n;return render();
  case 'book':return openSpecies(x.s,x.p.rarity);
  case 'sow':return sowPack(x.o);
- case 'market':tradeTab('market',bag.tab);return go('market');
+ case 'market':tradeTab('market',bag.tab,x?.s);return go('market');
  case 'garden':return go('garden');
  case 'buy':tradeTab('market','buy');return go('market');
  case 'res':return reserve19(x)

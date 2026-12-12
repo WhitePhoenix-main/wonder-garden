@@ -4,7 +4,7 @@ import path from 'node:path'
 // The approved screens share one lexical UI scope. Compose that scope at build
 // time while importing the authoritative TypeScript game and persistence modules.
 export const screens = 'illustrations render6 core book garden plot6 lab bag helper trade develop misc ground13 facades14 foliage15 environment16 scene6 events persistence'.split(' ')
-export const suites = 'garden plots flow trade bag lab labedge helper dev path audit visual13 art14 botanical15 environment16 hud17 plots18 inventory19 market20 nursery21 lab22 book23'.split(' ')
+export const suites = 'garden plots flow trade bag lab labedge helper dev path audit visual13 art14 botanical15 environment16 hud17 plots18 inventory19 market20 nursery21 lab22 book23 remaster'.split(' ')
 
 export function stage06() {
   let root, development

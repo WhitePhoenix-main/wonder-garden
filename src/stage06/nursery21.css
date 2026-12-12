@@ -30,7 +30,7 @@
 .n21-heading p{margin:0;color:#74553a;font-weight:700;font-size:.88em}
 .n21-beds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
 .n21-bed{position:relative;display:grid;grid-template-rows:auto 76px auto auto 7px;gap:2px;min-height:172px;padding:7px 10px 8px;text-align:left;border-radius:15px;border:1px solid #b67a46;background:linear-gradient(155deg,#fffaf0f9,#f8ddaaf8);box-shadow:inset 0 0 0 2px #fff0c8,0 2px 3px #6c3a2166;color:#633e2e;isolation:isolate;overflow:hidden}
-.n21-bed:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 87%,#f2d578ad,transparent 58%),var(--art6-tile17) center/100% 100% no-repeat;opacity:.27}
+.n21-bed:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 87%,#f2d578ad,transparent 58%),var(--wg-tile) center/100% 100% no-repeat;opacity:.27}
 .n21-bed.n21-assigned{border-color:#a57945;background:linear-gradient(145deg,#fff4d7,#f4d5a1)}
 .n21-bed.n21-full,.n21-bed.n21-protected{border-color:#b37147;background:linear-gradient(#ffedd5,#efcaa4)}
 .n21-bed:hover{border-color:#527f37}

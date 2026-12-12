@@ -36,62 +36,102 @@ const stat=(done,total)=>'<span class="dv-stat">'+done+' / '+total+'</span>'
 let chosen,treeTab,journalTab,chapter,path,where,shelf,pick
 window.resetDev=()=>{chosen=null;treeTab='tree';journalTab='tasks';chapter=null;path=0;where=null;shelf='shop';pick=null}
 window.openGoals=tab=>{journalTab=tab==='achievements'?tab:'tasks';chapter=null}
-/* Stage 06.23 snapshot: the original progression remains playable in a compact list. */
-const legacyPaths = [
- ['Выращивание',['soil','harvest','seeds','breeder']],
- ['Хозяйство',['trade','storage','nursery']],
- ['Территория',['landscaping','horizons']]
-];
-function legacyEffect(id){
- const value=WG.developmentUpgrades[id].effect;
- return ({soil:`Рост ускоряется на ${value}%`,harvest:`Средний урожай увеличивается на ${value}%`,seeds:`Выход семян увеличивается на ${value}%`,breeder:`Шанс селекции увеличивается на ${value} п. п.`,trade:`Стоимость продажи повышается на ${value}%`,storage:`Вместимость инвентаря +${value}`,nursery:`Пассивное производство +${value}%`,landscaping:'Открывает место для декора',horizons:'Открывает развитие территории'})[id];
+window.resetDev()
+const fruit=[A6['bud24-1'],A6['bud24-2'],A6['bud24-3'],A6['bud24-4'],A6['bud24-5'],A6['bud24-6'],A6['bud24-7'],A6['bud24-8'],A6['bud24-9']]
+const twigs={
+ soil:[29,77,0],harvest:[14,61,1],seeds:[23,34,2],breeder:[14,14,3],
+ trade:[50,31,4],storage:[37,13,5],nursery:[63,13,6],
+ landscaping:[70,76,7],horizons:[82,55,8]
 }
-function legacyDev(){
- if(!chosen||!WG.developmentUpgrades[chosen])chosen='soil';
- const upgrades=WG.developmentUpgrades,selected=upgrades[chosen],issue=WG.developmentIssue(S,chosen),req=selected.requires;
- const display=legacyPaths.map(([label,ids])=>`<section class="dv-legacy-group"><h3>${label}</h3>${ids.map(id=>{
-   const u=upgrades[id],state=WG.developmentIssue(S,id);
-   return `<button type="button" class="dv-legacy-row" data-dv="node ${id}" data-state="${state||'ready'}" aria-pressed="${chosen===id}"><b>${names[id][0]}</b><small>${state==='developmentPurchased'?'✓ Изучено':state==='developmentPrerequisite'?'🔒 Требует «'+names[u.requires][0]+'»':state==='noLeaves'?'Не хватает листиков':'Можно изучить'} · ${u.cost} листиков</small></button>`;
- }).join('')}</section>`).join('');
- const owned=issue==='developmentPurchased',locked=issue==='developmentPrerequisite',poor=issue==='noLeaves';
- return `<section class="dv-legacy"><header class="dv-legacy-header"><div><h2>Развитие сада</h2><p>Постоянные улучшения и полезные открытия</p></div><b>${S.development.purchased.length} / ${Object.keys(upgrades).length}</b></header><div class="dv-legacy-main"><div class="dv-legacy-catalog">${display}</div><aside class="dv-legacy-detail" tabindex="-1"><span class="kicker">Улучшение</span><h3>${names[chosen][0]}</h3><p>${legacyEffect(chosen)}</p><p><b>Стоимость: ${selected.cost} листиков</b> · В запасе ${S.development.leaves}</p>${locked?`<p>Сначала откройте «${names[req][0]}».</p>`:''}${btn('buy '+chosen,owned?'Уже изучено':locked?'Недоступно':poor?'Недостаточно листиков':'Изучить улучшение','primary',!!issue)}</aside></div></section>`;
+function grove24(){
+ if(!Object.hasOwn(twigs,chosen))chosen='soil'
+ const rules=WG.developmentUpgrades,stock=S.development.leaves
+ const state=id=>WG.developmentIssue(S,id), issue=state(chosen)
+ const {cost,requires,effect}=rules[chosen], [,,i]=twigs[chosen]
+ const done=issue==='developmentPurchased',locked=issue==='developmentPrerequisite'
+ const branch=i<4?'Выращивание':i<7?'Хозяйство':'Территория'
+ const lines=[],nodes=[]
+ for(const [id,[x,y,k]] of Object.entries(twigs)){
+   const r=rules[id],prior=r.requires,st=state(id),paid=st==='developmentPurchased',closed=st==='developmentPrerequisite'
+   if(prior){
+    const [u,v]=twigs[prior]
+    const d=`M${u} ${v} C${u} ${v-13} ${x} ${y+13} ${x} ${y}`
+    lines.push(`<g data-target="${id===chosen}" data-origin="${prior}" class="${paid?'paid':!closed?'open':''}"><path d="${d}"/><path d="${d}"/><path d="${d}" pathLength="1"/></g>`)
+   }
+   const name=names[id][0]
+   nodes.push(`<button data-focus="${locked&&id===requires?'needed':''}" class="gem24 ${closed?'closed':paid?'paid':''}" style="left:${x}%;top:${y}%" data-dv="node ${id}" title="${name}" aria-label="${name}, ${paid?'изучено':closed?'закрыто':r.cost+' листиков'}" aria-pressed="${id===chosen}"><img alt="" src="${fruit[k]}"><span>${paid?icon('check',18):closed?icon('lock',17):money(r.cost)}</span></button>`)
+ }
+ const desc=['Скорость роста','Средний урожай','Выход семян','Шанс гибридизации','Цена продажи','Мест в инвентаре','Производство питомника'][i]
+ const effectText=desc?desc+' <strong>+'+effect+(i===3?' п. п.':i===5?'':'%')+'</strong>':i===7?'Дополнительное место для декора · D02':'Открывает доступ к тропе в долину'
+ const hint=done?'Изучено · действует постоянно':locked?'Сначала «'+names[requires][0]+'»':issue?'Не хватает '+money(cost-stock):'Останется '+money(stock-cost)
+ const action=locked?btn('node '+requires,'К условию','primary'):done?(i===8?link('map','К карте'):i===7?btn('d02','К месту D02'):btn('node '+chosen,'Изучено','',true)):btn('buy '+chosen,'Изучить за '+money(cost),'primary',!!issue)
+ return `<section class="grove24"><div class="tree24"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${lines.join('')}</svg>${nodes.join('')}<div class="score24">Изучено &nbsp;${S.development.purchased.length} / 9</div></div>
+ <aside class="growth-detail" tabindex="-1" aria-live="polite">
+ <div class="family24">${icon(i<4?'sapling':i<7?'stall':'map',24)}${branch}</div>
+ <div class="stand24"><img class="art24" alt="" src="${fruit[i]}"></div>
+ <h2>${names[chosen][0]}</h2><p class="effect24">${effectText}</p>
+ <div class="foot24"><p>${hint}</p>${action}</div></aside></section>`
 }
+function bloom24(id){
+ const node=document.querySelector('.tree24 .gem24[aria-pressed=true]')
+ if(!node || matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ node.animate([{scale:1},{scale:.92,offset:.12},{scale:1.19,offset:.38,filter:'brightness(1.34) drop-shadow(0 0 12px gold)'},{scale:1}],{duration:790,easing:'ease-out'})
+ document.querySelectorAll('.tree24 g[data-origin="'+id+'"] path:last-child').forEach(line=>{
+   line.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:800,delay:170,fill:'backwards',easing:'ease-out'})
+ })
+ for(let i=0;i<12;i++){
+   const ray=document.createElement('i'),theta=i*Math.PI/6
+   ray.className='pollen24'
+   node.append(ray)
+   const dx=Math.cos(theta),dy=Math.sin(theta),dist=70+i%3*13
+   ray.animate([{left:50+dx*34+'%',top:50+dy*34+'%',opacity:0},{opacity:1,offset:.23},{left:50+dx*dist+'%',top:37+dy*dist+'%',opacity:0,scale:.4}],{duration:780+i%4*70,delay:80,fill:'both'}).finished.then(()=>ray.remove(),()=>ray.remove())
+ }
+}
+const pages25=[[A6['chapter25-1'],A6['chapter25-2'],A6['chapter25-3'],A6['chapter25-4'],A6['chapter25-5']],[A6['path25-1'],A6['path25-2'],A6['path25-3'],A6['path25-4'],A6['path25-5']]]
+const seals25=[A6['bud24-1'],A6['bud24-4'],A6['seal25-3'],A6['bud24-5'],A6['bud24-8']]
 function journalView(){
-  const tasks=journalTab==='tasks',j=WG.journal(S),groups=tasks?chapters:paths,flags=tasks?j.chapters:groups.map(g=>g.slice(2).map(([id])=>S.achievements.includes(id)))
-  const count=arr=>arr.filter(Boolean).length
-  const total=flags.flat(),first=flags.findIndex(a=>!a.every(Boolean)),selected=tasks?(chapter??Math.max(0,first)):path
-  const group=groups[selected],list=flags[selected],done=count(list)
-  const rows=groups.map(([name,k],i)=>{
-    const n=count(flags[i])
-    return '<button type="button" class="dv-chapter" aria-pressed="'+(i===selected)+'" data-dv="chapter '+i+'">'+(tasks?pic(k,40):'<span class="dv-sigil">'+icon(k,22)+'</span>')+'<span class="dv-text"><b>'+name+'</b>'+progress(n,flags[i].length)+'</span>'+stat(n,flags[i].length)+'</button>'
-  }).join('')
-  const listHtml=group.slice(2).map((a,i)=>{
-    const ok=list[i],target=tasks?a[1]:a[3],bonus=!tasks&&WG.developmentRewards.task[a[0]]
-    const title=tasks?a[2]&&S.revealed.includes(a[2])?'Открыть вид «'+nameOf(a[2])+'»':a[0]:a[1]
-    return '<div class="dv-objective '+(ok?'dv-complete':'')+'"><span class="dv-seal" aria-label="'+(ok?'Выполнено':'В процессе')+'">'+(ok?icon('check',21):tasks?i+1:icon('medals',19))+'</span><div class="dv-text"><b>'+title+'</b>'+(!tasks?'<small>'+a[2]+'</small>':'')+
-     (bonus?'<small>'+(S.development.claimed.includes('task:'+a[0])?'Начислено ':'Награда ')+money('+'+bonus)+'</small>':'')+'</div>'+(ok?'':link(target))+'</div>'
-  }).join('')
-  const harmony=WG.harmony(S)
-  return '<div class="dv-head">'+tabs('journal',[['tasks','Задания'],['achievements','Достижения']],journalTab)+'<div class="dv-count">'+icon('medals',20)+stat(count(total),total.length)+'</div></div>'+
-    '<div class="dv-journal"><div class="dv-left"><div class="dv-rank">'+icon('medals',34)+'<div class="dv-text"><small>Ранг садовода</small><h3>'+ranks[j.rank]+'</h3></div></div><div class="dv-nav" data-scroll="chapters">'+rows+'</div></div>'+
-    '<section class="card dv-sheet"><div class="dv-title">'+(tasks?'<small>Глава '+(selected+1)+'</small>':'')+'<h2>'+group[0]+'</h2>'+stat(done,list.length)+'</div>'+listHtml+
-    '<div class="dv-harmony"><span>Гармония <b>'+harmony+'</b></span><div>'+WG.balance.harmonyMilestones.map(v=>'<span class="'+(v<=harmony?'dv-hit':'')+'">'+(v<=harmony?'✓ ':'')+v+'</span>').join('')+'</div></div></section></div>'
+ const tasks=journalTab==='tasks',j=WG.journal(S),groups=tasks?chapters:paths
+ const flags=tasks?j.chapters:groups.map(g=>g.slice(2).map(([id])=>S.achievements.includes(id)))
+ const count=arr=>arr.filter(Boolean).length
+ const total=flags.flat(),first=flags.findIndex(a=>!a.every(Boolean)),selected=tasks?(chapter??Math.max(0,first)):path
+ const group=groups[selected],list=flags[selected],done=count(list),next=list.findIndex(v=>!v)
+ const rows=groups.map(([name,k],i)=>{
+  const n=count(flags[i]),len=flags[i].length
+  return `<button type="button" class="choice25" aria-pressed="${i===selected}" aria-label="${name}, ${n} из ${len}" title="${name}" data-dv="chapter ${i}">
+    ${tasks?pic(k,62):'<img alt="" src="'+seals25[i]+'">'}<span>${name.replace('Предпринимательство','Предпринима&shy;тельство')}${progress(n,len)}</span><b>${n}/${len}</b></button>`
+ }).join('')
+ const items=group.slice(2).map((a,i)=>{
+  const ok=list[i],target=tasks?a[1]:a[3],bonus=!tasks&&WG.developmentRewards.task[a[0]]
+  const title=tasks?a[2]&&S.revealed.includes(a[2])?'Открыть вид «'+nameOf(a[2])+'»':a[0]:a[1]
+  const urgent=tasks&&i===next,paid=bonus&&S.development.claimed.includes('task:'+a[0])
+  const mark=tasks?stampM2(ok?'done':urgent?'quill':'mail'):'<img alt="" src="'+seals25[selected]+'">'+(ok?stampM2('done'):'')
+  const info=tasks?'':'<small>'+a[2]+'</small>'
+  const prize=bonus?'<small class="prizeM2">'+(paid?'Начислено ':'Награда ')+money('+'+bonus)+'</small>':''
+  return `<div class="goal25 ${ok?'met25':''} ${urgent?'urgentM2':''}">
+    <span class="markM2" role="img" aria-label="${ok?'Выполнено':'В процессе'}">${mark}</span>
+    <div>${urgent?'<small class="leadM2">Ближайшая цель</small>':''}<b>${title}</b>${info}${prize}</div>
+    ${ok?'':link(target,undefined,(urgent||!tasks&&i===next)?'primary':'')}
+    </div>`
+ })
+ // The current objective is above the fold even on a short phone.
+ if(tasks&&next>0)items.unshift(...items.splice(next,1))
+ const harmony=WG.harmony(S)
+ const title=tasks?'Глава '+(selected+1):'Достижения'
+ return `<section class="journal25 ${tasks?'questM2':'prizeBookM2'}">
+ <div class="jIndex">
+  <div class="rank25"><img src="${seals25[2]}" alt=""><div><small>Ранг садовода</small>${ranks[j.rank]}</div></div>
+  <div class="choices25" role="group" aria-label="${tasks?'Главы':'Группы достижений'}">${rows}</div>
+  <div class="jTotal">${tasks?'Выполнено':'Получено'} <b>${count(total)} / ${total.length}</b></div>
+ </div>
+ <div class="tabs25" role="group" aria-label="Раздел журнала">${['Задания','Достижения'].map((t,i)=>`<button class="btn ${tasks===!i?'primary':''}" aria-pressed="${tasks===!i}" data-dv="journal ${i?'achievements':'tasks'}">${i?stampM2('award'):ink17('journal')}${t}</button>`).join('')}</div>
+ <div class="banner25" style="background-image:url('${pages25[tasks?0:1][selected]}')"><small>${title} &nbsp; · &nbsp; ${done} / ${list.length}</small><h2 class="${group[0].length>17?'longM2':''}">${group[0]}</h2></div>
+ <div class="goals25" tabindex="0" aria-label="${group[0]}" data-scroll="journal-${journalTab}-${selected}">${items.join('')}</div>
+ <div class="harmony25">${glyph18('bloom')}<b>Гармония &nbsp;${harmony}</b>${WG.balance.harmonyMilestones.map(v=>`<span class="${v<=harmony?'hit25':''}">${v<=harmony?stampM2('done'):''}${v}</span>`).join('')}</div>
+ </section>`
 }
-// Each illustration is a symbol-sized, self-contained vector for both the board and the garden.
-const blooms=(pink=false)=>[[14,27,10],[22,18,11],[31,15,11],[43,20,10],[49,29,9],[34,27,10]].map(([x,y,r],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(pink?['#bb6377','#dc7885','#faafaa','#ef919a','#db8088','#e99692']:['#4a7b57','#65944c','#99ae52','#869d48','#5f873e','#8a9b42'])[i]+'" stroke="none"/><circle cx="'+(x-3)+'" cy="'+(y-3)+'" r="3" fill="'+(pink?'#ffdfbd':'#fff9b2')+'" stroke="none"/>').join('')
-const light='<path fill="#714632" d="M29 52h6V32h-6zM24 55h16l-3-6H27z"/><path fill="#ffe998" d="M18 16h28l-5 21H23Z"/><path fill="#975934" d="M14 17l15-9 3-5 3 5 15 9ZM22 36h20v4H22Z"/><path d="M26 18l1 17m11-17-1 17" fill="none"/><path d="M32 20l4 7-4 5-4-5z" fill="#fffce8" stroke="none"/>'
-const art={
- bench:'<path fill="#855b3e" d="M12 54v-20h5v20zm35 0v-20h5v20zM12 39V17h5v22zm35 0V17h5v22z"/><path fill="#c68747" d="M8 18h48v9H8zm0 10h48v8H8zM4 46l6-9h44l6 9z"/><path fill="#9e653a" d="M4 45h56v4H4z"/><path d="M10 20h42M9 41h44" stroke="#fbd597"/><path d="M9 42Q7 26 3 42m51 0q5-16 7 0" stroke-width="3.5" fill="none"/>',
- lantern:light,
- magic_lantern:light.replace('#ffe998','#c7c2ff').replace('#975934','#72577a')+'<path fill="#ffe9a7" stroke="#b48455" d="M8 14l2 6 5 2-5 1-2 6-2-6-5-1 5-2zm44 14 2 5 5 2-5 2-2 6-2-6-4-2 4-2zM32 15l1 3 3 1-3 1-1 4-1-4-3-1 3-1z"/>',
- flower_arch:'<path d="M12 54V30a20 20 0 0 1 40 0v24" stroke="#5e482f" stroke-width="8" fill="none"/><path d="M12 54V30a20 20 0 0 1 40 0v24" stroke="#d4a968" stroke-width="4" fill="none"/><g transform="translate(0 -2) scale(1 .8)">'+blooms()+'</g><path fill="#698546" d="M9 56C0 53 4 39 12 42c4-13 13 11 3 14zm40-2c-7-4-2-18 4-11 7-4 10 9 2 12z"/>'+[[8,26],[20,17],[30,8],[46,17],[55,27],[17,44],[52,42]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" stroke="#b4536a" fill="#fa99ab"/><circle cx="'+x+'" cy="'+y+'" r="1.4" stroke="none" fill="#ffe9bc"/>').join(''),
- sakura:'<path fill="#99583f" d="M20 53c10-3 10-18-5-27l13 6v-9l5 11 10-12-6 15c-4 4 0 14 7 16Z"/>'+blooms(true)+'<path d="m12 36 3 1m32 5 3-1M8 43l2 2m44-6 2 1" stroke="#ffe1ce" stroke-width="3"/>',
- fountain:'<path fill="#838d98" d="M23 52l6-22h6l6 22zm6-18V14h6v20z"/><path fill="#bbbbb1" d="M6 43q1 15 26 14 23 1 26-14zM17 25q1 11 15 10 14 1 15-10z"/><g fill="#82cbc7"><ellipse cx="32" cy="43" rx="26" ry="5"/><ellipse cx="32" cy="25" rx="15" ry="4"/></g><path d="M15 43q0-16 7-16m27 16q0-16-7-16M24 24C15 6 28 1 32 20 36 1 49 6 40 24" fill="none" stroke="#d3ffef" stroke-width="3"/><path d="M32 27V8" stroke="#99c5e6" stroke-width="3"/><circle cx="32" cy="6" r="4" fill="#ffeeae"/>',
- apiary:'<path fill="#805333" d="M17 53v-10h6v10zm24 0v-10h6v10z"/><path fill="#e5a744" d="M13 44V23l19-14 19 14v21zm-4 0h46v4H9z"/><path d="M14 26h36m-36 7h36m-36 6h36" stroke="#a66234"/><path fill="#bd6340" d="M7 23 32 5l25 18-2 4-23-15-23 15Z"/><path fill="#714532" d="M27 44V34a5 5 0 0 1 10 0v10z"/><path fill="#fff39b" d="m32 17 4 4-4 4-4-4z"/>',
- statue:'<path d="M13 53v-5h5v-5h28v5h5v5Z" fill="#a19286"/><path fill="#d5c4a5" d="M20 42q-10-4-1-17C6 19 17 4 24 13q9-5 16 0c10-8 17 7 6 12q8 11-2 17Z"/><path fill="#f1dfbb" d="M23 34q9-12 18 0 0 9-9 8-9 0-9-8Z"/><path d="M25 26h.1m14 0h.1M31 33h2" stroke-width="4"/><path fill="#88a65f" d="M31 12Q20 14 21 5q10-1 10 7 3-11 13-9-2 12-13 9z"/>'
-}
+
 function decoArt(id,size=62){
-  return '<svg class="dv-art" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 64 64" aria-hidden="true" stroke="#684735" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="32" cy="54" rx="26" ry="6" fill="#465331" opacity=".32" stroke="none"/><path fill="#79924d" stroke="none" d="M7 55q21-11 48 0-10 7-48 0z"/>'+art[id]+'<path stroke="#567840" stroke-width="3" fill="none" d="m9 54-4-5m5 5 1-6m39 7 1-5m1 5 5-5"/><path stroke="#f8df87" stroke-width="4" d="M13 53h.1M46 54h.1"/></svg>'
+ return '<img class="dv-art" alt="" width="'+size+'" height="'+size+'" src="'+A6[id]+'">'
 }
 const home=['southwest','garden_clearing','southeast','northeast','northwest']
 const slots=()=>S.activeIsland==='valley'?WG.valley.decorSlots.map(d=>d.id):home
@@ -114,52 +154,85 @@ function draft(){
   if(!WG.decorate(copy,command).ok)return null
   return {copy,command,type,price,store,own}
 }
+// The studio is a small working copy of the active field. The plan is never saved
+// until it is committed using the existing decorate command.
 function layout(plan){
-  const valley=S.activeIsland==='valley',positions=valley?[[9,19],[91,19],[9,76],[91,76],[36,83],[64,83]]:[[11,22],[11,78],[36,82],[64,82],[89,51]]
-  const dots=slots().map((slot,i)=>{
-    const item=WG.decorationAt(plan?.copy??S,slot),lock=!permitted(i)
-    return '<button class="dv-spot '+(lock?'dv-shut':'')+'" style="left:'+positions[i][0]+'%;top:'+positions[i][1]+'%" type="button" aria-label="'+short(i)+' · '+(lock?'Закрыто':item?title(item.type):'Свободно')+'" aria-pressed="'+(i===where)+'" data-dv="spot '+i+'">'+(item?decoArt(item.type,46):icon(lock?'lock':'plus',22))+'<small>'+short(i)+'</small></button>'
-  }).join('')
-  const beds=Array.from({length:valley?8:16},(_,j)=>{
-    const bed=S.plots[(valley?16:0)+4*((valley?1:3)-Math.floor(j/4))+j%4]
-    return '<i class="'+(bed?.open?'':'dv-overgrown')+'">'+(bed?.plant?pic(bed.plant.species,23):'')+'</i>'
-  }).join('')
-  return '<div class="dv-plan"><div aria-hidden="true" class="dv-plots">'+beds+'</div>'+dots+'</div>'
+ const valley=S.activeIsland==='valley'
+ const positions=valley?[[12,38],[12,76],[34,81],[63,81],[89,60],[84,26]]:[[10,40],[14,76],[36,82],[64,82],[88,57]]
+ const dots=slots().map((slot,i)=>{
+   const item=WG.decorationAt(plan?.copy??S,slot),lock=!permitted(i)
+   const status=lock?'Закрыто':item?title(item.type):'Свободно'
+   return `<button type="button" class="dv-spot ${lock?'dv-shut':''}" style="left:${positions[i][0]}%;top:${positions[i][1]}%" aria-label="${short(i)} · ${status}" aria-pressed="${i===where}" data-dv="spot ${i}">
+    ${item?decoArt(item.type,72):icon(lock?'lock':'plus',24)}<small>${short(i)}</small></button>`
+ }).join('')
+ const beds=landIDs().map(j=>{
+   const bed=S.plots[j],phase=bed.plant?growth6(bed.plant):null
+   return `<i style="background-image:url('${A6[bed.open?'bed_'+bed.level:fallow14(j)]}')">${phase?'<img alt="" src="'+A6[phase]+'">':''}</i>`
+ }).join('')
+ const houses=valley?'':`<div class="m3-houses" aria-hidden="true">${['stall','laboratory','greenhouse'].map(f=>'<img alt="" src="'+A6[facade14(f,level14(f))]+'">').join('')}</div>`
+ return `<div class="dv-plan ${valley?'valleyM1':''}">${houses}<div aria-hidden="true" class="dv-plots">${beds}</div>${dots}</div>`
 }
 function selection(plan){
-  const existing=here(where),label=short(where)
-  if(!permitted(where)){
-    const needsLand=slots()[where]===WG.developmentDecorSlot
-    return '<div class="dv-sub">'+icon('lock',18)+label+' · Закрыто</div><p>'+(needsLand?'Откройте «Благоустройство» в дереве развития.':'Посадите первый гибрид, чтобы украсить это место.')+'</p>'+link(needsLand?'dev':S.revealed.length?'bag':'genetics',null,'primary')
-  }
-  if(!plan)return '<div class="dv-sub">'+label+' · '+(existing?title(existing.type):'Свободное место')+'</div><p>'+(existing?'Выберите замену или уберите предмет.':'Выберите предмет в лавке или среди своих украшений.')+'</p>'+(existing?btn('item '+existing.id,'Убрать в хранилище'):'')
-  const {type,copy,price,store,own}=plan
-  const before=WG.harmony(S,S.activeIsland),after=WG.harmony(copy,S.activeIsland)
-  const swap=!store&&own?.slot&&existing
-  const labelBtn=store?'Убрать':price?'Купить за '+money(price,'coin'):swap?'Обменять':own.slot?'Переместить':'Поставить'
-  const duplicate=!store&&!own&&S.decorations.some(d=>d.type===type&&d.slot!==null&&d.slot!==slots()[where]&&WG.decorIsland(d.slot)===S.activeIsland)
-  const note=store?'Предмет останется в хранилище. Монеты не возвращаются.':swap?'Предметы поменяются местами бесплатно.':existing?'«'+title(existing.type)+'» отправится в хранилище.':own?'Установка бесплатна.':'После покупки останется '+money(fmt(S.coins-price),'coin')+'.'
-  return '<div class="dv-sub">'+label+' · '+title(type)+'</div><p>Гармония <b>'+before+' → '+after+'</b></p><p>'+(price>S.coins?'Не хватает '+money(price-S.coins,'coin'):(duplicate?'Такое украшение уже даёт гармонию. ':'')+note)+'</p><div class="row">'+btn('cancel','Отмена')+btn('confirm',labelBtn,'primary',price>S.coins)+'</div>'
+ const existing=here(where),label=short(where)
+ let heading,info,buttons='',art=plan?.type||existing?.type
+ if(!permitted(where)){
+   const study=slots()[where]===WG.developmentDecorSlot
+   heading=icon('lock',20)+' Закрыто'
+   info=study?'Изучите «Благоустройство».':'Посадите первый гибрид, чтобы украсить это место.'
+   buttons=study?btn('study landscaping','К улучшению','primary'):link(S.revealed.length?'bag':'genetics',null,'primary')
+ }else if(!plan){
+   heading=existing?title(existing.type):'Свободное место'
+   info=existing?'Выберите замену или уберите украшение.':shelf==='shop'?'Выберите украшение в лавке и примерьте его на поляне.':'Выберите своё украшение для установки.'
+   if(existing)buttons=btn('item '+existing.id,'Убрать в хранилище')
+ }else{
+   const {type,price,store,own}=plan
+   const swap=!store&&own?.slot&&existing
+   const duplicate=!store&&!own&&S.decorations.some(d=>d.type===type&&d.slot!==null&&d.slot!==slots()[where]&&WG.decorIsland(d.slot)===S.activeIsland)
+   const labelBtn=store?'Убрать':price?'Купить за '+money(price,'coin'):swap?'Обменять':own.slot?'Переместить':'Поставить'
+   heading=title(type)
+   info=price>S.coins?'Не хватает '+money(price-S.coins,'coin'):
+     store?'В хранилище, без возврата монет.':
+     swap?'Места поменяются бесплатно.':
+     (duplicate?'Повтор без бонуса. ':'')+(existing?'«'+title(existing.type)+'» уйдёт в хранилище.':own?'Установка бесплатна.':'Останется '+money(fmt(S.coins-price),'coin'))
+   buttons=btn('cancel','Отмена')+btn('confirm',labelBtn,'primary',price>S.coins)
+ }
+ const detail=art?decoArt(art,128):icon(permitted(where)?'hammer':'lock',54)
+ return `<div class="dv-preview" aria-live="polite" tabindex="-1">
+  <div class="m3-cameo" aria-hidden="true">${detail}</div><div class="m3-receipt">
+  <div class="dv-sub">${label} · ${heading}</div><p>${info}</p>${buttons?'<div class="m3-commands">'+buttons+'</div>':''}</div></div>`
 }
 function decorView(){
-  if(where===null||!slots()[where]){const i=slots().findIndex((_,j)=>permitted(j)&&!here(j));where=i>=0?i:Math.max(0,slots().findIndex((_,j)=>permitted(j)))}
-  const plan=draft(),h=WG.harmonySources(S,S.activeIsland)
-  const shop=shelf==='shop'
-  function tile(id,item){
-    const info=WG.decorInfo[id],key=item?item.id:id,pos=item?slots().indexOf(item.slot):-1
-    const cost=shop?money(info.cost,'coin'):item.slot===null?'На хранении':pos>=0?short(pos):'Другая поляна'
-    return '<button type="button" class="dv-tile" aria-pressed="'+(pick===key)+'" data-dv="'+(shop?'shop ':'item ')+key+'">'+decoArt(id)+'<b>'+info.nameRu+'</b><span>'+cost+'</span></button>'
-  }
-  const list=shop?WG.decorIds.map(id=>tile(id)).join(''):S.decorations.map(d=>tile(d.type,d)).join('')
-  return '<div class="dv-studio"><div class="dv-place"><div class="dv-top"><h3>'+(S.activeIsland==='green'?'Стартовая поляна':'Цветочная долина')+'</h3><b>Гармония '+WG.harmony(S,S.activeIsland)+'</b></div>'+layout(plan)+'<div class="dv-parts">Растения '+h.plants+' · Здания '+h.buildings+' · Декор '+h.decorations+'</div><div class="card dv-preview" tabindex="-1" aria-live="polite">'+selection(plan)+'</div></div>'+
-    '<div class="dv-items">'+tabs('shelf',[['shop','Лавка'],['owned','Мой декор · '+S.decorations.length]],shelf)+'<div class="dv-catalog">'+(list||'<p>Здесь появятся купленные украшения.</p>')+'</div><p class="dv-note">Гармонию даёт только первый предмет каждого вида на поляне.</p>'+link('garden','Вернуться в сад')+'</div></div>'
+ if(where===null||!slots()[where]){const i=slots().findIndex((_,j)=>permitted(j)&&!here(j));where=i>=0?i:Math.max(0,slots().findIndex((_,j)=>permitted(j)))}
+ const plan=draft(),h=WG.harmonySources(S,S.activeIsland),total=WG.harmony(S,S.activeIsland)
+ const shop=shelf==='shop'
+ function tile(id,item){
+   const info=WG.decorInfo[id],key=item?item.id:id,pos=item?slots().indexOf(item.slot):-1
+   const cost=shop?money(info.cost,'coin'):item.slot===null?'На хранении':pos>=0?short(pos):'Другая поляна'
+   return `<button type="button" class="dv-tile" aria-pressed="${pick===key}" data-dv="${shop?'shop ':'item '}${key}">
+    <span class="m3-sample">${decoArt(id,118)}</span><b>${info.nameRu}</b><span class="m3-value">${cost}</span></button>`
+ }
+ const list=shop?WG.decorIds.map(id=>tile(id)).join(''):S.decorations.map(d=>tile(d.type,d)).join('')
+ return `<div class="dv-studio">
+ <section class="dv-place">
+   <div class="dv-top"><h3>${S.activeIsland==='green'?'Стартовая поляна':'Цветочная долина'}</h3>
+   <b>${icon('bloom',23)}Гармония ${total}${plan?' → '+WG.harmony(plan.copy,S.activeIsland):''}</b></div>
+   ${layout(plan)}
+   <div class="dv-parts">Растения ${h.plants} &nbsp;·&nbsp; ${S.activeIsland==='green'?'Здания':'Поляна'} ${h.buildings} &nbsp;·&nbsp; Декор ${h.decorations}</div>
+   ${selection(plan)}
+ </section>
+ <section class="dv-items">
+  ${tabs('shelf',[['shop','Лавка'],['owned','Мой декор · '+S.decorations.length]],shelf)}
+  <div class="dv-catalog ${shop?'':'m3-owned'}" data-scroll="decor-${shelf}" aria-label="Украшения">${list||'<p>Здесь появятся купленные украшения.</p>'}</div>
+  <div class="m3-shop-foot"><p>Только первое украшение каждого вида на поляне повышает гармонию.</p>${link('garden','Вернуться в сад')}</div>
+ </section></div>`
 }
+
 window.devView=route=>{
   if(route==='medals')requestAnimationFrame(()=>{
-    const a=document.querySelector('.dv-chapter[aria-pressed="true"]')
+    const a=document.querySelector('.choice25[aria-pressed="true"]')
     if(a&&a.parentElement.scrollWidth>a.parentElement.clientWidth)a.parentElement.scrollLeft=a.offsetLeft-a.parentElement.offsetLeft
   })
-  return '<div class="dv">'+(route==='medals'?journalView():route==='decor'?decorView():legacyDev())+'</div>'
+  return '<div class="dv">'+(route==='medals'?journalView():route==='decor'?decorView():grove24())+'</div>'
 }
 function refresh(selector){
   render()
@@ -180,12 +253,13 @@ document.addEventListener('click',e=>{
     case 'node':chosen=arg;refresh('.growth-detail');return
     case 'buy':
       if(chosen!==arg||WG.developmentIssue(S,arg))return
-      run({type:'buyDevelopment',upgrade:arg},'Открыто улучшение «'+names[arg][0]+'»')
-      document.querySelector('.dv-legacy-detail')?.focus({preventScroll:true})
+      if(run({type:'buyDevelopment',upgrade:arg}))bloom24(arg)
+      document.querySelector('.growth-detail')?.focus({preventScroll:true})
       return
+    case 'study':pick=null;chosen=arg;go('dev');return
     case 'd02':window.editSlot(1);go('decor');return
-    case 'journal':journalTab=arg;refresh('.dv-chapter[aria-pressed="true"]');return
-    case 'chapter':if(journalTab==='tasks')chapter=Number(arg);else path=Number(arg);refresh('.dv-chapter[aria-pressed="true"]');return
+    case 'journal':journalTab=arg;refresh('.choice25[aria-pressed="true"]');return
+    case 'chapter':if(journalTab==='tasks')chapter=Number(arg);else path=Number(arg);refresh('.choice25[aria-pressed="true"]');return
     case 'spot':where=Number(arg);if(!permitted(where)||pick===here(where)?.id)pick=null;refresh('.dv-preview');return
     case 'shelf':shelf=arg;pick=null;break
     case 'shop':case 'item':{

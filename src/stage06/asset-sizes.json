@@ -132,12 +132,110 @@
     "bytes": 11026,
     "alpha": true
   },
+  "bud24-1": {
+    "file": "bud24-1.webp",
+    "w": 260,
+    "h": 260,
+    "bytes": 17326,
+    "alpha": true
+  },
+  "bud24-2": {
+    "file": "bud24-2.webp",
+    "w": 260,
+    "h": 260,
+    "bytes": 24662,
+    "alpha": true
+  },
+  "bud24-3": {
+    "file": "bud24-3.webp",
+    "w": 260,
+    "h": 260,
+    "bytes": 21504,
+    "alpha": true
+  },
+  "bud24-4": {
+    "file": "bud24-4.webp",
+    "w": 260,
+    "h": 260,
+    "bytes": 18018,
+    "alpha": true
+  },
+  "bud24-5": {
+    "file": "bud24-5.webp",
+    "w": 260,
+    "h": 260,
+    "bytes": 27948,
+    "alpha": true
+  },
+  "bud24-6": {
+    "file": "bud24-6.webp",
+    "w": 260,
+    "h": 260,
+    "bytes": 23778,
+    "alpha": true
+  },
+  "bud24-7": {
+    "file": "bud24-7.webp",
+    "w": 260,
+    "h": 260,
+    "bytes": 27560,
+    "alpha": true
+  },
+  "bud24-8": {
+    "file": "bud24-8.webp",
+    "w": 260,
+    "h": 260,
+    "bytes": 25342,
+    "alpha": true
+  },
+  "bud24-9": {
+    "file": "bud24-9.webp",
+    "w": 260,
+    "h": 260,
+    "bytes": 32940,
+    "alpha": true
+  },
   "buyers20": {
     "file": "buyers20.webp",
     "w": 768,
     "h": 512,
     "bytes": 192232,
     "alpha": true
+  },
+  "chapter25-1": {
+    "file": "chapter25-1.webp",
+    "w": 1254,
+    "h": 242,
+    "bytes": 122152,
+    "alpha": false
+  },
+  "chapter25-2": {
+    "file": "chapter25-2.webp",
+    "w": 1254,
+    "h": 242,
+    "bytes": 132504,
+    "alpha": false
+  },
+  "chapter25-3": {
+    "file": "chapter25-3.webp",
+    "w": 1254,
+    "h": 242,
+    "bytes": 136980,
+    "alpha": false
+  },
+  "chapter25-4": {
+    "file": "chapter25-4.webp",
+    "w": 1254,
+    "h": 242,
+    "bytes": 133718,
+    "alpha": false
+  },
+  "chapter25-5": {
+    "file": "chapter25-5.webp",
+    "w": 1254,
+    "h": 242,
+    "bytes": 120260,
+    "alpha": false
   },
   "cheer": {
     "file": "cheer.webp",
@@ -223,6 +321,13 @@
     "bytes": 71596,
     "alpha": true
   },
+  "flaskR2": {
+    "file": "flaskR2.webp",
+    "w": 390,
+    "h": 395,
+    "bytes": 46826,
+    "alpha": true
+  },
   "flower_arch": {
     "file": "flower_arch.webp",
     "w": 473,
@@ -257,6 +362,20 @@
     "h": 131,
     "bytes": 12400,
     "alpha": true
+  },
+  "gardenR2": {
+    "file": "gardenR2.webp",
+    "w": 1672,
+    "h": 941,
+    "bytes": 694762,
+    "alpha": false
+  },
+  "gardenR2-tall": {
+    "file": "gardenR2-tall.webp",
+    "w": 909,
+    "h": 1730,
+    "bytes": 635956,
+    "alpha": false
   },
   "gate": {
     "file": "gate.webp",
@@ -363,6 +482,13 @@
     "bytes": 9510,
     "alpha": true
   },
+  "historyR2": {
+    "file": "historyR2.webp",
+    "w": 1230,
+    "h": 343,
+    "bytes": 214228,
+    "alpha": false
+  },
   "honey_clover": {
     "file": "honey_clover.webp",
     "w": 384,
@@ -398,6 +524,13 @@
     "bytes": 11346,
     "alpha": true
   },
+  "lab22": {
+    "file": "lab22.webp",
+    "w": 1439,
+    "h": 810,
+    "bytes": 226440,
+    "alpha": false
+  },
   "laboratory": {
     "file": "laboratory.webp",
     "w": 635,
@@ -426,12 +559,299 @@
     "bytes": 385000,
     "alpha": true
   },
+  "linden24": {
+    "file": "linden24.webp",
+    "w": 1440,
+    "h": 960,
+    "bytes": 325178,
+    "alpha": false
+  },
   "lock": {
     "file": "lock.webp",
     "w": 128,
     "h": 152,
     "bytes": 11202,
     "alpha": true
+  },
+  "m1-berry": {
+    "file": "m1-berry.webp",
+    "w": 177,
+    "h": 180,
+    "bytes": 12102,
+    "alpha": true
+  },
+  "m1-folio": {
+    "file": "m1-folio.webp",
+    "w": 1774,
+    "h": 887,
+    "bytes": 176704,
+    "alpha": false
+  },
+  "m1-leaf": {
+    "file": "m1-leaf.webp",
+    "w": 850,
+    "h": 1275,
+    "bytes": 53602,
+    "alpha": false
+  },
+  "m1-leafy": {
+    "file": "m1-leafy.webp",
+    "w": 960,
+    "h": 540,
+    "bytes": 172084,
+    "alpha": false
+  },
+  "m1-orbit": {
+    "file": "m1-orbit.webp",
+    "w": 540,
+    "h": 523,
+    "bytes": 65402,
+    "alpha": true
+  },
+  "m1-sealed": {
+    "file": "m1-sealed.webp",
+    "w": 270,
+    "h": 267,
+    "bytes": 21920,
+    "alpha": true
+  },
+  "m1-study": {
+    "file": "m1-study.webp",
+    "w": 1672,
+    "h": 941,
+    "bytes": 390204,
+    "alpha": false
+  },
+  "m2-cherry": {
+    "file": "m2-cherry.webp",
+    "w": 416,
+    "h": 147,
+    "bytes": 14852,
+    "alpha": true
+  },
+  "m2-counter": {
+    "file": "m2-counter.webp",
+    "w": 1452,
+    "h": 484,
+    "bytes": 209484,
+    "alpha": false
+  },
+  "m2-cubby": {
+    "file": "m2-cubby.webp",
+    "w": 534,
+    "h": 356,
+    "bytes": 33758,
+    "alpha": false
+  },
+  "m2-honey": {
+    "file": "m2-honey.webp",
+    "w": 416,
+    "h": 147,
+    "bytes": 16236,
+    "alpha": true
+  },
+  "m2-ledger": {
+    "file": "m2-ledger.webp",
+    "w": 1350,
+    "h": 551,
+    "bytes": 327268,
+    "alpha": false
+  },
+  "m2-round-moss": {
+    "file": "m2-round-moss.webp",
+    "w": 152,
+    "h": 152,
+    "bytes": 8656,
+    "alpha": true
+  },
+  "m2-sand": {
+    "file": "m2-sand.webp",
+    "w": 416,
+    "h": 147,
+    "bytes": 15256,
+    "alpha": true
+  },
+  "m2-spread": {
+    "file": "m2-spread.webp",
+    "w": 1774,
+    "h": 887,
+    "bytes": 359200,
+    "alpha": false
+  },
+  "m2-stamps": {
+    "file": "m2-stamps.webp",
+    "w": 480,
+    "h": 480,
+    "bytes": 70958,
+    "alpha": true
+  },
+  "m3-atlas": {
+    "file": "m3-atlas.webp",
+    "w": 1536,
+    "h": 1024,
+    "bytes": 910434,
+    "alpha": false
+  },
+  "m3-grove": {
+    "file": "m3-grove.webp",
+    "w": 800,
+    "h": 600,
+    "bytes": 163582,
+    "alpha": false
+  },
+  "m3-portrait": {
+    "file": "m3-portrait.webp",
+    "w": 852,
+    "h": 1846,
+    "bytes": 774282,
+    "alpha": false
+  },
+  "m3-stone": {
+    "file": "m3-stone.webp",
+    "w": 340,
+    "h": 209,
+    "bytes": 15094,
+    "alpha": true
+  },
+  "m3-valley": {
+    "file": "m3-valley.webp",
+    "w": 1672,
+    "h": 941,
+    "bytes": 831648,
+    "alpha": false
+  },
+  "m3-workshop": {
+    "file": "m3-workshop.webp",
+    "w": 1360,
+    "h": 486,
+    "bytes": 312530,
+    "alpha": false
+  },
+  "m4-gallery": {
+    "file": "m4-gallery.webp",
+    "w": 1860,
+    "h": 845,
+    "bytes": 649500,
+    "alpha": false
+  },
+  "m4-moon": {
+    "file": "m4-moon.webp",
+    "w": 1260,
+    "h": 840,
+    "bytes": 357648,
+    "alpha": false
+  },
+  "m4-night": {
+    "file": "m4-night.webp",
+    "w": 1260,
+    "h": 765,
+    "bytes": 436816,
+    "alpha": false
+  },
+  "m4-pot": {
+    "file": "m4-pot.webp",
+    "w": 540,
+    "h": 219,
+    "bytes": 45138,
+    "alpha": true
+  },
+  "m4-sand": {
+    "file": "m4-sand.webp",
+    "w": 1080,
+    "h": 502,
+    "bytes": 216258,
+    "alpha": false
+  },
+  "m4-twin": {
+    "file": "m4-twin.webp",
+    "w": 1260,
+    "h": 840,
+    "bytes": 304434,
+    "alpha": false
+  },
+  "m4-window": {
+    "file": "m4-window.webp",
+    "w": 470,
+    "h": 470,
+    "bytes": 56372,
+    "alpha": false
+  },
+  "m5-bench": {
+    "file": "m5-bench.webp",
+    "w": 1002,
+    "h": 334,
+    "bytes": 176996,
+    "alpha": false
+  },
+  "m5-cabinet": {
+    "file": "m5-cabinet.webp",
+    "w": 704,
+    "h": 469,
+    "bytes": 77244,
+    "alpha": false
+  },
+  "m5-engraving": {
+    "file": "m5-engraving.webp",
+    "w": 1230,
+    "h": 410,
+    "bytes": 141238,
+    "alpha": true
+  },
+  "m5-glove": {
+    "file": "m5-glove.webp",
+    "w": 194,
+    "h": 196,
+    "bytes": 15104,
+    "alpha": true
+  },
+  "m5-harvest": {
+    "file": "m5-harvest.webp",
+    "w": 704,
+    "h": 469,
+    "bytes": 147592,
+    "alpha": false
+  },
+  "m5-meadow": {
+    "file": "m5-meadow.webp",
+    "w": 1152,
+    "h": 768,
+    "bytes": 330530,
+    "alpha": false
+  },
+  "m5-sow": {
+    "file": "m5-sow.webp",
+    "w": 195,
+    "h": 196,
+    "bytes": 11892,
+    "alpha": true
+  },
+  "m6-lens": {
+    "file": "m6-lens.webp",
+    "w": 195,
+    "h": 196,
+    "bytes": 12048,
+    "alpha": true
+  },
+  "m6-loam": {
+    "file": "m6-loam.webp",
+    "w": 504,
+    "h": 48,
+    "bytes": 13988,
+    "alpha": true
+  },
+  "m6-moonroom": {
+    "file": "m6-moonroom.webp",
+    "w": 1120,
+    "h": 747,
+    "bytes": 184994,
+    "alpha": false
+  },
+  "m6-moonwide": {
+    "file": "m6-moonwide.webp",
+    "w": 1120,
+    "h": 529,
+    "bytes": 133588,
+    "alpha": false
   },
   "magic_lantern": {
     "file": "magic_lantern.webp",
@@ -503,6 +923,13 @@
     "bytes": 19772,
     "alpha": true
   },
+  "nursery21": {
+    "w": 1440,
+    "h": 810,
+    "alpha": false,
+    "bytes": 222602,
+    "file": "nursery21.webp"
+  },
   "packets19": {
     "file": "packets19.webp",
     "w": 832,
@@ -515,6 +942,48 @@
     "w": 1520,
     "h": 855,
     "bytes": 452306,
+    "alpha": false
+  },
+  "path25-1": {
+    "file": "path25-1.webp",
+    "w": 1254,
+    "h": 242,
+    "bytes": 148526,
+    "alpha": false
+  },
+  "path25-2": {
+    "file": "path25-2.webp",
+    "w": 1254,
+    "h": 242,
+    "bytes": 138426,
+    "alpha": false
+  },
+  "path25-3": {
+    "file": "path25-3.webp",
+    "w": 1254,
+    "h": 242,
+    "bytes": 147930,
+    "alpha": false
+  },
+  "path25-4": {
+    "file": "path25-4.webp",
+    "w": 1254,
+    "h": 242,
+    "bytes": 146820,
+    "alpha": false
+  },
+  "path25-5": {
+    "file": "path25-5.webp",
+    "w": 1254,
+    "h": 242,
+    "bytes": 150080,
+    "alpha": false
+  },
+  "potR2": {
+    "file": "potR2.webp",
+    "w": 1120,
+    "h": 560,
+    "bytes": 214046,
     "alpha": false
   },
   "press17": {
@@ -559,6 +1028,13 @@
     "bytes": 20746,
     "alpha": true
   },
+  "researchR2": {
+    "file": "researchR2.webp",
+    "w": 1230,
+    "h": 343,
+    "bytes": 213460,
+    "alpha": false
+  },
   "ruin": {
     "file": "ruin.webp",
     "w": 586,
@@ -578,6 +1054,13 @@
     "w": 242,
     "h": 226,
     "bytes": 30788,
+    "alpha": true
+  },
+  "seal25-3": {
+    "file": "seal25-3.webp",
+    "w": 220,
+    "h": 220,
+    "bytes": 19510,
     "alpha": true
   },
   "seed": {
@@ -606,6 +1089,13 @@
     "w": 553,
     "h": 675,
     "bytes": 114986,
+    "alpha": true
+  },
+  "socket24": {
+    "file": "socket24.webp",
+    "w": 310,
+    "h": 310,
+    "bytes": 20414,
     "alpha": true
   },
   "solar_strawberry": {
@@ -669,6 +1159,13 @@
     "w": 700,
     "h": 480,
     "bytes": 185012,
+    "alpha": true
+  },
+  "stand24": {
+    "file": "stand24.webp",
+    "w": 760,
+    "h": 507,
+    "bytes": 128898,
     "alpha": true
   },
   "star_orchid": {
@@ -797,11 +1294,32 @@
     "bytes": 192320,
     "alpha": true
   },
+  "tree24": {
+    "file": "tree24.webp",
+    "w": 1536,
+    "h": 1024,
+    "bytes": 688842,
+    "alpha": false
+  },
+  "tree24-tall": {
+    "file": "tree24-tall.webp",
+    "w": 1122,
+    "h": 1402,
+    "bytes": 626264,
+    "alpha": false
+  },
   "trophy": {
     "file": "trophy.webp",
     "w": 152,
     "h": 145,
     "bytes": 13504,
+    "alpha": true
+  },
+  "trugR2": {
+    "file": "trugR2.webp",
+    "w": 540,
+    "h": 423,
+    "bytes": 94314,
     "alpha": true
   },
   "verge": {
@@ -810,6 +1328,13 @@
     "h": 512,
     "bytes": 247528,
     "alpha": true
+  },
+  "vialsR2": {
+    "file": "vialsR2.webp",
+    "w": 1672,
+    "h": 941,
+    "bytes": 654856,
+    "alpha": false
   },
   "wares20": {
     "file": "wares20.webp",
@@ -831,19 +1356,5 @@
     "h": 205,
     "bytes": 25510,
     "alpha": true
-  },
-  "nursery21": {
-    "w": 1440,
-    "h": 810,
-    "alpha": false,
-    "bytes": 222602,
-    "file": "nursery21.webp"
-  },
-  "lab22": {
-    "file": "lab22.webp",
-    "w": 1439,
-    "h": 810,
-    "bytes": 226440,
-    "alpha": false
   }
 }

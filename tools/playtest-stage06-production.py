@@ -96,6 +96,16 @@ try:
             page.wait_for_timeout(800)
             page.screenshot(path=str(output / f'garden-{width}x{height}.png'))
             assert page.locator('.bed').count() == 16
+            labels = page.locator('.m6-labels')
+            assert labels.get_attribute('aria-pressed') == 'false'
+            tap(page, 'switch/indicators')
+            assert page.locator('.lv6:visible').count() == sum(p['open'] for p in fixture['plots'][:16])
+            page.reload()
+            page.wait_for_function('!!window.Save06')
+            tap(page, 'home')
+            assert labels.get_attribute('aria-pressed') == 'true'
+            tap(page, 'switch/indicators')
+            assert labels.get_attribute('aria-pressed') == 'false'
             for route in ['book', 'bag', 'genetics', 'market', 'nursery', 'dev', 'medals', 'decor', 'settings']:
                 tap(page, 'nav/more')
                 if route in ['book', 'bag', 'genetics']:
@@ -106,6 +116,18 @@ try:
                 assert 'undefined' not in page.locator('#main').inner_text()
                 if route in ['book', 'bag', 'genetics', 'market', 'nursery', 'dev']:
                     page.screenshot(path=str(output / f'{route}-{width}x{height}.png'))
+                if route == 'bag':
+                    page.locator('[data-bag="item"]:visible').nth(2).click()
+                    tap(page, 'loupe', 'bag')
+                    tap(page, 'step3', 'm6')
+                    assert page.locator('.m6-window .p6-strawberry').is_visible()
+                    page.screenshot(path=str(output / f'loupe-{width}x{height}.png'))
+                    tap(page, 'choose', 'm6')
+                    assert page.locator('.m6-window').count() == 0
+                if route == 'dev':
+                    assert page.locator('.tree24 .gem24:visible').count() == 9
+                if route == 'medals':
+                    assert page.locator('.journal25 .choice25:visible').count() == 5
                 if route == 'book':
                     page.locator('#finder').fill('неттакогорастения')
                     assert page.get_by_text('Ничего не найдено').is_visible()
@@ -114,7 +136,7 @@ try:
                     targets = page.locator('.stamp').evaluate_all('(nodes)=>nodes.map(n=>({w:n.getBoundingClientRect().width,h:n.getBoundingClientRect().height}))')
                     assert len(targets) == 60 and all(t['w'] >= 44 and t['h'] >= 44 for t in targets)
             assert page.evaluate("localStorage.getItem('wg06.garden.v1')") == 'prototype preserved'
-            checks.append(f'{width}x{height}: approved 06.23 save, 16 beds, nine routes, empty search, screenshots')
+            checks.append(f'{width}x{height}: 06.23 save, 16 beds, labels, loupe, nine routes, tree, journal, empty search')
             print(checks[-1], flush=True)
             context.close()
 

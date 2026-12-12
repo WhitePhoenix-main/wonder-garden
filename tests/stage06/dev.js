@@ -10,7 +10,7 @@ for (const mode of ['start','first','late','mid']){
   go(r);overflow(r)
   if(r==='dev'){
    for(const k of Object.keys(WG.developmentUpgrades)){clk('node '+k);overflow(k)}
-   ok(document.querySelectorAll('.dv-legacy-row').length===Object.keys(WG.developmentUpgrades).length,'all upgrades in restored 06.23 list')
+   ok(document.querySelectorAll('.tree24 .gem24').length===Object.keys(WG.developmentUpgrades).length,'all upgrades in the development tree')
   }
   if(r==='medals'){
     for(const key of ['tasks','achievements']){clk('journal '+key);for(let i=0;i<5;i++){clk('chapter '+i);overflow(key+i)}}

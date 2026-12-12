@@ -1,5 +1,5 @@
 /* Integration accessibility corrections. */
-#stage .book23 .rankpick button, #stage .book23 .folio .tabs button, #stage .dv-legacy-row {min-height:44px}
+#stage .book23 .rankpick button, #stage .book23 .folio .tabs button {min-height:44px}
 #stage .book23 .matrix {overflow:auto}
 
 #stage .book23 .spread.empty23 {display:block}

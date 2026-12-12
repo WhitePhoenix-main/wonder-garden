@@ -17,11 +17,12 @@ for(const species of specie6){
   seen15.add(frame)
   const w=stage.clientWidth,h=stage.clientHeight,port=w/h<1.04
   const {w:bw,h:bh}=Object.values(positions6)[0]
-  const step=port?h*.092:Math.max(Math.min(44,h*.1375),100*h/900)
+  const step=port?h*.092:Math.max(Math.min(44,h*.123),100*h/900)
   const maxH=port?Math.min(.079*h,w*.163):Math.min(h*.089,w*.062)
   for(const row of [0,1,2,3]){
    const v=canopy15(frame,aspect6[frame],bw,bh,maxH,step,row,port)
-   test15(v.w>0&&v.w<=bw*.71&&v.h-v.root<=step-bh*.45&&v.root<=bh*.11,'canopy '+frame)
+   // The M6 portrait canopy occupies at most 72.4% of one bed.
+   test15(v.w>0&&v.w<=bw*(port?.724:.71)+1e-6&&v.h-v.root<=step-bh*.45&&v.root<=bh*.11,'canopy '+frame)
   }
  }
  test15(!WG.isHybrid(species)||/^#[a-f0-9]{6}$/.test(aura15[species]),'glow '+species)

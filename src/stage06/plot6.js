@@ -1,5 +1,5 @@
 // 06.18 • Labels and projections use the same stock and time calculations as the garden.
-const glyphs18=['move','shield','nursery','up','heart','fruit','time','seed','trowel','stall','broom','bloom']
+const glyphs18=atlasesM2.tools.flat()
 function glyph18(k){
  const n=glyphs18.indexOf(k)
  return n<0?ink17(k):`<i class="glyph18 g18-${k}" aria-hidden="true" style="background-position:${n%4*100/3}% ${Math.floor(n/4)*50}%"></i>`
@@ -15,7 +15,7 @@ function seed18(i,v,j){
  const seconds=why?null:sowTime18(i,v),rk=R.indexOf(v.rarity)
  const note=why?blocked:rare(v.rarity)+' · '+seconds+' с'
  const aria=esc((why?blocked:'Посадить')+' · '+nameOf(v.species)+' · '+rare(v.rarity)+' · '+traitsText(v)+' · доступно '+n+(why?'':' · до урожая '+seconds+' с'))
- const portrait=`<span class="seedArt18">${art6(v.species)}</span>`
+ const portrait=`<span class="seedArt18">${stockArt19(v.species,true)}</span>`
  return btn('seed/'+i+'/'+j,`${portrait}<span class="p6SeedText"><strong>${nameOf(v.species)}</strong><span class="p6sub">${note}</span>${t?'<span class="p6traits">'+traitsText(v)+'</span>':''}</span><b>×${n}</b>`,'p6Seed rank18-'+rk,!!why,'aria-label="'+aria+'"'+(why?'':' data-seconds="'+seconds+'"'))
 }
 function plotBox(i){
@@ -38,7 +38,7 @@ function plotBox(i){
  const upgrades=plot6Up(i)
  if(!p){
   const packs=allPacks(),items=packs.map((v,j)=>seed18(i,v,j)).join('')
-  plot6Pop(title,`<div class="p6SeedHead"><div class="p15Choice">${plot15View(i)}<div><h3>Выберите семя</h3><small>Время до урожая на этой грядке</small></div></div>${upgrades}</div><div class="p6List">${items||'<p>Запас семян закончился.</p>'}</div><div class="p6Foot">${WG.canRecoverGarden(S)?btn('rescue/'+i,glyph18('seed')+'Посадить редис бесплатно','primary'):''}${btn('buy',glyph18('stall')+'Купить семена')+btn('go/bag',glyph18('bag')+'Инвентарь')}</div>`,null,'p6Empty');return
+  plot6Pop(title,`<div class="p6SeedHead"><div class="p15Choice"><i class="m5-bench" aria-hidden="true"></i><div><h3>Выберите семена</h3><small>Время до первого урожая</small></div></div>${upgrades}</div><div class="p6List">${items||'<p>Запас семян закончился.</p>'}</div><div class="p6Foot">${WG.canRecoverGarden(S)?btn('rescue/'+i,glyph18('seed')+'Посадить редис бесплатно','primary'):''}${btn('buy',glyph18('stall')+'Купить семена')+btn('go/bag',glyph18('bag')+'Инвентарь')}</div>`,null,'p6Empty');return
  }
  const ready=!!p.lives&&p.readySince!==null,stats=WG.plantStats(p.species,p),n=ready?WG.gardenFruitCount(S,p,stats):0
  const lock=S.protectedPlants.includes(p.id),held=WG.protectedProfile(S,p.species,p),left=WG.basketCapacity(S)-WG.basketCount(S),missing=ready&&n>left
@@ -47,16 +47,24 @@ function plotBox(i){
  const status=!p.lives?'Увяло':ready?(n?'Урожай созрел':'Нет плодов'):(p.mature?'Повторный рост':growing)+' · '+eta+' с'
  const badge=`<span class="p6rar p6r${quality}">${quality===3?glyph18('bloom'):plot6Flower(quality)}${rare(p.rarity)}</span>`
  const toolbar=`<div class="p6Tools">${p.lives?btn('move/'+i,glyph18('move')+'Перенести')+btn('protect/'+i,glyph18('shield')+(lock?'Снять защиту':'Защитить'),lock?'on':'',false,'aria-pressed="'+lock+'"')+(S.revealed.length?btn('bedcmd/'+i+'/store',glyph18('nursery')+'В питомник'):''):''}${upgrades}${btn('look/'+p.species,ink17('book')+'Альманах')+btn('task/'+i,art6('bear')+'Поручения')}</div>`
- const notice=missing?`<span class="p6Warn">В корзине не хватает места. Освободите ещё ${n-left}.</span>`:!p.lives?'<span class="p6Warn">Уберите растение, чтобы освободить грядку.</span>':last?'<span class="p6Warn">После следующего сбора растение увянет.</span>':held?'<span class="p6Warn">Профиль защищён в инвентаре.</span>':lock?'<span class="p6Warn">Растение под защитой. Сбор нужно подтвердить.</span>':ready&&!WG.gardenBatchTargets(S,S.activeIsland,'harvest').includes(i)?'<span class="soloNote13">✦ Урожай с этой грядки собирают отдельно.</span>':''
+ const notice=missing?`<span class="p6Warn">В корзине не хватает места. Освободите ещё ${n-left}.</span>`:!p.lives?'<span class="p6Warn">Уберите растение, чтобы освободить грядку.</span>':last?'<span class="p6Warn">После следующего сбора растение увянет.</span>':held?'<span class="p6Warn">Профиль защищён в инвентаре.</span>':lock?'<span class="p6Warn">Растение под защитой. Сбор нужно подтвердить.</span>':ready&&!WG.gardenBatchTargets(S,S.activeIsland,'harvest').includes(i)?'<span class="soloNote13"><i class="m5-jewel" aria-hidden="true"></i>С этой грядки собирают вручную.</span>':''
  const action=!p.lives?btn('bedcmd/'+i+'/cleanup',glyph18('broom')+'Убрать увядшее','primary'):missing?btn('go/bag',ink17('bag')+'В инвентарь','primary'):ready?btn('bedcmd/'+i+'/harvest',ink17('basket')+(n?(last?'Последний сбор':'Собрать урожай'):'Завершить сбор'),'primary'):btn('close',ink17('garden')+'Вернуться в сад','primary')
  const progress=!ready&&p.lives?`<div role="progressbar" aria-label="Рост" aria-valuenow="${Math.floor(100*p.progress)}" class="p6Bar"><i style="width:${100*p.progress}%"></i></div>`:''
  const max=stats.fruits[1],boost=WG.developmentEffect(S,'harvest'),qty=ready?n:range([stats.fruits[0],max+Math.ceil(max*boost/100)])
  const metric=(art,k,v)=>`<div>${glyph18(art)}<span><small>${k}</small><strong>${v}</strong></span></div>`
  const traits=[...WG.traits(p).map(t=>'<span>'+T[t]+'</span>'),p.minus&&'<span class="minus18">− '+T[p.minus]+'</span>'].filter(Boolean).join('')||'Без признаков'
- plot6Pop(title,`<div class="p15Column"><div class="p6Summary">${plot15View(i)}<div class="p6Bio">${badge}<h3>${nameOf(p.species)}</h3><div class="p6traits">${traits}</div><span class="p6State ${ready?'p6Ready':p.lives?'':'dry18'}">${icon(ready?'check':p.lives?'clock':'leaf',18)}${status}</span>${progress}</div></div>
- <div class="p6Stats">${metric('heart','Запас сборов',p.lives+' / '+p.maxLives)}${metric('fruit','Плодов',p.lives?qty:'—')}${metric('time','Темп роста',p.lives?'×'+fmt(rate):'—')}</div>
- </div><div class="p15Column"><div class="p6Cta">${notice}${action}</div>${toolbar}</div>`,null,'p6Plant')
+ const state=`<span class="p6State ${ready?'p6Ready':p.lives?'':'dry18'}">${icon(ready?'check':p.lives?'clock':'leaf',18)}${status}</span>`
+ const info=`<div class="p6Stats">${metric('heart','Запас сборов',p.lives+' / '+p.maxLives)}${metric('fruit','Плодов',p.lives?qty:'—')}${metric('time','Темп роста',p.lives?'×'+fmt(rate):'—')}</div>`
+ plot6Pop(title,`<div class="p6Summary">
+  ${plot15View(i)}
+  <div class="p6Bio"><div class="m5-rank">${badge}${state}</div>
+   <h3>${nameOf(p.species)}</h3><div class="p6traits">${traits}</div>${progress}
+  </div>
+  ${info}
+  <div class="p6Cta">${notice}${action}</div>
+ </div>${toolbar}`,null,'p6Plant')
 }
+
 function plot6Pop(title,body,fn=null,cls=''){
  pop(title,`<div class="plot6 ${cls}">${body}</div>`,fn)
  modal.firstElementChild.classList.add('folio18',cls==='p6Empty'?'wide18':'base18')
@@ -101,7 +109,25 @@ function sow(i,p){
  if(S.collection.length>prev)plot6Pop(first?'Новый вид в Альманахе':'Новая редкость',`<div class="c p6New">${art6(species,'discovery18')}<h3>${nameOf(species)}</h3><p>${rare(p.rarity)} · ${traitsText(p)}</p><p>Виды ${S.planted.length} / 12 · Редкости ${S.collection.length} / 60</p></div><div class="buttons">${btn('close','К грядкам')+btn('record/'+species+'/'+p.rarity,'В Альманах','primary')}</div>`);
  }
 }
+function manualM1(){
+ const included=new Set(WG.gardenBatchTargets(S,S.activeIsland,'harvest'))
+ return landIDs().filter(i=>{
+   const b=S.plots[i],p=b?.plant
+   return b?.open && p?.lives && p.readySince!=null && !included.has(i)
+ })
+}
+function listM1(){
+ const rows=manualM1().map(i=>{
+  const b=S.plots[i],p=b.plant
+  return `<button class="manualItem" data-act="inspectM1/${i}">${pic(p.species,59)}<span><b>${nameOf(p.species)}</b><small>Грядка ${i+1} · ${rare(p.rarity)}</small></span>${icon('chev',20)}</button>`
+ }).join('')
+ if(!rows){render();return}
+ plot6Pop('Ручной сбор',`<div class="manualLead"><i class="m5-pick" aria-hidden="true"></i><div><h3>${art6('berryM1')}По одной</h3><p>Общий сбор пропускает эти грядки. Выберите растение и проверьте его перед сбором.</p></div></div><div class="manualRows">${rows}</div>`,null,'manualM1')
+}
+
 function gardenActions(k,v,w){
+ if(k==="singleM1"){listM1();return}
+ if(k==="inspectM1"){plotBox(Number(v));return}
  const i=Number(v),b=S.plots[i],p=b?.plant;
  if(k==='plot'){if(guide){teachPlot(i);return}plotBox(i)}
  if(k==='seed')sow(i,allPacks()[Number(w)]);
@@ -120,7 +146,10 @@ function gardenActions(k,v,w){
  if(k==='move'){closePop();pick={kind:'move',from:i};render()}
  if(k==='cancelPick'){pick=null;render()}
  if(k==='rescue'){closePop();run({type:'emergencyRadish',plot:i},'Посажен редис')}
- if(k==='protect'){if(run({type:'protectPlant',id:p.id,enabled:!S.protectedPlants.includes(p.id)},'Защита обновлена'))plotBox(i)}
+ if(k==='protect'&&run({type:'protectPlant',id:p.id,enabled:!S.protectedPlants.includes(p.id)})){
+   plotBox(i)
+   modal.querySelector('[data-act="protect/'+i+'"]')?.focus({preventScroll:true})
+ }
  if(k==='bedcmd'){
  let f=()=>{let old=WG.basketCount(S);if(run({type:w,plot:i,expectedId:p.id,cycle:p.lives})){closePop();toast(w==='harvest'?'Получено плодов · '+(WG.basketCount(S)-old):w==='cleanup'?'Грядка свободна':'Растение в хранилище питомника')}};
  if(w==='harvest'&&(p.lives===1||WG.isProtectedPlant(S,p))){
@@ -136,7 +165,7 @@ function stopGuide(){guide=null;$('tutor').hidden=true;$('tutor').innerHTML='';m
 function startGuide(){
  const i=landIDs().find(i=>S.plots[i].open&&!S.plots[i].plant);
  if(i===undefined||!WG.availableStock(S,'radish',WG.common)){toast('Для обучения нужны свободная грядка и семя редиса');return}
- home();guide={step:0,plot:i};drawGuide()
+ guide={step:0,plot:i};home();drawGuide()
 }
 function teachPlot(i){
  if(i!==guide.plot){toast('Листик подсказывает, какую грядку выбрать');return}
