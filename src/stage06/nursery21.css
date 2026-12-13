@@ -2,9 +2,6 @@
 #stage[data-route=nursery]::before{inset:0;background:var(--art6-nursery21) center/cover no-repeat;filter:none}
 #stage[data-route=nursery] .sheet{background:linear-gradient(180deg,#f9efceef,#ffedc8e8);border-color:#f8cc77;box-shadow:inset 0 0 0 2px #fff3cc,0 0 0 3px #64331e,0 3px 0 5px #b17a43,0 8px 22px #24132cb5}
 #stage[data-route=nursery] .sheet::before{inset:6px;border-color:#cd9a60a8}
-#stage[data-route=nursery] #hud h1{display:inline-flex;align-items:center;gap:8px;font-size:clamp(23px,2.4cqw,33px)}
-#stage[data-route=nursery] #hud h1>.ico{color:#e2ee95;filter:drop-shadow(0 1px 3px #181815)}
-#stage[data-route=nursery] #hud h1 small{color:#ffe7a4;font-size:.57em;white-space:nowrap}
 .nursery21{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);gap:clamp(6px,1.3cqh,13px);height:100%;font-size:clamp(14px,1.27cqw,17px)}
 .nursery21 :is(h2,h3){color:#5d3523}
 .nursery21 :is(.btn,input,select){min-height:44px}
@@ -141,19 +138,3 @@
  .n21-preview>img{height:70px}.n21-preview{grid-template-columns:90px 1fr}
 }
 @media (prefers-reduced-motion:reduce){.n21-meter>i{transition:none}}
-/* Mobile HUD: two readable rows, no overlapping wordmark/currency counters. */
-#stage.portrait6[data-route=nursery] #hud{width:96%;display:grid;grid-template-columns:1fr;grid-template-rows:28px 29px;align-content:center;justify-items:center;gap:0}
-#stage.portrait6[data-route=nursery] #hud>.row:first-child{width:100%;height:28px;justify-content:center;position:relative}
-#stage.portrait6[data-route=nursery] #hud>.row:first-child>.round{position:absolute;left:1px;top:0;width:29px;height:29px;min-height:29px}
-#stage.portrait6[data-route=nursery] #hud h1{font-size:21px;white-space:nowrap;line-height:1;gap:4px;padding-left:8px}
-#stage.portrait6[data-route=nursery] #hud h1>.ico{display:none}
-#stage.portrait6[data-route=nursery] #hud h1 small{font-size:12px}
-#stage.portrait6[data-route=nursery] #hud>.resources{height:27px;gap:6px;justify-content:center}
-#stage.portrait6[data-route=nursery] #hud .resource{font-size:12px;min-height:24px;height:24px;padding:1px 9px;white-space:nowrap}
-#stage.portrait6[data-route=nursery] #hud .resource .ico{width:16px;height:16px}
-#stage.portrait6[data-route=nursery] #hud .tohome{display:none}
-@container stage (max-width:350px){
- #stage.portrait6[data-route=nursery] #hud h1{font-size:19px}
- #stage.portrait6[data-route=nursery] #hud>.resources{gap:4px}
- #stage.portrait6[data-route=nursery] #hud .resource{padding-inline:6px;font-size:11px}
-}

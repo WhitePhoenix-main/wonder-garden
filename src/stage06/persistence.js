@@ -138,8 +138,8 @@ function panel(){
   const unavailable=readOnly||vault.warning==='otherTab';
   const date=lastWrite?new Date(lastWrite).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
   const label=warning[status()]||'Автосохранение включено'+(date?' · '+date:'');
-  pop('Сохранения',`<p><b>${label}</b></p>
-    <p>Сад автоматически сохраняется в этом браузере. Для переноса на другое устройство скачайте JSON.</p>
+  pop('Сохранения',`<div class="save-status">${spriteM2("quill",43)}<b>${label}</b></div>
+    <p>Скачайте файл сада, чтобы перенести прогресс в другой браузер или на другое устройство.</p>
     ${summary()?'<p>За время отсутствия · '+summary()+'</p>':''}
     ${btn('save06export','Скачать сад','primary')+btn('save06import','Загрузить из файла','',unavailable)}
     ${backup()?btn('save06backup','Вернуть сад до импорта','flat',unavailable):''}`)
@@ -152,7 +152,6 @@ if(vault.hasGarden){
   activate(existing,mode,false);stopGuide();go('menu')
 }
 loaded=true;
-if(existing.lang==='en'&&!QA&&!new URLSearchParams(location.search).has('twilight')){location.replace(import.meta.env.BASE_URL+'classic.html');return}
 if(!document.hidden)resume(true);else inactive=true;
 tell();
 document.addEventListener('click',event=>{

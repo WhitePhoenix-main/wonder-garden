@@ -22,7 +22,7 @@ const w=WG, star='<svg class="ico" width="17" height="17" viewBox="0 0 24 24"><p
  clear=()=>Object.assign(bag,{multi:false,checked:[],amount:1,open:false}),
  command=(x,n,extract)=>x.pack?{type:'sellSeeds',species:x.s,count:n,profile:w.canonical(x.p)}:{type:extract?'extractSeeds':'sellHarvest',id:x.o.id,count:n},
  reason=(x,n)=>{const c=command(x,n,false);return w.groupedSaleIssue(S,c)||(x.pack?w.seedSaleIssue(S,x.s,x.p,n):w.harvestSaleIssue(S,x.o,n))},
- filtered=()=>items().filter(x=>(!bag.q||(nameOf(x.s)+' '+traitsText(x.p)).toLowerCase().includes(bag.q.trim().toLowerCase()))&&(!bag.fav||fav(x))&&(!bag.r||x.p.rarity===bag.r)&&(!bag.tier||tier(x.s)===bag.tier)&&(!bag.trait||w.traits(x.p).includes(bag.trait)||x.p.minus===bag.trait)&&(!bag.minimum||x.n>=bag.minimum)).sort((a,b)=>bag.sort==='rare'?R.indexOf(b.p.rarity)-R.indexOf(a.p.rarity):bag.sort==='n'?b.n-a.n:bag.sort==='value'?sellValue(b,b.n)-sellValue(a,a.n):w.speciesIds.indexOf(a.s)-w.speciesIds.indexOf(b.s)),
+ filtered=()=>items().filter(x=>(!bag.q||text9(nameOf(x.s)+' '+traitsText(x.p)).toLowerCase().includes(bag.q.trim().toLowerCase()))&&(!bag.fav||fav(x))&&(!bag.r||x.p.rarity===bag.r)&&(!bag.tier||tier(x.s)===bag.tier)&&(!bag.trait||w.traits(x.p).includes(bag.trait)||x.p.minus===bag.trait)&&(!bag.minimum||x.n>=bag.minimum)).sort((a,b)=>bag.sort==='rare'?R.indexOf(b.p.rarity)-R.indexOf(a.p.rarity):bag.sort==='n'?b.n-a.n:bag.sort==='value'?sellValue(b,b.n)-sellValue(a,a.n):w.speciesIds.indexOf(a.s)-w.speciesIds.indexOf(b.s)),
  selected=()=>filtered().filter(x=>bag.checked.includes(x.id));
 const art=x=>stockArt19(x.s,x.pack)
 const rank=x=>R.indexOf(x.p.rarity),status=x=>!x.pack&&!x.o.profile?'Без профиля':rare(x.p.rarity),
@@ -78,7 +78,7 @@ function reserve19(x){
 function previewReserve(x){
  const input=$('inv-res'),n=input.valueAsNumber,valid=Number.isSafeInteger(n)&&n>=0
  const preview={...S,reserves:{...S.reserves,[profile(x)]:n}}
- $('remaining19').textContent=valid?'Для посадки останется '+w.availableStock(preview,x.s,x.p)+' из '+x.n:'Введите целое число от 0'
+ $('remaining19').textContent=text9(valid?'Для посадки останется '+w.availableStock(preview,x.s,x.p)+' из '+x.n:'Введите целое число от 0')
  modal.querySelector('[data-bag=reserve]').disabled=!valid
 }
 function capacity19(){
@@ -140,7 +140,7 @@ function inspectM6(source){
   if(a.startsWith('step'))phase=Number(a.slice(-1))
   else if(a==='prev'||a==='next')at=(at+(a==='next'?1:-1)+list.length)%list.length
   else return
-  el.innerHTML=view()
+  el.innerHTML=ui9(view())
   el.querySelector(`[data-m6="${a}"]`)?.focus({preventScroll:true})
  }
  el.addEventListener('click',ev=>{
@@ -206,7 +206,6 @@ window.bagView=()=>{
  const active=list.find(x=>x.id===bag.id)||list[0]
  if(!active||active.id!==bag.id){bag.open=false;bag.amount=1}
  bag.id=active?.id
- hud.innerHTML=`<div class="row"><button class="round" data-act="back" aria-label="Назад">${icon('back')}</button><h1>${ink17('bag')}Инвентарь</h1></div><div class="row resources">${counter17('coin',S.coins,'Монеты')+counter17('crystal',null,'Кристаллы')+counter17('leaf',S.development.leaves,'Листики')}<button class="round tohome" data-act="home" aria-label="Вернуться в сад">${icon('close',22)}</button></div>`
  const filters=[bag.r,bag.tier,bag.trait,bag.minimum,bag.sort].filter(Boolean).length
  const tabs=['seeds','harvest'].map(t=>B(t,t==='seeds'?glyph18('seed')+'Семена':ink17('basket')+'Урожай',bag.tab===t?'primary':'',false,press(bag.tab===t))).join('')
  const basket=B('capacity',`${ink17('basket')}<span><span><span>Корзина урожая</span> <b>${fmt(count)} / ${fmt(capacity)}<small class="spareM1"> · свободно ${fmt(Math.max(0,capacity-count))}</small></b></span>${meter(count,capacity)}</span>${icon('plus',19)}`,'capacity19',false,'aria-label="Корзина урожая. Занято '+count+' из '+capacity+'. Проверить вместимость"')
@@ -232,7 +231,7 @@ document.addEventListener('input',e=>{
  }
  if(e.target.id==='invAmount'){
   const x=lookup();if(!x)return;bag.amount=Math.trunc(+e.target.value)||1;
-  const tpl=document.createElement('template');tpl.innerHTML=details(x);
+  const tpl=document.createElement('template');tpl.innerHTML=ui9(details(x));
   const rest=main.querySelector('.balanceM1')
   if(rest)rest.textContent=tpl.content.querySelector('.balanceM1').textContent
   const prev=main.querySelector('.invWhy'),next=tpl.content.querySelector('.invWhy');if(prev&&next)prev.replaceWith(next.cloneNode(true));

@@ -1,0 +1,785 @@
+/* One conservatory, with a workbench and a removable foreground tray. */
+#stage[data-route=genetics] {
+ --al-hall:var(--art6-lab-hall);
+ --al-height:66%;
+}
+#stage[data-route=genetics]:has(.al-study) {--al-height:60%}
+#stage[data-route=genetics]:has(.al-paying) {--al-height:75%}
+#stage[data-route=genetics]::before {
+ inset:0;background:linear-gradient(transparent 65%,#130e4566),var(--al-hall) center bottom / 100% 160% no-repeat;
+ filter:none;opacity:1
+}
+#stage[data-route=genetics]::after {
+ inset:0 0 auto;height:var(--al-height);
+ background:linear-gradient(#15134899,transparent 29%),var(--al-hall) center/100% 100% no-repeat;
+ mask-image:linear-gradient(black 80%,transparent);opacity:1
+}
+#stage[data-route=genetics].portrait6 {--al-hall:var(--art6-lab-portrait);--al-height:74%}
+#stage[data-route=genetics].portrait6:has(.al-study) {--al-height:68%}
+#stage[data-route=genetics].portrait6:has(.al-paying) {--al-height:80%}
+#stage[data-route=genetics].short {--al-height:90%}
+#stage[data-route=genetics] #main {width:min(97%,1380px);padding:0}
+#stage[data-route=genetics] #main>.sheet {
+ width:100%;height:100%;max-height:none;max-width:none;flex:1;min-height:0;
+ margin:0;padding:0;box-shadow:none;background:none;border:0;filter:none;overflow:visible
+}
+#stage[data-route=genetics] #main>.sheet::before,
+#stage[data-route=genetics] #main>.sheet::after {content:none}
+#stage[data-route=genetics] #page {
+ container:atelier / size;min-height:0;width:100%;height:100%;max-height:none;
+ padding:0;overflow:visible;display:block
+}
+#stage .atelier {
+ --ag:clamp(7px,1.42cqh,16px);
+ --ap:clamp(10px,1.86cqh,20px);
+ --ac:clamp(14px,min(1.48cqw,2.95cqh),22px);
+ --af:clamp(14px,min(1.37cqw,2.63cqh),21px);
+ --ash:0 2px 0 #292051,0 3px 4px #1a144a;
+ width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);
+ gap:var(--ag);padding:1px 5px 10px;margin:auto;max-width:none;
+ color:var(--b-ink);font-size:var(--af);line-height:1.15;font-weight:800;
+ text-align:center;overflow:visible;overflow-wrap:normal;letter-spacing:-.012em;
+}
+#stage.large .atelier {--af:clamp(15px,min(1.49cqw,3cqh),24px)}
+.atelier :where(div,span,section,button,article,footer,strong) {min-width:0}
+#stage .atelier :is(p,h2,h3) {margin:0;line-height:1.14;text-wrap:balance;color:inherit}
+#stage .atelier p {font-size:1em;font-weight:800;line-height:1.25}
+#stage .atelier h3 {font-size:1.36em;color:#58334f}
+#stage .atelier :is(.al-img,.artwork) {
+ display:block;position:static;inset:auto;translate:none;width:100%;height:100%;max-height:100%;
+ min-height:0;object-fit:contain;pointer-events:none;user-select:none
+}
+#stage .atelier .btn,#stage .atelier .wg-button {
+ max-width:100%;width:auto;display:inline-flex;align-items:center;justify-content:center;flex-direction:row;
+ min-width:44px;min-height:44px;padding:.43em .92em .6em;gap:.32em;line-height:1.03;
+ font-size:var(--ac);font-weight:1000;white-space:normal;position:relative;text-wrap:balance
+}
+#stage .atelier .btn :is(.al-img,.artwork,.paint6,.wg-symbol) {
+ width:1.7em;height:1.7em;flex:none;filter:drop-shadow(0 2px 1px #46143556)
+}
+#stage .atelier .btn svg {flex:none}
+#stage .atelier .btn.primary {font-size:calc(var(--ac)*1.13)}
+#stage .atelier :is(.btn,.wg-button).active:not(.blue) {--b-art:var(--art6-b-green);--b-tone:white;--b-edge:#276a16}
+#stage .atelier .btn.blue {--b-art:var(--art6-b-blue);--b-tone:white;--b-edge:#115d9c}
+#stage .atelier :is(.btn:disabled,.al-plant:disabled .wg-button) {filter:saturate(.19);opacity:.83;cursor:default}
+#stage .atelier button:focus-visible {outline:3px solid #61eaff;outline-offset:-3px}
+#stage .atelier .al-nav {display:flex;align-items:center;justify-content:center;gap:14px}
+#stage .atelier .lab-tabs {
+ width:min(80%,1010px);display:grid;grid-template-columns:1fr 1fr 1.33fr 1fr;
+ gap:clamp(4px,.54cqw,10px);margin:0;overflow:visible
+}
+#stage .atelier .lab-tabs .btn {
+ min-height:clamp(46px,8.4cqh,70px);gap:.5em;padding:.2em .5em .37em;
+ font-size:clamp(15px,min(1.72cqw,3.55cqh),26px);
+}
+#stage .atelier .lab-tabs .al-img {width:2.05em;height:2.05em;max-height:none}
+#stage .atelier .lab-tabs .active {filter:drop-shadow(0 1px 1px #ffffa0) drop-shadow(0 4px 4px #13074888)}
+.al-count {
+ position:absolute;right:0;top:0;background:#d52557;color:#fff;border:2px solid #fff;
+ text-shadow:0 1px 1px #680522;border-radius:20px;box-shadow:0 2px 0 #7b1640;min-width:1.48em;
+ font-size:.8em;line-height:1.27;-webkit-text-stroke:0
+}
+.al-count.al-done {background:#48a711;box-shadow:0 2px 0 #185c20}
+.al-space,.al-note,.al-rate {
+ display:flex;align-items:center;justify-content:center;gap:.52em;font-weight:950;
+ color:white;background:#202558e6;box-shadow:inset 0 2px 5px #17164483,0 2px 1px #9ae4ff6e;
+ text-shadow:var(--ash);border-radius:1.4em;padding:.42em 1.15em .51em
+}
+.al-space {font-size:.92em;white-space:nowrap;line-height:1.12;text-align:left}
+.al-paper {
+ background:#fff1ce;border:3px solid #ffbb52;border-radius:clamp(18px,2.1cqw,34px);padding:var(--ap);
+ box-shadow:inset 0 3px #fffdef,inset 0 -4px 0 #ffe2a5,0 0 0 1px #a95a27,0 4px 0 #a85b32,0 9px 16px #21124266
+}
+#stage .atelier .al-title {
+ color:white;font-size:clamp(21px,min(2.6cqw,5.25cqh),39px);line-height:1.06;font-weight:1000;
+ padding:.26em 1.3em .38em;position:relative;z-index:1;align-self:center;justify-self:center;max-width:100%;
+ width:fit-content;border-image:var(--art6-c-iris) 55 110 58 fill / .58em 1.02em .63em;
+ text-shadow:0 .09em 0 #42106a,0 .14em .14em #420e72;
+ filter:drop-shadow(0 3px 2px #35174450);letter-spacing:-.025em
+}
+.al-note {align-self:center;font-size:.95em;line-height:1.12;max-width:100%;text-wrap:balance}
+.al-note span+span {border-left:2px solid #b1aaea;padding-left:.73em}
+.al-actions,.al-paths,.al-tools,.al-switch,.al-checkpair,.al-footer,.al-cost,.al-study-switch,.al-facts {
+ display:flex;justify-content:center;align-items:center;gap:var(--ag)
+}
+.al-switch {gap:4px}
+.al-scroll,.al-conditions,.al-lines,.al-catalog,.al-logs,.al-jobs,.al-plants,.al-filters {
+ min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d59151 transparent
+}
+.al-scroll {display:flex;flex-direction:column;justify-content:safe center;padding:3px;gap:.45em}
+.al-scroll>* {flex-shrink:0}
+
+/* Stations and captions are single hit targets. DOM order follows the parents. */
+.al-journey,.al-queue,.al-reward {
+ display:grid;grid-template-rows:minmax(0,1fr) clamp(195px,36cqh,320px);
+ gap:var(--ag);width:min(100%,1170px);justify-self:center;min-height:0
+}
+.al-journey.al-study {grid-template-rows:minmax(0,1fr) clamp(233px,42cqh,350px)}
+.al-journey.al-paying {grid-template-rows:minmax(0,1fr) clamp(178px,31cqh,271px)}
+.al-showcase,.al-desk,.al-live,.al-welcome {
+ display:flex;flex-direction:column;gap:var(--ag);align-items:center;justify-content:center;min-height:0
+}
+.al-desk {flex:1;width:100%;gap:0}
+.al-bench {
+ display:flex;align-items:stretch;justify-content:center;gap:2%;width:min(100%,940px);
+ min-height:0;flex:1;container:bench / size
+}
+#stage .atelier .al-station,#stage .atelier .al-result {
+ display:flex;flex-direction:column;align-items:center;justify-content:end;flex:0 1 27%;
+ position:relative;height:100%;min-height:0;margin:0;padding:0;
+ background:none;border:0;box-shadow:none;filter:none;opacity:1;gap:2%;text-shadow:none
+}
+#stage .atelier .al-result {order:1;flex-basis:34%}
+#stage .atelier .al-station:nth-of-type(2) {order:2}
+#stage .atelier .al-three .al-result {order:3;flex-basis:28%}
+#stage .atelier .al-three .al-station {flex-basis:22%}
+#stage .atelier .al-station:disabled {cursor:default}
+.al-display {flex:1;position:relative;width:100%;min-height:0;display:grid;place-items:center}
+.al-display::before,.al-vessel::before {
+ content:"";position:absolute;inset:auto 0 0;height:34%;background:var(--art6-c-podium) center bottom/contain no-repeat;
+ filter:drop-shadow(0 4px 3px #1d13557a)
+}
+#stage .atelier .al-display :is(.al-img,.artwork) {
+ position:absolute;inset:auto 7% 17%;height:68%;width:86%;object-position:center bottom;
+ filter:drop-shadow(0 4px 3px #30225688)
+}
+#stage .atelier .al-result .al-display :is(.al-img,.artwork) {
+ inset:auto 0 17%;width:100%;height:78%;filter:drop-shadow(0 0 16px #ffefa6cb) drop-shadow(0 3px 4px #452b51bd)
+}
+.al-result .al-display::before {height:39%}
+#stage .atelier .is-open .al-display .artwork {filter:drop-shadow(0 1px 5px #20245999) brightness(.9)}
+.al-add {
+ position:absolute;right:13%;bottom:18%;width:clamp(28px,min(5.1cqw,25cqh),56px);aspect-ratio:1;
+ display:grid;place-items:center;color:white;filter:drop-shadow(0 2px 2px #28235999);
+ border-image:var(--art6-b-green) 54 100 59 fill / 38%
+}
+.al-add svg {width:67%;height:auto;stroke-width:3.5;filter:drop-shadow(0 2px #278416)}
+.is-set .al-add {border-image:none}
+#stage .atelier .is-set .al-add i {width:81%;height:81%}
+.al-label,.al-rate {
+ display:flex;align-items:center;justify-content:center;flex:none;gap:.24em;
+ width:100%;min-height:clamp(33px,19cqh,54px);
+ font-size:clamp(13px,min(2.2cqw,10cqh),25px);line-height:1.01;padding:.29em .59em .43em;color:white;
+ text-shadow:var(--ash);text-wrap:balance;letter-spacing:-.025em
+}
+.al-label {border-image:var(--art6-c-lagoon) 56 160 60 fill / 36% 14% 40%;filter:drop-shadow(0 2px 1px #1c284867)}
+.is-set .al-label {border-image:var(--art6-b-green) 43 112 49 fill / 39% 12% 41%;text-shadow:0 2px 0 #347015}
+.al-rate {width:auto;min-width:65%;padding-inline:.85em}
+#stage .atelier .al-rate .al-img {width:1.3em;height:1.3em;flex:none}
+.al-rate b {font-size:1.18em;color:#ffeb72}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ #stage:not(.reduced) .atelier :is(.al-station,.al-tile,.al-plant,.al-record,.al-line):enabled:hover {filter:brightness(1.08);translate:0 -2px}
+}
+#stage .atelier :is(.al-station,.al-tile,.al-plant,.al-record,.al-line):enabled:active {scale:.97}
+
+/* Recipe shelf */
+.al-recipes {display:flex;flex-direction:column;gap:4px}
+.al-catalog-head {display:flex;gap:var(--ag);align-items:center;justify-content:space-between}
+.al-catalog-head>strong {font-size:1.29em;margin-inline:1%}
+.al-catalog {
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(7px,1cqw,15px);
+ padding:4px 5px 7px;flex:1;grid-auto-rows:minmax(74px,1fr)
+}
+#stage .atelier .al-tile {
+ display:flex;align-items:center;flex-direction:column;gap:3px;position:relative;
+ border:none;border-radius:16px;background:#fffcf0;box-shadow:0 0 0 2px #eeba79,0 4px #dca161;
+ font-size:clamp(13px,min(1.27cqw,2.46cqh),20px);line-height:1.07;padding:5px 3px 7px;color:var(--b-ink)
+}
+#stage .atelier .al-tile.active,#stage .atelier .al-line.active {
+ background:#e9ffae;color:#305219;box-shadow:inset 0 3px #fffed9,0 0 0 3px #79bf29,0 4px #428b14
+}
+.al-trophy {display:block;position:relative;flex:1;min-height:0;width:85%}
+#stage .atelier .al-trophy :is(.al-img,.artwork) {position:absolute;inset:0;filter:drop-shadow(0 3px 1px #70434c52)}
+.al-tier {
+ position:absolute;left:4%;top:5%;width:1.9em;height:1.9em;color:#8f3c1f;
+ display:grid;place-items:center;font-size:.85em;background:var(--art6-c-token) center/contain no-repeat
+}
+#stage .al-tile .wg-symbol {position:absolute;right:4%;top:6%;width:1.6em;height:1.6em}
+
+
+/* Study tray, inherited traits and the final transaction. */
+.al-work,.al-access,.al-gate,.al-checkout,.al-prize,.al-archives {
+ display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;min-height:0;
+ width:min(100%,1040px);justify-self:center
+}
+.al-checkout,.al-prize,.al-gate,.al-access {width:min(100%,870px)}
+.al-work .al-scroll,.al-checkout .al-scroll,.al-conditions,.al-prize .al-scroll,.al-access .al-scroll {flex:1}
+.al-footer {justify-content:space-between;padding-inline:1.5%;gap:8px}
+.al-footer .primary {min-width:30%}
+.al-cost {font-size:1.2em;line-height:1;white-space:nowrap;gap:.24em}
+#stage .atelier .al-cost :is(.paint6,.al-img) {width:1.55em;height:1.55em;flex:none}
+#stage .atelier .al-cost .al-img {margin-left:.5em;width:1.3em}
+.al-coach,.lab-clone22,.al-brief,.al-missing {
+ display:flex;justify-content:center;align-items:center;gap:1em
+}
+#stage .atelier .al-coach>.al-img,#stage .atelier .al-missing>.al-img {
+ height:clamp(72px,18cqh,146px);width:20%;filter:drop-shadow(0 3px 2px #b7581859)
+}
+.al-coach>div,.lab-clone22>div {width:min(76%,680px);text-align:left}
+#stage .atelier :is(.al-coach,.al-missing,.lab-clone22) p {margin-top:.34em;text-wrap:pretty}
+.al-coach p+p,.al-archives p,.al-forecast p {color:#755067}
+.al-study-switch {justify-content:space-evenly}
+.al-toggle svg {rotate:90deg}
+.al-toggle[aria-expanded=true] svg {rotate:-90deg}
+.al-forecast {display:grid;gap:.4em;font-size:1em}
+.al-facts,.lab-inherit22,.al-checkpair {gap:.26em 1.1em;flex-wrap:wrap}
+.al-facts strong {font-size:1.13em}
+.al-chart {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5em}
+.al-grade0 {--grade:#685345;--paper:#f0e2c9}
+.al-grade1 {--grade:#30610c;--paper:#e2f6aa}
+.al-grade2 {--grade:#144788;--paper:#caecff}
+.al-grade3 {--grade:#70257b;--paper:#f6d2fb}
+.al-grade4 {--grade:#914308;--paper:#ffdf8a}
+#stage .atelier .lab-odds22 {display:grid;place-items:center;gap:1px;background:var(--paper);color:var(--grade);border-radius:13px;
+ padding:.27em 0;box-shadow:inset 0 2px 3px #8e571924,0 1px #fff9d8;line-height:1.06}
+.lab-odds22>span,.al-rank,.al-lives {display:inline-flex;align-items:center;justify-content:center;gap:.23em}
+.lab-odds22>span {font-size:.91em}
+.lab-odds22 b {font-size:1.26em}
+.lab-odds22.no-chance {filter:saturate(.38)}
+.lab-inherit22 {display:flex;align-items:center;justify-content:space-around;font-size:.93em}
+#stage .atelier :is(.lab-odds22,.btn,.al-rank) svg:not(.ico) {width:1.08em;height:1.08em}
+.al-error {color:#a12727}
+.al-lives,.al-chosen,.al-traits {font-size:.92em}
+.al-traits,.al-chosen {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.23em}
+.al-traits>span {padding:.2em .48em;border-radius:20px;line-height:1.07;font-weight:900}
+.al-traits>span:not(.al-rank) {background:#dff18c;color:#365513}
+.al-traits>span.al-flaw {background:#ffc7c3;color:#8f1b3e}
+.al-rank {background:var(--paper);color:var(--grade)}
+.al-chosen {gap:.4em}
+.al-coach .al-chosen,.lab-clone22 .al-traits {margin-top:.25em;justify-content:start}
+#stage .atelier .lab-clone22 .stock19 {width:clamp(62px,13cqh,120px);position:relative;translate:none}
+.al-lines {display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));grid-auto-rows:minmax(83px,1fr);padding:8px}
+#stage .atelier .al-line {
+ display:grid;place-items:center;background:#fff9e6;border-radius:14px;box-shadow:0 2px 0 #de944d,inset 0 0 0 2px #eeba79;
+ font-size:1em;line-height:1.05;color:inherit;padding:5px
+}
+#stage .atelier .al-line .artwork {height:clamp(38px,9cqh,90px)}
+.al-balance {display:grid;justify-items:center;gap:.3em}
+.al-balance>span:last-child {font-size:.86em}
+.al-conditions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25em .6em;align-content:safe center}
+.al-conditions>span {background:#ffe0bf;border-radius:13px;padding:.43em .65em;display:flex;align-items:center;text-align:left;gap:.4em}
+.al-conditions .met {background:#e5f3b4;color:#325f21}
+.al-conditions b {margin-left:auto}
+#stage .atelier .al-brief .al-img {width:2em;height:2em}
+.al-brief {font-size:1.12em}
+#stage .atelier .al-access>.btn {align-self:center;max-width:90%;width:310px}
+#stage .atelier .al-welcome>.al-img {min-height:0;max-height:76%;height:auto;width:80%;flex:1;filter:drop-shadow(0 4px 2px #35164d7d)}
+
+/* The specimen gallery keeps place, identity, rarity and availability on one target. */
+.al-picker {
+ display:flex;flex-direction:column;align-items:center;gap:var(--ag);min-height:0;
+ width:min(100%,1190px);justify-self:center
+}
+.al-found {color:#fff;font-size:1.07em;text-shadow:var(--ash);background:#21265acf;border-radius:2em;padding:.6em 1em}
+.al-filters {
+ display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;padding:7px;
+ max-height:40%;z-index:2
+}
+.al-plants {
+ display:flex;flex-wrap:wrap;align-content:safe center;justify-content:center;
+ gap:clamp(9px,1.3cqw,20px);width:100%;padding:5px 5px 15px;flex:1
+}
+#stage .atelier .al-plant {
+ flex:0 1 calc(25% - 1.36cqw);min-height:0;max-width:310px;
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.5em;
+ color:inherit;text-shadow:none;font-size:1.03em;opacity:1;line-height:1.13
+}
+#stage .atelier .al-plant:disabled {filter:saturate(.65);background:#ffe5c0}
+.al-vase {
+ display:block;height:clamp(92px,21cqh,202px);width:100%;position:relative;
+ background:var(--art6-c-pot) center bottom/auto 46% no-repeat
+}
+#stage .atelier .al-vase .artwork {position:absolute;inset:0 auto auto 5%;object-position:center bottom;width:90%;height:69%;filter:drop-shadow(0 3px 2px #60254155)}
+.al-spec {display:grid;gap:.39em;align-self:stretch}
+#stage .atelier .al-plant .wg-button {width:100%;margin-top:auto}
+#stage .atelier .al-plant .wg-button[aria-disabled=true] {font-size:.95em}
+.al-paths {width:min(100%,570px)}
+#stage .atelier .al-paths .btn {flex:1}
+#stage .atelier .al-missing {align-self:center;max-width:610px}
+#stage .atelier .al-missing .btn {margin-top:.5em}
+
+/* Live jobs, log and discovery use the exact same room. */
+.al-queue,.al-reward {width:min(100%,1050px);grid-template-rows:minmax(0,1fr) clamp(123px,24cqh,258px)}
+.al-live {gap:4px}
+.al-jobs {width:100%;flex:1;display:flex;align-items:stretch;justify-content:center;gap:2%;padding:2px 4px 10px}
+.al-job {width:min(45%,400px);display:flex;flex-direction:column;align-items:center;gap:3px}
+.al-vessel {position:relative;flex:1;width:100%;min-height:60px}
+#stage .atelier .al-vessel .al-img {
+ position:absolute;bottom:15%;height:86%;object-position:center bottom;
+ filter:drop-shadow(0 2px 3px #25145580) drop-shadow(0 0 12px #fff8ac)
+}
+.al-cardbody {width:100%;display:flex;flex-direction:column;gap:.3em;padding:.65em 1em}
+.al-cardbody strong {font-size:1.3em}
+.al-timer {display:flex;align-items:center;gap:.7em}
+.al-timer [role=meter] {flex:1;display:flex;height:1.03em;background:#51355b;box-shadow:inset 0 3px 3px #1e0e4077,0 2px #fff;border-radius:16px;overflow:hidden}
+.al-timer i {display:block;background:var(--art6-b-blue) center/100% 100% no-repeat}
+.al-ready .al-timer i {background-image:var(--art6-b-green)}
+.al-ready .al-timer b {color:#347016}
+.al-archives {width:100%;gap:.28em}
+#stage .atelier .al-archives h3 {display:flex;gap:.4em;align-items:center;justify-content:center}
+#stage .atelier .al-archives .al-img {width:1.65em;height:1.65em}
+.al-logs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:3px;align-content:start}
+.al-logs:not(:has(>:nth-child(3))) {display:flex;justify-content:center}
+#stage .atelier .al-record {
+ display:flex;align-items:center;justify-content:space-between;gap:.45em;background:#fff9e6;color:#4c3655;
+ text-align:left;line-height:1.08;box-shadow:var(--p-shell);border-radius:14px;min-height:50px;
+ font-size:1em;padding:5px 9px 7px;flex:0 1 415px
+}
+#stage .atelier .al-record :is(.al-img,.artwork) {width:2.8em;height:2.75em;flex:none}
+.al-record small {display:block;font-size:.84em;font-weight:800;margin-top:.32em}
+.al-record span {flex:1}
+.al-record svg {flex:none}
+.al-live .al-welcome .btn {margin-top:.7em}
+.al-reward {grid-template-rows:minmax(0,1fr) clamp(167px,31cqh,263px)}
+#stage .atelier .bloom9 {
+ position:relative;inset:auto;min-height:0;justify-self:center;align-self:center;
+ width:min(100%,74cqh);height:100%;aspect-ratio:auto;overflow:hidden;isolation:isolate;
+ background:var(--art6-m9-shrine) center 55%/100% 100% no-repeat;
+ border-radius:24px;border:3px solid #ffc964;box-shadow:0 4px 0 #985030,0 8px 18px #24114188
+}
+#stage .atelier .bloom9-name,#stage .atelier .bloom9-seed {
+ border-image:var(--art6-c-lagoon) 56 160 60 fill / 38% 14% 42%;
+ font:1000 1.24em/1.05 Nunito;color:white;text-shadow:var(--ash);padding:.5em 1.5em .59em
+}
+#stage .atelier .bloom9-seed {padding:.29em 1.35em .38em;font-size:1.07em}
+#stage .atelier .al-prize h2 {font-size:1.6em;color:#58334f}
+.al-prize .al-facts {font-size:1.05em}
+.al-prize .al-actions .btn {flex:0 1 220px}
+
+
+@container atelier (width < 960px) {
+ #stage .atelier .al-space {display:none}
+ #stage .atelier .lab-tabs {width:100%}
+ #stage .atelier .al-plant {flex-basis:calc(33.3% - 1.7cqw)}
+ .al-logs {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .al-label,.al-rate {font-size:clamp(12px,2.4cqw,20px)}
+ .al-journey.al-study {grid-template-rows:minmax(0,1fr) clamp(240px,44cqh,370px)}
+}
+@container stage (aspect-ratio < 1/1) {
+ #stage[data-route=genetics] #main {width:98%}
+}
+@container atelier ((width < 710px) and (height > 415px)) or (aspect-ratio < 1/1) {
+ #stage .atelier {--ag:clamp(5px,1.3cqw,10px);--ap:clamp(8px,2.6cqw,15px);
+  --ac:clamp(13px,3.8cqw,20px);--af:clamp(13px,3.65cqw,19px);padding:0 4px 8px}
+ #stage .atelier .lab-tabs {gap:2px;grid-template-columns:1fr 1fr 1.41fr .91fr}
+ #stage .atelier .lab-tabs .btn {
+  flex-direction:column;gap:2px;font-size:clamp(10.5px,3.24cqw,17px);
+  padding:4px 0 8px;--b-cap:14px;min-height:44px
+ }
+ #stage .atelier .lab-tabs .btn .al-img {width:2.45em;height:2.45em}
+ #stage .atelier .al-title {font-size:clamp(17px,5.55cqw,32px)}
+ .al-journey {grid-template-rows:minmax(0,1fr) 44%}
+ .al-journey.al-overview {grid-template-rows:minmax(0,1fr) 51%}
+ .al-journey.al-study {grid-template-rows:minmax(0,1fr) 53%}
+ .al-journey.al-paying {grid-template-rows:minmax(0,1fr) 41%}
+ #stage .atelier .al-bench {gap:1%;align-items:stretch}
+ #stage .atelier .al-station {flex:1}
+ #stage .atelier .al-result {flex-basis:36%}
+ .al-display::before,.al-result .al-display::before {height:min(14cqw,31%);bottom:0}
+ #stage .atelier .al-display :is(.al-img,.artwork),#stage .atelier .al-result .al-display :is(.al-img,.artwork) {
+  inset:auto 0 min(6.6cqw,15%);width:100%;height:78%
+ }
+ #stage .atelier .al-result .al-display :is(.al-img,.artwork) {height:91%}
+ .al-result {padding-bottom:min(12cqw,18cqh)}
+ .al-add {right:2%;bottom:12%;width:clamp(25px,8cqw,39px)}
+ .al-label,.al-rate {min-height:38px;font-size:clamp(10.5px,3.18cqw,17px);padding:.49em .26em .68em}
+ .al-label {border-image-width:36% 13% 41%;width:100%}
+ .al-rate {font-size:clamp(11px,3.1cqw,17px);gap:.26em;width:98%;min-height:32px}
+ .al-three .al-label {font-size:clamp(10px,2.9cqw,15px);overflow-wrap:anywhere}
+ #stage .atelier .al-rate .al-img {display:none}
+ .al-note {font-size:.89em;padding:.54em .74em;gap:.32em}
+ .al-note span+span {padding-left:.38em}
+ .al-catalog-head {display:contents}
+ .al-catalog-head>strong {display:none}
+ .al-catalog-head .al-switch {order:-1}
+ .al-catalog-head .al-cta {order:1}
+ .al-catalog-head .al-switch .btn {flex:1}
+ #stage .atelier .btn,#stage .atelier .wg-button {padding:.37em .55em .56em}
+ #stage .atelier .al-catalog-head .al-cta {font-size:1.32em}
+ .al-catalog {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;grid-auto-rows:minmax(66px,1fr)}
+ #stage .atelier .al-tile {font-size:clamp(11px,3.23cqw,17px);border-radius:13px;gap:1px;padding:4px 2px 6px}
+ .al-tile b {overflow-wrap:anywhere}
+ .al-trophy {width:78%}
+ .al-tier {left:1%}
+ .al-coach>div {width:auto;text-align:center}
+ #stage .atelier .al-coach>.al-img {width:23%;height:auto}
+ .al-coach {gap:.6em}
+ .al-coach .al-chosen {justify-content:center}
+ .al-study-switch {flex-wrap:wrap;gap:3px}
+ .al-study-switch .al-switch {width:100%}
+ .al-study-switch .btn {flex:1}
+ .al-study-switch .al-toggle {max-width:100%}
+ .al-forecast {gap:.6em}
+ .al-chart {gap:3px}
+ #stage .atelier .lab-odds22 {font-size:clamp(10px,2.95cqw,16px);border-radius:9px;min-height:50px;gap:2px}
+ .lab-odds22>span {flex-direction:column;font-size:.95em;letter-spacing:-.045em}
+ .lab-odds22 b {font-size:1.17em}
+ .lab-inherit22,.al-facts {font-size:.92em;gap:.25em .6em}
+ .al-facts strong {width:100%}
+ .al-footer {flex-wrap:wrap;gap:5px;padding:0}
+ .al-footer .btn {flex:1}
+ .al-footer .al-error {order:-1;width:100%;font-size:.9em}
+ .al-cost {font-size:1.1em}
+ .al-balance {order:-1;width:100%;display:flex;justify-content:center;gap:12px}
+ .al-conditions {font-size:.9em;gap:.44em}
+ .al-conditions>span {padding:.4em;gap:.2em}
+ .al-actions>.btn {flex:1}
+ .al-picker {gap:6px}
+ .al-tools {width:100%;gap:3px;flex-wrap:wrap}
+ .al-tools .btn {font-size:.93em;flex:1 1 auto}
+ .al-found {width:fit-content;font-size:.92em;padding:.32em .74em}
+ .al-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:97%}
+ .al-plants {display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+ .al-plants:has(>:only-child) {grid-template-columns:1fr;justify-items:center;align-content:safe center}
+ #stage .atelier .al-plant {font-size:1em;padding:7px;gap:3px;width:100%;min-height:min-content}
+ .al-vase {height:clamp(67px,12.6cqh,123px)}
+ .al-spec {gap:4px}
+ .al-plant .al-traits {font-size:.86em}
+ .al-plant .al-rank {width:100%}
+ .al-plant .al-lives {font-size:.9em}
+ .al-paths {width:95%}
+ .al-live .al-welcome>.al-img {max-height:54%}
+ .al-queue {grid-template-rows:minmax(0,1fr) 30%}
+ .al-job {width:87%;max-width:340px}
+ .al-jobs:has(>:nth-child(2)) .al-job {width:49%}
+ .al-jobs:has(>:nth-child(2)) .al-cardbody {padding:8px 4px;font-size:.95em}
+ .al-jobs:has(>:nth-child(2)) .al-cardbody strong {font-size:1em}
+ #stage .atelier .al-jobs:has(>:nth-child(2)) .btn {font-size:1em}
+ .al-logs,.al-logs:not(:has(>:nth-child(3))) {display:grid;grid-template-columns:1fr;align-content:start;padding:5px}
+ .al-reward {grid-template-rows:minmax(0,1fr) 41%}
+ #stage .atelier .bloom9 {max-height:97cqw;width:100%}
+ .al-prize .al-actions .btn {font-size:.97em}
+}
+@container atelier (width <= 400px) and (height < 570px) {
+ #stage .atelier {--ac:12px;--ap:6px;--af:12px;--ag:4px}
+ #stage .atelier .lab-tabs .btn .al-img {width:1.9em;height:1.9em}
+ #stage .atelier .al-title {font-size:16px}
+ .al-journey.al-overview {grid-template-rows:minmax(0,1fr) 53%}
+ .al-journey.al-study {grid-template-rows:minmax(0,1fr) 56%}
+ .al-journey.al-study .al-note,.al-coach p+p,.al-found {display:none}
+ .al-label {min-height:31px}
+ .al-catalog {grid-auto-rows:minmax(54px,1fr);gap:5px}
+ #stage .atelier .al-tile {font-size:10.4px}
+ .al-plant .al-vase {height:58px}
+ .al-plants {gap:6px}
+ .al-jobs .al-cardbody {padding:6px}
+ #stage .atelier .al-actions>.btn {font-size:12px}
+ .al-study-switch .btn {height:44px}
+}
+/* Short landscape devices put the tray beside the bench. */
+@container atelier (height <= 415px) and (aspect-ratio >= 1/1) {
+ #stage .atelier {--ac:clamp(12px,1.68cqw,16px);--af:clamp(12px,1.6cqw,16px);--ap:7px;--ag:5px;padding:0 4px 6px}
+ #stage .atelier .al-space {display:none}
+ #stage .atelier .lab-tabs {width:min(100%,760px);gap:4px}
+ #stage .atelier .lab-tabs .btn {gap:.23em;font-size:clamp(12px,1.98cqw,18px);padding:2px 4px 5px}
+ #stage .atelier .lab-tabs .btn .al-img {width:1.85em;height:1.85em}
+ #stage .atelier .btn,#stage .atelier .wg-button {padding:.4em .5em .6em;min-height:44px;--b-cap:14px}
+ #stage .atelier .al-title {font-size:clamp(15px,2.32cqw,24px)}
+ #stage .atelier :is(.al-journey,.al-queue,.al-reward) {
+  grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,49%);gap:9px
+ }
+ .al-bench {gap:1%}
+ .al-note {padding:.32em .7em;font-size:.92em}
+ .al-label,.al-rate {min-height:30px;font-size:clamp(10.5px,3.35cqw,16px);padding:.38em .25em .56em;gap:.2em}
+ .al-rate {width:93%}
+ #stage .atelier .al-rate .al-img {display:none}
+ .al-label {overflow-wrap:anywhere}
+ .al-add {width:clamp(26px,8cqw,38px);right:6%}
+ .al-catalog-head {display:contents}
+ .al-catalog-head>strong {display:none}
+ .al-catalog-head .al-switch {order:-1}
+ .al-catalog-head .al-switch button {flex:1}
+ .al-catalog-head .al-cta {order:1}
+ .al-catalog {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;grid-auto-rows:minmax(46px,1fr)}
+ #stage .atelier .al-tile {font-size:clamp(11px,1.44cqw,14px);border-radius:11px;padding:2px;gap:1px}
+ .al-tile b {overflow-wrap:anywhere}
+ .al-recipes {gap:1px}
+ .al-footer {padding:0;gap:5px;flex-wrap:wrap}
+ .al-error {width:100%;order:-1}
+ .al-coach {gap:.5em}
+ #stage .atelier .al-coach>.al-img {width:23%;height:auto}
+ #stage .atelier .al-coach p {line-height:1.1}
+ .al-study-switch {gap:3px;justify-content:center}
+ #stage .atelier .al-study-switch .btn {padding:3px 6px 6px;font-size:.95em;gap:2px}
+ #stage .atelier .al-study-switch .btn .al-img {display:none}
+ .al-forecast {gap:.22em}
+ .al-facts,.lab-inherit22 {gap:.22em .55em;font-size:.91em}
+ .al-chart {gap:2px}
+ #stage .atelier .lab-odds22 {font-size:clamp(10px,1.42cqw,14px);letter-spacing:-.03em}
+ .lab-odds22>span {flex-direction:column}
+ .lab-odds22 b {font-size:1.11em}
+ .al-conditions {font-size:.91em;gap:.25em}
+ .al-conditions>span {padding:.22em .4em}
+ .al-brief {font-size:1.05em}
+ .al-actions .btn {flex:1}
+ .al-coach p+p {display:none}
+ .al-cost {font-size:1em}
+ .al-balance {font-size:.94em}
+ .al-picker {display:grid;grid-template-columns:32% auto;grid-template-rows:auto minmax(0,1fr) auto;gap:3px 8px}
+ .al-picker .al-title {grid-column:1/-1}
+ .al-tools {flex-wrap:wrap;gap:4px;align-content:center}
+ .al-tools>.btn {flex:auto}
+ .al-tools .al-found {font-size:.94em;padding:.28em .75em}
+ .al-paths {width:100%;gap:3px}
+ #stage .atelier .al-paths .btn {font-size:.9em;padding:3px 5px 5px}
+ .al-plants,.al-filters {grid-column:2;grid-row:2/4;height:100%;max-height:100%;gap:6px;padding:4px 4px 9px}
+ .al-filters {align-content:safe center}
+ .al-filters+.al-plants {visibility:hidden}
+ #stage .atelier .al-plant {
+   flex:0 1 calc(50% - 4px);display:grid;grid-template-columns:26% auto;grid-template-rows:minmax(36px,1fr) auto;
+   gap:3px;padding:4px;font-size:.94em;border-radius:13px
+ }
+ .al-vase {height:73px;grid-row:1/3}
+ .al-spec {gap:3px}
+ .al-spec .al-traits {font-size:.94em}
+ #stage .atelier .al-plant .wg-button {font-size:1em}
+ .al-job {width:92%}
+ .al-jobs:has(>:nth-child(2)) .al-job {width:49%;font-size:.9em}
+ .al-cardbody {padding:.37em .58em}
+ .al-cardbody strong {font-size:1.12em}
+ .al-vessel {min-height:46px}
+ #stage .atelier .al-job .btn {font-size:1em}
+ .al-live .al-welcome {flex-direction:row}
+ #stage .atelier .al-live .al-welcome>.al-img {width:30%;height:95%}
+ .al-live .al-welcome>div {width:61%}
+ .al-logs,.al-logs:not(:has(>:nth-child(3))) {display:grid;grid-template-columns:1fr}
+ #stage .atelier .bloom9 {width:100%}
+ .al-prize .al-actions .btn {font-size:.95em}
+}
+
+
+/* Keep controls clear of the lower edge when only two lines fit. */
+@container atelier (height <= 415px) and (aspect-ratio >= 1/1) {
+ .al-job:only-child {width:98%;flex-direction:row;align-items:center}
+ .al-job:only-child .al-vessel {height:87%;min-width:22%}
+ .al-job:only-child .al-cardbody {width:68%}
+ .al-study .al-scroll {padding:1px 2px}
+ .al-study .al-forecast,.al-study .lab-inherit22 {gap:2px 6px}
+ .al-study .al-facts {font-size:.87em}
+ .al-study .al-facts strong {font-size:1.04em}
+ .al-study .lab-odds22>span svg {display:none}
+}
+@container atelier (width <= 400px) and (height < 570px) {
+ .al-journey {grid-template-rows:minmax(0,1fr) 50%}
+ .al-journey.al-overview {grid-template-rows:minmax(0,1fr) 57%}
+ .al-journey.al-study {grid-template-rows:minmax(0,1fr) 59%}
+ .al-journey.al-paying {grid-template-rows:minmax(0,1fr) 47%}
+ .al-catalog {padding-block:3px 6px;grid-auto-rows:minmax(46px,1fr)}
+ .al-recipes,.al-checkout,.al-work {gap:2px}
+ #stage .atelier .al-tile {padding:3px 1px}
+ .al-coach>div {width:100%}
+ #stage .atelier .al-coach>.al-img {display:none}
+ .al-study-switch {flex-wrap:nowrap}
+ .al-study-switch .al-switch {width:66%}
+ #stage .atelier .al-study-switch .btn {padding:3px 2px 5px;font-size:10.8px;--b-cap:10px;overflow-wrap:anywhere;letter-spacing:-.04em}
+ #stage .atelier .al-study-switch .btn :is(.al-img,.artwork,svg) {display:none}
+ .al-scroll {padding:1px;gap:2px}
+ .al-forecast,.lab-inherit22 {gap:.26em}
+ #stage .atelier .lab-odds22 {min-height:33px;gap:1px;font-size:10px;padding-block:2px}
+ #stage .atelier .lab-odds22>span {font-size:9.55px}
+ .lab-odds22>span svg {display:none}
+ .al-conditions {font-size:11px;gap:3px}
+ .al-conditions>span {padding:.22em}
+ #stage .atelier .al-brief {font-size:1em}
+ .al-plant .al-vase {height:55px;display:block}
+ #stage .atelier .al-plant {min-height:max-content}
+ .al-checkout p,.al-forecast p {font-size:11px}
+ .al-checkout .al-chosen {font-size:11px}
+ .al-three .al-display::before {height:29%}
+}
+
+/* Selected plants wear their actual rarity badge. The gold motes are decorative only. */
+#stage .atelier .al-display>.al-rank {
+ position:absolute;top:3%;left:50%;translate:-50% 0;max-width:100%;
+ font-size:clamp(11px,min(1.72cqw,7.3cqh),17px);padding:.19em .63em .27em;
+ line-height:1.04;font-weight:1000;border:1px solid #fff9d4;box-shadow:0 2px 3px #20104970;
+ white-space:nowrap;letter-spacing:-.03em;border-radius:20px
+}
+#stage .atelier .al-display>.al-rank svg {width:1em;height:1em}
+#stage .atelier .is-set .al-display:has(.al-rank) .artwork {height:63%}
+.al-pollen {
+ pointer-events:none;position:absolute;left:28.4%;top:32%;height:13%;width:11%;rotate:-10deg;opacity:.97;
+ filter:drop-shadow(0 0 2px #ffbd23) drop-shadow(0 0 6px #fff3a7)
+}
+.al-pollen.al-east {left:auto;right:28.4%;scale:-1 1;rotate:10deg}
+.al-pollen b {
+ position:absolute;top:24%;left:37%;width:clamp(9px,1.9cqw,21px);aspect-ratio:1;
+ background:#fffad2;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 63%,50% 100%,36% 63%,0 50%,36% 36%)
+}
+.al-pollen b:first-child {left:4%;top:69%;width:clamp(5px,.9cqw,10px)}
+.al-pollen b:last-child {left:76%;top:51%;width:clamp(6px,1.1cqw,12px)}
+@media(prefers-reduced-motion:no-preference) {
+ #stage:not(.reduced) .al-pollen b {animation:lab-pollen 2.4s ease-in-out infinite}
+ #stage:not(.reduced) .al-pollen b:first-child {animation-delay:-.55s}
+ #stage:not(.reduced) .al-pollen b:last-child {animation-delay:.45s}
+ #stage:not(.reduced) .al-job:not(.al-ready) .al-vessel .al-img {animation:lab-light 2s ease-in-out infinite}
+}
+@keyframes lab-pollen {
+ 0%,100% {opacity:.33;transform:translate(-45%,30%) scale(.66)}
+ 50% {opacity:1;transform:translate(50%,-20%) scale(1.08)}
+}
+@keyframes lab-light {
+ 0%,100% {filter:drop-shadow(0 2px 2px #25145580) drop-shadow(0 0 7px #fff8ac)}
+ 50% {filter:drop-shadow(0 2px 3px #25145580) drop-shadow(0 0 18px #fdf190) brightness(1.08)}
+}
+@container bench (width < 590px) {
+ .al-pollen {top:max(15%,100% - 47cqw);width:8%}
+ #stage .atelier .al-display>.al-rank {font-size:clamp(10px,2.95cqw,14px);padding:.21em .44em;top:max(0px,100% - 39cqw - 1.8em)}
+ #stage .atelier .al-display>.al-rank svg {display:none}
+ #stage .atelier .al-three .al-display>.al-rank {font-size:clamp(9px,2.6cqw,13px);top:max(0px,100% - 31cqw - 1.9em)}
+}
+@container bench (width <= 401px) {
+ #stage .atelier .al-result .al-display .al-img {height:74%}
+ #stage .atelier .al-display>.al-rank {padding-inline:.26em}
+ .al-pollen {left:30%}
+ .al-pollen.al-east {right:30%}
+}
+@container atelier (width < 570px) and (height > 565px) {
+ .al-plants {padding-top:2px;gap:8px;padding-bottom:8px}
+ .al-plants:has(>:nth-child(3)) .al-vase {height:clamp(56px,8.5cqh,90px)}
+ .al-plant .al-traits {font-size:.84em;gap:.12em}
+ .al-spec {gap:3px}
+ #stage .atelier .al-plant {padding:6px 5px}
+ .al-plant .al-traits>span {padding:.16em .4em}
+ .al-plant .al-lives {font-size:.87em}
+ .al-plant .al-spec strong {font-size:.95em}
+}
+@container atelier (width < 710px) and (height > 415px) {
+ #stage .atelier .al-single .al-station {flex:0 1 43%}
+ #stage .atelier .al-single .al-result {flex-basis:44%}
+ #stage .atelier .al-single .al-add {right:5%}
+ .al-coach p,.al-forecast p {font-size:1em}
+}
+
+.al-checkpair {gap:.22em 1em}
+.al-checkpair .al-chosen {flex-wrap:nowrap;gap:.32em}
+.al-checkpair .al-traits {font-size:.96em}
+.al-checkout .al-scroll {gap:.32em}
+@container atelier (height <= 415px) and (aspect-ratio >= 1/1) {
+ .al-jobs:has(>:nth-child(2)) .al-vessel {min-height:33px}
+ .al-jobs:has(>:nth-child(2)) .al-cardbody {gap:2px;padding:4px}
+ .al-checkout .al-scroll {gap:2px;padding:1px}
+ .al-checkpair {font-size:.96em}
+}
+@container atelier (width < 570px) {
+ .al-checkpair {gap:.27em 1em}
+ .al-checkpair .al-traits>span {padding:.16em .4em}
+ .al-checkpair .al-chosen {font-size:.9em}
+}
+@container atelier (width <= 400px) and (height < 570px) {
+ .al-journey.al-paying {grid-template-rows:minmax(0,1fr) 53%}
+ .al-checkout .al-scroll {gap:2px;padding:1px}
+ .al-checkpair .al-traits>span {padding:.08em .25em}
+}
+
+.al-rate b {line-height:1.16}
+@container bench (width < 590px) {
+ #stage .atelier .al-single .al-display>.al-rank {top:max(0px,100% - 51cqw - 1.9em)}
+}
+
+/* Compact landscape keeps the entire table accessible above the global dock. */
+@container atelier ((height <= 238px) or ((height <= 345px) and (width < 700px))) and (aspect-ratio >= 1/1) {
+ #stage .atelier {
+  grid-template-rows:minmax(0,1fr);grid-template-columns:74px minmax(0,1fr);
+  --ap:5px;--ag:4px;--af:11.5px;--ac:11.5px;padding:0 2px 3px
+ }
+ #stage .atelier .lab-tabs {grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);height:100%;gap:2px}
+ #stage .atelier .al-nav {height:100%;align-items:stretch}
+ #stage .atelier .lab-tabs .btn {
+  flex-direction:column;gap:0;font-size:10px;letter-spacing:-.03em;padding:1px 0 4px;min-height:44px
+ }
+ #stage .atelier .lab-tabs .btn .al-img {width:2.55em;height:2.55em}
+ #stage .atelier :is(.al-journey,.al-queue,.al-reward) {
+  grid-template-columns:minmax(0,1fr) minmax(0,56%);gap:5px;position:relative
+ }
+ .al-note {font-size:10.7px;padding:.29em .42em}
+ .al-title {text-wrap:balance}
+ .al-overview .al-showcase,.al-study:has(.al-work) .al-showcase {padding-bottom:47px}
+ #stage .atelier .al-catalog-head .al-cta,.al-work .al-study-switch .al-switch {
+   position:absolute;bottom:0;left:0;width:calc(44% - 5px);height:44px
+ }
+ .al-work .al-study-switch .al-switch .btn {flex:1}
+ #stage .atelier .al-work .al-study-switch>.al-toggle {position:absolute;top:0;left:0;width:calc(44% - 5px)}
+ .al-study:has(.al-work) .al-showcase {padding-top:45px}
+ #stage .atelier .al-study:has(.al-work) .al-title {display:none}
+ .al-work .al-study-switch>.al-toggle .artwork {height:2em}
+ .al-journey.al-study:has(.al-work) .al-note {display:none}
+ .al-journey.al-study:has(.al-work) .al-scroll {padding:0 1px}
+ .al-journey .al-coach div {width:100%}
+ #stage .atelier .al-work .al-scroll .al-coach>img {display:none}
+ .al-study .lab-clone22 .stock19 {width:20%;height:44px}
+ .al-forecast,.al-study .al-forecast,.lab-inherit22,.al-study .lab-inherit22,.al-facts {gap:2px 5px}
+ .lab-odds22>span svg {display:none}
+ #stage .atelier .lab-odds22 {font-size:9.6px}
+ .al-forecast .al-facts,.al-forecast .lab-inherit22 {font-size:10px}
+ .lab-inherit22 {line-height:1.04}
+ #stage .atelier .al-title {font-size:14px;padding-inline:.93em}
+ .al-work,.al-checkout,.al-prize,.al-gate {gap:1px}
+ .al-scroll {padding:1px}
+ .al-checkout .al-footer {flex-wrap:nowrap;gap:2px}
+ #stage .atelier .al-checkout .al-footer .btn {font-size:10.8px;padding-inline:4px}
+ .al-balance {font-size:10.5px;flex:1}
+ .al-journey .al-actions .btn {padding:2px 4px 5px}
+ .al-gate .al-brief {font-size:1em}
+ .al-recipes .al-catalog {padding-block:3px 6px;gap:5px}
+ #stage .atelier .al-tile {font-size:10px}
+ #stage .atelier .al-tile .wg-symbol {height:1.25em;width:1.25em}
+ .al-picker {grid-template-columns:34% minmax(0,1fr);gap:2px 4px}
+ .al-tools {gap:2px}
+ #stage .atelier .al-tools .btn {font-size:10.6px;padding:4px;gap:1px}
+ .al-tools .al-found {font-size:10px;padding-block:2px}
+ #stage .atelier .al-paths .btn {padding-inline:3px}
+ #stage .atelier .al-paths .btn .wg-symbol,#stage .atelier .al-paths .btn .paint6 {display:none}
+ .al-plants {padding:4px 3px 8px;gap:5px}
+ #stage .atelier .al-plant {
+   display:grid;grid-template-columns:30% minmax(0,1fr);grid-template-rows:1fr auto;gap:2px;padding:3px;font-size:11px
+ }
+ #stage .atelier .al-plant .wg-button {grid-column:1/-1}
+ .al-plant .al-vase {grid-row:1;height:52px}
+ .al-plant .al-spec {align-content:center}
+ .al-plant .al-lives {font-size:10px}
+ #stage .atelier .al-plant .al-rank {width:100%}
+ #stage .atelier .al-plant .al-traits {font-size:9.55px;gap:2px;letter-spacing:-.03em}
+ .al-plant .al-traits>span {padding:.1em .24em}
+ .al-spec {line-height:1}
+ .al-chart {grid-template-columns:1fr 1.17fr 1fr 1.06fr 1.22fr;gap:1px}
+ #stage .atelier .lab-odds22 {letter-spacing:-.045em}
+ .al-conditions>span {padding:1px 3px}
+ .al-desk .al-label {font-size:9.55px;letter-spacing:-.055em}
+ #stage .atelier .al-journey:has(.al-three):has(.al-work,.al-checkout) {grid-template-columns:50% minmax(0,1fr)}
+ #stage .atelier .al-three .al-label {min-height:39px}
+ .al-journey:has(.al-three) .al-checkpair .al-chosen {font-size:10px;letter-spacing:-.03em}
+ .al-journey:has(.al-three) .al-checkpair .al-traits>span {padding:.08em .19em}
+ .al-journey:has(.al-three) .al-checkpair {gap:.15em}
+ #stage .atelier .al-journey:has(.al-three) .al-checkout p {font-size:10.5px;line-height:1.13}
+ #stage .atelier .al-three .al-display>.al-rank {font-size:8.7px;letter-spacing:-.035em}
+ #stage .atelier .al-three .al-result {flex-basis:22%}
+ #stage .atelier .al-three .al-station {flex:1}
+ #stage .atelier .al-journey:has(.al-three) .al-chart {grid-template-columns:1fr 1.15fr 1fr 1fr 1.21fr}
+ #stage .atelier .al-journey:has(.al-three) .lab-odds22>span {font-size:8px;letter-spacing:-.055em}
+ .al-access .al-scroll {gap:2px;line-height:1.04}
+ #stage .atelier .al-access p {line-height:1.08}
+ .al-desk.al-three .al-label {font-size:9px}
+ #stage .atelier .al-desk:not(.al-single,.al-three) .al-result {flex-basis:24%}
+ #stage .atelier .al-desk:not(.al-single,.al-three) .al-label {padding-inline:1px}
+ #stage .atelier .al-desk:not(.al-single,.al-three) .al-station {flex:1}
+ .al-desk .al-rate {flex-wrap:wrap;line-height:1;align-content:center;column-gap:4px;row-gap:0}
+ .al-desk .al-rate b {font-size:1.04em}
+ .al-desk .al-display>.al-rank {padding-inline:1px}
+ .al-add {width:20px;bottom:2%}
+ #stage .atelier .al-display>.al-rank {font-size:9px}
+ .al-rate {font-size:10px;gap:.12em}
+ .al-spec {gap:2px}
+ #stage .atelier .al-prize .al-actions .btn {font-size:10.5px;padding:3px}
+ .al-live .al-jobs {padding:2px 1px 6px}
+ .al-queue .al-live {gap:1px}
+ .al-job:only-child .al-cardbody {width:76%;padding:.4em}
+ .al-job .al-cardbody strong {font-size:1.03em}
+ #stage .atelier .al-queue:has(.al-job:nth-child(2)) {grid-template-columns:58% minmax(0,1fr)}
+ .al-jobs:has(>:nth-child(2)) .al-cardbody {font-size:10px;padding:2px 3px}
+ .al-jobs:has(>:nth-child(2)) .al-vessel {min-height:24px}
+ #stage .atelier .al-job .btn {padding:2px 4px 5px}
+}
+@container atelier (width <= 400px) and (height < 570px) {
+ .al-reward {grid-template-rows:minmax(0,1fr) 47%}
+}

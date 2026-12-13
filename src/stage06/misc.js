@@ -1,9 +1,4 @@
 let mapTab='valley';
-const sectionCopy={market:'Продажа, семена и заказы',nursery:'Автогрядки и хранилище',helper:'Уход за грядками',decor:'Оформление и гармония',medals:'Задания и достижения',dev:'Дерево улучшений',map:'Стартовая поляна и долина',settings:'Звук, вид и обучение',menu:'Продолжить или начать заново',help:'Подсказки Листика'};
-function linkList(list){
- const pictures={market:'stall',nursery:S.revealed.length?'greenhouse':'ruin',helper:'bear',map:'map',settings:'gear',help:'book',decor:'fountain',medals:'journal',dev:'sapling',menu:'gate'}
- return `<div class="linkList">${list.map(r=>`<button data-act="go/${r}" class="between card"><div class="row"><img alt="" src="${A6[pictures[r]]}"><div><h3>${names[r]}</h3><small>${sectionCopy[r]}</small></div></div>${icon('chev',18)}</button>`).join('')}</div>`
-}
 // The art contains no labels. The hit targets cover the landmarks and the signs.
 function way6(){
  const goal=WG.evolution.bridge, ok=!WG.bridgeIssue(S)
@@ -49,30 +44,12 @@ function mapView(){
   </aside></section>`
 }
 
-function moreView(){return `<div class="stack library"><div class="kicker">Хозяйство</div>${linkList(['market','nursery','helper','decor'])}<div class="kicker">Цели и путешествия</div>${linkList(['medals','dev','map'])}<div class="kicker">Игра</div>${linkList(['settings','help','menu'])}</div>`}
-function menuView(){
- return `<section class="titlePage"><div class="titleButtons"><h1>Wonder<br>Garden</h1><div class="flourish">❧</div>${btn('home',icon('garden',27)+`<div>Продолжить<small>Грядки ${S.plots.slice(0,16).filter(p=>p.open).length}/16 · Виды ${S.planted.length}/12</small></div>`,'primary')}${btn('new',icon('seed')+'Новая игра')+btn('achieve',icon('medals')+'Достижения')+navBtn('settings')+(import.meta.env.DEV?btn('series',icon('map')+'Выбрать сад'):'')+navBtn('help')}</div><small class="version">06.23 · Сумеречный сад</small></section>`
-}
-function howView(){return `<div class="helpGrid"><section class="coach stack"><div class="lf-scene" role="img" aria-label="Листик с урожаем"></div><h2>Подсказки Листика</h2><p>Пройдём путь от семени до первой продажи вместе. Понадобятся свободная грядка и семя редиса.</p>${btn('learn','Начать обучение','primary')+navBtn('genetics','К рецептам')}</section>
- <section class="stack">${[
- ['С чего начать','На свободной грядке выберите семя. Маленькая полоска под грядкой показывает, как скоро созреют плоды. Зелёная галочка означает, что урожай можно собрать вместе с остальными. Ягода со звездой отмечает грядки для ручного сбора. Кнопка «По одной» покажет их список. Откройте такую грядку и нажмите кнопку сбора.','garden'],
- ['Как получить семена','Выберите партию урожая в инвентаре. Перед извлечением проверьте, сколько плодов придётся использовать. Избранное помогает найти профиль, а защита ограничивает его расход.','bag'],
- ['Как вывести гибрид','В лаборатории выберите рецепт и живых родителей. Сверьте шанс и стоимость, запустите опыт и заберите результат. Для первой солнечной клубники нужны клубника и подсолнечник.','genetics'],
- ['Зачем нужна коллекция','Семя показывает название. Первая посадка добавляет вид и редкость в Альманах. Первое созревание приносит листики для развития.','book'],
- ['Что умеет питомник','После первого гибрида откроется хранилище, а со второго уровня питомника — автогрядки. Загляните в хранилище, чтобы вернуть живой экземпляр в сад. Отчёт за время отсутствия здесь можно проверить на копии сада.','nursery'],
- ['Как продать урожай','Сравните цены, количество на складе и запросы покупателей. Резерв и защита помогают сохранить семена для дальнейшей работы.','market']
- ].map(([t,d,r])=>`<details class="card"><summary>${t}</summary><p>${d}</p>${navBtn(r)}</details>`).join('')}</section></div>`}
-function settingsView(){
- const toggle=(type,text,on)=>`<div class="between card"><b>${text}</b>${btn('switch/'+type,on?'Включено':'Выключено',on?'primary':'flat',false,'aria-pressed="'+on+'"')}</div>`;
- let contents=menuTab==='general'?`<div class="note"><strong>Wonder Garden · 06</strong><p>Сад растёт, пока игра открыта. Главное меню и скрытая вкладка приостанавливают активное время.</p></div>${btn('save06','Сохранения','primary')+(import.meta.env.DEV?btn('series','Выбрать сад'):'')+navBtn('help')+navBtn('menu')}`:menuTab==='sound'?toggle('music','Музыка',!S.musicMuted)+toggle('sound','Звуковые эффекты',!S.muted):menuTab==='interface'?toggle('indicators','Метки на грядках',autoText)+toggle('reduced','Уменьшить движение',stage.classList.contains('reduced'))+toggle('large','Крупный текст',stage.classList.contains('large')):`${btn('learn','Пройти обучение заново')}${btn('save06','Сохранения')+(import.meta.env.DEV?btn('series','Выбрать сад'):'')}<p class="muted small">Прогресс хранится в этом браузере. Для переноса на другое устройство скачайте файл сохранения.</p>`;
- return `<div class="settingsPanel stack">${tabs([['general','Общие'],['sound','Звук'],['interface','Интерфейс'],['game','Игра']],menuTab,'settings')}${contents}${btn('english','English (classic UI)','flat')}</div>`
-}
 function miscView(){
  return ({helper:()=>window.helperView?.(),more:moreView,menu:menuView,settings:settingsView,help:howView,map:mapView})[route]()
 }
-function askReset(mode,after){confirmIt('Сменить сад?','Новый сад заменит текущий в этой версии. Если хотите сохранить прогресс, сначала скачайте его в разделе «Сохранения».',()=>{reset(mode);after?.()},'Сменить сад')}
+function askReset(mode,after){confirmIt('Начать заново?',`<div class="save-status">${spriteM2('seed',46)}<b>Новый сад заменит текущий</b></div><p>Чтобы вернуться к прежнему саду, сначала скачайте его в настройках. Восстановить сад можно в разделе «Сохранения».</p>`,()=>{reset(mode);after?.()},'Начать заново','danger')}
 function miscActions(k,v){
- if(k==='english'){if(run({type:'language',lang:'en'}))location.href=import.meta.env.BASE_URL+'classic.html';return}
+ if(k==='english'){run({type:'language',lang:S.lang==='en'?'ru':'en'});return}
  if(k==='settings'){menuTab=v;render(true)}
  if(k==='location'){mapTab=v;render(true)}
  if(k==='openWay6'&&!WG.bridgeIssue(S)){
@@ -85,9 +62,12 @@ function miscActions(k,v){
  if(k==='achieve'){window.openGoals('achievements');go('medals')}
  if(k==='switch'){
  if(['music','sound'].includes(v)){let flag=v==='sound'?'muted':'musicMuted';if(!audioSys)audioSys=WG.gardenAudio();soundReady=true;run({type:v,muted:!S[flag]});syncAudio();if(!S.muted)audioSys.play(['Planted'],false)}
- else{if(v==='indicators')return toggleLabelsM6();else stage.classList.toggle(v);render()}
+ else{if(v==='indicators')return toggleLabelsM6();else toggleDisplaySetting(v)}
  }
- if(k==='learn'){if(!landIDs().some(i=>S.plots[i].open&&!S.plots[i].plant)||!WG.availableStock(S,'radish',WG.common))askReset('start');else{run({type:'restartTutorial'});startGuide()}}
+ if(k==='learn'){
+  if(S.firstHarvest||S.planted.length||!WG.availableStock(S,'radish',WG.common)){showMentor9();return}
+  run({type:'restartTutorial'});startGuide()
+ }
  if(k==='offline'){tradeTab('nursery','offline');go('nursery')}
  if(k==='new')askReset('start');
  if(k==='reset')askReset(scenario);

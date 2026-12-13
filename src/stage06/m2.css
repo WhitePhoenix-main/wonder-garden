@@ -6,7 +6,7 @@
  --m2-honey:url(/art/stage06/m2-honey.webp);
  --m2-round-moss:url(/art/stage06/m2-round-moss.webp);
  --m2-sand:url(/art/stage06/m2-sand.webp);
- --m2-stamps:url(/art/stage06/m2-stamps.webp);}
+ --m2-stamps:var(--art6-m2-stamps);}
 /* One artwork vocabulary. The scene still owns control layout and text sizes. */
 :root{
  --wg-paper:var(--art6-tab17);--wg-moss:var(--art6-green17);
@@ -24,9 +24,9 @@
 #stage :is(.btn:not(.capacity19),.tabs>button,.wg-button,.n21-mode,.manualItem){
  --face:var(--wg-paper);--fg:#60280e;--ts:0 1px 1px #fff3cc;
  --cap:clamp(14px,1.53em,34px);
- background:none!important;border-color:transparent!important;
- border-image:var(--face) 0 105 fill / 0 var(--cap) / 0 stretch!important;
- box-shadow:none!important;color:var(--fg)!important;text-shadow:var(--ts)!important;
+ background:none;border-color:transparent;
+ border-image:var(--face) 0 105 fill / 0 var(--cap) / 0 stretch;
+ box-shadow:none;color:var(--fg);text-shadow:var(--ts);
 }
 #stage :is(.btn,.tabs>button,.wg-button,.n21-mode):is(.primary,.on,.active,.chosen,[aria-pressed=true]){
  --face:var(--wg-moss);--fg:#fffce2;--ts:0 1px 2px #1c3004,0 0 4px #264300
@@ -35,11 +35,11 @@
 #stage :is(.btn,.wg-button).danger{--face:var(--wg-danger);--fg:#ffffe1;--ts:0 1px 2px #550411}
 #stage :is(.btn,.tabs>button,.wg-button,.n21-mode):is(:disabled,[aria-disabled=true]){
  --face:var(--wg-off);--fg:#483b33;--ts:0 1px 1px #ebddc8;
- opacity:1!important;filter:none!important;cursor:default
+ opacity:1;filter:none;cursor:default
 }
 #stage :is(.btn,.wg-button).square,#stage :is(.count20,.invQty,.invSearch) .btn{--cap:15px}
 #stage :is(.btn,.wg-button,.tabs>button,.n21-mode,.manualItem,.tool6,.round,.lf-toggle,#nav button):focus-visible{
- outline:3px solid #306e9b!important;outline-offset:-3px
+ outline:3px solid #306e9b;outline-offset:-3px
 }
 @media (hover:hover){
  #stage :is(.btn,.wg-button,.tabs>button,.manualItem,.tool6,.round,.lf-toggle,#nav button):enabled:hover{filter:brightness(1.075)}
@@ -50,8 +50,8 @@
 #stage .lf-toggle strong{background:none;border-image:var(--wg-paper) 0 105 fill / 0 12px;color:#562a14;padding:6px 11px}
 #stage .lf-toggle[aria-pressed=true] strong{background:none;border-image-source:var(--wg-moss);color:#fffce0}
 #stage .round,#stage #overlay .btn.square[data-act=close]{
- border:0;background:var(--wg-round) center/100% 100% no-repeat!important;
- color:#66280d!important;border-image:none!important;box-shadow:none
+ border:0;background:var(--wg-round) center/100% 100% no-repeat;
+ color:#66280d;border-image:none;box-shadow:none
 }
 #stage[data-route=bag] .invItem.invOn .check19mark{background:none;box-shadow:none;border:0}
 #stage[data-route=bag] .invItem.invOn .check19mark i{width:100%;height:100%}
@@ -61,7 +61,7 @@
 #stage .manualItem{--cap:32px}
 #stage .btn:is(.primary,.on) .wg-symbol{filter:drop-shadow(0 1px 1px #45201188)}
 #stage .btn.disabled:disabled .wg-symbol{opacity:.82}
-@media(prefers-reduced-motion:reduce){#stage button:active{translate:none!important}}
+@media(prefers-reduced-motion:reduce){#stage .btn:active{translate:none}}
 
 /* Same physical round blank under the live information and capacity glyphs. */
 :root{--wg-round-on:var(--m2-round-moss)}
@@ -434,27 +434,7 @@
  .market20 .display20 .describe20 h2.longM2{font-size:4.8cqw}
 }
 
-/* The sales ledger is also used in the review and empty activity log. */
-.market20 [data-scroll="stats20"] .tgSplit>.stack:last-child>.tgCard:before,
-.market20 [data-scroll="all20"] .tgSplit>.stack:last-child>.tgCard:before{
- content:"";display:block;width:100%;aspect-ratio:2.55;max-height:27cqh;
- background:var(--m2-ledger) center/cover no-repeat;border:1px solid #6f380b;border-radius:12px;
- box-shadow:0 2px 3px #72351357;flex:none;margin-bottom:4px
-}
-.market20 [data-scroll="stats20"] .tgSplit>.stack:last-child>.tgCard,
-.market20 [data-scroll="all20"] .tgSplit>.stack:last-child>.tgCard{
- background:var(--m1-leaf) center/100% 100%;border:0;padding:16px 21px 24px;gap:12px
-}
-.market20 [data-scroll="all20"] .tgSplit>.stack:last-child>.tgCard{gap:9px}
-.market20 [data-scroll="all20"] .tgCard h3{margin:0}
-.market20 [data-scroll="stats20"] .tgNote{line-height:1.3}
-@container stage (max-height:669px) or (max-width:669px){
- .market20 [data-scroll="stats20"] .tgSplit>.stack:last-child>.tgCard,
- .market20 [data-scroll="all20"] .tgSplit>.stack:last-child>.tgCard{padding:12px 14px 18px;gap:7px}
- .market20 [data-scroll="all20"] .tgSplit>.stack:last-child>.tgCard:before{display:none}
-}
 @container stage (max-height:530px){
- .market20 [data-scroll="stats20"] .tgSplit>.stack:last-child>.tgCard:before{max-height:22cqh}
  .market20 .ticket20{scrollbar-color:#9c5721 #eabe7b}
 }
 @container (max-width:306px){

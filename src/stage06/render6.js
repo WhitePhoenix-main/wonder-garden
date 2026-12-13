@@ -56,7 +56,17 @@
             return ref && !ref.ready && !ref.failed
           })) self.commit()
           for (const m of self.motion) {
-            if (m.glow) {
+            if (m.stem) {
+              // Pivot at soil level. Only redraw when the crown has moved visibly.
+              if (!self.full && self.frames % 2 !== m.bucket) continue
+              const t=time*.001+m.phase
+              const angle=.024*Math.sin(t*1.52)+.013*Math.sin(t*2.83+m.phase)
+              if (Math.abs(m.last-angle)*m.h < .24) continue
+              m.last=angle
+              const sin=Math.sin(angle), cos=Math.cos(angle)
+              m.node.setPosition(m.x+m.w*(1-cos)/2+m.h*sin,m.y+m.h*(1-cos)-m.w*sin/2).setRotation(angle)
+              self.areas.push(m.stem)
+            } else if (m.glow) {
               // Lantern luminance changes slowly. Stagger patches across presentation frames.
               // Use the projected opacity delta to skip subpixel luminance changes.
               if(!self.full && self.frames%3!==m.bucket) continue
@@ -196,6 +206,8 @@
       if (!node) {
         node = this.pool[k] = this.scene.add.image(0,0,texture,frame).setOrigin(0)
       } else node.setTexture(texture,frame)
+      node.setRotation(0)
+      node.windArea=null
       node.setPosition(x*this.rx,y*this.ry)
           .setDisplaySize(w*this.rx,h*this.ry)
           .setVisible(true).setAlpha(clamp(alpha))
@@ -235,10 +247,11 @@
     }
     extent(node) {
       const {x,y,displayWidth,displayHeight}=node
-      return {x,y,displayWidth,displayHeight,stamp:[node.texture.key,node.frame.name,node.alpha,node.blendMode,x,y,displayWidth,displayHeight].join(':')}
+      const area=node.windArea||{x,y,displayWidth,displayHeight}
+      return {...area,stamp:[node.texture.key,node.frame.name,node.alpha,node.blendMode,x,y,displayWidth,displayHeight,node.rotation].join(':')}
     }
     prepare() {
-      // Sprites are axis-aligned with origin (0,0), in backing-store coordinates.
+      // Plant bounds include the full oscillation around their soil anchors.
       // A changed object can uncover a static object in front of or behind it.
       // Reapply *every* intersecting layer in the original display-list order.
       const camera=this.scene.cameras.main
@@ -352,6 +365,12 @@
           const cached = moving ? null : this.scaled(ref,first,w,h)
           const node = cached ? this.add(cached,'__BASE',Math.round(x*this.rx)/this.rx,Math.round(y*this.ry)/this.ry,
             dim(w*this.rx)/this.rx,dim(h*this.ry)/this.ry,alpha) : this.add(ref.texture,first,x,y,w,h,alpha)
+          if (item.wind!=null && !this.reduced) {
+            const w=node.displayWidth,h=node.displayHeight
+            const margin=Math.ceil(Math.max(w,h)*.049)+2
+            node.windArea={x:node.x-margin,y:node.y-margin,displayWidth:w+2*margin,displayHeight:h+2*margin}
+            this.motion.push({node,stem:node.windArea,x:node.x,y:node.y,w,h,phase:item.wind,bucket:this.used%2,last:0})
+          }
           if (moving) {
             let total=0
             const sequence = frames.map((f,i)=>{
@@ -373,7 +392,7 @@
       }
       // Animation frames share a common display size throughout a layout.
       for(let i=0;i<this.used;i++) {
-        const n=this.pool[i]
+        const n=this.pool[i].windArea||this.pool[i]
         this.bounds[i]={x:n.x-1,y:n.y-1,right:n.x+n.displayWidth+1,bottom:n.y+n.displayHeight+1}
       }
       if(this.previous?.length!==this.used) this.previous=null

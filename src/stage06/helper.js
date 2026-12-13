@@ -13,23 +13,27 @@ const opened=()=>ids().filter(i=>S.plots[i]?.open)
 const b=(key,label,cls='',off=false,pressed=null)=>'<button type="button" class="btn '+cls+'" data-lf="'+key+'" '+(off?'disabled':'')+(pressed===null?'':' aria-pressed="'+pressed+'"')+'>'+label+'</button>'
 const dropdown=(key,label,items,value,disabled=false)=>'<label class="lf-label">'+label+'<select data-lf-field="'+key+'" '+(disabled?'disabled':'')+'>'+items.map(([k,v])=>'<option value="'+k+'" '+(String(k)===String(value)?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
 const cost=(label,price,key)=>{const hint=!S.sold?'Сначала продайте урожай.':S.coins<price?'Не хватает '+fmt(price-S.coins)+' монет.':'';return b(key,label+' · '+coin(price),'primary',!!hint)+(hint?'<small class="muted">'+hint+'</small>':'')}
+function lfMeter(value,max){
+ return '<span class="lf-meter" role="meter" aria-label="Заполнение корзины" aria-valuenow="'+value+'" aria-valuemin="0" aria-valuemax="'+max+'"><i style="width:'+Math.min(100,100*value/max)+'%"></i></span>'
+}
 function homeView(){
  const level=S.helperLevel,next=WG.helperLevels[level+1],pace=lv=>WG.evolution.helperThroughput[lv]+' за '+WG.helperLevels[lv].intervalSec+' с'
+ if(!level)return invite8(b('upgrade','Нанять '+coin(next.upgradeCost),'primary',!S.sold||S.coins<next.upgradeCost))
  const spent=WG.basketCount(S),max=WG.basketCapacity(S)
  const hint=!level?'Помогу собирать урожай, пока ты занимаешься селекцией.':!S.automation.enabled?'Сбор приостановлен':spent>=max?'Корзина полна':'Следующий цикл через '+Math.ceil(S.harvestRemaining)+' с'
- const hero='<div class="card stack lf-m1"><div class="lf-scene" role="img" aria-label="Листик собирает клубнику в вечернем саду"></div><div class="row"><div class="grow"><h2>'+(level?'Листик · '+roman[level]:'Помощник')+'</h2><p>'+hint+'</p></div></div>'+
- (level?'<div class="between">Сбор с грядок <b>'+pace(level)+'</b></div>':'')+(next?'<div class="between">Уровень '+roman[level+1]+' <b>'+pace(level+1)+'</b></div>'+cost(level?'Улучшить':'Нанять',next.upgradeCost,'upgrade'):'<b>Высший уровень</b>')+
- '<hr><div class="between"><h3>Корзина</h3><b>'+spent+' / '+max+'</b></div>'+b('basket','К инвентарю')+'</div>'
+ const hero='<div class="card stack lf-m1"><div class="lf-scene" role="img" aria-label="Листик с корзиной цветов у питомника"></div><div class="row lf-name"><div class="grow"><h2>'+(level?'Листик · '+roman[level]:'Помощник')+'</h2><p>'+hint+'</p></div></div>'+
+ (level?'<div class="between lf-tempo">'+spriteM2('basket',30)+'Сбор с грядок <b>'+pace(level)+'</b></div>':'')+(next?'<div class="between lf-tempo">'+spriteM2('star',30)+'Уровень '+roman[level+1]+' <b>'+pace(level+1)+'</b></div>'+cost(level?'Улучшить':'Нанять',next.upgradeCost,'upgrade'):'<b>Высший уровень</b>')+
+ '<div class="lf-stock"><div class="between"><h3>'+spriteM2('basket',30)+'Корзина</h3><b>'+spent+' / '+max+'</b></div>'+lfMeter(spent,max)+'</div>'+b('basket',spriteM2('bag',25)+'Инвентарь')+'</div>'
  const rules=cards.map(([key,label,need,stall])=>{
    const lock=level<need?'Листик '+roman[need]:S.stallLevel<stall?'Лавка '+roman[stall]:''
    const yes=!lock&&S.automation[key]
-   return '<button class="lf-toggle" type="button" data-lf="toggle '+key+'" aria-pressed="'+!!yes+'" '+(lock?'disabled':'')+'><span>'+label+'</span><strong>'+(lock?icon('lock',15)+' '+lock:yes?'Вкл':'Выкл')+'</strong></button>'
+   return '<button class="lf-toggle" type="button" data-lf="toggle '+key+'" aria-pressed="'+!!yes+'" '+(lock?'disabled':'')+'><span>'+spriteM2(({enabled:'garden',cleanup:'broom',replant:'trowel',extractBreeding:'genetics',sellSeeds:'seed'})[key],25)+label+'</span><strong class="'+(lock?'lf-locked':'switch-cap')+'">'+(lock?icon('lock',15)+' '+lock:yes?'Вкл':'Выкл')+'</strong></button>'
  }).join('')
- const work='<div class="card stack"><h3>Поручения</h3>'+rules+dropdown('preferred','Приоритет режима',[['','По времени'],...Object.entries(modes)],S.automation.preferred||'',!level)+'</div>'
- const trade='<div class="card stack"><h3>Автопродажа</h3><p>'+(S.autoSell?sale[WG.saleStatus(S)]:'Откроется на II уровне лавки.')+'</p>'+(S.autoSell?'<div class="between">Проверка товаров <b>'+Math.ceil(S.sellRemaining)+' с</b></div>':'')+
- (S.stallLevel>=4?dropdown('saleRarity','Максимальная редкость',[['','По режиму грядки'],...WG.rarities.map(r=>[r,rare(r)])],S.automation.saleRarity||''):'<small class="muted">Выбор редкости доступен с IV уровня лавки.</small>')+b('stall','Настроить лавку')+
- '<hr><h3>Порядок работы</h3><p>Сначала Листик проверяет приоритет грядки, затем режим и время созревания.</p><p>Защищённые растения и последний сбор редких экземпляров остаются вам.</p>'+b('tab beds','Режимы грядок','primary',!level)+'</div>'
- return '<div class="lf-grid">'+hero+work+trade+'</div>'
+ const work='<div class="card stack lf-jobs"><h3>'+spriteM2('scroll',43)+'Поручения</h3>'+rules+dropdown('preferred','Приоритет режима',[['','По времени'],...Object.entries(modes)],S.automation.preferred||'',!level)+'</div>'
+ const trade='<div class="card stack lf-shop"><h3>'+spriteM2('fruitstand',44)+'Автопродажа</h3><p>'+(S.autoSell?sale[WG.saleStatus(S)]:'Откроется на II уровне лавки.')+'</p>'+(S.autoSell?'<div class="between">Проверка товаров <b>'+Math.ceil(S.sellRemaining)+' с</b></div>':'')+
+ (S.stallLevel>=4?dropdown('saleRarity','Максимальная редкость',[['','По режиму грядки'],...WG.rarities.map(r=>[r,rare(r)])],S.automation.saleRarity||''):'<small class="muted">Выбор редкости доступен с IV уровня лавки.</small>')+b('stall',spriteM2('gear',23)+'Настроить лавку','blue')+
+ '<hr><h3>'+spriteM2('can',39)+'Порядок работы</h3><p>Сначала Листик проверяет приоритет грядки, затем режим и время созревания.</p><p>Защищённые растения и последний сбор редких экземпляров остаются вам.</p>'+b('tab beds',spriteM2('trowel',25)+'Режимы грядок','primary',!level)+'</div>'
+ return '<div class="lf-grid lf-overview">'+hero+work+trade+'</div>'
 }
 function policies(id){
  const plot=S.plots[id],p=plot.policy??WG.defaultPolicy
@@ -45,9 +49,9 @@ function bedsView(){
  selected=selected.filter(i=>all.includes(i));if(!group&&selected.length!==1)selected=[all[0]]
  const grid=ids().map(i=>{
    const p=S.plots[i],pol=p.policy??WG.defaultPolicy
-   return '<button type="button" class="lf-bed" data-lf="bed '+i+'" aria-pressed="'+selected.includes(i)+'" '+(p.open?'':'disabled')+'><span>№'+(i+1)+'</span>'+(p.open?(p.plant?pic(p.plant.species,34):icon('seed',24))+'<small>'+(p.policy?modes[pol.mode]:'По умолч.')+'</small>':icon('lock',19))+'</button>'
+   return '<button type="button" class="lf-bed" data-lf="bed '+i+'" aria-pressed="'+selected.includes(i)+'" '+(p.open?'':'disabled')+'><span>№'+(i+1)+'</span>'+(p.open?(p.plant?pic(p.plant.species,42):spriteM2('trowel',31))+'<small>'+(p.policy?modes[pol.mode]:'По умолч.')+'</small>':spriteM2('lock',31))+'</button>'
  }).join('')
- const board='<div class="card stack"><div class="between"><h3>'+(S.activeIsland==='green'?'Стартовая поляна':'Цветочная долина')+'</h3>'+b('group',group?'По одной':'Выбрать несколько','flat')+'</div><div class="lf-plots">'+grid+'</div>'+(group?'<div class="between">'+b('all',selected.length===all.length?'Снять выбор':'Все открытые')+'<b>Выбрано '+selected.length+'</b></div>':'')+'</div>'
+ const board='<div class="card stack lf-board"><div class="between"><h3>'+(S.activeIsland==='green'?'Стартовая поляна':'Цветочная долина')+'</h3>'+b('group',group?'По одной':'Выбрать несколько','flat')+'</div><div class="lf-plots">'+grid+'</div>'+(group?'<div class="between">'+b('all',selected.length===all.length?'Снять выбор':'Все открытые')+'<b>Выбрано '+selected.length+'</b></div>':'')+'</div>'
  let info
  if(!S.helperLevel)info='<h3>Поручения пока закрыты</h3><p>Наймите Листика, чтобы назначить режимы.</p>'+b('tab home','К помощнику','primary')
  else if(group)info='<h3>Шаблон для грядок</h3>'+dropdown('template','Режим',Object.entries(modes),template)+'<p>'+tips[template]+'</p><p class="note">Заменит настройки сбора на выбранных грядках. Приоритет и целевой запас сохранятся.</p>'+b('assign','Применить к выбранным · '+selected.length,'primary',!selected.length)
@@ -67,7 +71,7 @@ function bedsView(){
 }
 window.helperView=()=>{
  if(savedState!==S)window.resetHelper()
- return '<div class="stack lf-wrap"><div class="tabs">'+[['home','Помощник'],['beds','Грядки']].map(([key,label])=>'<button data-lf="tab '+key+'" class="'+(view===key?'active':'')+'">'+label+'</button>').join('')+'</div>'+(view==='home'?homeView():bedsView())+'</div>'
+ return '<div class="stack lf-wrap"><div class="tabs">'+[['home','Помощник'],['beds','Грядки']].map(([key,label])=>'<button data-lf="tab '+key+'" class="'+(view===key?'active':'')+'" aria-pressed="'+(view===key)+'">'+spriteM2(key==='home'?'bear':'trowel',27)+label+'</button>').join('')+'</div>'+(view==='home'?homeView():bedsView())+'</div>'
 }
 const automate=obj=>run({type:'setAutomation',settings:{...S.automation,...obj}},'Поручения сохранены')
 const policy=obj=>run({type:'plotPolicy',plot:selected[0],policy:{...(S.plots[selected[0]].policy??WG.defaultPolicy),...obj}},'Грядка настроена')

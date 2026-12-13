@@ -22,6 +22,7 @@ function growView15({phase,img,cx,cy,bw,bh,plantH,yStep,row,port,a,warm}){
  // The soft part of the cast shadow travels a little to the right of the stem.
  const shadow={x:cx+w*.052,y:base-bh*.032,w:w*1.18,h:Math.min(bh*.39,w*.49),alpha:.92,color:'#290f1f'}
  const plant=img(phase,cx,base,w,h,{alpha:a,shadow})
+ if(phase!=='seed'&&phase!=='withered')plant.wind=cx*.0034+row*.43
  if(aura15[phase]){
   // Follow the blossoms instead of placing every lamp at the same height.
   const [x,y]=({moonberry:[.51,.55],solar_strawberry:[.53,.66],honey_clover:[.48,.32],

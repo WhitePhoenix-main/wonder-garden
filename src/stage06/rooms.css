@@ -1,0 +1,171 @@
+/* The clearing, sign, figure and commands are independent layers. */
+.titlePage {
+  --title-width:clamp(335px,min(39cqw,76cqh),684px);
+  height:100%; display:flex; align-items:center; isolation:isolate; position:relative;
+  background:#251936 var(--art6-twilight-path) center/cover no-repeat
+}
+.dusk-scene {position:absolute;inset:0;pointer-events:none;z-index:-1}
+.dusk-friend {
+  position:absolute;bottom:10%;left:66%;translate:-50% 0;
+  height:min(50cqh,34cqw); filter:drop-shadow(3px 7px 4px #54271872)
+}
+.dusk-scene::before {
+  content:"";position:absolute;left:66%;bottom:8.5%;translate:-50%;
+  width:min(32cqh,23cqw);height:7%;
+  background:radial-gradient(closest-side,#351129bd,transparent);transform:rotate(-5deg)
+}
+.fireflies,.fireflies::before,.fireflies::after {
+  position:absolute;left:49%;bottom:43%;width:5px;height:5px;
+  border-radius:50%;background:#fff7a4;box-shadow:0 0 5px 2px #ffd251,0 0 16px 5px #ff8e1d;
+  animation:wander 5s ease-in-out infinite alternate
+}
+.fireflies::before,.fireflies::after {content:"";left:34cqw;bottom:10cqh;animation-delay:-2.3s}
+.fireflies::after {left:-4cqw;bottom:-17cqh;animation-delay:-3.8s}
+@keyframes wander {0%{translate:0;opacity:.46}45%{translate:8px -15px;opacity:1}100%{translate:-11px -24px;opacity:.25}}
+.dusk-menu {
+  position:relative; isolation:isolate; margin-left:6.5%; width:var(--title-width);
+  display:flex;flex-direction:column;align-items:center;
+  filter:drop-shadow(0 8px 8px #2b0d1b73)
+}
+.dusk-menu h1 {
+  width:108%; aspect-ratio:4.85; display:grid;place-items:center;
+  font:700 calc(var(--title-width)*.103)/1 var(--serif);
+  color:#fff1bd;letter-spacing:-.04em;text-shadow:0 3px 1px #421207,0 0 5px #541809;
+  background:var(--art6-title) center/100% 100% no-repeat;
+  white-space:nowrap; padding-bottom:1%; position:relative; z-index:1
+}
+.dusk-actions {
+  width:92%;display:grid;grid-template-columns:1fr;gap:clamp(8px,1.3cqh,16px);
+  padding:12.5% 5.3% 6%; margin-top:-8.5%;
+  border-image:var(--art6-frame18) 177 fill / clamp(54px,7cqw,102px)
+}
+#stage .dusk-actions .btn {
+  min-height:clamp(51px,8.7cqh,89px);font:700 clamp(21px,min(2.35cqw,4.2cqh),38px)/1.08 var(--serif);
+  position:relative;padding:6px 12px 9px; gap:.3em
+}
+#stage .dusk-actions .enter-garden {min-height:clamp(68px,11.8cqh,112px)}
+#stage .dusk-actions>.btn .wg-symbol {height:1.55em;width:1.55em}
+#stage .dusk-actions .btn small {display:block;font:800 clamp(12px,1.25cqw,19px)/1.2 Nunito,sans-serif;margin-top:3px}
+.dusk-pair {display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+#stage .dusk-pair .btn {font-size:clamp(16px,min(1.67cqw,3cqh),28px);min-height:clamp(48px,7.65cqh,75px);padding-inline:6px}
+#stage .dusk-pair .wg-symbol {width:1.38em;height:1.38em}
+.edition {position:absolute;bottom:1.8%;right:2%;padding:7px 21px 9px;color:#ffe9b0;
+  font:700 clamp(14px,1.35cqw,20px)/1 var(--serif);border-image:var(--wg-well) 0 68 fill / 0 20px}
+.test-garden {position:absolute;right:9px;top:7px}
+@container stage (min-aspect-ratio:2/1) {
+  .titlePage {background-position:50% 28%}
+  .dusk-friend {height:54cqh}
+}
+@container stage (max-height:540px) and (min-aspect-ratio:5/4) {
+  .titlePage {--title-width:min(46cqw,86cqh,400px)}
+  .dusk-menu {margin-left:5%}
+  .dusk-actions {gap:5px;padding:10% 5% 5%;border-image-width:46px}
+  #stage .dusk-actions .btn {min-height:44px;font-size:clamp(17px,5.2cqh,25px);padding:4px 8px 6px}
+  #stage .dusk-actions .enter-garden {min-height:52px}
+  #stage .dusk-actions .btn small {margin-top:0;font-size:11px}
+  #stage .dusk-pair .btn {font-size:clamp(14px,3.8cqh,19px);padding:5px 2px 6px}
+  .edition {font-size:13px}
+}
+@container stage (max-aspect-ratio: 1/1) {
+  .titlePage {--title-width:min(91cqw,54cqh,580px);align-items:end;justify-content:center;background-position:66% 40%}
+  .dusk-menu {margin:0 0 5.4cqh;position:static;filter:none}
+  .dusk-menu h1 {position:absolute;inset:3.5% auto auto 50%;translate:-50%;width:calc(var(--title-width)*1.045);filter:drop-shadow(0 4px 5px #2f0a218c)}
+  .dusk-actions {width:100%;gap:clamp(6px,1.05cqh,12px);padding:5.7% 6% 6.5%;margin:0;filter:drop-shadow(0 6px 5px #2c091d93)}
+  #stage .dusk-actions .btn {min-height:clamp(44px,6.6cqh,82px);font-size:min(6.6cqw,3.05cqh);padding:3px 8px 6px}
+  #stage .dusk-actions .enter-garden {min-height:clamp(55px,8.5cqh,104px)}
+  #stage .dusk-actions .btn small {font-size:clamp(11px,1.55cqh,17px)}
+  #stage .dusk-pair .btn {font-size:min(4.7cqw,2.4cqh);padding-inline:2px}
+  .dusk-friend {left:52%;height:34cqh;bottom:43%}
+  .dusk-scene:before {bottom:42%;left:52%;width:56%}
+  .edition {left:50%;right:auto;translate:-50%;white-space:nowrap;bottom:.85%;font-size:clamp(12px,1.65cqh,18px)}
+  .test-garden {top:18%;font-size:12px}
+  .fireflies {left:13%;bottom:53%}
+  .fireflies::before {left:69cqw}
+}
+@container stage (max-aspect-ratio:1/1) and (max-height:700px) {
+  .dusk-friend {height:30cqh; bottom:47%}
+  .dusk-scene:before {bottom:46%}
+  .dusk-menu h1 {top:2%}
+  .dusk-actions {padding-block:14px 16px;gap:5px}
+}
+
+/* Four painted destinations, three progress pages and the game controls. */
+#stage[data-route=more] #main {max-width:1130px}
+.crossroads {display:grid;gap:clamp(12px,2.4cqh,26px);padding:8px}
+.destination-row,.trail-row,.service-row {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1cqw,15px)}
+.destination-row {grid-template-columns:repeat(4,minmax(0,1fr))}
+.destination {
+  display:flex;flex-direction:column;min-width:0;padding:7px 7px 15px;
+  border-image:var(--wg-paper) 54 100 fill / 29px 35px; border-radius:18px;
+  filter:drop-shadow(0 2px 2px #8f45192e)
+}
+.postcard,.illustration {
+  border-radius:13px;border:2px solid #884015;box-shadow:inset 0 0 0 1px #ffdb75,0 2px 2px #8a421d42;
+  background-position:center;background-size:cover;overflow:hidden
+}
+.postcard {display:grid;place-items:end center;width:100%;height:clamp(102px,21cqh,223px);padding:4px;position:relative}
+.postcard.market {background-image:var(--m5-meadow)}
+.postcard.nursery {background-image:var(--m3-valley)}
+.postcard.helper {background-image:var(--m1-leafy)}
+.postcard.decor {background-image:var(--m3-grove)}
+.postcard img {
+  width:85%;height:89%;position:absolute;bottom:5%;
+  filter:drop-shadow(0 3px 3px #3314209c);transition:scale .18s ease;transform-origin:center 85%
+}
+.postcard.decor img {height:84%;bottom:8%}
+.place-label {display:grid;gap:2px;width:100%;padding:8px 3px 1px;color:var(--room-ink)}
+.place-label b,.trail-row .btn,.service-row .btn {
+  font:700 clamp(19px,2.35cqw,28px)/1.08 var(--serif);text-shadow:var(--room-highlight)
+}
+.crossroads small {display:block;font:800 clamp(12px,1.3cqw,16px)/1.22 Nunito,sans-serif;color:var(--room-hint)}
+#stage .trail-row .btn {gap:10px;min-height:clamp(70px,12cqh,102px);padding:8px 9px 11px;text-align:left}
+.trail-row small {margin-top:4px}
+.service-row {padding-top:clamp(12px,2.4cqh,24px);border-top:var(--room-seam)}
+#stage .service-row .btn {font-size:clamp(17px,2cqw,24px);min-height:clamp(48px,8cqh,70px)}
+#stage .service-row .wg-symbol {width:1.4em;height:1.4em}
+@media (hover:hover) {
+  .destination:hover img {scale:1.045}
+}
+@container stage (max-width:950px) {
+  .crossroads {padding:2px}
+  #stage .trail-row .btn {gap:5px}
+  .trail-row .wg-symbol {width:35px;height:35px}
+}
+@container stage (max-width:699px) and (min-aspect-ratio:1/1) {
+  .crossroads small {display:none}
+}
+@container stage (max-aspect-ratio:1/1) {
+  .crossroads {gap:clamp(8px,1.5cqh,18px);padding:2px}
+  .destination-row {grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1cqh,14px)}
+  .postcard {height:clamp(90px,18.3cqh,244px);border-radius:11px}
+  .destination {padding:5px 5px 10px;border-image-width:23px}
+  .place-label {padding:6px 0 0}
+  .place-label b {font-size:clamp(18px,5.5cqw,26px)}
+  .crossroads small {display:none}
+  #stage .trail-row .btn,#stage .service-row .btn {
+    flex-direction:column;text-align:center;padding:6px 2px 9px;min-height:44px;gap:2px;
+    font-size:clamp(14px,4.4cqw,20px);border-image-width:0 20px
+  }
+  .trail-row .wg-symbol {height:clamp(30px,5.6cqh,62px);width:clamp(30px,5.6cqh,62px)}
+  .service-row {padding-top:clamp(8px,1.5cqh,18px)}
+  #stage .service-row .btn {font-size:clamp(12px,3.9cqw,19px)}
+  #stage .service-row .wg-symbol {width:1.8em;height:1.8em}
+}
+@container stage (max-height:655px) and (max-aspect-ratio:1/1) {
+  .postcard {height:15.7cqh}
+  #stage .service-row .wg-symbol {display:none}
+  .destination {padding-bottom:8px}
+  .place-label {padding-top:3px}
+  #stage .trail-row .btn {padding:3px 2px 6px}
+}
+@container stage (max-height:540px) and (min-aspect-ratio:1/1) {
+  .crossroads {gap:clamp(5px,1.6cqh,9px);padding:1px}
+  .crossroads small {display:none}
+  .postcard {height:clamp(46px,calc(100cqh - 303px),130px);border-radius:8px}
+  .destination {padding:4px 4px 7px;border-image-width:20px}
+  .place-label {padding:3px 0 0}
+  .place-label b {font-size:17px}
+  .service-row {padding-top:0;border:none}
+  #stage .trail-row .btn,#stage .service-row .btn {gap:5px;min-height:44px;padding:4px 3px 6px;font-size:16px}
+  .trail-row .wg-symbol {width:34px;height:34px}
+}

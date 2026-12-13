@@ -67,7 +67,7 @@ function grove24(){
  const action=locked?btn('node '+requires,'К условию','primary'):done?(i===8?link('map','К карте'):i===7?btn('d02','К месту D02'):btn('node '+chosen,'Изучено','',true)):btn('buy '+chosen,'Изучить за '+money(cost),'primary',!!issue)
  return `<section class="grove24"><div class="tree24"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${lines.join('')}</svg>${nodes.join('')}<div class="score24">Изучено &nbsp;${S.development.purchased.length} / 9</div></div>
  <aside class="growth-detail" tabindex="-1" aria-live="polite">
- <div class="family24">${icon(i<4?'sapling':i<7?'stall':'map',24)}${branch}</div>
+ <div class="family24">${spriteM2(i<4?'can':i<7?'fruitstand':'map',36)}${branch}</div>
  <div class="stand24"><img class="art24" alt="" src="${fruit[i]}"></div>
  <h2>${names[chosen][0]}</h2><p class="effect24">${effectText}</p>
  <div class="foot24"><p>${hint}</p>${action}</div></aside></section>`
@@ -126,7 +126,7 @@ function journalView(){
  <div class="tabs25" role="group" aria-label="Раздел журнала">${['Задания','Достижения'].map((t,i)=>`<button class="btn ${tasks===!i?'primary':''}" aria-pressed="${tasks===!i}" data-dv="journal ${i?'achievements':'tasks'}">${i?stampM2('award'):ink17('journal')}${t}</button>`).join('')}</div>
  <div class="banner25" style="background-image:url('${pages25[tasks?0:1][selected]}')"><small>${title} &nbsp; · &nbsp; ${done} / ${list.length}</small><h2 class="${group[0].length>17?'longM2':''}">${group[0]}</h2></div>
  <div class="goals25" tabindex="0" aria-label="${group[0]}" data-scroll="journal-${journalTab}-${selected}">${items.join('')}</div>
- <div class="harmony25">${glyph18('bloom')}<b>Гармония &nbsp;${harmony}</b>${WG.balance.harmonyMilestones.map(v=>`<span class="${v<=harmony?'hit25':''}">${v<=harmony?stampM2('done'):''}${v}</span>`).join('')}</div>
+ <div class="harmony25">${spriteM2('flower',30)}<b>Гармония &nbsp;${harmony}</b>${WG.balance.harmonyMilestones.map(v=>`<span class="${v<=harmony?'hit25':''}">${v<=harmony?stampM2('done'):''}${v}</span>`).join('')}</div>
  </section>`
 }
 
@@ -167,9 +167,9 @@ function layout(plan){
  }).join('')
  const beds=landIDs().map(j=>{
    const bed=S.plots[j],phase=bed.plant?growth6(bed.plant):null
-   return `<i style="background-image:url('${A6[bed.open?'bed_'+bed.level:fallow14(j)]}')">${phase?'<img alt="" src="'+A6[phase]+'">':''}</i>`
+   return `<i style="background-image:url('${A6[artKey6(bed.open?'bed_'+bed.level:fallow14(j))]}')">${phase?'<img alt="" src="'+A6[phase]+'">':''}</i>`
  }).join('')
- const houses=valley?'':`<div class="m3-houses" aria-hidden="true">${['stall','laboratory','greenhouse'].map(f=>'<img alt="" src="'+A6[facade14(f,level14(f))]+'">').join('')}</div>`
+ const houses=valley?'':`<div class="m3-houses" aria-hidden="true">${['stall','laboratory','greenhouse'].map(f=>'<img alt="" src="'+A6[artKey6(facade14(f,level14(f)))]+'">').join('')}</div>`
  return `<div class="dv-plan ${valley?'valleyM1':''}">${houses}<div aria-hidden="true" class="dv-plots">${beds}</div>${dots}</div>`
 }
 function selection(plan){
@@ -215,7 +215,7 @@ function decorView(){
  return `<div class="dv-studio">
  <section class="dv-place">
    <div class="dv-top"><h3>${S.activeIsland==='green'?'Стартовая поляна':'Цветочная долина'}</h3>
-   <b>${icon('bloom',23)}Гармония ${total}${plan?' → '+WG.harmony(plan.copy,S.activeIsland):''}</b></div>
+   <b>${spriteM2('flower',30)}Гармония ${total}${plan?' → '+WG.harmony(plan.copy,S.activeIsland):''}</b></div>
    ${layout(plan)}
    <div class="dv-parts">Растения ${h.plants} &nbsp;·&nbsp; ${S.activeIsland==='green'?'Здания':'Поляна'} ${h.buildings} &nbsp;·&nbsp; Декор ${h.decorations}</div>
    ${selection(plan)}

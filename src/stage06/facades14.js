@@ -41,9 +41,9 @@ function lamps14(it,family,lv,lab,warm){
  const glow=(x,y,r,p,color)=>warm(it,x,y,r,p,color)
  if(family==='laboratory'){
    const ready=lab.state==='ready',busy=lab.state==='busy'
-   return [glow(.54,.46,ready?.30:busy?.235:.16,ready?.83:busy?.72:.33,ready?'#ffcb54':'#f383ff'),
-    glow(.23,.75,busy?.18:.11,busy?.75:.44,'#d369ff'),
-    ...(busy||ready?[glow(.81,.755,.17,.69,ready?'#ffdb68':'#ed92ff')]:[])]
+   return [glow(.49,.31,ready?.30:busy?.235:.16,ready?.83:busy?.72:.33,ready?'#ffcb54':'#f383ff'),
+    glow(.225,.59,busy?.18:.11,busy?.75:.44,'#d369ff'),
+    ...(busy||ready?[glow(.784,.59,.17,.69,ready?'#ffdb68':'#ed92ff')]:[])]
  }
  if(!lv)return []
  if(family==='stall'){
@@ -80,8 +80,9 @@ function buildings14({w,h,port,tiny,houseY,img,hit,buildings,warm}){
   const compact=tiny||port
   const pw=port?Math.min(w*[.23,.292,.265][i],h*.204):tiny?Math.min(w*[.137,.168,.154][i],h*[.216,.255,.25][i]):u*[157,197,166][i]
   const ph=port?Math.min(.072*w,h*.041):tiny?Math.min(w*.047,h*.072):u*(isLab&&!lab.label?48:60)
-  const cx=port?x-(showOffer?w*.014:0):x+w*[lv>=3?.052:.036,.043,.033][i]
-  const cy=port?Math.max(h*.146,it.y-.004*h):Math.max(h*[tiny?.151:.123,.098,tiny?.154:.131][i],it.y+(i===0?.012:.022)*h)
+  // The left sign has to clear the title even when the stall is upgraded.
+  const cx=port?x-(showOffer?w*.014:0):i===0?Math.max(x,w*.226+pw/2):x
+  const cy=port?Math.max(h*.146,it.y-.004*h):Math.max(h*[tiny?.133:.113,.098,tiny?.146:.131][i],it.y+h*.006)
   const head=Math.min(it.y,cy-ph*.54)
   const desc=isLab?lab.tip:(lv?'Уровень '+rom[lv-1]:'Откроется после первого гибрида')
   const sub=isLab?lab.label:lv?(compact?'': 'Ур. ')+rom[lv-1]:compact?art6('lock'):'Закрыто'

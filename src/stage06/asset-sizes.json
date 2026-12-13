@@ -20,6 +20,272 @@
     "bytes": 100292,
     "alpha": true
   },
+  "b-bag": {
+    "file": "b-bag.webp",
+    "w": 293,
+    "h": 294,
+    "bytes": 29644,
+    "alpha": true
+  },
+  "b-basket": {
+    "file": "b-basket.webp",
+    "w": 303,
+    "h": 299,
+    "bytes": 38814,
+    "alpha": true
+  },
+  "b-bear": {
+    "file": "b-bear.webp",
+    "w": 326,
+    "h": 383,
+    "bytes": 49636,
+    "alpha": true
+  },
+  "b-bed_1": {
+    "file": "b-bed_1.webp",
+    "w": 472,
+    "h": 228,
+    "bytes": 43320,
+    "alpha": true
+  },
+  "b-bed_2": {
+    "file": "b-bed_2.webp",
+    "w": 472,
+    "h": 235,
+    "bytes": 44314,
+    "alpha": true
+  },
+  "b-bed_3": {
+    "file": "b-bed_3.webp",
+    "w": 472,
+    "h": 237,
+    "bytes": 45202,
+    "alpha": true
+  },
+  "b-bed_4": {
+    "file": "b-bed_4.webp",
+    "w": 472,
+    "h": 237,
+    "bytes": 47826,
+    "alpha": true
+  },
+  "b-bed_5": {
+    "file": "b-bed_5.webp",
+    "w": 472,
+    "h": 239,
+    "bytes": 47836,
+    "alpha": true
+  },
+  "b-blue": {
+    "file": "b-blue.webp",
+    "w": 600,
+    "h": 144,
+    "bytes": 15774,
+    "alpha": true
+  },
+  "b-book": {
+    "file": "b-book.webp",
+    "w": 285,
+    "h": 283,
+    "bytes": 29486,
+    "alpha": true
+  },
+  "b-coin": {
+    "file": "b-coin.webp",
+    "w": 266,
+    "h": 272,
+    "bytes": 23304,
+    "alpha": true
+  },
+  "b-cover": {
+    "file": "b-cover.webp",
+    "w": 863,
+    "h": 1823,
+    "bytes": 356308,
+    "alpha": false
+  },
+  "b-cream": {
+    "file": "b-cream.webp",
+    "w": 600,
+    "h": 144,
+    "bytes": 15958,
+    "alpha": true
+  },
+  "b-crystal": {
+    "file": "b-crystal.webp",
+    "w": 284,
+    "h": 243,
+    "bytes": 20022,
+    "alpha": true
+  },
+  "b-field": {
+    "file": "b-field.webp",
+    "w": 1672,
+    "h": 941,
+    "bytes": 252742,
+    "alpha": false
+  },
+  "b-frame": {
+    "file": "b-frame.webp",
+    "w": 720,
+    "h": 720,
+    "bytes": 130418,
+    "alpha": true
+  },
+  "b-garden": {
+    "file": "b-garden.webp",
+    "w": 234,
+    "h": 281,
+    "bytes": 24874,
+    "alpha": true
+  },
+  "b-gear": {
+    "file": "b-gear.webp",
+    "w": 276,
+    "h": 266,
+    "bytes": 27498,
+    "alpha": true
+  },
+  "b-genetics": {
+    "file": "b-genetics.webp",
+    "w": 234,
+    "h": 299,
+    "bytes": 26534,
+    "alpha": true
+  },
+  "b-glove": {
+    "file": "b-glove.webp",
+    "w": 286,
+    "h": 294,
+    "bytes": 28382,
+    "alpha": true
+  },
+  "b-green": {
+    "file": "b-green.webp",
+    "w": 600,
+    "h": 144,
+    "bytes": 17128,
+    "alpha": true
+  },
+  "b-hammer": {
+    "file": "b-hammer.webp",
+    "w": 251,
+    "h": 294,
+    "bytes": 22044,
+    "alpha": true
+  },
+  "b-journal": {
+    "file": "b-journal.webp",
+    "w": 296,
+    "h": 287,
+    "bytes": 28342,
+    "alpha": true
+  },
+  "b-leaf": {
+    "file": "b-leaf.webp",
+    "w": 247,
+    "h": 263,
+    "bytes": 22742,
+    "alpha": true
+  },
+  "b-leafyStrip": {
+    "file": "b-leafyStrip.webp",
+    "w": 1776,
+    "h": 695,
+    "bytes": 392508,
+    "alpha": true
+  },
+  "b-lens": {
+    "file": "b-lens.webp",
+    "w": 260,
+    "h": 294,
+    "bytes": 24816,
+    "alpha": true
+  },
+  "b-lock": {
+    "file": "b-lock.webp",
+    "w": 255,
+    "h": 291,
+    "bytes": 24222,
+    "alpha": true
+  },
+  "b-logo": {
+    "file": "b-logo.webp",
+    "w": 920,
+    "h": 613,
+    "bytes": 126706,
+    "alpha": true
+  },
+  "b-orange": {
+    "file": "b-orange.webp",
+    "w": 600,
+    "h": 144,
+    "bytes": 16590,
+    "alpha": true
+  },
+  "b-purple": {
+    "file": "b-purple.webp",
+    "w": 600,
+    "h": 144,
+    "bytes": 16072,
+    "alpha": true
+  },
+  "b-red": {
+    "file": "b-red.webp",
+    "w": 600,
+    "h": 144,
+    "bytes": 15812,
+    "alpha": true
+  },
+  "b-start": {
+    "file": "b-start.webp",
+    "w": 1672,
+    "h": 941,
+    "bytes": 314986,
+    "alpha": false
+  },
+  "b-tall": {
+    "file": "b-tall.webp",
+    "w": 863,
+    "h": 1823,
+    "bytes": 218486,
+    "alpha": false
+  },
+  "b-thicket_1": {
+    "file": "b-thicket_1.webp",
+    "w": 472,
+    "h": 242,
+    "bytes": 62370,
+    "alpha": true
+  },
+  "b-thicket_2": {
+    "file": "b-thicket_2.webp",
+    "w": 472,
+    "h": 229,
+    "bytes": 59300,
+    "alpha": true
+  },
+  "b-thicket_3": {
+    "file": "b-thicket_3.webp",
+    "w": 472,
+    "h": 229,
+    "bytes": 57388,
+    "alpha": true
+  },
+  "b-trophy": {
+    "file": "b-trophy.webp",
+    "w": 289,
+    "h": 281,
+    "bytes": 29182,
+    "alpha": true
+  },
+  "b-trowel": {
+    "file": "b-trowel.webp",
+    "w": 282,
+    "h": 295,
+    "bytes": 29404,
+    "alpha": true
+  },
   "badge": {
     "file": "badge.webp",
     "w": 820,
@@ -200,6 +466,286 @@
     "w": 768,
     "h": 512,
     "bytes": 192232,
+    "alpha": true
+  },
+  "c-box": {
+    "file": "c-box.webp",
+    "w": 760,
+    "h": 504,
+    "bytes": 88700,
+    "alpha": false
+  },
+  "c-can": {
+    "file": "c-can.webp",
+    "w": 186,
+    "h": 163,
+    "bytes": 17440,
+    "alpha": true
+  },
+  "c-chest": {
+    "file": "c-chest.webp",
+    "w": 186,
+    "h": 157,
+    "bytes": 15486,
+    "alpha": true
+  },
+  "c-elixir": {
+    "file": "c-elixir.webp",
+    "w": 186,
+    "h": 247,
+    "bytes": 25288,
+    "alpha": true
+  },
+  "c-flower": {
+    "file": "c-flower.webp",
+    "w": 186,
+    "h": 166,
+    "bytes": 17112,
+    "alpha": true
+  },
+  "c-fountain": {
+    "file": "c-fountain.webp",
+    "w": 186,
+    "h": 168,
+    "bytes": 18132,
+    "alpha": true
+  },
+  "c-fruitstand": {
+    "file": "c-fruitstand.webp",
+    "w": 186,
+    "h": 170,
+    "bytes": 20036,
+    "alpha": true
+  },
+  "c-gate": {
+    "file": "c-gate.webp",
+    "w": 396,
+    "h": 412,
+    "bytes": 69230,
+    "alpha": true
+  },
+  "c-globe": {
+    "file": "c-globe.webp",
+    "w": 186,
+    "h": 224,
+    "bytes": 23026,
+    "alpha": true
+  },
+  "c-greenhouse": {
+    "file": "c-greenhouse.webp",
+    "w": 397,
+    "h": 273,
+    "bytes": 50852,
+    "alpha": true
+  },
+  "c-greenhouse_1": {
+    "file": "c-greenhouse_1.webp",
+    "w": 354,
+    "h": 254,
+    "bytes": 43012,
+    "alpha": true
+  },
+  "c-greenhouse_3": {
+    "file": "c-greenhouse_3.webp",
+    "w": 367,
+    "h": 281,
+    "bytes": 51104,
+    "alpha": true
+  },
+  "c-greenhouse_4": {
+    "file": "c-greenhouse_4.webp",
+    "w": 398,
+    "h": 295,
+    "bytes": 61862,
+    "alpha": true
+  },
+  "c-greenhouse_5": {
+    "file": "c-greenhouse_5.webp",
+    "w": 422,
+    "h": 317,
+    "bytes": 74186,
+    "alpha": true
+  },
+  "c-guide": {
+    "file": "c-guide.webp",
+    "w": 186,
+    "h": 163,
+    "bytes": 14610,
+    "alpha": true
+  },
+  "c-helper": {
+    "file": "c-helper.webp",
+    "w": 760,
+    "h": 504,
+    "bytes": 94054,
+    "alpha": false
+  },
+  "c-home": {
+    "file": "c-home.webp",
+    "w": 186,
+    "h": 171,
+    "bytes": 19496,
+    "alpha": true
+  },
+  "c-iris": {
+    "file": "c-iris.webp",
+    "w": 840,
+    "h": 160,
+    "bytes": 27478,
+    "alpha": true
+  },
+  "c-lab": {
+    "file": "c-lab.webp",
+    "w": 1420,
+    "h": 799,
+    "bytes": 135350,
+    "alpha": false
+  },
+  "c-laboratory": {
+    "file": "c-laboratory.webp",
+    "w": 367,
+    "h": 335,
+    "bytes": 49164,
+    "alpha": true
+  },
+  "c-lagoon": {
+    "file": "c-lagoon.webp",
+    "w": 840,
+    "h": 160,
+    "bytes": 27578,
+    "alpha": true
+  },
+  "c-map": {
+    "file": "c-map.webp",
+    "w": 186,
+    "h": 163,
+    "bytes": 16886,
+    "alpha": true
+  },
+  "c-more": {
+    "file": "c-more.webp",
+    "w": 186,
+    "h": 183,
+    "bytes": 14646,
+    "alpha": true
+  },
+  "c-music": {
+    "file": "c-music.webp",
+    "w": 186,
+    "h": 175,
+    "bytes": 17438,
+    "alpha": true
+  },
+  "c-owl": {
+    "file": "c-owl.webp",
+    "w": 760,
+    "h": 504,
+    "bytes": 85180,
+    "alpha": false
+  },
+  "c-podium": {
+    "file": "c-podium.webp",
+    "w": 390,
+    "h": 175,
+    "bytes": 29562,
+    "alpha": true
+  },
+  "c-pot": {
+    "file": "c-pot.webp",
+    "w": 285,
+    "h": 290,
+    "bytes": 32294,
+    "alpha": true
+  },
+  "c-reading": {
+    "file": "c-reading.webp",
+    "w": 760,
+    "h": 504,
+    "bytes": 87082,
+    "alpha": false
+  },
+  "c-ruin": {
+    "file": "c-ruin.webp",
+    "w": 375,
+    "h": 259,
+    "bytes": 50542,
+    "alpha": true
+  },
+  "c-scroll": {
+    "file": "c-scroll.webp",
+    "w": 186,
+    "h": 161,
+    "bytes": 14000,
+    "alpha": true
+  },
+  "c-sound": {
+    "file": "c-sound.webp",
+    "w": 186,
+    "h": 148,
+    "bytes": 14024,
+    "alpha": true
+  },
+  "c-stall": {
+    "file": "c-stall.webp",
+    "w": 367,
+    "h": 275,
+    "bytes": 49298,
+    "alpha": true
+  },
+  "c-stall_1": {
+    "file": "c-stall_1.webp",
+    "w": 330,
+    "h": 230,
+    "bytes": 37958,
+    "alpha": true
+  },
+  "c-stall_3": {
+    "file": "c-stall_3.webp",
+    "w": 370,
+    "h": 296,
+    "bytes": 48314,
+    "alpha": true
+  },
+  "c-stall_4": {
+    "file": "c-stall_4.webp",
+    "w": 374,
+    "h": 309,
+    "bytes": 50274,
+    "alpha": true
+  },
+  "c-stall_5": {
+    "file": "c-stall_5.webp",
+    "w": 423,
+    "h": 334,
+    "bytes": 66830,
+    "alpha": true
+  },
+  "c-star": {
+    "file": "c-star.webp",
+    "w": 186,
+    "h": 173,
+    "bytes": 11534,
+    "alpha": true
+  },
+  "c-token": {
+    "file": "c-token.webp",
+    "w": 212,
+    "h": 217,
+    "bytes": 13874,
+    "alpha": true
+  },
+  "c-tree": {
+    "file": "c-tree.webp",
+    "w": 186,
+    "h": 180,
+    "bytes": 22938,
+    "alpha": true
+  },
+  "c-wood": {
+    "file": "c-wood.webp",
+    "w": 840,
+    "h": 160,
+    "bytes": 42908,
     "alpha": true
   },
   "chapter25-1": {
@@ -524,6 +1070,104 @@
     "bytes": 11346,
     "alpha": true
   },
+  "lab-chest": {
+    "file": "lab-chest.webp",
+    "w": 186,
+    "h": 184,
+    "bytes": 20494,
+    "alpha": true
+  },
+  "lab-gold": {
+    "file": "lab-gold.webp",
+    "w": 165,
+    "h": 192,
+    "bytes": 19596,
+    "alpha": true
+  },
+  "lab-hall": {
+    "file": "lab-hall.webp",
+    "w": 1774,
+    "h": 887,
+    "bytes": 275536,
+    "alpha": false
+  },
+  "lab-index": {
+    "file": "lab-index.webp",
+    "w": 160,
+    "h": 151,
+    "bytes": 15646,
+    "alpha": true
+  },
+  "lab-journal": {
+    "file": "lab-journal.webp",
+    "w": 184,
+    "h": 166,
+    "bytes": 17092,
+    "alpha": true
+  },
+  "lab-pair": {
+    "file": "lab-pair.webp",
+    "w": 160,
+    "h": 182,
+    "bytes": 17316,
+    "alpha": true
+  },
+  "lab-portrait": {
+    "file": "lab-portrait.webp",
+    "w": 860,
+    "h": 1290,
+    "bytes": 172122,
+    "alpha": false
+  },
+  "lab-scope": {
+    "file": "lab-scope.webp",
+    "w": 146,
+    "h": 191,
+    "bytes": 19442,
+    "alpha": true
+  },
+  "lab-secret": {
+    "file": "lab-secret.webp",
+    "w": 208,
+    "h": 247,
+    "bytes": 25666,
+    "alpha": true
+  },
+  "lab-seedglass": {
+    "file": "lab-seedglass.webp",
+    "w": 257,
+    "h": 306,
+    "bytes": 36550,
+    "alpha": true
+  },
+  "lab-sproutglass": {
+    "file": "lab-sproutglass.webp",
+    "w": 253,
+    "h": 307,
+    "bytes": 36438,
+    "alpha": true
+  },
+  "lab-time": {
+    "file": "lab-time.webp",
+    "w": 122,
+    "h": 167,
+    "bytes": 16310,
+    "alpha": true
+  },
+  "lab-tutor": {
+    "file": "lab-tutor.webp",
+    "w": 275,
+    "h": 288,
+    "bytes": 43444,
+    "alpha": true
+  },
+  "lab-twins": {
+    "file": "lab-twins.webp",
+    "w": 169,
+    "h": 132,
+    "bytes": 15328,
+    "alpha": true
+  },
   "lab22": {
     "file": "lab22.webp",
     "w": 1439,
@@ -551,6 +1195,13 @@
     "h": 152,
     "bytes": 12030,
     "alpha": true
+  },
+  "leafy-guide": {
+    "file": "leafy-guide.webp",
+    "w": 1536,
+    "h": 1024,
+    "bytes": 434824,
+    "alpha": false
   },
   "leafyStrip": {
     "file": "leafyStrip.webp",
@@ -853,6 +1504,34 @@
     "bytes": 133588,
     "alpha": false
   },
+  "m8-conservatory": {
+    "file": "m8-conservatory.webp",
+    "w": 1248,
+    "h": 832,
+    "bytes": 452824,
+    "alpha": false
+  },
+  "m8-fox": {
+    "file": "m8-fox.webp",
+    "w": 1248,
+    "h": 832,
+    "bytes": 369008,
+    "alpha": false
+  },
+  "m8-letters": {
+    "file": "m8-letters.webp",
+    "w": 1248,
+    "h": 832,
+    "bytes": 385430,
+    "alpha": false
+  },
+  "m9-shrine": {
+    "file": "m9-shrine.webp",
+    "w": 1000,
+    "h": 1000,
+    "bytes": 289172,
+    "alpha": false
+  },
   "magic_lantern": {
     "file": "magic_lantern.webp",
     "w": 290,
@@ -922,6 +1601,13 @@
     "h": 120,
     "bytes": 19772,
     "alpha": true
+  },
+  "music-box": {
+    "file": "music-box.webp",
+    "w": 1536,
+    "h": 1024,
+    "bytes": 509026,
+    "alpha": false
   },
   "nursery21": {
     "w": 1440,
@@ -1321,6 +2007,13 @@
     "h": 423,
     "bytes": 94314,
     "alpha": true
+  },
+  "twilight-path": {
+    "file": "twilight-path.webp",
+    "w": 1672,
+    "h": 941,
+    "bytes": 549948,
+    "alpha": false
   },
   "verge": {
     "file": "verge.webp",

@@ -8,6 +8,8 @@ document.addEventListener('click',e=>{
  if(k==='close'){closePop();return}
  if(import.meta.env.DEV&&k==='series'){selectGarden6();return}
  if(import.meta.env.DEV&&k==='stage6'){askReset(v,()=>{if(v!=='start'&&v!=='first')home()});return}
+ if(k==='mentor9'){showMentor9();return}
+ if(k==='coach'){coach9(v,w);return}
  if(k==='quest6'){window.openGoals('tasks');go('medals');return}
  if(k==='hold'){explain6(v);return}
  if(k==='next6'){openNext6();return}
@@ -41,7 +43,23 @@ window.addEventListener('resize',()=>{
  }
 })
 document.addEventListener('visibilitychange',syncAudio)
-document.addEventListener('pointerdown',()=>{if(!audioSys&&!S.muted){audioSys=WG.gardenAudio();soundReady=true;syncAudio()}},{passive:true})
+// In landscape, opening a chapter changes the list from two columns to one.
+main.addEventListener('toggle',event=>{
+ const chapter=event.target
+ if(chapter.open&&chapter.matches('.chapters details')){
+  chapter.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
+},true)
+function unlockAudio9(){
+ if(!S||QA||S.muted&&S.musicMuted)return
+ if(!audioSys){audioSys=WG.gardenAudio();soundReady=true}
+ syncAudio()
+}
+document.addEventListener('pointerdown',unlockAudio9,{passive:true})
+document.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' '))unlockAudio9()})
+document.addEventListener('click',e=>{
+ if(!S?.muted&&e.target.closest('button:not(:disabled)')&&route!=='menu')audioSys?.play(['Touch'],false)
+},true)
 // Keep the main game's 100 ms logic clock and hidden-tab semantics.
 let lastPaint=0;
 const gameClock=createClock(seconds=>WG.advance(S,seconds));
@@ -50,9 +68,13 @@ function tick6(){
  const now=performance.now();
  if(gameClock.frame(now)&&now-lastPaint>=500){
   lastPaint=now;
-  if(!main.querySelector('input:focus,select:focus')&&modal.hidden&&!pick)render();
+  if(!modal.hidden||pick||main.querySelector('input:focus,select:focus'))return
+  if(['settings','help','more'].includes(route)){
+   patch6(hud,roomHeader())
+   patch6(nav,navigation6())
+  }else render()
  }
 }
 document.addEventListener('visibilitychange',()=>gameClock.reset());
 setInterval(tick6,100);
-setScreen('auto');reset('start');stopGuide();go('menu');
+readDisplaySettings();setScreen('auto');reset('start');stopGuide();go('menu');

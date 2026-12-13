@@ -128,10 +128,9 @@
 .market20 .tgPath14>.tgTier.on{border-radius:10px;background:#dbe67773}
 .market20 .tgMeter{background:#d69a4b77;border:1px solid #b9743799;height:10px}
 .market20 .tgMeter i{background:linear-gradient(#acce47,#548314)}
-.ledger20,.need20{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:12px}
-.ledger20 .stock19,.need20 .stock19,.need20 .wares20{width:clamp(45px,7.6cqh,76px)}
-.ledger20 .tgMeter,.need20 .tgMeter{margin-top:7px}
-.net20{font-size:1.15em;font-weight:900}
+.need20{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:12px}
+.need20 .stock19,.need20 .wares20{width:clamp(45px,7.6cqh,76px)}
+.need20 .tgMeter{margin-top:7px}
 .market20 .tgBack{display:inline-flex}
 .orderCounter20{padding:2px 6px 0;margin-bottom:var(--sep20)}
 .orders20:not(.scroll20){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sep20)}

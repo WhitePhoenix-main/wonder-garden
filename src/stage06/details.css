@@ -1,0 +1,126 @@
+/* The assistant uses the same item trays, badges and selection art as the bag. */
+#stage[data-route=helper] .lf-wrap {gap:clamp(7px,1.3cqh,14px)}
+#stage[data-route=helper] .lf-wrap>.tabs {width:min(100%,670px)}
+#stage[data-route=helper] #page .lf-wrap .tabs button {min-height:44px}
+#stage[data-route=helper] #page .lf-grid>.card {
+  border-radius:17px;border-color:#bc7d43; background:#fff3d56b;
+  box-shadow:inset 0 0 0 2px #fff9e26b,inset 0 0 14px #b66b242a;
+  gap:clamp(6px,1.1cqh,12px);min-width:0;align-self:stretch
+}
+#stage[data-route=helper] .lf-wrap .lf-grid h3 {display:flex;align-items:center;gap:6px;font-size:clamp(18px,2.1cqw,25px)}
+.lf-stock {border-top:var(--room-seam);padding-top:8px}
+.lf-meter {display:block;margin:4px 0 1px;height:10px;background:var(--wg-well) center/100% 100% no-repeat;border-radius:20px;overflow:hidden;padding:1px}
+.lf-meter i {display:block;height:100%;border-radius:8px;background:var(--wg-moss) center/105% 160% no-repeat}
+#stage[data-route=helper] #page .lf-overview .btn {font:700 clamp(16px,1.85cqw,21px)/1.08 var(--serif);min-height:44px; padding:6px 10px 9px}
+.lf-jobs .lf-toggle {padding:4px 5px 5px 8px;gap:5px;line-height:1.13;font-size:clamp(13px,1.33cqw,16px);min-height:50px}
+.lf-toggle>span {display:flex;align-items:center;gap:7px}
+#stage .lf-jobs .lf-toggle strong {font:700 16px/1 var(--serif);padding:8px 11px 11px;min-width:65px;text-align:center}
+#stage .lf-jobs .lf-toggle:disabled strong {border-image-source:var(--wg-off);color:#322318;font:850 13px/1 Nunito,sans-serif}
+.lf-shop p {margin:0 0 3px}
+#stage .lf-plots .lf-bed {
+  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:7px 4px 10px;border:0;border-image:var(--wg-tile) 79 fill / 19px;
+  min-height:clamp(73px,11.3cqh,114px);
+  color:var(--room-ink);text-shadow:var(--room-highlight);gap:1px; box-shadow:none;
+  background:none
+}
+#stage .lf-plots .lf-bed[aria-pressed=true] {
+  border-image-source:var(--wg-tile-on);color:var(--room-light);
+  text-shadow:0 1px 2px #302408;filter:drop-shadow(0 1px 2px #6836119c)
+}
+#stage .lf-plots .lf-bed[aria-pressed=true] span {color:inherit}
+#stage .lf-plots .lf-bed:disabled {opacity:.85}
+#stage .lf-plots .lf-bed img {height:clamp(31px,5.3cqh,55px);width:80%;flex:1}
+.lf-plots .lf-bed :is(span,small){font-weight:900}
+#stage .lf-policy>.between .tag {
+  background:none;border-image:var(--wg-well) 0 86 fill / 0 19px;
+  color:var(--room-light);padding:7px 16px 8px;text-align:center
+}
+.lf-policy .lf-label {font-size:clamp(14px,1.45cqw,17px)}
+#stage #page .lf-wrap :is(select,input) {min-height:44px}
+.lf-policy small {font-weight:700}
+@container stage (max-width:740px) {
+  #stage[data-route=helper] #page .lf-overview {grid-template-columns:1fr}
+  #stage[data-route=helper] #page .lf-grid>.card {padding:8px;gap:6px}
+  .lf-board>.between .btn {font-size:13px;min-height:44px}
+  .lf-plots .lf-bed :is(small,span){font-size:clamp(10px,2.9cqw,13px)}
+  .lf-plots .lf-bed small {line-height:1.05;hyphens:auto}
+  #stage[data-route=helper] .lf-wrap .lf-scene {max-height:19cqh}
+  #stage .lf-wrap .tabs button {font-size:16px;gap:4px}
+  .lf-grid .lf-m1 {grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+  .lf-m1>:not(.lf-stock,[data-lf=basket]){grid-column:1/-1}
+  .lf-stock {border:none;padding:0}
+  .lf-grid .lf-stock .wg-symbol {display:none}
+}
+@container stage (max-height:540px) and (min-aspect-ratio:5/4) {
+  #stage[data-route=helper] .lf-wrap .lf-scene {max-height:20cqh;background-position:50% 32%}
+  #stage[data-route=helper] .lf-wrap {gap:5px}
+  #stage[data-route=helper] #page .lf-overview {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #stage[data-route=helper] #page .lf-grid.lf-2 {grid-template-columns:1fr 1fr}
+  .lf-grid .lf-m1 {grid-template-columns:minmax(0,1fr)}
+  .lf-toggle>span .wg-symbol {display:none}
+  .lf-jobs .lf-toggle {font-size:12px;min-height:44px}
+  #stage .lf-grid .lf-toggle strong {min-width:48px;padding-inline:7px;font-size:14px}
+  #stage .lf-grid .lf-toggle:disabled strong {font-size:11px}
+  .lf-board>.between .btn {font-size:13px}
+  .lf-plots .lf-bed small {font-size:10px}
+  #stage .lf-plots .lf-bed {padding:6px 2px 8px}
+}
+
+/* Collection slots remain real buttons, including every undiscovered entry. */
+#stage .book23 .matrix23 .mrow {border-color:#b573394a}
+#stage .book23 .matrix23 .mHeader {background:#ffe5af;box-shadow:0 2px 3px #8e531c26;z-index:2}
+#stage .book23 .matrix23 .stamp>span {
+  display:grid;place-items:center;position:relative;
+  height:39px;width:39px;border-radius:11px;
+  border:1px solid #d6aa73;background:#ffedd16b;
+  box-shadow:inset 0 1px 4px #73380c1f
+}
+#stage .matrix23 .stamp:not(.filled) svg {color:var(--tone);height:21px;width:21px;opacity:.46}
+#stage .book23 .matrix23 .stamp.filled>span {
+  background:var(--wg-tile) center/100% 100% no-repeat;border:0;
+  box-shadow:0 0 0 2px var(--tone),0 2px 3px #5a310c52
+}
+.matrix23 .filled .wg-done {position:absolute;bottom:-1px;right:-2px;filter:drop-shadow(0 1px 1px #27062660)}
+.matrix23 .filled img {width:83%;height:83%}
+#stage .book23 .matrix23 .mrow .row {color:var(--room-ink);font-weight:850}
+#stage .folioM1 :is(.logEntry23,.traitCard) {
+  background:none;box-shadow:none;border:0;
+  border-image:var(--wg-paper) 50 91 fill / 21px 28px;
+  color:var(--room-ink);padding:12px 16px 15px
+}
+#stage .folioM1 .traitIcon23 {border:0;box-shadow:none;background:var(--wg-tile) center/100% 100% no-repeat}
+#stage .folioM1 .logNo23 {font:700 19px var(--serif);color:#9e6024}
+#stage .folioM1 .logEntry23 .artwork {filter:drop-shadow(0 2px 2px #6b380e4a)}
+@container stage (max-width:669px) {
+  #stage .book23 .matrix23 .mrow {min-width:315px;grid-template-columns:minmax(88px,2.4fr) repeat(5,minmax(44px,1fr))}
+  #stage .book23 .matrix23 .stamp>span {width:35px;height:35px}
+  #stage .folioM1 .logEntry23 {padding:8px 10px 11px;min-height:69px}
+  #stage .book23 .matrix23 .mrow .row {font-size:12px;gap:3px}
+  #stage .book23 .matrix23 .row img {width:26px;height:26px}
+}
+
+/* Match stock and quantity controls to inventory. Keep each location's own painting. */
+.market20 .catalog20 .mAmount {
+  padding:4px 9px 5px;left:2.4%;top:5%;color:#fff8ce;
+  border-image:var(--wg-well) 0 77 fill / 0 12px;
+}
+.market20 .product20.none20 .mAmount {color:#ebcdb1}
+#stage .market20 .ticket20 .action20 .btn.deal20 {font-weight:750}
+.market20 .ticket20 .action20 .count20 input,
+#stage .inventoryUX .invQty input {color:var(--room-ink);background-color:#fff8e4;font-weight:900}
+.market20 .ticket20 .part20 {background:#ffe7bd7a;border-block:var(--room-seam);padding:7px 6px}
+#stage .market20 .sort20 .mSum {color:var(--room-hint);font-weight:800}
+#stage .market20 .ticket20 .trend20 {border-color:#c28244b0}
+#stage .market20 .ticket20 .mReceipt {color:var(--room-ink)}
+#stage .market20 .catalog20 .product20 .wg-done {left:4%;bottom:34%}
+#stage .market20 :is(.ticket20,.catalog20) :focus-visible {outline-color:#396d84}
+#stage .market20 .catalog20 .product20.chosen20 {outline:2px solid #678526;outline-offset:0}
+#stage .market20 .catalog20 .product20.chosen20:focus-visible {outline:3px solid #2d7493;outline-offset:-3px}
+@container stage (max-height:540px) {
+  .market20 .ticket20 .part20 {padding:2px 4px}
+  .market20 .catalog20 .mAmount {font-size:11px;padding:3px 6px 4px}
+}
+@container stage (max-width:669px) {
+  .market20 .catalog20 .mAmount {font-size:12px;padding:4px 7px 5px}
+}

@@ -57,7 +57,7 @@ function command(cmd: Command) {
     audio.play(cue ? [cue,...result.events] : result.events,view.state.muted)
     if (cmd.type === 'sound' || cmd.type === 'music' || cmd.type === 'language') {
       savePreferences()
-      audio.sync(!document.hidden && !view.menu,view.state.musicMuted)
+      audio.sync(!document.hidden && !view.menu,view.state.musicMuted,view.state.muted)
     }
     if (view.started) storage.save(view.state)
     render()
@@ -165,13 +165,13 @@ function pause() {
   cancelAnimationFrame(pending)
   clock.reset()
   if (view.started && !view.menu) storage.save(view.state)
-  audio.sync(false,view.state.musicMuted)
+  audio.sync(false,view.state.musicMuted,view.state.muted)
 }
 function resume() {
   cancelAnimationFrame(pending)
   clock.reset()
   if (document.hidden || view.menu) return
-  audio.sync(true,view.state.musicMuted)
+  audio.sync(true,view.state.musicMuted,view.state.muted)
   const attempt=++resuming
   const start=()=>{
     if (attempt!==resuming || document.hidden || view.menu) return
@@ -189,7 +189,7 @@ window.addEventListener('storage',event=>{
   storage.markExternal(event.newValue)
   if (storage.warning==='otherTab') {
     cancelAnimationFrame(pending)
-    audio.sync(false,view.state.musicMuted)
+    audio.sync(false,view.state.musicMuted,view.state.muted)
     render()
   }
 })

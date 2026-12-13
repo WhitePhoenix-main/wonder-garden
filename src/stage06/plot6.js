@@ -106,7 +106,11 @@ function sow(i,p){
  if(run({type:'plant',plot:i,species,stock:WG.canonical(p)},'Посажено · '+nameOf(species))){
  book.s=species;book.rank=p.rarity;book.filter='';book.q='';book.status='';book.tier='';book.pos=0;book.sub='plant';book.tab='plants';book.show=true;
  if(guide){guide={step:1,plot:i};drawGuide();return}
- if(S.collection.length>prev)plot6Pop(first?'Новый вид в Альманахе':'Новая редкость',`<div class="c p6New">${art6(species,'discovery18')}<h3>${nameOf(species)}</h3><p>${rare(p.rarity)} · ${traitsText(p)}</p><p>Виды ${S.planted.length} / 12 · Редкости ${S.collection.length} / 60</p></div><div class="buttons">${btn('close','К грядкам')+btn('record/'+species+'/'+p.rarity,'В Альманах','primary')}</div>`);
+ if(S.collection.length>prev){$('message').hidden=true;plot6Pop(first?'Новый вид в Альманахе':'Новая редкость',`<div class="c p6New"><div class="discovery9">${art6(species,'discovery18')}</div><h3>${nameOf(species)}</h3><p>${rare(p.rarity)} · ${traitsText(p)}</p><p>Виды ${S.planted.length} / 12 · Редкости ${S.collection.length} / 60</p></div><div class="buttons">${btn('close','К грядкам')+btn('record/'+species+'/'+p.rarity,'В Альманах','primary')}</div>`);
+  const art=modal.querySelector('.discovery9 .paint6')
+  animate9(art,[{opacity:.15,scale:.7},{opacity:1,scale:1}],{duration:480})
+  shower9(art,spriteM2('leaf'),5)
+ }
  }
 }
 function manualM1(){
@@ -181,5 +185,5 @@ function drawGuide(){
  const wait=WG.secondsLeft(S,plot);bed.classList.toggle('focusBed',step!==2);
  if(step===1&&!S.plots[plot].plant?.lives)guide.step=2;
  const msg=step===0?'Нажмите на подсвеченную грядку. Посадим редис из запаса.':step===1?(wait?'Осталось '+wait+' с. Дождитесь созревания.':'Редис созрел. Нажмите на него, чтобы собрать урожай.'):'Урожай в инвентаре. На рынке выберите редис и проверьте сумму продажи.';
- help.hidden=false;help.innerHTML=`<img src="${ART.helper}" alt="Листик"><div class="grow"><b>Листик · ${step+1} из 3</b><p>${msg}</p><div class="wrap">${btn('skipGuide','Пропустить','tiny')}${step===2?btn('toSale','На рынок','primary tiny'):''}</div></div>`;
+ help.hidden=false;help.innerHTML=ui9(`<img src="${ART.helper}" alt="Листик"><div class="grow"><b>Листик · ${step+1} из 3</b><p>${msg}</p><div class="wrap">${btn('skipGuide','Пропустить','tiny')}${step===2?btn('toSale','На рынок','primary tiny'):''}</div></div>`);
 }

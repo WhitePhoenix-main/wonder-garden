@@ -9,13 +9,13 @@ for(const [i,a] of frames16.entries()){
  for(const b of frames16.slice(i+1))ensure16(
  a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,'gutter '+i)
 }
-ensure16(A6.meadow&&A6.grove&&A6.verge&&A6.meadow!==A6.grove,'landscapes')
+ensure16(A6['b-field']&&A6['b-tall']&&A6.verge&&A6['b-field']!==A6['b-tall'],'landscapes')
 for(const mode of ['start','mid','late']){
  reset(mode);stopGuide();home()
  const snapshot=JSON.stringify(S)
  const w=stage.clientWidth,h=stage.clientHeight,port=w/h<1.04
  const terrain=$('under13').firstElementChild
- ensure16(terrain.wgBackdrop===A6[port?'grove':'meadow'],'plate')
+ ensure16(terrain.wgBackdrop===A6[port?'b-tall':'b-field'],'plate')
  const data=terrain.wgScenery,stamp=JSON.stringify(data)
  ensure16(data.length>20,'empty verge')
  ensure16(data.every(d=>verge16[d.kind]&&d.w>0&&d.h>0&&d.opacity<=1&&d.opacity>0&&d.x>=0&&d.x<=w&&d.y>0&&d.y<=h),'art outside')

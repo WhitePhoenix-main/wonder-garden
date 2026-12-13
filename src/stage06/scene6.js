@@ -7,29 +7,30 @@ const art6=(k,cl='')=>`<i aria-hidden="true" class="paint6 p6-${k} ${cl}"></i>`
 // Stage 06.17: one RGBA sheet, one accessible hit target per action.
 const signs17=atlasesM2.hud.flat()
 function ink17(k,cl=''){
+ if(A6['b-'+k])return art6(artKey6(k),'ink17 bloom-symbol hud-'+k+' '+cl)
  const i=signs17.indexOf(k)
  return i<0?art6(k,cl):`<i class="paint6 ink17 hud-${k} ${cl}" style="--col17:${i%4*100/3}%;--row17:${Math.floor(i/4)*50}%" aria-hidden="true"></i>`
 }
 function navIcon6(k){
  if(k!=='more')return ink17(k)
- return `<i class="paint6 choices17" aria-hidden="true"><em><i></i><i></i><i></i></em></i>`
+ return art6('c-more','choices17')
 }
 // Compact display only when the full amount no longer fits a phone chip.
 // The accessible name, native tooltip and details panel always carry the exact amount.
 function counter17(k,n,label){
- const amount=n==null?'—':fmt(n),compact=n>=1000000?[1000000,'М']:n>=1000?[1000,'к']:null
- const digits=amount.replace(/\s/g,'').length
+ const amount=n==null?'<span class="currency-lock">—'+spriteM2('lock',18)+'</span>':fmt(n),compact=n>=1000000?[1000000,'М']:n>=1000?[1000,'к']:null
+ const digits=amount.replace(/\D/g,'').length
  const short=compact&&digits>(k==='coin'?5:4)?fmt(Math.floor(n*10/compact[0])/10)+compact[1]:amount
  const text=k==='crystal'?'Кристаллы пока недоступны':label+' '+amount
  return `<button class="gem6" data-act="hold/${k}" aria-label="${text}" title="${text}">${ink17(k)}<b aria-hidden="true"><span class="full17">${amount}</span><span class="brief17">${short}</span></b><i class="info17" aria-hidden="true">i</i></button>`
 }
 ;(()=>{
- const map={helper:'bear',nursery:'ruin',nurseryOpen:'greenhouse',market:'stall',lab:'laboratory',overgrown:'bed_0'}
- for (const [k,v] of Object.entries(map))ART[k]=A6[v]
- for (let j=0;j<5;j++)BEDS[j]=A6['bed_'+(j+1)]
+ const map={helper:'b-bear',nursery:'ruin',nurseryOpen:'greenhouse',market:'stall',lab:'laboratory',overgrown:'bed_0'}
+ for (const [k,v] of Object.entries(map))ART[k]=A6[artKey6(v)]
+ for (let j=0;j<5;j++)BEDS[j]=A6['b-bed_'+(j+1)]
  for (const s of specie6)FLORA[alias[s]||s]=A6[s]
  const all=document.createElement('style')
- all.innerText=Object.keys(A6).map(k=>'.p6-'+k+'{background-image:var(--art6-'+k+')}').join('')
+ all.innerText=Object.keys(A6).map(k=>'.p6-'+k+'{background-image:var(--art6-'+artKey6(k)+')}').join('')
  document.head.appendChild(all)
  for (const k of Object.keys(A6))document.documentElement.style.setProperty('--art6-'+k,'url("'+A6[k]+'")')
  document.documentElement.style.setProperty('--painting','var(--art6-menu)')
@@ -46,7 +47,7 @@ function explain6(k){
  modal.firstElementChild.classList.add('folio18','dialog19','vellumM1')
 }
 function openNext6(){mapTab=S.activeIsland==='green'?'valley':'green';go('map')}
-const patch6=(node,html)=>{if(node._html!==html){node._html=html;node.innerHTML=html}}
+const patch6=(node,html)=>{if(node._html!==html){node._html=html;node.innerHTML=ui9(html)}}
 let positions6={},cheer6=0
 function header6(orient){
  const j=WG.journal(S),ready=j.chapters.flat().filter(Boolean).length,idx=j.chapters.flat().indexOf(false),valley=S.activeIsland==='valley'
@@ -60,8 +61,9 @@ function header6(orient){
  </div>`
 }
 function navigation6(){
+ const active=primary.includes(route)?route:'more'
  const exp=[...S.crosses,...S.clones].some(j=>!j.collected&&j.readyAt<=WG.greenhouseTime(S))
- return primary.map(k=>`<button data-act="nav/${k}" class="${k==='garden'?'active':''}" ${k==='garden'?'aria-current="page"':''}>${navIcon6(k)}<span>${names[k]}</span>${k==='genetics'&&exp?'<i class="dot"></i>':''}</button>`).join('')
+ return primary.map(k=>`<button data-act="nav/${k}" class="${k===active?'active':''}" ${k===active?'aria-current="page"':''}>${navIcon6(k)}<span>${names[k]}</span>${k==='genetics'&&exp?'<i class="dot"></i>':''}</button>`).join('')
 }
 // This is an interface preference only. Exported game saves are unchanged.
 function readLabelsM6(){
@@ -83,7 +85,7 @@ function actions6(){
  const active=S.activeIsland,fruit=WG.gardenBatchTargets(S,active,'harvest').length,dead=WG.gardenBatchTargets(S,active,'cleanup').length
  const control=(act,img,title,label='',cls='')=>`<button class="tool6 ${cls}" data-act="${act}" title="${act==='singleM1'?'Выбрать грядку для ручного сбора':act==='gather'?'Собрать урожай с грядок с зелёной галочкой':title}" aria-label="${title} ${label}">${ink17(img)}<span>${title}</span>${label!==''?'<b>'+label+'</b>':''}</button>`
  const singles=manualM1();
- const buttons=control('achieve','trophy','Медали')+control('go/decor','hammer','Декор')+(dead?control('tidy','withered','Убрать',dead):'')+(singles.length&&!guide&&!pick?control('singleM1','berryM1','По одной',singles.length,'oneM1'):'')
+ const buttons=control('achieve','trophy','Награды')+control('go/decor','hammer','Декор')+(dead?control('tidy','withered','Убрать',dead):'')+(singles.length&&!guide&&!pick?control('singleM1','b-glove','По одной',singles.length,'oneM1'):'')
  const harvest=fruit?control('gather','basket','Собрать',fruit,'reap6'):control('go/bag','basket','Корзина',WG.basketCount(S),'reap6')
  return `<div class="m6-rack"><div class="side6">${buttons}</div>${pick?`<div class="prompt6"><span>${pick.kind==='move'?'Перенести растение':nameOf(pick.pack.species)} · выберите грядку</span>${btn('cancelPick','Отмена','tiny')}</div>`:harvest}${!pick&&!guide?labelControlM6():''}</div>`
 }
@@ -97,6 +99,7 @@ function growth6(p){
  return p.species+'_b'
 }
 function showWorld6(){
+ const gardenBefore=!!$('field6')
  const w=stage.clientWidth,h=stage.clientHeight,port=w/h<1.04,tiny=!port&&h<=540,wide=w/h>2.05
  const valley=S.activeIsland==='valley'
  const mapKey=port?'portrait':'landscape'
@@ -106,7 +109,6 @@ function showWorld6(){
   $('dust6').innerHTML=Array.from({length:port?7:13},(_,i)=>`<i style="left:${(i*7.17+11)%98}%;top:${11+(i*23.33)%74}%;opacity:${.45+i%4*.14}"></i>`).join('')
  }
  if(!hud.querySelector('.hud6'))hud._html=null
- if(!nav.querySelector('[aria-current]'))nav._html=null
  patch6(hud,header6(mapKey));patch6(nav,navigation6());patch6($('commands6'),actions6())
  const objs=[],hits=[],buildings=[],coords={},SCALE=port?Math.min(w/390,h/740):Math.min(w/1600,h/900)
  const scene=$('field6'),sx=w/1600,sy=h/900
@@ -114,7 +116,7 @@ function showWorld6(){
  scene.classList.toggle('m6-pick',!!pick||!!guide)
  const img=(key,x,bottom,bw,bh=0,props={})=>{
   const height=bh||bw/(aspect6[key]||1)
-  const it={src:A6[key],x:x-bw/2,y:bottom-height,w:bw,h:height,...props}
+  const it={src:A6[artKey6(key)],x:x-bw/2,y:bottom-height,w:bw,h:height,...props}
   objs.push(it);return it
  }
  const warm=(it,x,y,size,power=.43,color='#ffb12a')=>({x:it.x+it.w*x,y:it.y+it.h*y,r:it.w*size,power,color})
@@ -138,12 +140,12 @@ function showWorld6(){
  const bw=port?Math.min(.30*w,.143*h):Math.min(207*sx,225*sy),bh=bw*1.173
  const bearFrames=[4,596,1188].map(x=>({x,y:4,w:584,h:687}))
  const celebrates=performance.now()<cheer6
- const listik=img('leafyStrip',bx,by,bw,bh,{shadow:{x:bx-bw*.04,y:by-3*SCALE,w:bw*.81,h:bh*.144,alpha:.78},frames:celebrates?[bearFrames[2]]:[bearFrames[1],bearFrames[0],bearFrames[1],bearFrames[0],bearFrames[2],bearFrames[0]],durations:[2210,2880,170,3120,1070,1820]})
+ const listik=img('leafyStrip',bx,by,bw,bh,{shadow:{x:bx-bw*.04,y:by-3*SCALE,w:bw*.81,h:bh*.144,alpha:.78},frames:celebrates?[bearFrames[2]]:[bearFrames[0],bearFrames[1],bearFrames[0],bearFrames[2],bearFrames[0],bearFrames[1]],durations:[3370,170,4450,1060,2140,190]})
  listik.glow=warm(listik,.862,.685,.161,.32)
  hit('go/helper','Листик','cub6',bx,by-bh*.49,bw,bh)
  const {ax,ay,aw}=passage16(w,h,port)
- const arch=img('gate',ax,ay,aw,aw*.789,{shadow:{w:aw*.96,h:aw*.109,alpha:.34,y:ay-.009*aw}})
- arch.glow=[warm(arch,.106,.51,.124,.73),warm(arch,.886,.51,.124,.73)]
+ const arch=img('gate',ax,ay,aw,aw*.89,{shadow:{w:aw*.96,h:aw*.109,alpha:.34,y:ay-.009*aw}})
+ arch.glow=[warm(arch,.27,.46,.124,.73),warm(arch,.73,.46,.124,.73)]
  const locked=S.plots.length===WG.plotCount,eligible=locked&&!WG.bridgeIssue(S)
  if(locked){
   img('fence',ax,ay-.02*aw,aw*.58,aw*.211,{shadow:.66})
@@ -193,7 +195,7 @@ function showWorld6(){
     else if(ready)badge=`<span class="ripe6${manual?' solo13':''}">${manual?art6('berryM1'):icon('check',17)}</span>`
     else badge=`<span class="grow6"><i style="width:${p.progress*100}%"></i></span><span class="seconds6">${state}</span>`
     if(WG.isProtectedPlant(S,p))badge+=art6('lock','guard6')
-   }else badge=`<span aria-hidden="true" class="empty6"></span>`
+   }else badge=`<span aria-hidden="true" class="empty6">${icon('plus',21)}</span>`
    if(open)badge+=`<span class="lv6">${rom[level-1]}</span>`
    hit('plot/'+i,label,'bed '+(ok?'eligible ':'')+(ready?'isReady ':'')+(open?'opened ':'')+(muted?'dim6':''),cx,cy,bw,Math.min(yStep,Math.max(port?48:44,bh)),badge,!!muted)
  })
@@ -203,12 +205,12 @@ function showWorld6(){
  const dest=$('hits6')
  // Keep pointer and keyboard targets stable across simulation ticks.
  if(dest._count!==hits.length||dest._kind!==mapKey+valley+pick?.kind){
-   dest.innerHTML=hits.join('');dest._count=hits.length;dest._kind=mapKey+valley+pick?.kind
+   dest.innerHTML=ui9(hits.join(''));dest._count=hits.length;dest._kind=mapKey+valley+pick?.kind
    ;[...dest.children].forEach((e,i)=>e._text=hits[i])
  }else{
    hits.forEach((markup,i)=>{
     const old=dest.children[i];if(old._text===markup)return
-    const tmp=document.createElement('template');tmp.innerHTML=markup
+    const tmp=document.createElement('template');tmp.innerHTML=ui9(markup)
     const v=tmp.content.firstElementChild
     for(const k of ['title','style','class','aria-label','data-act'])old.setAttribute(k,v.getAttribute(k))
     old.disabled=v.disabled
@@ -217,12 +219,14 @@ function showWorld6(){
    })
  }
  render6($('object6'),objs,{width:w,height:h,reduced:stage.classList.contains('reduced')||matchMedia('(prefers-reduced-motion:reduce)').matches})
+ trackGrowth9(gardenBefore)
+ updateMentor9()
 }
 function burst6(i,text,what='plant',species){
  const p=positions6[i];if(route!=='garden'||!p)return
  const f=document.createElement('div')
  f.className='burst6 '+what;f.style.left=p.x+'px';f.style.top=p.y+'px'
- f.innerHTML=(species?art6(species):'')+`<b>${text}</b>`
+ f.innerHTML=ui9((species?art6(species):'')+`<b>${text}</b>`)
  for(let j=0;j<9;j++){
   const dot=document.createElement('em'),ang=j*2*Math.PI/9-.5
   dot.style.setProperty('--x',Math.cos(ang)*p.w*.37+'px')
@@ -235,8 +239,10 @@ function fx6(cmd,events){
  if(route!=='garden')return
  const collected=events.filter(e=>e.startsWith('Harvested:'))
  if(collected.length){cheer6=performance.now()+1310;showWorld6()}
+ let flights=0
  for(const x of collected){
    const [,i,s,n]=x.split(':');burst6(+i,Number(n)?'+'+n:'Без плодов','harvest',s)
+   if(+n&&flights++<6)deliver9(+i,s,+n)
  }
  if(['plant','clear','upgrade','cleanup','emergencyRadish'].includes(cmd.type)){
   const tag={plant:'Посажено',clear:'Открыто',upgrade:'Уровень '+rom[S.plots[cmd.plot].level-1],cleanup:'Свободно',emergencyRadish:'Посажено'}

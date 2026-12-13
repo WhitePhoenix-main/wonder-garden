@@ -40,7 +40,7 @@ function meadow13(w,h,port,coords,buildings,valley){
    <stop offset="1" stop-color="#210b35" stop-opacity=".231373"/>
  </radialGradient>
  </defs>
- <rect width="100%" height="100%" fill="url(#dusk)"/>
+ <rect width="100%" height="100%" fill="url(#dusk)" opacity=".55"/>
  <rect width="100%" height="100%" fill="url(#sun)"/>
 ${shapes.join('')}${window.lightGround15?.({w,h,port,coords,buildings,valley})||''}</svg>`
  // Stage 06.15: the two original elliptical gradients now share this SVG
@@ -50,7 +50,7 @@ ${shapes.join('')}${window.lightGround15?.({w,h,port,coords,buildings,valley})||
  image.alt=''
  image.style.display='block'
  image.wgScenery=detail
- image.wgBackdrop = A6[port?'grove':'meadow']
+ image.wgBackdrop = A6[port?'b-tall':'b-field']
  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
  meadowCache13={key,image}
  ground.replaceChildren(image)
