@@ -23,6 +23,7 @@ let shownRank = -1
 let turned = false
 let formula = 0
 let hints = 0
+let phase = 4
 
 export function resetResearch() {
   setMode('hybrid')
@@ -41,6 +42,7 @@ function setMode(m: Mode) {
 function selectSpecies(species: string, right = true) {
   selected = species
   shownRank = -1
+  phase = 4
   turned = right
   hints = formula = 0
 }
@@ -57,7 +59,7 @@ const where = (id: string) => id === 'storage' ? t('Питомник', 'Nursery'
 const revealed = (s: GameState, id: string) => s.obtained.includes(id) || s.regions.includes(P[id].sourceRegion ?? '')
 const entryTitle = (s: GameState, id: string) => revealed(s, id) ? name(id) : t('Тайна №', 'Mystery #') + P[id].index
 const plate = (s: GameState, id: string, size: number) =>
-  revealed(s, id) ? plant(id, 'ripe', size) : img('m1-sealed', size)
+  revealed(s, id) ? plant(id, 'ripe', size) : img('rc2r-' + P[id].family, size)
 
 function follow(s: GameState, recipe: Recipe) {
   setMode('hybrid')
@@ -86,8 +88,8 @@ function reserveAnnuals(v: View) {
 function levelButton(s: GameState) {
   const next = upgrade(s, 'lab')
   if (next.issue === 'max') return ''
-  return btn('r-up', (s.lab ? t('Улучшить до ', 'Upgrade to ') : t('Восстановить ', 'Restore ')) +
-    roman(s.lab + 1) + ' · ' + price(next.cost), '', next.issue ? '' : 'primary')
+  const label = s.lab ? t('Улучшить до ', 'Upgrade to ') + roman(s.lab + 1) : t('Восстановить', 'Restore')
+  return btn('r-up', label + ' · ' + price(next.cost), '', next.issue ? '' : 'primary')
 }
 
 function benefit(level: number) {
@@ -101,23 +103,62 @@ function benefit(level: number) {
   ][level]
 }
 
+// Glass, jar contents and nameplates are independent so the display always
+// reflects the owned specimen, its rarity and its selection state.
+function jar(label: string, subject: string, caption: string, act = '', arg: string | number = '', flask = false) {
+  const prop = flask ? 'rc2r-vessel' : 'rc2r-dome'
+  const body = `<span class="r-prop">${img(prop, 380)}${subject}</span>
+    <span class="r-plate">${label}<small>${caption}</small></span>`
+  const remove = act === 'r-pick' ? ` aria-label="${t('Убрать', 'Remove')} ${label}"` : ''
+  return act ? `<button class="r-glass" type="button" data-act="${act}" data-arg="${arg}"${remove}>${body}</button>` :
+    `<div class="r-glass">${body}</div>`
+}
+
+function product(species?: string | null, intro = false, hybrid = false) {
+  const unknown = intro || hybrid || mode === 'hybrid' ? t('Новый гибрид', 'New hybrid') :
+    mode === 'clone' ? t('Клон', 'Clone') : t('Новый геном', 'New genome')
+  return jar(species ? name(species) : unknown,
+    species ? plant(species, 'seed', 110) : '',
+    intro ? t('Формулы', 'Formulas') : t('Результат', 'Result'), intro ? 'r-tree' : '', '', true)
+}
+
+function still(parents: string[], result: string, state = '') {
+  return `<div class="r-still r-jars-${parents.length + 1} ${state}" style="--jars:${parents.length + 1}">
+    ${parents.join('<span aria-hidden="true">+</span>')}<span aria-hidden="true">=</span>${result}</div>`
+}
+
 function restoration(s: GameState) {
   const next = upgrade(s, 'lab')
-  return `<div class="r-restore">
-    <div class="r-building">${img('laboratory', 210)}</div>
-    <div class="card">
-      <h2>${t('Лаборатория под звёздами', 'Starlight laboratory')}</h2>
-      <p>${benefit(1)}</p>
-      <div class="r-steps">
-        <b>${s.stats.sold ? '✓' : '1.'} ${t('Продать урожай', 'Sell a harvest')}</b>
-        <b>${s.matured.length >= 2 ? '✓' : '2.'} ${t('Вырастить два вида', 'Grow two species')} · ${Math.min(s.matured.length, 2)}/2</b>
-      </div>
-      <p class="r-hint">${t('Для первого опыта оставьте на грядках клубнику и подсолнечник.',
-        'Keep a strawberry and a sunflower growing for your first experiment.')}</p>
-      <div class="r-actions">${levelButton(s)}
-        ${next.issue ? btn('r-go', next.issue === 'coins' ? t('На рынок', 'Market') : t('В сад', 'Garden'),
-          next.issue === 'coins' ? 'market' : 'garden') : ''}</div>
+  const sourcesNow = sources(s).map(row => row.p)
+  const parents = guided.parents.map(id => {
+    const found = sourcesNow.find(p => p.species === id && p.mature) ?? sourcesNow.find(p => p.species === id)
+    const stocked = s.seeds.find(p => p.species === id && !p.protected) ?? s.seeds.find(p => p.species === id)
+    let note = t('На рынок', 'Market')
+    if (found) note = found.mature ? t('Готово', 'Ready') : t('Растёт', 'Growing')
+    else if (stocked) note = stocked.rarity || stocked.protected || stocked.defect ? t('В сумку', 'Bag') : t('Посадить', 'Plant')
+    return jar(name(id), plant(id, 'ripe', 210, found?.rarity), note, 'r-prepare', id)
+  })
+  const check = (status: boolean, text: string, icon: string, value: string) =>
+    `<li class="${status ? 'r-done' : ''}">${img(icon, 33)}<b>${text}</b><strong>${status ? '✓' : value}</strong></li>`
+  const sell = (!s.stats.sold && s.fruit.length > 0) || next.issue === 'coins'
+  return `<div class="r-studio r-intro">
+    <div class="r-theatre">
+      <div class="r-heading"><h2>${t('Первый опыт', 'First experiment')}</h2>
+        <p>${t('Вырастите и сохраните эту пару', 'Grow and keep this pair')}</p></div>
+      ${still(parents, product(null, true))}
     </div>
+    <aside class="card r-sheet">
+      <h2>${t('Лаборатория I', 'Laboratory I')}</h2>
+      <p>${benefit(1)}</p>
+      <ul class="r-requirements">
+        ${check(s.stats.sold > 0, t('Продать урожай', 'Sell your harvest'), 'fruit', '0/1')}
+        ${check(s.matured.length >= 2, t('Вырастить два вида', 'Grow two species'), 'garden', s.matured.length + '/2')}
+        ${check(s.coins >= next.cost, t('Накопить монеты', 'Save coins'), 'coin', s.coins + '/' + next.cost)}
+      </ul>
+      <div class="r-restore-actions">${levelButton(s)}
+        ${next.issue ? btn('r-go', sell ? t('На рынок', 'Market') : t('В сад', 'Garden'),
+          sell ? 'sell' : 'garden', 'primary') : ''}</div>
+    </aside>
   </div>`
 }
 
@@ -127,8 +168,8 @@ function jobStrip(s: GameState) {
   return `<div class="r-jobs">${jobs.map(job => {
     const ready = job.end <= s.time
     const known = !job.recipe || s.recipes.includes(job.recipe)
-    return `<div class="card r-job">
-      ${known ? plant(job.result.species, 'seed', 50) : img('flaskR2', 50)}
+    return `<div class="r-job">
+      ${known ? plant(job.result.species, 'seed', 50) : img('rc2r-vessel', 50)}
       <span><b>${known ? name(job.result.species) : t('Новый гибрид', 'New hybrid')}</b>
         <small>${job.snapshots.map(p => name(p.species)).join(' + ')}</small></span>
       ${ready ? btn('r-claim', t('Получить', 'Claim'), job.id, 'primary') :
@@ -156,7 +197,7 @@ function specimenList(s: GameState) {
     ${menu('location', t('Место', 'Location'), [...s.regions, 'storage'].map(id => [id, where(id)]))}
   </div>` : ''
   const chosen = Object.values(filters).filter(Boolean).length
-  const select = btn('r-filters', t('Фильтры', 'Filters') + (chosen ? ' · ' + chosen : ''), '', showFilters ? 'primary' : '')
+  const select = btn('r-filters', img('rc2r-lens', 27) + t('Фильтры', 'Filters') + (chosen ? ' · ' + chosen : ''), '', showFilters ? 'primary' : '')
   const cards = filtered.map(({ p, location, plot }) => {
     const picked = ids.includes(p.id)
     const occupied = busy(s, p.id)
@@ -215,58 +256,69 @@ function bench(s: GameState) {
   ids = chosen.map(p => p.id)
   const offer = preview(s, ids)
   const valid = offer.mode === mode && offer.cost > 0 && (!direction || chosen.length === direction.parents.length)
-  const min = mode === 'clone' ? 1 : 2
-  const width = Math.max(min, chosen.length, direction?.parents.length ?? 0)
-  const slots = Array.from({ length: width }, (_, index) => {
-    const p = chosen[index]
-    return p ? `<button type="button" class="r-tray" data-act="r-pick" data-arg="${p.id}"
-      aria-label="${t('Убрать', 'Remove')} ${name(p.species)}">${plant(p.species, 'ripe', 78, p.rarity)}
-      <b>${name(p.species)}</b><small>${rarity(p.rarity)}</small></button>` :
-      `<div class="r-tray vacant">${img('genetics', 65)}<b>${t('Родитель', 'Parent')} ${index + 1}</b></div>`
-  }).join('<strong>+</strong>')
   const showGuide = mode === 'hybrid' && !s.recipes.includes(guided.id) &&
     !s.jobs.some(j => j.recipe === guided.id) && !direction && !ids.length
-  const possible = valid && !offer.issue
   const canFill = direction?.parents.some(id => !chosen.some(p => p.species === id) &&
     pool.some(p => p.species === id && p.mature && !busy(s, p.id)))
-  return `<div class="r-bench">
-    <div class="r-flasks">${slots}<strong>→</strong>
-      <div class="r-tray r-result">${valid && offer.result ? plant(offer.result, 'seed', 78) : img('flaskR2', 80)}
-        <b>${valid && offer.result ? name(offer.result) : t('Тайна', 'Mystery')}</b></div>
+  const width = Math.max(mode === 'clone' ? 1 : 2, chosen.length, direction?.parents.length ?? 0)
+  const missing = (showGuide ? guided : direction)?.parents.filter(id => !chosen.some(p => p.species === id)) ?? []
+  const slots = Array.from({ length: width }, (_, index) => {
+    const p = chosen[index]
+    if (p) return jar(name(p.species), plant(p.species, 'ripe', 220, p.rarity), rarity(p.rarity) + ' ×', 'r-pick', p.id)
+    const wanted = missing[index - chosen.length]
+    if (wanted) return jar(name(wanted), plant(wanted, 'ripe', 220), t('Нужен', 'Needed'),
+      showGuide || canFill ? 'r-arrange' : 'r-prepare', wanted)
+    return jar(t('Родитель ', 'Parent ') + (index + 1), '<span class="r-add">+</span>', t('Выбрать', 'Choose'), 'r-list')
+  })
+  const busyJob = s.jobs.length >= D.lab.slots[s.lab] && !chosen.length ? s.jobs[0] : null
+  const props = busyJob ? still(busyJob.snapshots.map(p =>
+    jar(name(p.species), plant(p.species, 'ripe', 220, p.rarity), rarity(p.rarity))),
+    product(!busyJob.recipe || s.recipes.includes(busyJob.recipe) ? busyJob.result.species : null, false, Boolean(busyJob.recipe)), 'r-brewing') :
+    still(slots, product(valid && offer.result ? offer.result : null))
+  const plan = busyJob ? '' : `<div class="r-plan">
+    <b>${prompt(s, chosen, offer)}</b>
+    <div class="r-actions">
+      ${showGuide ? btn('r-guide', t('Подобрать первую пару', 'Pick the first pair'), '', 'primary') : ''}
+      ${canFill ? btn('r-finish', t('Добавить родителей', 'Add available parents'), '', 'primary') : ''}
+      ${valid ? btn('r-start', t('Начать', 'Start') + ' · ' + price(offer.cost) + ' · ' + time(offer.seconds), '',
+        !offer.issue ? 'primary' : '', Boolean(offer.issue)) : ''}
+      ${valid && mode !== 'clone' && s.lab >= 2 ? btn('r-odds', t('Шансы', 'Odds'), '', showOdds ? 'primary' : '') : ''}
+      ${chosen.length || direction ? btn('r-clear', t('Сбросить', 'Clear')) : btn('r-tree', t('Формулы', 'Formulas'))}
     </div>
-    <div class="card r-plan">
-      <b>${prompt(s, chosen, offer)}</b>
-      <div class="r-actions">
-        ${showGuide ? btn('r-guide', t('Подобрать первую пару', 'Pick the first pair'), '', 'primary') : ''}
-        ${canFill ? btn('r-finish', t('Добавить родителей', 'Add available parents'), '', 'primary') : ''}
-        ${valid ? btn('r-start', t('Начать', 'Start') + ' · ' + price(offer.cost) + ' · ' + time(offer.seconds), '',
-          possible ? 'primary' : '', !possible) : ''}
-        ${valid && mode !== 'clone' && s.lab >= 2 ? btn('r-odds', t('Шансы', 'Odds'), '', showOdds ? 'primary' : '') : ''}
-        ${chosen.length || direction ? btn('r-clear', t('Сбросить', 'Clear')) : btn('r-tree', t('Формулы', 'Formulas'))}
-      </div>
-      ${valid && showOdds && s.lab >= 2 && mode !== 'clone' ? probabilities(offer) : ''}
-    </div>
+    ${valid && showOdds && s.lab >= 2 && mode !== 'clone' ? probabilities(offer) : ''}
   </div>`
+  return { props, plan }
 }
 
 function laboratory(s: GameState) {
   if (!s.lab) return restoration(s)
-  const required = { hybrid: 1, cross: 2, clone: 3 }[mode]
+  const required = { hybrid: 1, cross: 2, clone: 3 }
+  const level = required[mode]
   const tabs = (['hybrid', 'cross', 'clone'] as const).map(m => {
-    const level = { hybrid: 1, cross: 2, clone: 3 }[m]
-    return btn('r-mode', title(m) + (s.lab < level ? ' · ' + roman(level) : ''), m, mode === m ? 'primary' : '')
+    const locked = s.lab < required[m]
+    return btn('r-mode', (locked ? img('lock', 20) : '') + title(m) + (locked ? ' ' + roman(required[m]) : ''),
+      m, mode === m ? 'primary' : '')
   }).join('')
   const next = upgrade(s, 'lab')
-  return `<div class="r-lab">
-    <div class="r-head"><div class="r-actions">${tabs}</div>${levelButton(s)}</div>
-    ${jobStrip(s)}
-    ${s.lab < required ? `<div class="r-blocked card">
-      ${img('lock', 52)}<h2>${t('Лаборатория', 'Laboratory')} ${roman(required)}</h2>
-      <p>${benefit(required)}</p><b>${next.issue ? issueText(next.issue) : benefit(s.lab + 1)}</b>
-      <div class="r-actions">${btn('r-mode', t('К гибридам', 'Back to hybrids'), 'hybrid', 'primary')}</div>
-    </div>` : `<div class="r-work">${bench(s)}${specimenList(s)}</div>`}
-    ${s.lab < 5 ? `<div class="r-next">${t('Уровень', 'Level')} ${roman(s.lab + 1)} · ${benefit(s.lab + 1)}
-      ${next.issue ? ' ' + issueText(next.issue) : ''}</div>` : ''}
+  const active = s.lab >= level
+  const { props, plan } = active ? bench(s) : {
+    props: still(Array.from({ length: mode === 'cross' ? 2 : 1 }, () =>
+      jar(name('strawberry'), plant('strawberry', 'ripe', 220, 2), rarity(2))), product('strawberry')),
+    plan: `<div class="r-plan">${img('lock', 45)}<h3>${t('Лаборатория', 'Laboratory')} ${roman(level)}</h3>
+      <p>${benefit(level)}</p>${btn('r-mode', t('К гибридам', 'Back to hybrids'), 'hybrid', 'primary')}</div>`
+  }
+  return `<div class="r-studio r-active">
+    <div class="r-theatre">
+      <div class="r-actions r-modes">${tabs}</div>
+      ${props}
+    </div>
+    <aside class="card r-sheet">
+      <h2>${t('Лаборатория', 'Laboratory')} ${roman(s.lab)}</h2>
+      ${jobStrip(s)}${plan}
+      ${s.lab < 5 ? `<div class="r-next">${levelButton(s)}
+        <small>${benefit(s.lab + 1)} ${next.issue ? issueText(next.issue) : ''}</small></div>` : ''}
+    </aside>
+    ${active ? specimenList(s) : ''}
   </div>`
 }
 
@@ -311,7 +363,7 @@ function entryGrid(s: GameState) {
     const total = section === 'atlas' ? G.rarities.length : D.recipes.filter(r => r.result === id).length
     return `<button class="r-entry" type="button" aria-pressed="${selected === id}"
         data-act="r-entry" data-arg="${id}">
-      ${plate(s, id, 79)}
+      ${plate(s, id, 125)}
       <b>${entryTitle(s, id)}</b><small>${roman(P[id].generation)} · ${revealed(s, id) ? n + '/' + total : trait(P[id].family)}</small>
     </button>`
   }).join('')
@@ -329,26 +381,36 @@ function riddle(id: string) {
   return words ? t(...words) : t('Ищите на карте', 'Find this on the map') + ' · ' + regionName(P[id].sourceRegion!)
 }
 
+const phases = ['seed', 'sprout', 'young', 'adult', 'ripe', 'fruit'] as const
+const phaseLabel = (index: number) => t('Семя|Росток|Побег|Цветение|Урожай|Плод',
+  'Seed|Sprout|Shoot|Flowering|Harvest|Fruit').split('|')[index]
+
 function entry(s: GameState, id: string) {
   const p = P[id]
   const seen = revealed(s, id)
   const record = (rank: number) => s.records.includes(id + ':' + rank)
-  const stage = s.matured.includes(id) ? t('Изучено', 'Studied') : '+' + D.knowledge.firstSpecies[p.generation - 1] + img('leaf', 23)
+  const stage = s.matured.includes(id) ? t('Изучено', 'Studied') : '+' + D.knowledge.firstSpecies[p.generation - 1] + img('leaf', 21)
   const rank = record(shownRank) ? shownRank : G.rarities.reduce((best, _, i) => record(i) ? i : best, 0)
-  const ranks = G.rarities.map((_, i) => record(i)
-    ? btn('r-rank', rarity(i), i, rank === i ? 'primary' : '')
-    : `<span>${rarity(i)}${i ? ' +' + D.knowledge.firstRarity[i] + img('leaf', 16) : ''}</span>`).join('')
-  const artStages = seen ? `<div class="r-stages">${plant(id, 'seed', 46)} ${plant(id, 'sprout', 54)}
-    ${plant(id, 'young', 64)} ${plant(id, 'ripe', 112, rank)} ${plant(id, 'fruit', 58)}</div>` : img('m1-sealed', 112)
+  const ranks = G.rarities.map((_, i) => `<button class="r-seal" type="button" data-act="r-rank" data-arg="${i}"
+    aria-pressed="${record(i) && rank === i}" ${record(i) ? '' : 'disabled'}>
+    <i>${record(i) ? '✓' : img('lock', 15)}</i>
+    <span>${rarity(i)}${record(i) || !i ? '' : ' +' + D.knowledge.firstRarity[i] + img('leaf', 15)}</span></button>`).join('')
+  const stages = seen ? `<div class="r-phases">${phases.map((kind, i) =>
+    `<button type="button" data-act="r-stage" data-arg="${i}" aria-pressed="${phase === i}"
+      aria-label="${phaseLabel(i)}">${plant(id, kind, 51, rank)}</button>`).join('')}</div>` : ''
   return `<h2>${entryTitle(s, id)}</h2>
     <div class="r-line">${roman(p.generation)} · ${trait(p.family)} · ${stage}</div>
-    ${artStages}
-    ${seen ? `<div class="r-stats">
-      <span>${img('time', 20)} ${time(p.firstGrowthSec)} · ${p.regrowthSec ?
-        t('затем каждые ', 'then every ') + time(p.regrowthSec) : t('один сбор', 'one harvest')}</span>
-      <span>${t('Плоды', 'Fruit')} · ${p.fruitCount} × ${price(p.fruitPrice)}</span>
-      ${p.aura ? `<span>${t('Аура', 'Aura')} · ${trait(p.aura.kind)} +${p.aura.percent}%</span>` : ''}
-    </div>` : `<p class="r-verse">${riddle(id)}</p>`}
+    <div class="r-mount">
+      <figure>${seen ? plant(id, phases[phase], 195, rank) : img('rc2r-mystery', 155)}
+        ${seen ? `<figcaption>${phaseLabel(phase)}</figcaption>` : ''}</figure>
+      ${seen ? `<div class="r-stats">
+        <span>${img('time', 21)} ${time(p.firstGrowthSec)} · ${p.regrowthSec ?
+          t('затем каждые ', 'then every ') + time(p.regrowthSec) : t('один сбор', 'one harvest')}</span>
+        <span>${img('fruit', 22)} ${p.fruitCount} × ${price(p.fruitPrice)}</span>
+        ${p.aura ? `<span>${t('Аура', 'Aura')} · ${trait(p.aura.kind)} +${p.aura.percent}%</span>` : ''}
+      </div>` : `<p class="r-verse">${riddle(id)}</p>`}
+    </div>
+    ${stages}
     <div class="r-ranks">${ranks}</div>
     <div class="r-actions">${p.generation > 1 ?
       btn('r-family', t('Дерево гибридов', 'Hybrid tree'), id, 'primary') :
@@ -358,10 +420,10 @@ function entry(s: GameState, id: string) {
 }
 
 function graphNode(s: GameState, id: string, level: number) {
-  if (level < 2) return `<span class="r-node">${img('m1-sealed', 56)}
+  if (level < 2) return `<span class="r-node">${img(level ? 'rc2r-' + P[id].family : 'rc2r-mystery', 81)}
       <b>${level === 1 ? trait(P[id].family) : '?'}</b></span>`
   return `<button class="r-node" type="button" data-act="r-node" data-arg="${id}">
-    ${plate(s, id, 58)}
+    ${plate(s, id, 82)}
     <b>${name(id)}</b></button>`
 }
 
@@ -380,7 +442,7 @@ function tree(s: GameState) {
   return `<h2>${entryTitle(s, selected)}</h2>${tabs}
     <div class="r-stemma" style="--n:${recipe.parents.length}">${leaves}</div>
     <button class="r-node r-root" type="button" data-act="r-node" data-arg="${selected}">
-      ${plate(s, selected, 62)} <b>${roman(P[selected].generation)} · ${trait(P[selected].family)}</b>
+      ${plate(s, selected, 84)} <b>${roman(P[selected].generation)} · ${trait(P[selected].family)}</b>
     </button>
     ${!known && step < 2 ? `<p class="r-verse">${riddle(selected)}</p>` : ''}
     ${children.length ? `<div class="r-children">${children.map(r =>
@@ -424,7 +486,7 @@ function rewards(s: GameState, second: boolean) {
     return [t('Поколение ', 'Generation ') + roman(i + 1), n, plants.length, n * bonus]
   })
   return `<h2>${second ? t('За редкости', 'Rarities') : t('За новые виды', 'New species')}</h2>
-    ${img(second ? 'genetics' : 'leaf', 76)}
+    ${img(second ? 'rc2r-lens' : 'leaf', 76)}
     ${rows.map(([text, n, max, amount]) => `<div class="r-trait"><b>${text} · ${n}/${max}</b>
       <span>+${amount} ${img('leaf', 22)}</span></div>`).join('')}
     <p>${second ? t('Каждая редкость одного вида учитывается один раз.', 'Each rarity counts once per species.') :
@@ -433,25 +495,29 @@ function rewards(s: GameState, second: boolean) {
 }
 
 function almanac(s: GameState) {
-  const tabs: [Section, string][] = [
-    ['atlas', t('Виды', 'Species') + ' ' + s.matured.length + '/' + D.plants.length],
-    ['tree', t('Формулы', 'Formulas') + ' ' + s.recipes.length + '/' + D.recipes.length],
-    ['traits', t('Генетика', 'Genetics')],
-    ['rewards', t('Награды', 'Rewards')]
+  const tabs: [Section, string, string, string][] = [
+    ['atlas', 'leaf', t('Виды', 'Species'), s.matured.length + '/' + D.plants.length],
+    ['tree', 'rc2r-vessel', t('Формулы', 'Formulas'), s.recipes.length + '/' + D.recipes.length],
+    ['traits', 'rc2r-lens', t('Генетика', 'Genetics'), ''],
+    ['rewards', 'coin', t('Награды', 'Rewards'), '']
   ]
   const pages = section === 'traits' ? [traitPage(true), traitPage(false)] :
     section === 'rewards' ? [rewards(s, false), rewards(s, true)] :
     [entryGrid(s), section === 'tree' ? tree(s) : entry(s, selected)]
   const flip = turned ? t('Назад', 'Back') : section === 'traits' ?
     t('Недостатки', 'Defects') : section === 'rewards' ? t('За редкости', 'Rarities') : ''
+  const total = D.plants.length * G.rarities.length
   return `<div class="r-book">
-    <div class="r-head">
-      <div class="r-actions">${tabs.map(([id, text]) => btn('r-section', text, id, id === section ? 'primary' : '')).join('')}</div>
-      <b class="r-total">${t('Записи', 'Records')} · ${s.records.length}/${D.plants.length * G.rarities.length}</b>
+    <div class="r-index">
+      <div class="r-chapters">${tabs.map(([id, icon, text, count]) =>
+        btn('r-section', img(icon, 33) + '<span>' + text + (count ? '<small>' + count + '</small>' : '') + '</span>',
+          id, id === section ? 'primary' : '')).join('')}</div>
+      <div class="r-total"><b>${t('Записи', 'Records')} · ${s.records.length}/${total}</b>
+        <progress value="${s.records.length}" max="${total}"></progress></div>
       ${flip ? '<div class="r-single">' + btn('r-flip', flip) + '</div>' : ''}
     </div>
     <div class="r-spread ${turned ? 'r-turned' : ''}">
-      ${pages.map((body, i) => `<section class="r-page r-page-${i}">${body}</section>`).join('')}
+      ${pages.map((body, i) => `<section class="r-page r-page-${i} r-${section}-${i}"><div class="r-paper r-${section}-${i ? selected : 'list'}">${body}</div></section>`).join('')}
     </div>
   </div>`
 }
@@ -496,6 +562,7 @@ export function researchAction(v: View, act: string, arg: string): boolean {
     case 'r-reset-filters': Object.assign(filters, { species: '', family: '', rarity: '', location: '' }); break
     case 'r-odds': showOdds = !showOdds; break
     case 'r-pick': choose(v, Number(arg)); reserveAnnuals(v); break
+    case 'r-arrange': follow(s, direction ?? guided); reserveAnnuals(v); break
     case 'r-guide': follow(s, guided); reserveAnnuals(v); break
     case 'r-finish': if (direction) { follow(s, direction); reserveAnnuals(v) } break
     case 'r-up':
@@ -508,7 +575,34 @@ export function researchAction(v: View, act: string, arg: string): boolean {
       if (v.run({ type: 'experiment', ids: [...ids] }, t('Опыт начался', 'Experiment started'))) setMode(mode)
       break
     case 'r-claim': v.run({ type: 'claim', id: Number(arg) }); break
-    case 'r-go': v.go(arg as View['page']); break
+    case 'r-prepare': {
+      if (sources(s).some(row => row.p.species === arg)) v.go('garden')
+      else {
+        const seed = s.seeds.find(item => item.species === arg && !item.protected)
+        if (seed?.rarity === 0 && !seed.defect) v.sow(seed)
+        else if (s.seeds.some(item => item.species === arg)) v.go('bag', 'seed')
+        else if (P[arg].generation > 1) {
+          section = 'tree'
+          selectSpecies(arg)
+          v.go('book')
+        } else v.go('market', 'buy')
+      }
+      break
+    }
+    case 'r-list': {
+      if (typeof document !== 'undefined') queueMicrotask(() => {
+        const list = document.querySelector<HTMLElement>('.r-shelf')
+        list?.scrollIntoView({ block: 'nearest' })
+        list?.querySelector<HTMLElement>('.r-specimen:not(:disabled)')?.focus({ preventScroll: true })
+      })
+      break
+    }
+    case 'r-stage': if (phases[Number(arg)]) phase = Number(arg); break
+    case 'r-go': {
+      if (arg === 'sell') v.go('market', 'sell')
+      else v.go(arg as View['page'], arg === 'market' ? 'buy' : undefined)
+      break
+    }
     case 'r-tree':
       section = 'tree'
       selectSpecies(guided.result, false)
@@ -520,7 +614,7 @@ export function researchAction(v: View, act: string, arg: string): boolean {
       break
     case 'r-entry': selectSpecies(arg); break
     case 'r-rank':
-      if (s.records.includes(selected + ':' + arg)) shownRank = Number(arg)
+      if (s.records.includes(selected + ':' + arg)) { shownRank = Number(arg); phase = 4 }
       break
     case 'r-turn': {
       const list = catalogIds()

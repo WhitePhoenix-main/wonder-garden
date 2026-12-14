@@ -1,347 +1,296 @@
-.panel.lab, .panel.book { background: #29153935 }
-.r-lab, .r-book, .r-restore {
-  --ink: #442617;
-  --mulberry: #753b5e;
-  --moss: #285033;
-  --trim: #c18b48;
-  color: var(--ink);
-  text-align: center;
-  font-size: 15px;
-  line-height: 1.25;
+/* The laboratory. Each specimen is a separate, live object above the worktop. */
+.shade.labBg{background:#341934 url('/rc2r-atelier.webp') center / 100% 100% no-repeat}
+.shade.bookBg{background:#502a1d url('/rc2r-desk.webp') center / 100% 100% no-repeat}
+.shade .panel:is(.lab,.book){background:transparent}
+.panel:is(.lab,.book)>.content{flex:1;overflow:auto;padding:10px;background:transparent}
+.r-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.r-studio,.r-book{--shadow-brown:0 3px 4px #39101b9c;--rule:1px solid #ac65226e;font-size:clamp(15px,1.22vw,20px)}
+.r-studio{width:min(100%,1650px);min-height:100%;margin:auto;display:grid;align-content:stretch;grid-template-columns:minmax(0,1fr) clamp(302px,26vw,435px);gap:clamp(10px,1.3vw,24px);text-align:center;padding:0 clamp(0px,1vw,25px)}
+.r-theatre{min-width:0;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(13px,3.8vh,56px);container-type:inline-size}
+.r-heading{filter:drop-shadow(var(--shadow-brown))}
+.r-heading h2{position:relative;margin:0 auto -.6em;width:100%;background:url('/rc2-sign.webp') center / 100% 100% no-repeat;color:#fff4ce;text-shadow:var(--shadow);padding:.66em 2.35em .77em;font-size:clamp(23px,4.7cqi,53px);white-space:nowrap;letter-spacing:.01em}
+.r-heading p{display:inline-block;margin:0 auto;padding:1.55em 1.55em .73em;border-image:var(--card);font-weight:900;font-size:clamp(14px,2.1cqi,23px)}
+.r-still{display:flex;justify-content:center;align-items:end;width:100%}
+.r-glass{display:flex;align-items:center;justify-content:end;flex-direction:column;width:min(calc(87cqi / var(--jars)),26vh,324px);min-width:0}
+.r-prop{display:block;position:relative;aspect-ratio:272/400;width:100%;filter:drop-shadow(0 6px 6px #4d1f1766)}
+.r-prop>.art{position:absolute;inset:0;width:100%;height:100%;object-position:center bottom}
+.r-prop>.botanical{position:absolute;bottom:19.2%;left:6.5%;width:87%!important;height:59%!important;filter:drop-shadow(0 3px 3px #6031059c) drop-shadow(0 0 7px #fff3a7)}
+.r-prop>.botanical>img:first-child{object-position:center bottom}
+.r-prop:after{content:'';position:absolute;inset:21% 76% 32% 7%;border-radius:50%;box-shadow:inset 4px 0 3px #fff7}
+.r-glass:last-child .r-prop:after{display:none}
+.r-glass:last-child .r-prop>.botanical{left:16%;bottom:26%;width:58%!important;height:42%!important;filter:drop-shadow(0 0 10px #fff4bb)}
+.r-glass:last-child .r-plate{border-image:var(--leather);border-image-width:12px}
+.r-add{position:absolute;left:50%;top:48%;translate:-50% -50%;width:48%;aspect-ratio:1;display:grid;place-items:center;line-height:1;font-size:clamp(24px,6cqi,66px);color:var(--light);text-shadow:var(--shadow);border-image:var(--action);border-image-width:13px}
+.r-plate{display:block;color:var(--light);font:800 clamp(16px,2.6cqi,30px)/1.01 var(--heading);border-image:var(--board);border-image-width:12px;padding:8px 5px 10px;margin-top:3px;white-space:normal;overflow-wrap:anywhere;width:100%;text-shadow:var(--shadow);filter:drop-shadow(var(--shadow-brown))}
+.r-plate small{font-size:clamp(12px,.68em,18px);color:#ffdc95;margin-top:3px}
+.r-jars-4 .r-plate{font-size:clamp(13px,2.1cqi,23px)}
+.r-still>span{display:block;align-self:center;width:6%;color:#fff7c0;text-shadow:0 2px 2px #4d1805,0 0 7px #662100;font-size:clamp(22px,6cqi,69px);font-weight:900}
+@keyframes r-brew{50%{filter:drop-shadow(0 0 15px #fff389)}}
+.r-brewing .r-glass:last-child .r-prop{animation:r-brew 2s ease-in-out infinite}
+.r-sheet.card,.r-shelf.card{filter:drop-shadow(var(--shadow-brown));padding:clamp(14px,1.52vw,28px)}
+.r-sheet.card{border-image:var(--panel)}
+.r-sheet{align-self:center;display:grid;align-content:center;justify-items:stretch;gap:clamp(8px,1.7vh,22px)}
+.r-sheet>h2{font-size:clamp(25px,2.3vw,39px);margin:0 0 2px;color:#672b20}
+.r-sheet p{margin:0;text-wrap:pretty}
+.r-requirements{margin:0;padding:0;border-bottom:var(--rule)}
+.r-requirements li{display:flex;align-items:center;gap:7px;min-height:clamp(44px,7vh,74px);border-top:var(--rule);text-align:left;font-size:.95em;line-height:1.12}
+.r-requirements strong{margin-left:auto}
+.r-done strong{color:var(--sage);font-size:1.25em}
+.r-restore-actions,.r-plan,.r-next{display:grid;gap:8px;align-items:center}
+.r-sheet .btn{width:auto;padding-inline:14px}
+.r-sheet .btn.primary{min-height:clamp(46px,6.6vh,68px);font-size:1.09em}
+.r-sheet .btn[data-act=r-start],.r-plan .btn:only-child{width:100%}
+.r-plan>.art{margin:auto}
+.r-plan>h3{margin:0}
+.r-next{border-top:var(--rule);padding-top:12px}
+.r-modes{padding:7px 9px;border-image:var(--leather);border-image-width:14px;filter:drop-shadow(var(--shadow-brown));gap:4px;flex-wrap:nowrap}
+.r-modes .btn{font-size:clamp(15px,2.7cqi,23px);line-height:1.15;gap:3px;padding:11px 16px}
+.r-jobs{display:grid;gap:3px}
+.r-job{display:flex;align-items:center;gap:5px;border-top:var(--rule);padding-top:6px;text-align:left;font-size:.92em}
+.r-job>span:not(.botanical){flex:1}
+.r-job>strong{flex:none}
+.r-job>.btn{padding-inline:13px;font-size:.9em}
+.r-odds{font-size:.87em;text-align:left;display:grid;gap:3px}
+.r-odds span{display:flex;align-items:center;gap:6px;justify-content:space-between;border-top:var(--rule)}
+.r-odds span b{order:1}
+.r-odds p{margin-top:5px}
+.r-shelf.card{grid-column:1/-1;align-self:end;padding:10px 18px 14px;display:grid;grid-template-columns:minmax(143px,16%) minmax(0,1fr);align-items:center;gap:9px}
+.r-shelf-head h3{margin:0 0 8px;line-height:1.02}
+.r-shelf-head .btn{font-size:.9em}
+.r-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;grid-column:1/-1;grid-row:1}
+.r-grid{display:flex;gap:8px;align-items:stretch;justify-content:safe center;min-height:90px;overflow:auto;scrollbar-width:thin;padding:4px 2px 6px;scroll-snap-type:x proximity}
+.r-grid p{align-self:center;margin:0}
+.r-specimen{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 0 auto;min-width:172px;max-width:360px;line-height:1.12;text-align:left;padding:9px 13px;border-image:var(--card);border-image-width:9px;scroll-snap-align:start}
+.r-specimen[aria-pressed=true]{color:var(--light);text-shadow:var(--shadow);border-image:var(--board);border-image-width:12px}
+.r-specimen:disabled{opacity:.79}
+.r-specimen>span:not(.botanical){flex:1;max-width:190px}
+.r-specimen small{margin-top:2px;line-height:1.1}
+.r-specimen .botanical{width:clamp(50px,5.3vw,84px)!important;height:auto!important;aspect-ratio:1}
+
+/* The herbarium. Margins follow the painted gilding, clasps and central ribbon. */
+.r-book{margin:auto;display:flex;flex-direction:column;justify-content:center;gap:8px;align-items:center;width:min(100%,150vh,1460px);min-height:100%}
+.r-index,.r-chapters{display:flex;align-items:center;gap:5px}
+.r-index{width:93%;justify-content:space-between}
+.r-chapters{flex:1}
+.r-chapters .btn{min-height:58px;font-size:1.04em;padding:8px 13px 10px;flex:0 1 207px;line-height:1.01}
+.r-chapters small{line-height:1.05;font-size:.81em}
+.r-total{display:grid;gap:5px;font-size:.95em;text-align:center;padding:11px 22px 13px;border-image:var(--leather);text-shadow:var(--shadow);color:var(--light)}
+.r-total progress{width:100%;height:8px;accent-color:#6a9c16;border-radius:20px;overflow:hidden}
+.r-single{display:none}
+.r-spread{width:100%;flex:auto;min-height:min(67vh,630px);max-height:855px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:stretch;position:relative;background:url('/rc2r-folio.webp') center / 100% 100% no-repeat;filter:drop-shadow(0 6px 6px #270a168a);color:#583221}
+.r-page{display:flex;flex-direction:column;justify-content:space-evenly;gap:clamp(5px,1.1vh,18px);text-align:center;align-items:center;min-width:0;padding:clamp(33px,5.4vh,58px) 7% clamp(40px,6.6vh,79px) 10%;container-type:inline-size}
+.r-paper{display:contents}
+.r-page-1{padding-inline:7% 10%}
+.r-page h2{color:#733414;font-size:clamp(22px,6.3cqi,39px);line-height:1.04;font-weight:900;margin:0 8%;letter-spacing:.01em}
+.r-page p{margin:0;text-wrap:pretty}
+.r-page .btn{padding-inline:16px}
+.r-page .r-actions{gap:4px}
+.r-entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;align-content:space-evenly;gap:clamp(4px,1.6cqi,22px);width:100%}
+.r-entry{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;font-size:clamp(13px,3.54cqi,21px);line-height:1.08;overflow-wrap:anywhere;letter-spacing:-.02em;color:#58301a;padding:8px 3px;border-radius:17px}
+.r-entry .botanical,.r-entry>.art{width:min(26cqi,15vh,165px)!important;height:auto!important;aspect-ratio:1;filter:drop-shadow(0 2px 3px #7f38123b)}
+.r-entry small{color:#82461f}
+.r-entry[aria-pressed=true]{border-image:var(--card);border-image-width:12px;filter:drop-shadow(0 2px 2px #86451b45)}
+.r-entry:hover{background:#fffae76e}
+.r-pager{width:100%}
+.r-pager b{min-width:19%}
+.r-line{color:#753f1d}
+.r-mount{display:flex;gap:4%;justify-content:center;align-items:center;width:100%;margin:0 auto}
+.r-mount figure{margin:0;display:grid;justify-items:center;flex:none;filter:drop-shadow(0 3px 4px #68361140)}
+.r-mount figure .botanical,.r-mount figure>.art{width:min(43cqi,21vh,224px)!important;height:auto!important;aspect-ratio:1}
+.r-mount figcaption{font-size:.9em;color:#713d1e}
+.r-stats{display:grid;gap:10px;font-size:.95em;text-align:left;max-width:51%}
+.r-stats span+span{border-top:var(--rule);padding-top:7px}
+.r-phases{display:flex;justify-content:center;width:100%;gap:clamp(1px,1cqi,8px);border-block:var(--rule);padding:3px 0}
+.r-phases button{min-width:44px;width:min(15.7cqi,8.5vh);aspect-ratio:1;border-radius:50%}
+.r-phases .botanical{width:90%!important;height:auto!important;aspect-ratio:1}
+.r-phases [aria-pressed=true]{border-image:var(--gold);border-image-width:12px}
+.r-ranks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;max-width:100%}
+.r-seal{display:flex;align-items:center;gap:4px;padding:3px 6px;font-size:clamp(12px,3.13cqi,17px)}
+.r-seal i{display:grid;place-items:center;min-width:18px;min-height:18px;font-style:normal;font-size:15px}
+.r-seal:not(:disabled) i{width:19px;height:19px;background:#647718;color:#ffffd4;box-shadow:0 0 0 1px #bc8e3b;border-radius:50%}
+.r-seal[data-arg="1"] i{background-color:#49a31e}
+.r-seal[data-arg="2"] i{background-color:#3277a5}
+.r-seal[data-arg="3"] i{background-color:#8f458a}
+.r-seal[data-arg="4"] i{background-color:#bd6915}
+.r-seal[aria-pressed=true]{border-image:var(--card);border-image-width:7px;padding-inline:9px}
+.r-seal:disabled i{background:transparent}
+.r-seal:disabled{filter:none;color:#795234}
+.r-stemma{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));width:100%;gap:0 4px;position:relative}
+.r-stemma:after{content:'';position:absolute;bottom:0;inset-inline:calc(50% / var(--n));height:10px;border:2px solid #995525;border-top:none;border-radius:0 0 12px 12px}
+.r-node{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:start;padding:4px 2px 13px;font-size:.91em;line-height:1.09;overflow-wrap:anywhere}
+.r-root{position:relative;padding-block:4px 0}
+.r-root:before{content:'';position:absolute;top:-11px;height:12px;border-left:2px solid #995525}
+.r-node .botanical,.r-node>.art{width:min(20cqi,10vh)!important;height:auto!important;aspect-ratio:1}
+.r-verse{font:750 clamp(16px,4.7cqi,24px)/1.1 var(--heading);color:#7a3a22;max-width:94%}
+.r-children{display:flex;gap:4px;justify-content:start;max-width:100%;overflow:auto}
+.r-children .btn{font-size:.92em;flex:none;min-height:44px}
+.r-trait{display:grid;align-items:center;gap:2px 6px;grid-template-columns:1fr auto;border-top:var(--rule);text-align:left;width:96%;padding:5px 0}
+.r-trait>span{font-weight:900;color:#36681c}
+.r-trait>small{grid-column:1/-1;color:#844724}
+.r-traits-1 .r-trait>span{color:#99372f}
+.r-page[class*=r-rewards] .r-trait{font-size:1.09em}
+
+/* Compact screens retain individual touch targets. In portrait only one
+   side of the open spread is visible, in landscape both pages stay usable. */
+@media(max-width:1120px),(max-height:710px){
+ .r-studio,.r-book{font-size:15px}
+ .r-studio{grid-template-columns:minmax(0,1fr) clamp(269px,31vw,330px);gap:10px;padding:0}
+ .r-sheet.card,.r-shelf.card{padding:14px}
+ .r-sheet{gap:9px}
+ .r-modes .btn{font-size:15px;padding-inline:14px}
+ .r-book{width:100%}
+ .r-page .btn{padding-inline:13px;font-size:14px}
+ .r-chapters .btn{padding:6px 12px;min-height:50px}
+ .r-index{width:98%}
+ .r-total{padding-inline:14px}
+ .r-page{gap:5px}
+ .r-entry{font-size:clamp(12.5px,3.8cqi,16px)}
+ .r-rewards-0 .r-paper>.art,.r-rewards-1 .r-paper>.art{width:48px;height:48px}
 }
-.r-lab, .r-book { display: flex; flex-direction: column; min-height: 100%; gap: 12px }
-.r-book { height: 100% }
-.r-lab h2, .r-book h2, .r-restore h2, .r-lab h3 {
-  color: var(--mulberry);
-  font: bold clamp(22px, 2vw, 29px)/1.07 Alegreya, Georgia, serif;
-  margin: 0 0 8px;
-  text-wrap: balance;
-  text-shadow: 0 1px #fff7da;
+@media(min-width:716px) and (max-width:980px){
+ .r-chapters .btn{font-size:14px;padding-inline:10px;gap:3px}
+ .r-chapters .btn img{width:26px;height:26px}
+ .r-modes .btn{padding-inline:10px;gap:2px}
+ .r-page{font-size:14px}
+ .r-page h2{margin-inline:11%;font-size:21px}
+ .r-seal{padding-inline:3px}
+ .r-plate{font-size:15px;padding-inline:5px}
+ .r-ranks{gap:0 2px}
 }
-.r-lab h3 { font-size: 21px; margin: 0 }
-.r-lab p, .r-restore p, .r-book p { margin: 8px 0; text-wrap: pretty }
-.r-actions, .r-head, .r-jobs, .r-job, .r-line, .r-ranks, .r-stages, .r-children, .r-shelf-head {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+@media(max-width:715px){
+ .shade.labBg{background:url('/rc2r-atelier.webp') center top / auto 61% no-repeat,url('/rc2r-desk.webp') center / cover}
+ .shade.labBg:has(.r-active){background-size:auto 51%,cover}
+ .panel:is(.lab,.book)>.content{padding:5px}
+ .r-studio{grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:12px}
+ .r-heading h2{font-size:clamp(22px,6cqi,28px)}
+ .r-heading p{font-size:14px;padding-inline:14px}
+ .r-theatre{width:100%;gap:15px}
+ .r-glass{width:min(calc(87cqi / var(--jars)),20vh)}
+ .r-plate{font-size:clamp(13px,3.8cqi,19px);padding:7px 3px;line-height:1.04;border-image-width:7px}
+ .r-plate small{font-size:12px}
+ .r-modes{padding:6px;gap:2px;width:min(510px,100%)}
+ .r-modes .btn{flex:auto;font-size:clamp(12px,3.7cqi,18px);padding:7px 5px 8px;gap:1px;min-height:44px}
+ .r-modes .btn img{width:16px;height:16px}
+ .r-sheet.card,.r-shelf.card{width:min(100%,555px);padding:14px}
+ .r-sheet{gap:8px}
+ .r-sheet>h2{font-size:23px}
+ .r-requirements li{min-height:37px}
+ .r-requirements li img{width:27px;height:27px}
+ .r-restore-actions{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+ .r-restore-actions .btn{flex:auto;padding-inline:12px}
+ .r-next{grid-template-columns:minmax(103px,40%) 1fr;padding-top:8px}
+ .r-next .btn{font-size:13px;flex-wrap:wrap;gap:2px;padding:7px 10px 9px}
+ .r-next small{text-align:left}
+ .r-shelf.card{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+ .r-shelf-head{display:flex;align-items:center;justify-content:space-between}
+ .r-shelf-head h3{margin:0;font-size:18px}
+ .r-shelf-head .btn{padding:5px 10px;font-size:13px}
+ .r-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));min-height:0;gap:3px}
+ .r-specimen{max-width:none;min-width:0;padding:9px 10px}
+ .r-specimen>span:not(.botanical){max-width:none}
+ .r-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .r-index{flex-wrap:wrap;justify-content:center}
+ .r-chapters{flex:1 0 100%;gap:2px}
+ .r-chapters .btn{flex:1;flex-direction:column;gap:2px;padding:5px 2px 6px;font-size:clamp(12px,3.6vw,16px);min-height:62px;border-image-width:16px}
+ .r-chapters small{display:none}
+ .r-chapters .btn img{width:30px;height:30px}
+ .r-single{display:block}
+ .r-total{padding:8px 17px 9px;font-size:14px;gap:3px}
+ .r-book{width:min(100%,540px);gap:4px}
+ .r-spread{grid-template-columns:1fr;background-position:left center;background-size:200% 100%;min-height:0;max-height:740px}
+ .r-spread.r-turned{background-position:right center}
+ .r-spread.r-turned .r-page-0,.r-spread:not(.r-turned) .r-page-1{display:none}
+ .r-page{padding:clamp(30px,5vh,47px) 7% clamp(34px,6vh,60px) 10%;gap:8px}
+ .r-page-1{padding-inline:7% 10%}
+ .r-page h2{margin-inline:8%}
+ .r-entries{gap:4px}
+ .r-entry{font-size:clamp(12.5px,4.1cqi,17px)}
+ .r-entry .botanical,.r-entry>.art{width:min(27cqi,13vh)!important}
+ .r-entry:only-child{grid-column:2}
+ .r-seal{font-size:12px;padding-inline:3px;gap:0}
+ .r-page .btn{font-size:14px;gap:3px;padding-inline:12px}
+ .r-page .r-actions{gap:3px}
+ .r-phases{flex-wrap:wrap}
 }
-.r-head, .r-shelf-head { justify-content: space-between }
-.r-lab .r-actions .btn, .r-book .r-actions .btn { flex: 0 1 auto; min-width: 44px }
-.r-restore {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  min-height: 100%;
-  padding: clamp(8px, 4vh, 36px) 2px;
+@media(max-width:390px) and (max-height:780px){
+ .r-studio,.r-page{font-size:14px}
+ .r-theatre{gap:7px}
+ .r-studio{gap:6px}
+ .r-heading h2{font-size:21px}
+ .r-heading p{font-size:13px}
+ .r-requirements li{min-height:30px}
+ .r-heading h2{display:none}
+ .r-heading p{padding:10px 18px;font-size:15px}
+ .r-entry{padding:2px;gap:2px}
+ .r-entry .botanical,.r-entry>.art{width:min(27cqi,11.8vh)!important}
+ .r-page .r-entries{gap:2px}
+ .r-page.r-atlas-0,.r-page.r-tree-0{padding-block:26px 31px}
+ .r-sheet.card{padding:12px;gap:5px}
+ .r-entries{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .r-page{gap:4px;padding-block:26px 31px}
+ .r-entry{font-size:14px}
+ .r-page .btn{font-size:13px;padding-inline:12px}
+ .r-seal{padding-inline:0;gap:1px;font-size:11.5px}
+ .r-seal[aria-pressed=true]{padding-inline:3px}
+ .r-mount figure .botanical,.r-mount figure>.art{width:17vh!important}
+ .r-phases{gap:0}
+ .r-ranks{gap:0 6px;flex-wrap:nowrap;overflow:auto;justify-content:start;scrollbar-width:thin}
+ .r-seal{flex:none}
 }
-.r-restore > .card { width: min(415px, 100%); padding: 22px 18px }
-.r-building { filter: drop-shadow(0 10px 8px #2c152c99) }
-.r-building .art { width: clamp(120px, 25vw, 215px); height: auto }
-.r-steps { display: grid; gap: 6px; justify-content: center; margin: 14px 0; text-align: left; color: var(--moss) }
-.r-restore .r-hint { margin: 14px 0; font: italic 19px/1.2 Alegreya, Georgia, serif }
-.r-job.card { display: flex; flex: 1 1 310px; padding: 6px 12px; text-align: left }
-.r-job > span:not(.botanical) { flex: 1 1 120px }
-.r-lab small, .r-book small { font-size: 13px; font-weight: 700; display: block }
-.r-job strong { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; color: var(--mulberry) }
-.r-blocked.card { margin: auto; max-width: 440px; padding: 22px }
-.r-blocked .r-actions { margin-top: 15px }
-.r-work {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(335px, .92fr);
-  flex: 1;
-  align-items: center;
-  gap: 12px;
+@media(max-height:540px) and (min-width:716px){
+ .panel:is(.lab,.book)>.content{padding:3px 6px}
+ .r-studio,.r-book{font-size:14px}
+ .r-studio{align-content:center;grid-template-columns:minmax(0,1fr) clamp(258px,38%,335px);gap:5px}
+ .r-theatre{gap:9px}
+ .r-heading h2{font-size:19px}
+ .r-heading p{padding:1.3em 1em .56em;font-size:13px}
+ .r-glass{width:min(calc(87cqi / var(--jars)),25vh)}
+ .r-plate{font-size:13px;padding:5px 3px 6px;border-image-width:7px}
+ .r-plate small{font-size:12px}
+ .r-modes{padding:3px 7px;gap:3px}
+ .r-modes .btn{padding:5px 12px 6px;font-size:14px;min-height:44px}
+ .r-sheet.card,.r-shelf.card{padding:11px 14px;gap:4px}
+ .r-sheet>h2{font-size:21px}
+ .r-sheet .btn{font-size:14px;min-height:44px;padding:5px 12px}
+ .r-next{padding-top:5px;gap:4px}
+ .r-requirements li{min-height:28px}
+ .r-requirements li img{width:24px;height:24px}
+ .r-restore-actions{display:flex;gap:2px;justify-content:center;flex-wrap:wrap}
+ .r-restore-actions .btn{font-size:13px;padding-inline:10px}
+ .r-book{gap:2px;height:100%;flex-direction:row}
+ .r-spread{min-height:0;min-width:0;flex:1;height:100%;grid-template-rows:minmax(0,1fr)}
+ .r-paper{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;overflow:auto;scrollbar-width:thin;width:100%;height:100%;gap:3px}
+ .r-paper>*{flex-shrink:0}
+ .r-index,.r-chapters{gap:4px;flex-direction:column;align-items:stretch}
+ .r-index{width:142px}
+ .r-chapters .btn{flex:none}
+ .r-total{font-size:13px}
+ .r-chapters .btn{padding:3px 7px 5px;gap:4px;font-size:14px;min-height:44px}
+ .r-chapters .btn img{width:26px;height:26px}
+ .r-chapters small{display:none}
+ .r-total{padding:6px 12px;gap:0}
+ .r-page{gap:4px;padding-block:17px 19px;font-size:13px;min-height:0}
+ .r-page h2{font-size:20px;margin-inline:8%}
+ .r-entries{gap:4px}
+ .r-page .btn{font-size:13px;padding:6px 10px;min-height:44px}
+ .r-entry{gap:3px;padding:4px 1px;font-size:clamp(12px,4.1cqi,15px)}
+ .r-entry .botanical,.r-entry>.art{width:min(21cqi,14.4vh)!important}
+ .r-mount figure .botanical,.r-mount figure>.art{width:14vh!important}
+ .r-mount figcaption{display:none}
+ .r-phases{padding-block:1px}
+ .r-node .botanical,.r-node>.art{width:34px!important}
+ .r-node{font-size:12px;padding-top:1px}
+ .r-root{padding-top:2px}
+ .r-verse{font-size:15px}
+ .r-entries{flex-shrink:0}
+ .r-ranks{gap:0 6px;flex-wrap:nowrap;overflow:auto;justify-content:start;scrollbar-width:thin}
+ .r-seal{font-size:12px;padding-inline:2px;flex:none}
+ .r-stats{gap:1px;max-width:64%;line-height:1.04}
+ .r-stats img{width:17px;height:17px}
+ .r-tree-1 .r-paper{gap:1px}
+ .r-stats span+span{padding-top:1px}
 }
-.r-bench { display: grid; min-width: 0; gap: 12px; align-content: center }
-.r-flasks {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  color: #ffe4a8;
-  font: bold 24px/1 Alegreya, Georgia, serif;
-  text-shadow: 0 1px 3px #24132e;
-}
-.r-tray, .r-entry, .r-node, .r-specimen {
-  display: flex;
-  position: relative;
-  box-sizing: border-box;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 5px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: center;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-.r-tray {
-  flex-direction: column;
-  gap: 4px;
-  flex: 0 1 126px;
-  color: #fff3cc;
-  font: 800 14px/1.14 Nunito, sans-serif;
-  text-shadow: 0 1px 2px #160f1f;
-  background: #291539da;
-  border: 2px solid #e8ba6e;
-  box-shadow: inset 0 0 10px #d4944c55, 0 3px 4px #230d2899;
-}
-.r-tray.vacant { border-style: dashed; background-color: #271336ba }
-.r-tray .botanical, .r-tray > .art { max-width: 100%; object-fit: contain; flex-shrink: 0 }
-.r-book .botanical > img, .r-lab .botanical > img { width: 100%; height: 100%; object-fit: contain }
-.r-result { background: #4c2655de; box-shadow: 0 0 18px #f8c54d88 }
-.r-plan.card { padding: 12px; font-size: 15px }
-.r-plan > b { display: block; text-wrap: balance; margin: 0 0 7px }
-.r-odds { display: flex; flex-wrap: wrap; gap: 5px 10px; align-items: center; justify-content: center; margin-top: 10px; font-size: 14px }
-.r-odds b { color: var(--mulberry) }
-.r-odds p { margin: 0; flex-basis: 100%; font-size: 14px }
-.r-next, .r-total {
-  background: #312038eb;
-  border: 1px solid #e3ae61;
-  color: #fff3c9;
-  border-radius: 15px;
-  display: inline-block;
-  padding: 8px 14px;
-  font-size: 14px;
-  font-weight: 800;
-  text-wrap: pretty;
-}
-.r-shelf.card { min-width: 0; padding: 12px; display: block }
-.r-shelf-head { margin: 0 0 8px }
-.r-grid, .r-filters {
-  display: grid;
-  gap: 6px;
-  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
-  max-height: clamp(178px, 39vh, 344px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 4px;
-}
-.r-filters { max-height: none; margin-bottom: 5px; grid-template-columns: repeat(2, minmax(0, 1fr)) }
-.r-filters select {
-  font: 800 14px/1.1 Nunito, sans-serif;
-  color: var(--ink);
-  background: #fff1c8;
-  min-height: 44px;
-  border: 1px solid var(--trim);
-  border-radius: 12px;
-  padding: 4px;
-  max-width: 100%;
-}
-.r-specimen {
-  cursor: pointer;
-  gap: 6px;
-  background-color: #fff4d5a6;
-  border-color: #a76e3d80;
-  text-align: left;
-  font-size: 14px;
-}
-.r-specimen > span:not(.botanical) { flex: 1 1 auto; min-width: 0 }
-.r-specimen .botanical { flex: 0 0 auto; max-width: 40% }
-.r-specimen small { font-size: 12px; margin-top: 4px }
-.r-specimen:disabled { filter: saturate(.35); cursor: default }
-.r-entry[aria-pressed=true], .r-specimen[aria-pressed=true] {
-  background-color: #ffeda6d9;
-  box-shadow: inset 0 0 0 2px #8e5344;
-  border-color: #eea64e;
-  color: #5a2945;
-}
-.r-entry[aria-pressed=true] b, .r-specimen[aria-pressed=true] b { text-decoration: underline; text-underline-offset: 3px }
-.r-lab button:focus-visible, .r-book button:focus-visible, .r-filters select:focus-visible { outline: 3px solid #7d4594; outline-offset: -2px }
-@media (hover: hover) {
-  .r-tray:not(div):hover, .r-node:hover, .r-entry:hover, .r-specimen:not(:disabled):hover {
-    cursor: pointer;
-    box-shadow: inset 0 0 0 2px #e6a14c;
-    border-color: #8e5344;
-  }
-}
-.r-spread {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  min-height: 390px;
-  flex: 1;
-  padding: 3.8% 4.4% 4%;
-  gap: 7%;
-  background: #ffe4ae url('/m1-folio.webp') center / 100% 100% no-repeat;
-  filter: drop-shadow(0 6px 5px #1e0e25aa);
-}
-.r-single { display: none }
-.r-page {
-  display: flex;
-  flex-direction: column;
-  justify-content: safe center;
-  align-items: center;
-  min-width: 0;
-  min-height: 0;
-  max-height: min(54dvh, 435px);
-  padding: 4px;
-  overflow: auto;
-  scrollbar-color: #ad6d43 #f1cf92;
-  scrollbar-width: thin;
-}
-.r-page > * { flex: none; max-width: 100% }
-.r-page h2 { margin: 0 0 6px }
-.r-page .art { vertical-align: middle; object-fit: contain }
-.r-entries {
-  display: grid;
-  width: 100%;
-  gap: 5px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.r-entry, .r-node {
-  font: 800 14px/1.1 Nunito, sans-serif;
-  flex-direction: column;
-  gap: 4px;
-  cursor: pointer;
-}
-.r-entry { min-height: 126px; background: #f2ce844f; border-color: #ae764357; padding: 6px 3px }
-.r-entry b, .r-node b, .r-tray b { max-width: 100%; text-wrap: balance; hyphens: auto }
-.r-entry small { margin-top: auto; color: #663849 }
-.r-entry .botanical, .r-entry .art, .r-node .botanical, .r-node .art { max-width: 100%; object-fit: contain }
-.r-pager { margin-top: 8px; width: 100%; justify-content: space-between }
-.r-stages { gap: 1px; align-items: center; margin: 4px 0; flex-wrap: nowrap; width: 100% }
-.r-stages .botanical { flex: 0 1 auto; min-width: 0; max-width: 25% }
-.r-line { font-weight: 800; font-size: 14px; color: #64394c; margin: 2px 0 5px }
-.r-stats { display: grid; gap: 4px; font-weight: 800 }
-.r-ranks { margin: 8px 0; gap: 4px 8px; font-weight: 700; font-size: 13px }
-.r-ranks .btn { padding-inline: 10px; font-size: 13px }
-.r-verse { font: italic 19px/1.2 Alegreya, Georgia, serif; text-wrap: balance }
-.r-stemma {
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  position: relative;
-  width: 100%;
-  padding-bottom: 9px;
-  margin-bottom: 9px;
-}
-.r-stemma::after {
-  content: '';
-  position: absolute;
-  inset: auto calc(50% / var(--n)) 0;
-  height: 9px;
-  border: 2px solid #946536;
-  border-top: 0;
-  border-radius: 0 0 7px 7px;
-}
-.r-root { flex-direction: row; margin-bottom: 4px }
-.r-root::before {
-  content: '';
-  position: absolute;
-  height: 9px;
-  width: 2px;
-  top: -10px;
-  background-color: #946536;
-}
-.r-children { margin-bottom: 4px }
-.r-trait {
-  display: grid;
-  width: 100%;
-  grid-template-columns: minmax(0, 1fr) auto;
-  text-align: left;
-  align-items: center;
-  gap: 1px 8px;
-  padding: 5px 2px;
-  border-bottom: 1px solid #a477424d;
-}
-.r-trait span { color: var(--moss); font-weight: 900 }
-.r-trait small { grid-column: 1 / -1 }
-@media (max-width: 850px) {
-  .r-head { justify-content: center }
-  .r-head .btn, .r-book .btn { font-size: 14px; padding-inline: 8px }
-  .r-work { grid-template-columns: 1fr 1fr }
-  .r-grid { grid-template-columns: 1fr }
-  .r-tray { font-size: 13px; padding: 4px 2px }
-  .r-flasks { font-size: 18px; gap: 2px }
-  .r-entry, .r-node { font-size: 13px }
-  .r-spread { gap: 5%; min-height: 355px }
-  .r-page { max-height: max(285px, 52dvh) }
-  .r-entry { min-height: 110px }
-}
-@media (max-width: 715px) {
-  .r-book { height: auto; gap: 6px }
-  .r-work { display: flex; flex-direction: column; align-items: stretch }
-  .r-lab { gap: 8px }
-  .r-bench { gap: 6px }
-  .r-lab .btn, .r-ranks { font-size: 13px; padding-inline: 8px }
-  .r-grid { max-height: none; grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); padding: 0 }
-  .r-book .r-head, .r-lab .r-head { gap: 4px }
-  .r-book .r-head .r-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px }
-  .r-head .r-actions { flex: 1 1 100%; gap: 2px }
-  .r-head .r-actions .btn { flex: 1; padding-inline: 5px; font-size: 13px }
-  .r-restore { flex-direction: column; padding: 3px 0; gap: 4px }
-  .r-restore .card { padding: 16px 12px }
-  .r-building .art { width: min(29vw, 124px) }
-  .r-total { padding: 4px 10px }
-  .r-spread {
-    min-height: auto;
-    grid-template-columns: minmax(0, 1fr);
-    background-size: 200% 100%;
-    background-position: left center;
-    padding: 8% 4% 8% 7%;
-  }
-  .r-spread.r-turned { background-position: right center; padding-inline: 4% 7% }
-  .r-spread.r-turned .r-page:first-child, .r-spread:not(.r-turned) .r-page:last-child { display: none }
-  .r-page { overflow: visible; max-height: none }
-  .r-single { display: block }
-  .r-tray .botanical, .r-tray > .art { height: 57px !important }
-  .r-plan.card, .r-shelf.card { padding: 10px }
-  .r-pager { justify-content: center }
-  .r-specimen { gap: 9px; font-size: 15px }
-  .r-specimen small { font-size: 13px }
-}
-@media (max-width: 390px) {
-  .r-entry { font-size: 12px; min-height: 102px; padding: 4px 1px; hyphens: auto }
-  .r-entries { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .r-entry .art, .r-entry .botanical { height: 58px !important }
-  .r-tray small { font-size: 11px }
-  .r-tray { font-size: 12px; hyphens: auto }
-  .r-trait, .r-plan.card, .r-stats { font-size: 14px }
-}
-@media (min-width: 380px) and (max-width: 715px) {
-  .r-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .r-specimen { flex-direction: column; font-size: 14px; gap: 3px; text-align: center }
-  .r-specimen > span:not(.botanical) { max-width: 100% }
-  .r-specimen .botanical { height: 48px !important }
-  .r-specimen small { font-size: 12px; margin-top: 2px }
-}
-@media (max-width: 390px) and (max-height: 780px) {
-  .r-book .r-spread { padding-block: 6% }
-  .r-entry { min-height: 91px }
-  .r-entry .art, .r-entry .botanical { height: 48px !important }
-}
-@media (max-height: 520px) and (min-width: 716px) {
-  .r-restore { padding: 3px }
-  .r-restore > .card { max-width: 66%; padding: 10px 14px }
-  .r-building > .art { width: 148px }
-  .r-lab, .r-bench { gap: 5px }
-  .r-lab .r-head { justify-content: space-between }
-  .r-shelf.card, .r-plan.card { padding: 6px }
-  .r-grid { max-height: 121px; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)) }
-  .r-specimen { gap: 4px; padding: 4px; font-size: 13px }
-  .r-specimen .botanical { max-width: 33% }
-  .r-tray { gap: 3px; padding: 3px }
-  .r-tray .botanical, .r-tray > .art { height: 45px !important }
-  .r-tray small { display: none }
-  .r-plan b { font-size: 13px; margin-bottom: 4px }
-  .r-plan .btn { font-size: 13px }
-  .r-page { max-height: none; padding: 0 3px }
-  .r-entries { gap: 3px }
-  .r-page:has(.r-entries) h2 { display: none }
-  .r-page h2 { font-size: 19px }
-  .r-entry { min-height: 82px; padding: 3px; gap: 2px }
-  .r-entry .art, .r-entry .botanical { height: 43px !important }
-  .r-stages .botanical { height: 48px !important }
-  .r-pager { margin-top: 4px }
-  .r-spread { min-height: 200px; padding-block: 2.5%; grid-template-rows: minmax(0, 1fr) }
-  .r-book { gap: 6px }
+@media(max-height:540px) and (min-width:716px),(max-width:390px) and (max-height:780px){
+ .r-tree-1 .r-paper>.r-actions:last-child{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+ .r-tree-1 .r-paper>.r-actions:last-child .btn{min-height:46px;padding:6px 9px}
 }

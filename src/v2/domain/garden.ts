@@ -69,13 +69,13 @@ export function auras(s: GameState, bed: number, target: Genome | null = s.beds[
   return effects
 }
 
-export function cycleSeconds(s: GameState, bed: number) {
+export function cycleSeconds(s: GameState, bed: number, seed?: Genome) {
   const b = s.beds[bed]
-  const p = b?.plant
+  const p = seed ? {...seed, mature:false} : b?.plant
   if (!p) return 0
   const bonus = p.mature ? botany[2] : botany[0]
   const rate = 1 + (s.knowledge.includes(bonus.id) ? bonus.rateBonus! : 0)
-  const aura = auras(s, bed)[p.mature ? 'regrowth' : 'growth']
+  const aura = auras(s, bed,p)[p.mature ? 'regrowth' : 'growth']
   return baseSeconds(p) / (D.beds.speed[b.level - 1] * (1 + aura) * rate)
 }
 
@@ -329,4 +329,3 @@ export function workGarden(s: GameState) {
   if (selling) sellAll(s)
   s.helperStatus = status === 'idle' && (visited.size || selling) ? 'working' : status
 }
-

@@ -1,11 +1,11 @@
-import { D, P, busy, common, type GameState, type Plant, type Slot } from './model'
+import { D, P, busy, common, type GameState, type Genome, type Plant, type Slot } from './model'
 import { addSeed, addStack, capacity, createPlant, defect, fruitPrice, ordinaryStock,
   protectedPlant, resetCycle, takeSeed, total, trait, used } from './economy'
 
 const N = D.nursery
 const ratio = D.seeds.fruitPerExtraction
 
-export function baseSeconds(p: Plant) {
+export function baseSeconds(p: Genome & {mature:boolean}) {
   const d = P[p.species]
   return p.mature && d.regrowthSec
     ? d.regrowthSec * (1 + trait(p, 'rebloom') + defect(p, 'weak_bloom'))

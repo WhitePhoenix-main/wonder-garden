@@ -194,10 +194,13 @@ export function consumeFruit(s: GameState, species: string, count: number, confi
   s.fruit = s.fruit.filter(b => b.count)
 }
 
-export function extractable(s: GameState, species: string, auto = false) {
-  const count = freeFruit(s).reduce((n, {item, free}) =>
+export function availableFruit(s: GameState, species: string, auto = false) {
+  return freeFruit(s).reduce((n, {item, free}) =>
     n + (item.species === species && (!auto || !item.rarity) ? free : 0), 0)
-  return Math.floor(count / D.seeds.fruitPerExtraction)
+}
+
+export function extractable(s: GameState, species: string, auto = false) {
+  return Math.floor(availableFruit(s,species,auto) / D.seeds.fruitPerExtraction)
 }
 
 export function extract(s: GameState, species: string, count: number, confirm = false, auto = false) {

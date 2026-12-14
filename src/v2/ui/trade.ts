@@ -4,14 +4,15 @@ import { buyPrice, capacity, extractable, ordinaryStock, profile, protectedPlant
   saleNeedsConfirmation, saleValue, seedCount, total, used } from '../domain/economy'
 import { canRescue } from '../domain/garden'
 import { helperInterval, orderProgress, orderReady, reserved } from '../domain/orders'
-import { productionRemaining, productionStatus } from '../domain/nursery'
+import { productionCycle, productionRemaining, productionStatus } from '../domain/nursery'
 import { art, btn, esc, genome, img, name, plant, price, rarity, regionName, roman, t, time, trait, type View } from './kit'
 import './trade.css'
 
 // No mutable references to plants or stacks survive a command. Keep only
 // navigation and stable selection IDs here, including during automatic sales.
-let market = 'buy', bag = 'seed', nursery = 'live', selected = 'sunflower'
+let market = 'buy', bag = 'seed', nursery = 'work', selected = 'sunflower'
 let amount = 1, chosen = 0, pinned = 0, slot = 0, search = '', rank = ''
+let candidate = 0, mode: 'fruit' | 'seed' = 'fruit'
 let previous: View['page'] | undefined
 const seeds = () => t('Семена', 'Seeds')
 const fruit = () => t('Урожай', 'Harvest')
@@ -19,15 +20,18 @@ const buy = () => t('Купить', 'Buy')
 const sell = () => t('Продать', 'Sell')
 const orders = () => t('Заказы', 'Orders')
 const home = () => btn('t-home', t('В сад', 'Garden'))
-const coins = (n: number) => `<span class="wg-coin">${price(n)}</span>`
-const tab = (current: string, values: [string, string][]) =>
-  `<div class="tabs wg-tabs">${values.map(([id, label]) => btn('t-tab', label, id, id === current ? 'primary' : '')).join('')}</div>`
-const artCell = (i: number, who = false) => {
-  const cols = who ? 3 : 4
-  return `<span aria-hidden="true" class="${who ? 'wg-buyer' : 'wg-wares'}" style="background-image:url(${art(who ? 'buyers20' : 'wares20')});background-position:${100 * (i % cols) / (cols - 1)}% ${i >= cols ? 100 : 0}%"></span>`
-}
+const coins = (n: number) => `<span class="tr-coin">${price(n)}</span>`
+
+const heading = (label: string) => `<h2 class="tr-sign">${label}</h2>`
+const choice = (act: string, label: string, id: string, pressed: boolean) =>
+  btn(act, label, id, pressed ? 'primary' : '').replace('<button ', `<button aria-pressed="${pressed}" `)
+const tab = (current: string, values: [string, string, string][]) =>
+  `<div class="tr-tabs">${values.map(([id, label, icon]) => choice('t-tab', img(icon, 31) + label, id, id === current)).join('')}</div>`
+const portrait = (i: number) => `<span aria-hidden="true" class="tr-buyer" style="background-image:url(${art('buyers20')});background-position:${50 * (i % 3)}% ${i >= 3 ? 100 : 0}%"></span>`
 const empty = (icon: string, title: string, hint: string, action: string) =>
-  `<div class="card wg-empty">${img(icon, 110)}<h3>${title}</h3><span>${hint}</span>${action}</div>`
+  `<div class="card tr-empty">${img(icon, 94)}<h3>${title}</h3>${hint}${action}</div>`
+const meter = (fraction: number) => `<span class="tr-meter"><i style="width:${Math.max(0, Math.min(1, fraction)) * 100}%"></i></span>`
+const stars = (level: number) => `<span class="tr-stars" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i class="${level >= i ? 'lit' : ''}"></i>`).join('')}</span>`
 const option = (label: string, v: string, checked: boolean) => `<option value="${esc(v)}" ${checked ? 'selected' : ''}>${label}</option>`
 const number = (max: number) => Math.min(Math.max(1, max), amount)
 function quantity(max: number) {
@@ -38,7 +42,7 @@ function quantity(max: number) {
   for (let k = 1; k <= max; k += k < 50 ? 1 : 10 ** (Math.floor(Math.log10(k)) - 1) * 5)
     amounts.add(k)
   const options = [...amounts].sort((a, b) => a - b).map(x => option(String(x), String(x), x === n))
-  return `<div class="wg-step">
+  return `<div class="tr-step">
     ${btn('t-n', '−', n - 1, '', n <= 1)}
     <select data-trade="t-n" aria-label="${t('Количество', 'Quantity')}">${options.join('')}</select>
     ${btn('t-n', '+', n + 1, '', n >= max)}
@@ -51,8 +55,8 @@ function improve(s: GameState, building: 'helper' | 'basket' | 'nursery') {
   if (issue === 'max') return `<b>${t('Высший уровень', 'Maximum level')}</b>`
   const label = building === 'basket'
     ? `${t('Корзина', 'Basket')} → ${capacity({ ...s, basket: n })}`
-    : `${t('Улучшить до', 'Upgrade to')} ${roman(n)}`
-  return btn('t-up', label + ' ' + coins(cost), building, '', !!issue)
+    : `${t('Улучшить', 'Upgrade')} ${roman(n)}`
+  return btn('t-up', img('up', 23) + label + ' ' + coins(cost), building, 'primary', !!issue)
 }
 function surplus(s: GameState) {
   const value = quickSale(s)
@@ -60,31 +64,39 @@ function surplus(s: GameState) {
 }
 
 function shop(v: View) {
-  const s = v.s
+  const s = v.s, ad = progress.ad
   const products = D.plants.filter(p => Number.isFinite(buyPrice(s, p.id)))
   if (!products.some(p => p.id === selected)) selected = products[0].id
   const p = P[selected], unit = buyPrice(s, p.id)
   const max = Math.floor(s.coins / unit), n = number(max)
-  const ad = progress.ad
-  return `<div class="wg-booth"><div class="wg-counter">
-    <div><small>${t('Семена', 'Seeds')} · ${trait(p.family)}</small>
-      <h3>${name(p.id)}</h3>
-      <span>${img('time', 21)} ${time(p.firstGrowthSec)} · ${img('fruit', 23)} ×${p.fruitCount}</span>
-      <div>${p.regrowthSec ? t('Снова через ', 'Regrows in ') + time(p.regrowthSec) : t('Один урожай', 'Single harvest')}</div>
-    </div>${plant(p.id, 'ripe', 126)}
-  </div>
-  <div class="wg-line wg-purchase">${quantity(Math.max(1, max))}
-    ${btn('t-buy', buy() + ' ' + coins(unit * n), p.id, 'primary', !max)}
-    ${max ? '' : `<span>${t('Не хватает монет', 'Not enough coins')}</span>`}
-  </div></div>
-  <div class="wg-shelf">${products.map(x => `<button type="button" class="wg-cubby" aria-pressed="${x.id === p.id}" data-act="t-select" data-arg="${x.id}">
-    <span>${plant(x.id, 'seed', 78)}<b>×${seedCount(s, common(x.id))}</b></span>
-    <strong>${name(x.id)} ${coins(buyPrice(s, x.id))}</strong>
-  </button>`).join('')}</div>
-  ${canRescue(s) ? btn('t-rescue', t('Получить семя редиса', 'Claim a radish seed'), '', 'primary') : ''}
-  ${v.reward && s.ads < ad.limit && s.adAt <= s.active ? `<div class="card wg-line">${artCell(7)}
-    <b>${name(ad.species)} · ${seeds()} ×${ad.count}</b>
-    ${btn('reward', t('Смотреть рекламу', 'Watch an ad'))} ${home()}</div>` : ''}`
+  const packets = products.map(x => `<button class="tr-item" aria-pressed="${x.id === p.id}" data-act="t-select" data-arg="${x.id}">
+    <span class="tr-treasure">${plant(x.id, 'seed', 102)}<b>×${seedCount(s, common(x.id))}</b></span>
+    <strong>${name(x.id)}</strong>${coins(buyPrice(s, x.id))}
+  </button>`).join('')
+  return `<div class="tr-shop tr-desk">
+    <div class="tr-wares">
+      ${heading(t('Лавка семян', 'Seed shop'))}
+      <div class="tr-shelf">${packets}</div>
+    </div>
+    <aside class="card tr-ticket tr-purchase">
+      <div class="tr-specimen">${plant(p.id, 'ripe', 180)}
+        <div><small>${seeds()} · ${trait(p.family)}</small>
+        <h3>${name(p.id)}</h3></div>
+      </div>
+      <div class="tr-note tr-stats">
+        <div class="tr-line">${img('time', 27)}<span>${t('Первый урожай', 'First harvest')}</span><b>${time(p.firstGrowthSec)}</b></div>
+        <div class="tr-line">${plant(p.id, 'fruit', 30)}<span>${p.regrowthSec ? t('Снова через ', 'Regrows in ') + time(p.regrowthSec) : t('Один урожай', 'Single harvest')}</span><b>×${p.fruitCount}</b></div>
+      </div>
+      <div class="tr-line tr-unit"><b>${t('За одно семя', 'Per seed')}</b>${coins(unit)}</div>
+      ${quantity(Math.max(1, max))}
+      ${btn('t-buy', buy() + ' ' + coins(unit * n), p.id, 'primary', !max)}
+      ${max ? '' : `<small>${t('Не хватает монет', 'Not enough coins')}</small>`}
+      ${canRescue(s) ? btn('t-rescue', t('Получить семя редиса', 'Claim a radish seed'), '', 'primary') : ''}
+      ${v.reward && s.ads < ad.limit && s.adAt <= s.active ? `<div class="tr-ad">
+        <div class="tr-line">${plant(ad.species, 'seed', 40)}<b>${name(ad.species)} · ${seeds()} ×${ad.count}</b></div>
+        ${btn('reward', t('Смотреть рекламу', 'Watch an ad'))}</div>` : ''}
+    </aside>
+  </div>`
 }
 
 function letters(s: GameState) {
@@ -92,71 +104,87 @@ function letters(s: GameState) {
     'Hazel the baker|Rowan the trader|Lily the florist|Willow the owl|Tim the gardener').split('|')
   const requests = t('Испеку пирог к ужину.|Завтра ярмарка!|Собираю букет для друга.|Готовлю лунный эликсир.|Обустраиваю новый сад.',
     'I’ll bake a pie for dinner.|Tomorrow is market day!|A bouquet for a friend.|For my moonlight elixir.|I’m starting a new garden.').split('|')
-  return `<div class="card wg-line">${artCell(1)}
-    <span>${!s.helper ? t('Выполните первый заказ, и Листик начнёт помогать.', 'Fill your first order to recruit Leafy.') :
-      t('Для одного заказа можно отложить плоды. Листик их не продаст.', 'Set fruit aside for one order. Leafy will keep it safe.')}</span>
-  </div><div class="wg-letters">${s.orders.map((o, i) => {
-    if (!o.lines.length) return `<div class="card wg-line">${artCell(1)} ${t('Новое письмо через ', 'Next letter in ')}${time(o.refreshAt - s.active)}</div>`
-    const held = s.reserved === o.id
-    const counts = orderProgress(s, o)
-    return `<article class="card wg-letter ${held ? 'wg-selected' : ''}">
-      <div class="wg-line">${artCell(i, true)}
-        <div><h3>${clients[i]}</h3>${requests[i]}</div></div>
-      ${o.lines.map((l, j) => `<div class="wg-line wg-need">${plant(l.species, 'fruit', 46, l.rarity)}
-        <span>${name(l.species)}<small>${[l.rarity !== undefined && rarity(l.rarity), l.trait && trait(l.trait)].filter(Boolean).join(' · ')}</small></span>
-        <b>${counts[j]} / ${l.count}</b></div>`).join('')}
-      ${btn('t-order', t('Отдать', 'Deliver') + ' ' + coins(o.reward), o.id, 'primary', !orderReady(s, o))}
-      <div class="wg-actions">
-        ${btn('t-reserve', held ? t('Снять резерв', 'Unreserve') : t('Отложить', 'Reserve'), o.id, held ? 'primary' : '')}
-        ${btn('t-reject', t('Отказаться', 'Decline'), o.id)}
-      </div>
-    </article>`
-  }).join('')}</div>`
+
+  const hint = !s.helper ? t('Выполните первый заказ, и Листик начнёт помогать.', 'Fill your first order to recruit Leafy.') :
+    t('Для одного заказа можно отложить плоды. Листик их не продаст.', 'Set fruit aside for one order. Leafy will keep it safe.')
+  return `<div class="tr-mail">
+    <div class="tr-ribbon">${img('mail', 42)}${hint}</div>
+    <div class="tr-letters">${s.orders.map((o, i) => {
+      if (!o.lines.length) return empty('mail', t('Новое письмо через ', 'Next letter in ') + time(o.refreshAt - s.active), '', '')
+      const held = s.reserved === o.id
+      const counts = orderProgress(s, o)
+      return `<article class="card tr-letter ${held ? 'tr-held' : ''}">
+        <div class="tr-line">${portrait(i)}
+          <div><h3>${clients[i]}</h3>${requests[i]}</div></div>
+        ${o.lines.map((l, j) => `<div class="tr-note">
+          <div class="tr-line">${plant(l.species, 'fruit', 48, l.rarity)}
+            <div>${name(l.species)}<small>${[l.rarity !== undefined && rarity(l.rarity), l.trait && trait(l.trait)].filter(Boolean).join(' · ')}</small></div>
+            <b>${counts[j]} / ${l.count}</b>
+          </div>${meter(counts[j] / l.count)}
+        </div>`).join('')}
+        ${btn('t-order', t('Отдать', 'Deliver') + ' ' + coins(o.reward), o.id, 'primary', !orderReady(s, o))}
+        <div class="tr-actions">
+          ${btn('t-reserve', held ? t('Снять резерв', 'Unreserve') : t('Отложить', 'Reserve'), o.id, held ? 'primary' : '')}
+          ${btn('t-reject', t('Отказаться', 'Decline'), o.id)}
+        </div>
+      </article>`
+    }).join('')}</div>
+  </div>`
 }
 
 function inventory(v: View, isFruit: boolean) {
   const s = v.s, kind = isFruit ? 'fruit' : 'seed', items = isFruit ? s.fruit : s.seeds
-  const basket = `<div class="card wg-line ${isFruit ? '' : 'wg-seed-capacity'}">${img('basket', 44)}<b>${fruit()} · ${used(s)} / ${capacity(s)}</b>
-    ${improve(s, 'basket')}${v.page === 'bag' && isFruit ? surplus(s) : ''}</div>`
-  if (!items.length) return basket + (isFruit
+  const basket = isFruit ? `<div class="card tr-crate">
+    <div class="tr-line">${img('basket', 56)}
+      <div><b>${fruit()} · ${used(s)} / ${capacity(s)}</b>${meter(used(s) / capacity(s))}</div>
+    </div>${improve(s, 'basket')}${v.page === 'bag' ? surplus(s) : ''}
+  </div>` : ''
+  if (!items.length) return (isFruit
     ? empty('basket', t('Корзина пуста', 'Your basket is empty'), t('Соберите спелые растения в саду.', 'Pick ripe crops in your garden.'), home())
-    : empty('seed', t('Семян пока нет', 'Out of seeds'), t('Купите семена или получите их из плодов.', 'Buy seeds or extract them from fruit.'), btn('t-market', buy(), 'buy')))
+    : empty('seed', t('Семян пока нет', 'Out of seeds'), t('Купите семена или получите их из плодов.', 'Buy seeds or extract them from fruit.'), btn('t-market', buy(), 'buy', 'primary'))) + basket
   const matches = items.filter(item => (!rank || item.rarity === Number(rank)) &&
     (name(item.species) + ' ' + genome(item)).toLowerCase().includes(search.toLowerCase()))
-  const picker = `<div class="wg-filters">
+  const picker = `<div class="tr-filters">
     <input type="search" aria-label="${t('Поиск', 'Search')}" placeholder="${t('Вид или признак', 'Species or trait')}" maxlength="48" data-trade="t-search" value="${esc(search)}">
     <select aria-label="${t('Редкость', 'Rarity')}" data-trade="t-rank">${option(t('Все редкости', 'All rarities'), '', !rank)}
       ${D.genetics.rarities.map((_, i) => option(rarity(i), String(i), rank === String(i))).join('')}</select>
   </div>`
   const focused = matches.find(item => item.id === chosen) ?? matches[0]
-  if (!focused) return basket + picker + empty('seed', t('Совпадений нет', 'No matches'), '', btn('t-clear', t('Сбросить фильтры', 'Clear filters')))
-  const tiles = matches.map(item => `<button type="button" class="wg-cubby" data-act="t-stack" aria-pressed="${item.id === focused.id}" data-arg="${item.id}">
-    <span>${plant(item.species, kind, 78, item.rarity)}<b>×${item.count}</b>${item.protected ? img('shield', 25) : ''}</span>
-    <strong>${name(item.species)}<small>${rarity(item.rarity)}</small></strong>
-  </button>`).join('')
-  return basket + picker + `<div class="wg-desk"><div class="wg-shelf">${tiles}</div>
-    ${stackDetails(s, focused, kind, items.find(b => b.id === pinned), items.length)}</div>`
-}
 
+  if (!focused) return picker + empty('seed', t('Совпадений нет', 'No matches'), '', btn('t-clear', t('Сбросить фильтры', 'Clear filters'))) + basket
+  const tiles = matches.map(item => `<button class="tr-item" data-act="t-stack" aria-pressed="${item.id === focused.id}" data-arg="${item.id}">
+    <span class="tr-treasure">${plant(item.species, kind, 100, item.rarity)}<b>×${item.count}</b>${item.protected ? img('shield', 29) : ''}</span>
+    <strong>${name(item.species)}</strong><small>${rarity(item.rarity)}</small>
+  </button>`).join('')
+  return `<div class="tr-desk tr-bag">
+    <div class="tr-wares">${picker}<div class="tr-shelf">${tiles}</div></div>
+    ${stackDetails(s, focused, kind, items.find(b => b.id === pinned), items.length)}
+    ${basket}
+  </div>`
+}
 function stackDetails(s: GameState, item: Stack, kind: 'seed' | 'fruit', other: Stack | undefined, length: number) {
   const n = number(item.count)
   const hold = reserved(s, item.id)
   const available = extractable(s, item.species)
   const conversion = Math.min(available, Math.floor(n / D.seeds.fruitPerExtraction))
-  return `<article class="card wg-ticket">
-    <div class="wg-line">${plant(item.species, 'ripe', 88, item.rarity)}
+
+  return `<article class="card tr-ticket">
+    <div class="tr-line tr-sample">${plant(item.species, 'ripe', 96, item.rarity)}
       <div><h3>${name(item.species)} ×${item.count}</h3>${genome(item)}
-      ${hold ? `<small>${t('В резерве', 'Reserved')} ×${hold}</small>` : ''}</div></div>
-    ${other && item.id !== other.id ? `<div class="wg-line wg-need">${plant(other.species, 'ripe', 52, other.rarity)}
+      ${hold ? `<small>${t('В резерве', 'Reserved')} ×${hold}</small>` : ''}</div>
+    </div>
+    ${other && item.id !== other.id ? `<div class="tr-line tr-note">${plant(other.species, 'ripe', 60, other.rarity)}
       <div><b>${name(other.species)}</b><small>${genome(other)}</small></div></div>` : ''}
-    ${kind === 'seed' ? btn('t-sow', t('Посадить', 'Plant'), item.id, 'primary') : ''}
-    <div class="wg-actions">${btn('t-protect', item.protected ? t('Снять защиту', 'Unprotect') : t('Защитить', 'Protect'), item.id, item.protected ? 'primary' : '')}
+    ${kind === 'seed' ? btn('t-sow', img('trowel', 27) + t('Посадить', 'Plant'), item.id, 'primary') : ''}
+    <div class="tr-actions">${btn('t-protect', img('shield', 23) + (item.protected ? t('Снять защиту', 'Unprotect') : t('Защитить', 'Protect')), item.id, item.protected ? 'primary' : '')}
       ${length > 1 ? btn('t-pin', other ? t('Убрать сравнение', 'Stop comparing') : t('Сравнить', 'Compare'), other ? 0 : item.id) : ''}</div>
     ${other?.id === item.id ? `<small>${t('Выберите другую партию для сравнения.', 'Choose another stack to compare.')}</small>` : ''}
+    <div class="tr-rule"></div>
     ${quantity(item.count)}
     ${btn('t-sell', sell() + ' ' + coins(saleValue(s, item, n)), item.id + ',' + n, kind === 'fruit' ? 'primary' : '')}
-    ${kind === 'fruit' ? `<div class="wg-extract"><small>${t('Из любых свободных партий вида', 'From any free stacks of this species')} · ${D.seeds.fruitPerExtraction} → 1</small>
-      ${btn('t-extract', t('Обычные семена', 'Common seeds') + ' ×' + (conversion || 1), item.species + ',' + (conversion || 1), '', !available)}
+    ${kind === 'fruit' ? `<div class="tr-extract">
+      <small>${t('Из любых свободных партий вида', 'From any free stacks of this species')} · ${D.seeds.fruitPerExtraction} → 1</small>
+      ${btn('t-extract', img('seed', 25) + t('Обычные семена', 'Common seeds') + ' ×' + (conversion || 1), item.species + ',' + (conversion || 1), '', !available)}
       ${available > 1 ? btn('t-extract', t('Извлечь все', 'Extract all') + ' ×' + available, item.species + ',' + available) : ''}
     </div>` : ''}
   </article>`
@@ -164,122 +192,258 @@ function stackDetails(s: GameState, item: Stack, kind: 'seed' | 'fruit', other: 
 
 function collection(v: View) {
   const owned = decorations.filter(d => v.s.decor.includes(d.id))
-  return `<div class="card wg-line">${img('hammer', 42)}
-    <b>${t('Украшения', 'Decorations')} · ${owned.length} / ${decorations.length}</b>${btn('t-decor', t('Обустроить сад', 'Decorate garden'), '', 'primary')}</div>
-    <div class="wg-shelf">${owned.map(d => `<div class="wg-cubby"><span>${img(d.art, 79)}</span><strong>${d[v.lang]}</strong></div>`).join('')}</div>`
+  const action = btn('t-decor', t('Обустроить сад', 'Decorate garden'), '', 'primary')
+  if (!owned.length) return empty('hammer', t('Украшения для сада', 'Garden decorations'),
+    t('Выберите первое украшение для участка.', 'Pick a first decoration for your garden.'), action)
+  return `<div class="tr-collection">
+    <div class="tr-shelf">${owned.map(d => `<div class="tr-item"><span class="tr-treasure">${img(d.art, 104)}</span><strong>${d[v.lang]}</strong></div>`).join('')}</div>
+    <div class="card tr-crate">${img('hammer', 42)}
+      <b>${t('Украшения', 'Decorations')} · ${owned.length} / ${decorations.length}</b>${action}
+    </div>
+  </div>`
 }
+
+const greenhouse = (level: number) => level === 2 ? 'greenhouse' : 'greenhouse_' + Math.max(1, level)
+const bedName = (index: number) => t('Грядка ', 'Bed ') + (index + 1)
+const storageName = () => t('Хранилище', 'Storage')
+const workName = () => t('Выращивание', 'Production')
 
 function chamber(s: GameState) {
   const N = D.nursery, level = s.nursery
-  if (!level) return empty('greenhouse', t('Спящая оранжерея', 'A sleeping greenhouse'),
-    t('Восстановите лабораторию. В подарок откроется хранилище живых растений.', 'Restore the laboratory to unlock live plant storage for free.'),
-    btn('t-lab', t('К лаборатории', 'Laboratory'), '', 'primary'))
-  const n = level + 1
-  const head = `<div class="card wg-line">${img('greenhouse', 72)}
-    <div><h3>${t('Питомник', 'Nursery')} ${roman(level)}</h3>
-      ${t('Хранение', 'Storage')} · ${s.storage.length} / ${N.storagePlants[level]} · ${t('Грядки', 'Beds')} ×${N.productionBeds[level]}
-      ${n <= 5 ? `<small>${roman(n)} · ${t('Мест', 'Spaces')} ×${N.storagePlants[n]} · ${t('Грядки', 'Beds')} ×${N.productionBeds[n]} · ${time(N.offlineHours[n] * 3600)} ${t('офлайн', 'offline')}</small>` : ''}
-      ${upgrade(s, 'nursery').issue === 'nursery2' ? `<small>${t('Вырастите 2 гибрида и откройте 8 грядок Сумеречного сада.', 'Grow 2 hybrids and open 8 Twilight Garden beds.')}</small>` : ''}
-    </div>${improve(s, 'nursery')}</div>`
-  return head + tab(nursery, [['live', t('Хранилище', 'Storage')], ['work', t('Выращивание', 'Production')]]) +
-    (nursery === 'live' ? storage(s) : production(s))
+  const working = !level || nursery === 'work'
+  const tabs = level ? tab(nursery, [['work', workName(), 'leaf'], ['live', storageName(), 'basket']]) : ''
+  const f = total(s.bufferFruit), g = total(s.bufferSeeds)
+  const next = level + 1
+  const preview = !s.slots.length
+  const bottom = `<div class="tr-strips">
+    <div class="card tr-strip tr-tier">
+      ${img(greenhouse(level), 72)}
+      <div><b>${t('Уровень', 'Level')}${level ? ' ' + roman(level) : ''}</b>${stars(level)}</div>
+      ${level ? improve(s, 'nursery') : img('lock', 30)}
+    </div>
+    <div class="card tr-strip">
+      ${preview || !working
+        ? `${img('basket', 52)}<div><b>${storageName()} · ${s.storage.length} / ${N.storagePlants[level || 1]}</b>
+            <small>${level ? t('Живые растения', 'Living plants') : t('Откроется на уровне I', 'Unlocks at level I')}</small></div>`
+        : `<div><b>${t('Запасы', 'Produce')}</b>
+            <div class="tr-stock">${img('fruit', 26)}${f}/${N.fruitCapacity[level]} ${img('seed', 26)}${g}/${N.seedCapacity[level]}</div>
+          </div>${btn('t-collect', t('Забрать', 'Collect'), '', 'primary', !(f + g))}`}
+    </div>
+    <div class="card tr-strip tr-hours">${img('time', 49)}
+      <div><b>${t('Офлайн', 'Offline')} · ${time(N.offlineHours[Math.max(level, 2)] * 3600)}</b>
+        <small>${preview ? t('С уровня II', 'From level II') : t('Грядки', 'Beds') + ' ×' + s.slots.length}</small></div>
+    </div>
+  </div>`
+  return `<div class="tr-conservatory">
+    ${working ? production(s, tabs) : `<div class="tr-library">${tabs}${storage(s)}</div>`}
+    ${bottom}
+    ${next <= 5 && level >= 2 ? `<div class="tr-ribbon tr-next">${img(greenhouse(next), 38)}
+      ${t('Уровень', 'Level')} ${roman(next)} · ${t('Мест', 'Spaces')} ×${N.storagePlants[next]} · ${t('Грядки', 'Beds')} ×${N.productionBeds[next]} · ${time(N.offlineHours[next] * 3600)} ${t('офлайн', 'offline')}
+    </div>` : ''}
+  </div>`
+}
+
+function location(s: GameState, p: Plant) {
+  const b = s.beds.find(b => b.plant?.id === p.id)
+  return b ? regionName(b.region) + ' №' + (b.index + 1) : storageName() + ' №' + (s.storage.indexOf(p) + 1)
 }
 function resident(s: GameState, p: Plant) {
-  const b = s.beds.find(b => b.plant?.id === p.id)
-  const location = b ? regionName(b.region) + ' №' + (b.index + 1) : t('Хранилище', 'Storage')
   const status = busy(s, p.id) ? t('В опыте', 'In a trial') : protectedPlant(s, p) ? t('Под защитой', 'Protected') :
     p.mature ? t('Взрослое', 'Adult') : Math.floor(100 * p.progress) + '%'
-  return `<div class="wg-line">${plant(p.species, p.mature ? 'ripe' : 'young', 69, p.rarity)}
-    <div><h3>${name(p.species)}</h3>${genome(p)}<small>${location} · ${status}</small></div></div>`
+  return `<div class="tr-line">${plant(p.species, p.mature ? 'ripe' : 'young', 80, p.rarity)}
+    <div><h3>${name(p.species)}</h3>${genome(p)}<small>${location(s, p)} · ${status}</small></div></div>`
 }
 function storage(s: GameState) {
   const garden = s.beds.flatMap(b => b.plant ?? [])
   const full = s.storage.length >= D.nursery.storagePlants[s.nursery]
-  return `<div class="card">${t('Здесь рост останавливается. Взрослые растения можно использовать в лаборатории.',
+  return `<div class="tr-ribbon">${img('leaf', 32)}${t('Здесь рост останавливается. Взрослые растения доступны для опытов.',
     'Growth pauses here. Adult plants can still take part in experiments.')}</div>
-    <div class="wg-pots">${s.storage.map(p => `<div class="card wg-letter">${resident(s, p)}
-      <div class="wg-actions">${btn('t-place', t('На грядку', 'To garden'), p.id, 'primary')}
+    ${s.storage.length ? `<div class="tr-pots">${s.storage.map(p => `<article class="card tr-letter">${resident(s, p)}
+      <div class="tr-actions">${btn('t-place', t('На грядку', 'To garden'), p.id, 'primary')}
       ${btn('t-guard', p.protected ? t('Снять защиту', 'Unprotect') : t('Защитить', 'Protect'), p.id)}</div>
       ${P[p.species].lifecycle === 'single' && p.mature ? btn('t-preserve', t('Вернуть семя', 'Save as seed'), p.id, '', busy(s, p.id)) : ''}
-    </div>`).join('')}</div>
-    ${garden.length ? `<h3 class="wg-heading">${t('Перенести из сада', 'Move from the garden')}</h3>
-      <div class="wg-pots">${garden.map(p => `<div class="card wg-letter">${resident(s, p)}
+    </article>`).join('')}</div>` : ''}
+    ${garden.length ? `${heading(t('Из сада', 'From the garden'))}
+      <div class="tr-pots">${garden.map(p => `<article class="card tr-letter">${resident(s, p)}
         ${btn('t-store', full ? t('Нет места', 'Storage full') : t('На хранение', 'Store plant'), p.id, '', full)}
-      </div>`).join('')}</div>` : !s.storage.length ? home() : ''}`
+      </article>`).join('')}</div>` : !s.storage.length ? empty('trowel',
+        t('Пустые полки', 'Empty shelves'), t('Посадите растение в саду, затем перенесите его сюда.', 'Plant a crop in the garden, then move it here.'), home()) : ''}`
 }
-function production(s: GameState) {
-  const N = D.nursery, level = s.nursery
-  if (!s.slots.length) return empty('greenhouse', t('Выращивание откроется на уровне II', 'Unlock production at level II'),
-    t('Растения будут давать плоды или семена, даже когда вас нет.', 'Grow fruit or seeds even when you are away.'), home())
-  const f = total(s.bufferFruit), g = total(s.bufferSeeds)
-  const i = Math.min(slot, s.slots.length - 1)
-  const candidates = [...s.storage, ...s.beds.flatMap(b => b.plant ?? [])]
+
+function unlock(s: GameState) {
+  if (!s.nursery) return `<h3>${t('Спящая оранжерея', 'A sleeping greenhouse')}</h3>
+    ${img(greenhouse(1), 146)}
+    <div>${t('Восстановите лабораторию, и питомник откроется бесплатно.', 'Restore the laboratory to unlock the nursery for free.')}</div>
+    <div class="tr-note">
+      <div class="tr-line">${img('leaf', 28)}<b>I · ${t('Хранение растений', 'Living plant storage')}</b></div>
+      <div class="tr-line">${img('time', 28)}<b>II · ${t('Выращивание офлайн', 'Offline growing')}</b></div>
+    </div>
+    ${btn('t-lab', t('К лаборатории', 'Laboratory'), '', 'primary')}`
+  const hybrids = s.matured.filter(id => P[id].generation > 1).length
+  const beds = s.beds.filter(b => b.region === 'twilight' && b.level).length
+  return `<h3>${t('Выращивание · II', 'Production · II')}</h3>
+    ${img(greenhouse(2), 122)}
+    ${t('Улучшите питомник, чтобы получать плоды и семена, даже когда вас нет.', 'Upgrade the nursery to grow fruit and seeds while away.')}
+    <div class="tr-note">
+      <div class="tr-line"><span>${t('Выращено гибридов', 'Hybrids grown')}</span>${Math.min(2, hybrids)}/2</div>
+      ${meter(hybrids / 2)}
+      <div class="tr-line"><span>${t('Грядки Сумеречного сада', 'Twilight Garden beds')}</span>${Math.min(8, beds)}/8</div>
+      ${meter(beds / 8)}
+    </div>
+    ${btn('t-tab', storageName(), 'live', 'primary')}`
+}
+
+function dome(s: GameState, index: number, active: boolean, draft?: Plant) {
+  const b = s.slots[index], status = productionStatus(s, index)
   const reasons = {
-    idle: t('Свободно', 'Empty'), empty: t('Нет обычных семян', 'Out of common seeds'),
-    full: t('Заберите продукцию', 'Collect produce'), protected: t('Под защитой', 'Protected'),
-    ready: t('Готово', 'Ready'), growing: t('Рост', 'Growing')
+    idle: t('Свободно', 'Empty'), empty: t('Семена!', 'Seeds!'),
+    full: t('Сбор!', 'Full!'), protected: t('Защита', 'Guarded'),
+    ready: t('Готово', 'Ready'), growing: time(productionRemaining(s, index))
   }
-  return `<div class="card wg-line">
-    <div>${img('fruit', 29)} ${f} / ${N.fruitCapacity[level]} · ${img('seed', 29)} ${g} / ${N.seedCapacity[level]}
-      <small>${t('До ', 'Up to ')}${time(N.offlineHours[level] * 3600)} ${t('офлайн', 'offline')} · ${t('Скорость', 'Speed')} 1/${N.cycleMultiplier}</small></div>
-      ${btn('t-collect', t('Забрать', 'Collect'), '', 'primary', !(f + g))}</div>
-    <div class="wg-pots">${s.slots.map((b, j) => {
-      const status = productionStatus(s, j)
-      return `<div class="card wg-letter ${i === j ? 'wg-selected' : ''}">
-        <h3>${t('Грядка', 'Bed')} ${j + 1} · ${reasons[status]}</h3>
-        ${b.species ? `<div class="wg-line">${plant(b.species, b.mode, 54)}
-          <div><b>${name(b.species)}</b> · ${b.mode === 'seed' ? seeds() : fruit()}
-          ${status === 'growing' ? `<small>${time(productionRemaining(s, j))}</small>` : ''}
-          ${P[b.species].lifecycle === 'single' ? `<small>${t('Запас семян', 'Seed supply')} ×${ordinaryStock(s, b.species)}</small>` : ''}
-          ${b.remainder ? `<small>${t('Остаток плодов', 'Fruit left over')} ×${b.remainder}</small>` : ''}</div>
-        </div>${btn('t-withdraw', t('Освободить', 'Clear bed'), j) }` :
-        i === j ? t('Выберите растение ниже', 'Select a plant below') : btn('t-slot', t('Назначить', 'Assign'), j)}
-      </div>`
-    }).join('')}</div>
-    ${s.slots[i].species ? '' : `<div class="card"><h3>${t('Растение для грядки', 'Plant for bed')} ${i + 1}</h3>
-      ${t('Одноразовые культуры расходуют семена из сумки. Плодов на одно обычное семя', 'Single-harvest crops use seeds from your bag. Fruit per common seed')} · ${D.seeds.fruitPerExtraction}.</div>
-      <div class="wg-pots">${candidates.map(p => {
-        const locked = protectedPlant(s, p) || busy(s, p.id)
-        return `<div class="card wg-letter">${resident(s, p)}
-          <div class="wg-actions">${btn('t-produce', fruit(), [i, p.id, 'fruit'].join(), '', locked)}
-          ${btn('t-produce', seeds(), [i, p.id, 'seed'].join(), '', locked)}</div></div>`
-      }).join('') || home()}</div>`}`
+  // With no unlocked beds the illustrated samples carry a lock, never a fake timer.
+  const species = !b ? ['strawberry', 'blueberry', 'moonflower'][index] : b.species ?? draft?.species
+  const p = b?.plant ?? draft
+  const label = !b ? img('lock', 22) + ' II' : !b.species && draft ? t('Выбор', 'Preview') : reasons[status]
+  const picture = species ? plant(species, !b || !p || p.mature || draft || p.progress >= .7 ? 'ripe' :
+    p.progress >= .32 ? 'adult' : 'young', 170, p?.rarity) : `<span class="tr-add">+</span>`
+  const inside = `<span class="tr-glass">${picture}</span>
+    <span class="tr-label">${label}</span>
+    ${b?.plant ? meter(b.plant.progress) : ''}
+    ${b?.species ? `<span class="tr-token">${img(b.mode, 34)}</span>` : ''}`
+  if (!b) return `<div class="tr-jar">${inside}</div>`
+  return `<button class="tr-jar" data-act="t-slot" data-arg="${index}" aria-pressed="${active}"
+    aria-label="${bedName(index)} · ${species ? name(species) + ' · ' : ''}${reasons[status]}">${inside}</button>`
+}
+
+function production(s: GameState, tabs: string) {
+  const n = s.slots.length
+  const i = Math.max(0, Math.min(slot, n - 1))
+  const candidates = [...s.storage, ...s.beds.flatMap(b => b.plant ?? [])]
+  const usable = (p: Plant) => !busy(s, p.id) && !protectedPlant(s, p)
+  const p = candidates.find(x => x.id === candidate) ?? candidates.find(usable) ?? candidates[0]
+  const page = Math.floor(i / 3)
+  const indices = n ? s.slots.map((_, j) => j).slice(page * 3, page * 3 + 3) : [0, 1, 2]
+  const select = n ? `<div class="tr-control">
+    ${btn('t-slide', '‹', (i + n - 1) % n, 'tr-arrow').replace('<button ', `<button aria-label="${t('Предыдущая грядка', 'Previous bed')}" `)}
+    <h3>${bedName(i)} / ${n}</h3>
+    ${btn('t-slide', '›', (i + 1) % n, 'tr-arrow').replace('<button ', `<button aria-label="${t('Следующая грядка', 'Next bed')}" `)}
+  </div>` : ''
+  const panel = !n ? unlock(s) : s.slots[i].species ? planted(s, i) : assign(s, i, p, candidates)
+  return `<div class="tr-desk tr-studio">
+    <div class="tr-workbench">
+      ${tabs || heading(workName())}
+      <div class="tr-domes">${indices.map(j => dome(s, j, j === i, j === i && !s.slots[i]?.species ? p : undefined)).join('')}</div>
+    </div>
+    <aside class="card tr-ticket tr-machine ${n ? '' : 'tr-locked'}">${select}${panel}</aside>
+  </div>`
+}
+
+function supply(s: GameState, species: string) {
+  return P[species].lifecycle === 'single'
+    ? `<div class="tr-line">${img('seed', 28)}<span>${t('Семена для посева', 'Seeds for replanting')}</span>×${ordinaryStock(s, species)}</div>`
+    : `<div class="tr-line">${img('leaf', 28)}<span>${t('Повторный урожай без семян', 'Regrows without seeds')}</span></div>`
+}
+
+function planted(s: GameState, i: number) {
+  const b = s.slots[i], species = b.species!
+  const reasons = {
+    idle: '', empty: t('Кончились обычные семена', 'Out of common seeds'),
+    full: t('Заберите продукцию', 'Collect produce'), protected: t('Под защитой', 'Protected'),
+    ready: t('Готово', 'Ready'), growing: t('Следующий сбор через ', 'Next harvest in ') + time(productionRemaining(s, i))
+  }
+  return `<div class="tr-line tr-sample">${plant(species, b.mode, 69, b.plant?.rarity)}
+    <div><b>${name(species)}</b><small>${b.mode === 'seed' ? seeds() : fruit()}</small></div></div>
+    <div class="tr-note">
+      <b>${reasons[productionStatus(s, i)]}</b>
+      ${b.plant ? meter(b.plant.progress) : ''}
+      ${supply(s, species)}
+      ${b.remainder ? `<small>${t('Остаток плодов', 'Fruit left over')} ×${b.remainder}</small>` : ''}
+    </div>
+    ${b.plant ? `<small>${genome(b.plant)}</small>` : ''}
+    ${btn('t-withdraw', t('Освободить грядку', 'Clear bed'), i)}`
+}
+
+function assign(s: GameState, i: number, p: Plant | undefined, candidates: Plant[]) {
+  if (!p) return `${img('trowel', 69)}<b>${t('Нет живых растений', 'No live plants')}</b>
+    <span>${t('Сначала посадите растение на грядку в саду.', 'Plant a crop in your garden first.')}</span>${home()}`
+  const pick = candidates.map(x => option(name(x.species) + ' · ' + location(s, x), String(x.id), x.id === p.id)).join('')
+  const reason = busy(s, p.id) ? t('В опыте', 'In a trial') : protectedPlant(s, p) ? t('Под защитой', 'Protected') : ''
+  return `<label class="tr-line tr-choice">${plant(p.species, 'ripe', 53, p.rarity)}
+    <span>${name(p.species)}</span>
+    <select aria-label="${t('Выбор растения', 'Choose plant')}" data-trade="t-candidate">${pick}</select>
+  </label><small>${location(s, p)} · ${genome(p)}</small>
+    <div class="tr-rule"></div>
+    <b>${t('Режим производства', 'Production mode')}</b>
+    <div class="tr-actions" role="group" aria-label="${t('Режим производства', 'Production mode')}">
+      ${choice('t-mode', img('fruit', 27) + fruit(), 'fruit', mode === 'fruit')}
+      ${choice('t-mode', img('seed', 27) + seeds(), 'seed', mode === 'seed')}
+    </div>
+    <div class="tr-note">
+      <div class="tr-line">${img('time', 28)}<span>${t('До сбора', 'Until harvest')}</span>${time((1 - p.progress) * productionCycle(s, p))}</div>
+      ${supply(s, p.species)}
+      ${mode === 'seed' ? `<div class="tr-line">${img('fruit', 27)} ×${D.seeds.fruitPerExtraction} → ${img('seed', 25)} ×1</div>` : ''}
+    </div>
+    ${btn('t-produce', reason || t('Запустить', 'Start'), [i, p.id, mode].join(), 'primary', !!reason)}`
 }
 
 function guardian(s: GameState) {
   const lvl = s.helper, h = D.helper
-  if (!lvl) return empty('bear', t('Привет, я Листик!', 'Hi, I’m Leafy!'),
-    t('Выполните первый заказ на рынке, и я помогу собирать урожай.', 'Fill your first order at the market and I’ll help with the harvest.'),
-    btn('t-market', orders(), 'orders', 'primary'))
+  if (!lvl) return `<div class="tr-helper tr-invite"><div class="card tr-ticket">
+    ${img('heart', 54)}
+    <h3>${t('Привет, я Листик!', 'Hi, I’m Leafy!')}</h3>
+    <p>${t('Выполните первый заказ на рынке, и я помогу собирать урожай.', 'Fill your first order at the market and I’ll help with the harvest.')}</p>
+    ${btn('t-market', img('mail', 33) + orders(), 'orders', 'primary')}
+  </div></div>`
   const status: Record<string, string> = {
     working: t('Работаю в саду', 'Tending the garden'), protected: t('Бережно обхожу защищённые растения', 'Skipping protected plants'),
     full: t('Освободите место в корзине', 'Make space in the basket'), seeds: t('Мне нужны обычные семена', 'I need common seeds')
   }
   const opts = [
     ['harvest', 1, t('Собирать урожай', 'Harvest crops')],
-    ['replant', h.replantMinLevel, t('Повторять посев из сумки', 'Replant from the bag')],
-    ['extract', h.extractMinLevel, t('Извлекать семена для посева', 'Extract missing seeds')],
+    ['replant', h.replantMinLevel, t('Повторный посев', 'Replant from the bag')],
+    ['extract', h.extractMinLevel, t('Извлекать семена', 'Extract missing seeds')],
     ['sell', h.sellMinLevel, t('Продавать излишки', 'Sell surplus')]
   ] as const
   const territory = lvl >= h.allRegionMinLevel ? t('Все территории', 'All regions') :
     [regionName(s.region), lvl >= h.multiRegionMinLevel && s.helperOptions.second !== s.region && regionName(s.helperOptions.second)].filter(Boolean).join(' · ')
-  return `<div class="card wg-line wg-guardian">${img('cheer', 116)}
-    <div><h3>${t('Листик', 'Leafy')} ${roman(lvl)} · ${status[s.helperStatus] ?? t('Жду урожай', 'Waiting for crops')}</h3>
-      ${territory}<small>${t('Грядок за обход', 'Beds per round')} · ${h.bedsPerTick[lvl]} · ${time(helperInterval(s))}</small>
-      <small>${t('Следующий обход через ', 'Next round in ')}${time(s.helperAt - s.active)}</small>
-    </div>${improve(s, 'helper')}</div>
-    <div class="wg-pots">${opts.map(([id, min, label]) => {
-      const on = s.helperOptions[id]
-      return `<div class="card wg-line"><b>${label}</b>
-        ${btn('t-toggle', lvl < min ? img('lock', 22) + ' ' + roman(min) : on ? t('Вкл.', 'On') : t('Выкл.', 'Off'), id, on ? 'primary' : '', lvl < min)}</div>`
-    }).join('')}</div>
-    <div class="card wg-line"><div><b>${t('Резерв для заказа', 'Order reserve')}</b>
-      <small>${s.reserved ? t('Сохраняю нужные плоды', 'Keeping your requested fruit') : t('Выберите письмо на рынке', 'Choose a letter at the market')}</small></div>
-      ${s.reserved ? btn('t-reserve', t('Снять резерв', 'Unreserve'), s.reserved) : btn('t-market', orders(), 'orders')}</div>
-    <div class="card wg-line"><div>${t('Второй участок', 'Second region')} · ${roman(h.multiRegionMinLevel)} · ${t('Весь сад', 'All regions')} · ${roman(h.allRegionMinLevel)}
-      <small>${t('Пока вас нет, я отдыхаю. Семена за монеты не покупаю.', 'I rest while you are away. I never spend your coins.')}</small></div>
-      ${lvl === h.multiRegionMinLevel ? `<select data-trade="t-second" aria-label="${t('Вторая территория', 'Second region')}">${s.regions.map(r => option(regionName(r), r, r === s.helperOptions.second)).join('')}</select>` : ''}
-      ${btn('t-nursery', t('Питомник', 'Nursery'))}</div>`
+
+  const left = s.helperAt - s.active
+  const visit = helperInterval(s)
+  return `<div class="tr-helper">
+    <div class="card tr-visit">
+      <div class="tr-line">${img('time', 48)}
+        <div><b>${status[s.helperStatus] ?? t('Жду урожай', 'Waiting for crops')}</b>
+          <small>${territory} · ${t('Грядки', 'Beds')} ×${h.bedsPerTick[lvl]} · ${time(visit)}</small>
+        </div>
+      </div>
+      ${meter(1 - left / visit)}
+      <small>${t('Следующий обход через ', 'Next round in ')}${time(left)}</small>
+    </div>
+    <div class="card tr-ticket tr-tasks">
+      <div class="tr-line">
+        <h3>${t('Листик', 'Leafy')} ${roman(lvl)}</h3>${stars(lvl)}
+      </div>
+      ${improve(s, 'helper')}
+      <div class="tr-rule"></div>
+      ${opts.map(([id, min, label], i) => {
+        const on = s.helperOptions[id]
+        return `<button class="tr-toggle" data-act="t-toggle" data-arg="${id}" aria-pressed="${on}" ${lvl < min ? 'disabled' : ''}>
+          ${img(['basket', 'trowel', 'seed', 'coin'][i], 35)}
+          <span>${label}</span>
+          <b>${lvl < min ? img('lock', 22) + ' ' + roman(min) : on ? t('Вкл.', 'On') : t('Выкл.', 'Off')}</b>
+        </button>`
+      }).join('')}
+      <div class="tr-note">
+        <div class="tr-line"><div><b>${t('Резерв для заказа', 'Order reserve')}</b>
+          <small>${s.reserved ? t('Плоды отложены', 'Fruit set aside') : t('Выберите письмо', 'Pick a letter')}</small></div>
+          ${s.reserved ? btn('t-reserve', t('Снять резерв', 'Unreserve'), s.reserved) : btn('t-market', orders(), 'orders')}</div>
+      </div>
+      ${lvl === h.multiRegionMinLevel ? `<label class="tr-line"><span>${t('Второй участок', 'Second region')}</span><select data-trade="t-second">${s.regions.map(r => option(regionName(r), r, r === s.helperOptions.second)).join('')}</select></label>`
+        : `<small>${t('Второй участок', 'Second region')} · ${roman(h.multiRegionMinLevel)} · ${t('Весь сад', 'All regions')} · ${roman(h.allRegionMinLevel)}</small>`}
+      <small>${t('Пока вас нет, я отдыхаю. Семена за монеты не покупаю.', 'I rest while you are away. I never spend your coins.')}</small>
+      ${btn('t-nursery', img(greenhouse(s.nursery), 31) + t('Питомник', 'Nursery'))}
+    </div>
+  </div>`
 }
 
 export function trade(v: View, arg?: string): string {
@@ -295,11 +459,11 @@ export function trade(v: View, arg?: string): string {
   if (v.page === 'helper') body = guardian(s)
   else if (v.page === 'nursery') body = chamber(s)
   else if (v.page === 'bag') {
-    body = tab(bag, [['seed', seeds()], ['fruit', fruit()], ['decor', t('Декор', 'Decor')]]) +
+    body = tab(bag, [['seed', seeds(), 'seed'], ['fruit', fruit(), 'fruit'], ['decor', t('Декор', 'Decor'), 'hammer']]) +
       (bag === 'decor' ? collection(v) : inventory(v, bag === 'fruit'))
   } else {
-    body = tab(market, [['buy', artCell(0) + buy()], ['sell', artCell(2) + sell()], ['orders', artCell(1) + orders()]]) +
-      surplus(s) + (market === 'orders' ? letters(s) : market === 'sell' ? inventory(v, true) : shop(v))
+    body = `<div class="tr-head">${tab(market, [['buy', buy(), 'shop'], ['sell', sell(), 'basket'], ['orders', orders(), 'mail']])}
+      ${surplus(s)}</div>` + (market === 'orders' ? letters(s) : market === 'sell' ? inventory(v, true) : shop(v))
   }
   return `<div class="wg-trade">${body}</div>`
 }
@@ -312,7 +476,9 @@ function resetSelection() {
 export function resetTrade() {
   market = 'buy'
   bag = 'seed'
-  nursery = 'live'
+  nursery = 'work'
+  candidate = 0
+  mode = 'fruit'
   selected = 'sunflower'
   slot = 0
   previous = undefined
@@ -386,7 +552,10 @@ export function tradeAction(v: View, act: string, arg = ''): boolean {
     case 't-store': v.confirm(t('Перенести растение в хранилище? Рост остановится.', 'Store this plant? Growth will pause.'), () => v.run({ type: 'store', id })); break
     case 't-place': v.place(id); break
     case 't-preserve': v.confirm(t('Заменить растение его точным семенем без сбора плодов?', 'Turn this plant into an identical seed instead of harvesting fruit?'), () => v.run({ type: 'preserve', id })); break
-    case 't-slot': slot = id; break
+    case 't-slide':
+    case 't-slot': if (s.slots[id]) slot = id; break
+    case 't-mode': if (arg === 'fruit' || arg === 'seed') mode = arg; break
+    case 't-candidate': candidate = id; break
     case 't-produce':
       if (c === 'fruit' || c === 'seed') {
         const question = t('Перенести растение на грядку питомника? Одноразовые культуры будут расходовать обычные семена.',

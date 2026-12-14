@@ -1,15 +1,19 @@
 import './ui/style.css'
+import './ui/shell.css'
+import './ui/chapters.css'
+import {lobby,howTo,awards,preferences} from './ui/lobby'
 import {D,P,type Genome} from './domain/model'
 import {validate} from './content'
 import {dayChange,execute,newGame,tick,decorations,progress,type Command} from './application'
-import {canRescue,costToPlant,harvestable,protectedPlant} from './domain/garden'
+import {canRescue,costToPlant,remaining,harvestable,protectedPlant} from './domain/garden'
 import {quickSale,total,used} from './domain/economy'
+import {orderReady} from './domain/orders'
 import {productionStatus} from './domain/nursery'
 import {connectPlatform} from './platform'
 import {createStorage} from './persistence/storage'
 import {gardenAudio} from '../runtime/audio'
 import {createWorld,type Options} from './world/garden'
-import {btn,esc,genome,img,lang,language,name,plant,price,t,time,type Page,type View} from './ui/kit'
+import {btn,meter,esc,genome,img,lang,language,name,plant,price,regionName,t,time,type Page,type View} from './ui/kit'
 import {issueText} from './ui/messages'
 import {bedPage,decorPage,free,journal,knowledge,mapPage,seedsFor} from './ui/pages'
 import {research,researchAction,resetResearch} from './ui/research'
@@ -41,8 +45,8 @@ function confirm(message:string,yes:()=>void){
 const entropy=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const primary:Page[]=['garden','lab','market','book','bag']
 function title(page:Page){
- return {garden:t('Сад','Garden'),lab:t('Селекция','Breeding'),market:t('Рынок','Market'),book:t('Альманах','Almanac'),bag:t('Сумка','Bag'),
- journal:t('Дневник садовника','Garden journal'),menu:'Wonder Garden',bed:t('На грядке','Garden bed'),map:t('Карта','Map'),decor:t('Обустройство','Decorate'),
+ return {guide:t('Как играть','How to play'),awards:t('Достижения','Achievements'),garden:t('Сад','Garden'),lab:t('Селекция','Breeding'),market:t('Рынок','Market'),book:t('Альманах','Almanac'),bag:t('Сумка','Bag'),
+ journal:t('Дневник','Journal'),menu:'Wonder Garden',bed:t('Моя грядка','My garden bed'),map:t('Карта','Map'),decor:t('Обустройство','Decorate'),
  settings:t('Настройки','Settings'),helper:t('Листик','Leafy'),nursery:t('Питомник','Nursery'),knowledge:t('Дерево знаний','Knowledge tree'),
  offline:t('С возвращением!','Welcome back!'),discovery:t('Результат опыта','Research result')}[page]
 }
@@ -55,10 +59,11 @@ async function start(){
  const loaded=await store.load()
  let s=loaded?.state??newGame(entropy()),saved=!!loaded,playing=false,hidden=false,offlineAt=loaded?.checkpoint??0
  let page:Page='menu',arg='',bed=12,pick:Genome|undefined,move=-1,fromStorage=0,inspect=false,choose=false,discovered:Genome|undefined,first=false
- let beforeSettings:Page='garden',report='',lastTime=performance.now(),savedAt=0,lastPaint=0,ad=false
+ let decorFilter=0,step=0,previousInfo:Page='menu',beforeSettings:Page='garden',report='',lastTime=performance.now(),savedAt=0,lastPaint=0,ad=false
  let offers:{seed:Genome,cost:number}[]=[]
  const options:Options={labels:cfg.labels,reduced:cfg.reduced,low:cfg.low,gesture:false,selected:[],spot:0,camera:cfg.camera}
- const world=createWorld(()=>s,options,handle)
+ let scene:ReturnType<typeof createWorld>|undefined
+ const world=()=>scene??=createWorld(()=>s,options,handle)
  const stats:Record<string,number>={}
  let lastInput=s.active,idle=false
  function event(id:string){
@@ -138,7 +143,9 @@ async function start(){
  window.addEventListener('pageshow',visibility)
  function clearPick(){pick=undefined;move=-1;fromStorage=0;inspect=choose=options.gesture=false;options.preview=undefined;options.selected=[]}
  function go(next:Page,value=''){
+  if(next==='guide'||next==='awards'){previousInfo=page;step=0}
   if(next==='settings'&&page!=='settings')beforeSettings=page
+  if(next!=='decor')decorFilter=0
   if(next!=='bed')clearPick()
   if(next==='menu'&&playing){save();offlineAt=Math.max(Date.now(),store.checkpoint);playing=false;host.gameplay(false);sound()}
   page=next;arg=value
@@ -194,7 +201,7 @@ async function start(){
  function reset(){
   const state=newGame(entropy())
   if(!store.reset(state)&&store.warning!=='unavailable')return toast(issueText(store.warning??'invalid'))
-  resetResearch();resetTrade();s=state;offlineAt=0;saved=true;world.center();play()
+  resetResearch();resetTrade();s=state;offlineAt=0;saved=true;world().center();play()
  }
  function objective():[string,Page,string?]{
   const plants=s.beds.flatMap(b=>b.plant?[b.plant]:[])
@@ -202,13 +209,19 @@ async function start(){
   const ready=s.jobs.find(j=>j.end<=s.time)
   if(ready)return [t('Заберите семя','Claim your seed'),'lab']
   if(canRescue(s))return [t('Подарок Листика','Leafy’s gift'),'market']
-  if(!s.stats.planted)return [t('Посадите редис','Plant a radish'),'bed']
+  if(!s.stats.planted)return [t('Посадите редис','Plant a radish'),'bed','radish']
+  if(!s.stats.orders&&s.orders.some(o=>orderReady(s,o)))return [t('Заказ для Листика','Leafy’s first order'),'market','orders']
   if(!s.stats.sold&&quickSale(s))return [t('Продайте урожай','Sell your harvest'),'market','sell']
   if(s.jobs.length)return [t('Опыт','Research')+' · '+time(Math.min(...s.jobs.map(j=>j.end))-s.time),'lab']
   if(!s.recipes.length){
-   if(!has('strawberry')&&free(s).length)return [t('Посадите клубнику','Plant strawberries'),'bed']
-   if(!has('sunflower')&&free(s).length&&s.coins>=P.sunflower.seedBuyPrice!)return [t('Посадите подсолнечник','Plant a sunflower'),'bed']
-   if(!s.stats.harvested)return [t('Соберите редис','Harvest radishes'),'garden']
+   if(!has('strawberry')&&free(s).length)return [t('Посадите клубнику','Plant strawberries'),'bed','strawberry']
+   if(!has('sunflower')&&free(s).length&&s.coins>=P.sunflower.seedBuyPrice!)return [t('Посадите подсолнечник','Plant a sunflower'),'bed','sunflower']
+   if(!s.stats.harvested){
+    const waiting=s.beds.findIndex(b=>b.plant?.species==='radish'&&b.plant.readyAt===null)
+    if(waiting!==-1)return [t('Редис','Radish')+' · '+time(remaining(s,waiting)),'bed','waiting']
+    if(!has('radish')&&free(s).length)return [t('Посадите редис','Plant a radish'),'bed','radish']
+    return [t('Соберите урожай','Harvest your crops'),'garden']
+   }
    if(!s.stats.orders)return [t('Заказ для Листика','Leafy’s first order'),'market','orders']
    if(!s.lab&&s.coins<D.lab.levelCosts[1])return [t('На лабораторию','Lab fund')+' · '+s.coins+'/'+D.lab.levelCosts[1],'market','sell']
    return [s.lab?t('Скрестите родителей','Cross two parents'):t('Откройте лабораторию','Restore the lab'),'lab','guided']
@@ -220,7 +233,10 @@ async function start(){
  }
  const icons=['garden','genetics','shop','book','bag']
  function nav(){
-  return '<nav>'+primary.map((id,i)=>btn(id,img(icons[i],40)+'<span>'+title(id)+'</span>','',page===id?'primary':'')).join('')+'</nav>'
+  return '<nav aria-label="'+t('Разделы','Sections')+'">'+primary.map((id,i)=>{
+   const count=id==='lab'?s.jobs.filter(j=>j.end<=s.time).length:0
+   return btn(id,img(icons[i],55)+'<span>'+title(id)+'</span>'+(count?'<b class="count">'+count+'</b>':''),'',page===id?'primary':'')
+  }).join('')+'</nav>'
  }
  function wallet(){
   const format=(n:number,key:string)=>{
@@ -238,42 +254,40 @@ async function start(){
   const current=s.placements[s.region+':'+options.spot]
   const placeLabel=current&&current!==options.preview?t('Заменить','Replace'):t('Поставить','Place')
   const cost=decorations.find(d=>d.id===options.preview)?.cost??0
-  return `<header class="hud">${btn('menu','Wonder Garden','','logo')}${wallet()}${btn('map',img('map',34),'','square')}${btn('settings',img('gear',33),'','square')}</header>
-   <div class="goal">${btn('goal',img('journal',31)+'<span>'+goal+'</span>')}${cfg.tips?btn('tips','×','','dismiss'):''}</div>
-   <aside class="tools">${btn('journal',img('trophy',35)+'<span>'+t('Журнал','Journal')+'</span>')}${btn('decor',img('hammer',34)+'<span>'+t('Декор','Decor')+'</span>')}
-   ${btn('inspect',img('m6-lens',30)+'<span>'+t('Осмотр','Inspect')+'</span>','',inspect?'primary':'')}${btn('labels',img('time',28)+'<span>'+t('Метки','Labels')+'</span>','',options.labels?'primary':'')}</aside>
-   <div class="batch">${btn(n?'all':'bag',img('basket',38)+'<span>'+(n?t('Собрать','Harvest')+' '+n:t('Корзина','Basket')+' '+used(s))+'</span>','fruit',n?'primary':'')}
-   ${quickSale(s)?btn('quick',t('Продать','Sell')+' '+price(quickSale(s)),'','primary'):''}</div>
-   <div class="zoom">${btn('zoom','+','1.25')}${btn('center','⌖')}${btn('zoom','−','.8')}</div>
+  const badge=img('rc2-portrait',56)+'<span><b><span class="long">'+t('Виды ','Species ')+'</span>'+s.matured.length+' / '+D.plants.length+'</b>'+meter(s.matured.length,D.plants.length)+'</span>'
+  const plantNow=!n&&!used(s)&&free(s).length>0
+  const collect=n?t('Собрать','Harvest')+' '+n:plantNow?t('Посадить','Plant'):t('Корзина','Basket')+' '+used(s)
+  const tool=(id:string,icon:string,label:string,state=false)=>btn(id,img(icon,44)+'<span>'+label+'</span>'+(id==='journal'&&s.pending?'<b class="count">!</b>':''),'',state?'primary':'')
+  return `<header class="hud">${btn('menu',badge,'','profile')}<div class="place">${regionName(s.region)}</div>${wallet()}${btn('map',img('map',38),'','round')}${btn('settings',img('gear',38),'','round')}</header>
+   <div class="goal">${btn('goal',img('mail',39)+'<span>'+goal+'</span>')}${cfg.tips?btn('tips','×','','dismiss'):''}</div>
+   <aside class="tools">${tool('journal','journal',title('journal'))}${tool('decor','hammer',t('Декор','Decor'))}${tool('inspect','m6-lens',t('Осмотр','Inspect'),inspect)}${tool('labels','time',t('Метки','Labels'),options.labels)}</aside>
+   <div class="batch">${btn(n?'all':plantNow?'startSowing':'bag',img(plantNow?'m5-sow':'basket',45)+'<span>'+collect+'</span>','fruit',n||plantNow?'primary':'')}
+   ${quickSale(s)?btn('quick',t('Продать','Sell')+' '+price(quickSale(s)),'','honey'):''}</div>
+   <div class="zoom">${btn('zoom','+','1.25')}${btn('center',img('garden',26))}${btn('zoom','−','.8')}</div>
    ${mode?'<div class="mode card row"><span>'+esc(mode)+'</span>'+(options.preview?btn('decorate',placeLabel+(owned?'':' '+price(cost)),'','primary',!owned&&s.coins<cost):choose?btn('chosen',t('Сеять','Sow'),'','primary',!options.selected.length):'')+btn('garden','×')+'</div>':''}${nav()}`
- }
- function settings(){
-  const toggles=([['music',t('Музыка','Music')],['sound',t('Звуки','Sounds')],['reduced',t('Меньше движения','Reduce motion')],['low',t('Экономная графика','Low graphics')],['labels',t('Метки','Labels')],['tips',t('Подсказки','Hints')]] as const).map(([k,label])=>btn('toggle',label+' · '+(cfg[k]?t('Да','On'):t('Нет','Off')),k,cfg[k]?'primary':'')).join('')
-  return `${playing?'<div class="row">'+price(s.coins)+img('leaf',24)+s.leaves.toLocaleString(lang)+'</div>':''}<div class="grid">${btn('language',t('Язык · English','Language · Русский'))}${toggles}</div>
-    ${playing?'<div class="row">'+btn('gesture',t('Сбор жестом','Swipe harvest'))+btn('center',t('Центрировать','Center garden'))+btn('menu',t('Главное меню','Main menu'))+'</div>':''}
-    <article class="card"><h3>${t('Сохранение','Save')} · ${store.revision}</h3><div class="row">
-    ${host.mode==='local'?btn('export',t('Скачать JSON','Export JSON'))+btn('import',t('Загрузить JSON','Import JSON')):''}
-    ${btn('reset',t('Начать заново','New game'),'','danger')}</div></article>`
  }
  function content(){
   switch(page){
    case 'lab':case 'book':return research(view,arg)
    case 'bag':case 'market':case 'nursery':case 'helper':return trade(view,arg)
-   case 'settings':return settings()
+   case 'settings':return preferences(s,playing,cfg,store.revision,host.mode==='local')
+   case 'awards':return awards(s)
+   case 'guide':return howTo(step)
    case 'journal':return journal(s)
    case 'map':return mapPage(s)
    case 'knowledge':return knowledge(s)
-   case 'decor':return decorPage(s)
+   case 'decor':return decorPage(s,decorFilter)
    case 'bed':{
     const seeds=seedsFor(s)
     offers=seeds.map(seed=>({seed,cost:costToPlant(s,seed,options.selected.length||1)}))
-    return bedPage(s,bed,options.selected,seeds)
+    const hint=cfg.tips?objective()[2]:undefined
+    return bedPage(s,bed,options.selected,seeds,hint)
    }
-   case 'offline':return '<div class="center">'+img('cheer',132)+report+'</div>'
+   case 'offline':return '<div class="paper welcome center">'+img('rc2w-leafy0',165)+'<div>'+report+'</div></div>'
    case 'discovery':{
     const g=discovered!
-    return `<div class="center discovery">${first?'<h2>'+t('Листик нашёл новый вид!','Leafy discovered a new species!')+'</h2>':''}
-     ${first?img('cheer',115):''}${plant(g.species,'ripe',160,g.rarity)}<h2>${name(g.species)}</h2><p>${genome(g)}</p><div class="row">
+    return `<div class="paper center celebration">${first?'<h2>'+t('Листик нашёл новый вид!','Leafy discovered a new species!')+'</h2>':''}
+     <div class="prize">${plant(g.species,'ripe',195,g.rarity)}</div><h2>${name(g.species)}</h2><p>${genome(g)}</p><div class="row">
      ${btn('sow',t('Посадить','Plant'),'','primary')}${btn('garden',t('Позже','Later'))}</div></div>`
    }
    default:return ''
@@ -286,12 +300,12 @@ async function start(){
   document.body.classList.toggle('quiet',!cfg.tips)
   document.body.classList.toggle('placing',!!options.preview)
   const visible=page==='garden'||page==='bed'
-  if(visible!==wasWorld){world.visible(visible);wasWorld=visible}
+  if(visible!==wasWorld){world().visible(visible);wasWorld=visible}
   document.getElementById('world')!.inert=page!=='garden'||!!confirmAction
-  if(visible)world.refresh()
+  if(visible)world().refresh()
   const notice=store.warning??warning
   const warn=notice?'<div class="warning">'+issueText(notice)+'</div>':''
-  const markup=(page==='menu'?`<div class="menu"><section><div class="brand">Wonder<br>Garden</div>${btn('play',saved?t('Продолжить','Continue'):t('Войти в сад','Enter garden'),'','primary')}${saved?btn('reset',t('Новая игра','New game')):''}${btn('settings',img('gear',27)+title('settings'))}</section></div>`:
+  const markup=(page==='menu'?lobby(s,saved,!cfg.reduced&&!cfg.low):
    page==='garden'?garden():`<div class="shade ${page}Bg"><section class="panel ${page}" role="dialog" aria-label="${title(page)}">
     <header><h1>${title(page)}</h1>${playing?wallet():''}${btn('close','×','','close')}</header><div class="content">${content()}</div></section></div>${playing?nav():''}`)+warn
   arg=''
@@ -302,7 +316,7 @@ async function start(){
   const savedScroll=Array.from(ui.querySelectorAll<HTMLElement>('.content *')).filter(n=>n.scrollTop||n.scrollLeft).map(n=>[n.className,n.scrollLeft,n.scrollTop] as const)
   ui.innerHTML=markup
   const body=ui.querySelector('.content')
-  if(body)body.scrollTop=pos
+  if(body){body.scrollTop=pos;if(page!==lastPage)body.classList.add('enter')}
   if(page===lastPage)for(const [cls,x,y] of savedScroll){
    const el=Array.from(ui.querySelectorAll<HTMLElement>('.content *')).find(n=>n.className===cls)
    if(el){el.scrollLeft=x;el.scrollTop=y}
@@ -311,12 +325,19 @@ async function start(){
   const labels:Record<string,string>={settings:title('settings'),map:title('map'),center:t('Центрировать','Center'),close:t('Закрыть','Close'),tips:t('Скрыть','Hide'),knowledge:title('knowledge')}
   ui.querySelectorAll<HTMLElement>('button').forEach(el=>{
    const a=el.dataset.act!
-   if(el.classList.contains('money'))el.ariaLabel=(a==='market'?t('Монеты','Coins')+' '+s.coins:t('Листья','Leaves')+' '+s.leaves)
+   if(el.hasAttribute('aria-label'))return
+   if(el.classList.contains('profile'))el.ariaLabel=t('Главное меню. Изучено видов ','Main menu. Species studied ')+s.matured.length
+   else if(el.classList.contains('money'))el.ariaLabel=(a==='market'?t('Монеты','Coins')+' '+s.coins:t('Листья','Leaves')+' '+s.leaves)
    else if(a==='zoom')el.ariaLabel=Number(el.dataset.arg)>1?t('Приблизить','Zoom in'):t('Отдалить','Zoom out')
-   else if(a==='center'||(!el.textContent?.trim()||el.textContent==='×'))el.ariaLabel=labels[a]??labels.close
+   else if(a==='center'||el.textContent==='×')el.ariaLabel=labels[a]??labels.close
+   else if(!el.textContent?.trim()&&labels[a])el.ariaLabel=labels[a]
    else if(el.parentElement?.classList.contains('tools'))el.ariaLabel=el.textContent
   })
   lastPage=page;prior=markup
+ }
+ function nextBed(){
+  const beds=free(s)
+  return !s.stats.planted&&beds.includes(12)?12:beds.at(-1)
  }
  function openBed(i:number){
   const b=s.beds[i],p=b.plant
@@ -341,19 +362,30 @@ async function start(){
   if(confirmAction&&a!=='yes'&&a!=='cancel')return
   advanceTo(performance.now());event('input');lastInput=s.active;idle=false
   const i=Number(x)
+  if(playing&&[...primary,'settings','close','knowledge','map','journal','decor','helper','nursery','t-tab','r-section','step','d-filter'].includes(a))audio.play(['Touch'],muted)
   if(a==='cancel'||a==='yes'){
    const f=confirmAction;confirmAction=undefined;dialog.replaceChildren();ui.inert=false
    if(a==='yes')f?.()
   }else if(a.startsWith('r-'))researchAction(view,a,x)
   else if(a.startsWith('t-'))tradeAction(view,a,x)
-  else if([...primary,'helper','nursery','settings','menu','map','journal','knowledge','decor'].includes(a as Page))go(a as Page,x)
+  else if([...primary,'guide','awards','helper','nursery','settings','menu','map','journal','knowledge','decor'].includes(a as Page))go(a as Page,x)
   else switch(a){
    case 'play':play();break
    case 'reset':confirm(t('Начать новый сад? Текущий прогресс будет заменён.','Start over? Your current garden will be replaced.'),reset);break
-   case 'close':go(page==='settings'?beforeSettings:'garden');break
+   case 'close':{
+    const next=page==='settings'?beforeSettings:page==='guide'||page==='awards'?previousInfo:'garden'
+    if(next==='settings')page=next
+    else go(next)
+    break
+   }
+   case 'step':step=Math.max(0,Math.min(4,i));break
+   case 'startSowing':if(free(s).length)openBed(nextBed()!);break
    case 'goal':{
     const [_,next,value]=objective()
-    if(next==='bed'&&free(s).length)openBed(free(s).at(-1)!)
+    if(next==='bed'){
+     if(value==='waiting')openBed(s.beds.findIndex(b=>b.plant?.species==='radish'&&b.plant.readyAt===null))
+     else if(free(s).length)openBed(nextBed()!)
+    }
     else if(next==='garden')run({type:'harvestAll'})
     else go(next,value)
     break
@@ -365,14 +397,14 @@ async function start(){
     cfg[k]=!cfg[k];options.labels=cfg.labels;options.reduced=cfg.reduced;options.low=cfg.low
     savePrefs();sound();break
    }
-   case 'center':world.center();if(page==='settings')go('garden');break
-   case 'zoom':world.zoom(i);break
+   case 'center':world().center();if(page==='settings')go('garden');break
+   case 'zoom':world().zoom(i);break
    case 'bed':openBed(i);break
    case 'inspect':inspect=!inspect;break
    case 'gesture':go('garden');options.gesture=true;break
    case 'swipe':run({type:'harvestAll',beds:x.split(',').map(Number)});break
    case 'choose':go('garden');choose=true;options.selected=[bed];break
-   case 'allBeds':options.selected=free(s);break
+   case 'allBeds':options.selected=options.selected.length===free(s).length?[]:free(s);break
    case 'chosen':bed=options.selected[0];choose=false;go('bed');break
    case 'sow':view.sow(discovered!);break
    case 'plant':{
@@ -404,13 +436,14 @@ async function start(){
    case 'expand':case 'improve':if(run({type:a,bed:i}))go('garden');break
    case 'all':run({type:'harvestAll'});break
    case 'quick':run({type:'sellAll'});break
-   case 'travel':if(run({type:'travel',region:x})){go('garden');world.center()}break
+   case 'travel':if(run({type:'travel',region:x})){go('garden');world().center()}break
    case 'daily':run({type:'daily'});break
    case 'restore':if(run({type:'restore',project:x}))toast(t('Памятник восстановлен! Откройте декор.','Monument restored! Open Decor.'));break
    case 'learn':run({type:'learn',branch:x});break
-   case 'preview':go('garden');options.preview=x;options.spot=0;world.center();break
+   case 'preview':go('garden');options.preview=x;options.spot=0;world().center();break
    case 'spot':options.spot=i;break
    case 'decorate':if(options.preview&&run({type:'decorate',id:options.preview,slot:options.spot}))go('garden');break
+   case 'd-filter':decorFilter=i;ui.querySelector('.content')?.scrollTo(0,0);break
    case 'takeDown':run({type:'takeDown',id:x});break
    case 'reward':
     if(!ad&&host.canReward&&s.active>=s.adAt&&s.ads<progress.ad.limit){
@@ -473,4 +506,3 @@ async function start(){
  host.ready();ready=true;event('ready')
 }
 void start()
-
