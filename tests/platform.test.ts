@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { gzipSync } from 'node:zlib'
+import { randomBytes } from 'node:crypto'
 import { connectPlatform } from '../src/garden/platform'
 import { createPersistence } from '../src/persistence/storage'
 import { initialState } from '../src/game/state'
@@ -253,5 +255,78 @@ describe('Stage 07 platform integrations',()=>{
     expect(game.player.setData).toHaveBeenCalledOnce()
     await vi.advanceTimersByTimeAsync(10000)
     expect(game.player.setData).toHaveBeenLastCalledWith({garden:save(2,200)},true)
+  })
+
+  it('sends large Yandex gardens as bounded gzip and restores the exact local JSON',async()=>{
+    const game = yandex(), h = hooks()
+    const raw = save(19,500).padEnd(328074)
+    const first = await connectPlatform(h)
+    first.storage().setItem(key,raw)
+    await first.flush()
+    const payload = game.player.setData.mock.calls[0][0]
+    expect(payload.garden.startsWith('wg:gzip:1:')).toBe(true)
+    expect(Buffer.byteLength(JSON.stringify(payload))).toBeLessThan(200000)
+    expect(first.storage().getItem(key)).toBe(raw)
+    game.localStorage.clear()
+    game.player.getData.mockResolvedValueOnce(payload)
+    const second = await connectPlatform(h)
+    expect(second.storage().getItem(key)).toBe(raw)
+    expect(createPersistence(second.storage).load().rng).toBe(19)
+    expect(h.warning).not.toHaveBeenCalled()
+  })
+
+  it('leaves oversized cloud data protected on malformed or unbounded input',async()=>{
+    for (const garden of ['wg:gzip:1:!','wg:gzip:1:YWJj','x'.repeat(200001),
+      'wg:gzip:1:'+gzipSync(save(11,400).padEnd(4194305)).toString('base64')]) {
+      const game = yandex(), h = hooks()
+      game.player.getData.mockResolvedValueOnce({garden})
+      const host = await connectPlatform(h)
+      expect(h.warning).toHaveBeenCalledWith('cloud')
+      host.storage().setItem(key,save(3,700))
+      await host.flush()
+      expect(game.player.setData).not.toHaveBeenCalled()
+    }
+  })
+
+  it('warns without dropping local writes when gzip or quota is unavailable',async()=>{
+    for (const unavailable of [false,true]) {
+      const game = yandex(), h = hooks()
+      const host = await connectPlatform(h)
+      if (unavailable) vi.stubGlobal('CompressionStream',undefined)
+      const value = unavailable ? save(21,100).padEnd(300000) : randomBytes(230000).toString('base64')
+      host.storage().setItem(key,value)
+      await host.flush()
+      expect(host.storage().getItem(key)).toBe(value)
+      expect(game.player.setData).not.toHaveBeenCalled()
+      expect(h.warning).toHaveBeenCalledWith('cloud')
+    }
+  })
+
+  it('keeps both Crazy snapshots within quota, ignores stale compression and reloads the pair',async()=>{
+    const game = crazy(), h = hooks(), old = save(7,300).padEnd(530000), next = save(8,600).padEnd(540000)
+    const host = await connectPlatform(h)
+    const store = host.storage()
+    store.setItem(key,old)
+    store.setItem(key+'.backup',old)
+    store.setItem(key,next)
+    expect(store.getItem(key)).toBe(next)
+    await host.flush()
+    const current = game.sdk.data.getItem(key)!, previous = game.sdk.data.getItem(key+'.backup')!
+    expect(current.startsWith('wg:gzip:1:')).toBe(true)
+    expect(Buffer.byteLength(JSON.stringify({current,previous}))).toBeLessThan(1048576)
+    const another = await connectPlatform(h)
+    expect(another.storage().getItem(key)).toBe(next)
+    expect(another.storage().getItem(key+'.backup')).toBe(old)
+    expect(createPersistence(another.storage).load().rng).toBe(8)
+    expect(h.warning).not.toHaveBeenCalled()
+  })
+
+  it('does not send an in-flight Crazy snapshot over a changed account',async()=>{
+    const game = crazy(), h = hooks()
+    const host = await connectPlatform(h)
+    host.storage().setItem(key,save(31,450).padEnd(550000))
+    game.sdk.data.setItem(key,save(42,500))
+    await host.flush()
+    expect(host.storage().getItem(key)).toBe(save(42,500))
   })
 })
