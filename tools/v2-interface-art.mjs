@@ -32,6 +32,7 @@ for(const [i,key] of icons.entries()){
  await tile('tokens',key,box(split[r],[0,220,443,653,853,1034,1254],r,i%6),i<5?112:88,153)
 }
 await tile('titlemark','logo',[0,0,1536,1024],586,185)
+await tile('titlemark-ru','logo-ru',[0,0,1536,1024],586,80)
 await output(source('evening').extract({left:1025,top:227,width:355,height:355}),'evening','portrait',114,[1025,227,355,355])
 await output(source('evening'),'evening','evening',1440,undefined,83)
 await output(source('evening').extract({left:734,top:0,width:755,height:941}),'evening','phone',840,[734,0,755,941],82)

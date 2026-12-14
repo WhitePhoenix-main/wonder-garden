@@ -587,6 +587,18 @@
     "height": 379,
     "bytes": 60258
   },
+  "rc2-logo-ru": {
+    "sheet": "titlemark-ru.png",
+    "rect": [
+      6,
+      4,
+      1525,
+      1011
+    ],
+    "width": 586,
+    "height": 388,
+    "bytes": 56684
+  },
   "rc2-portrait": {
     "sheet": "evening.png",
     "rect": [

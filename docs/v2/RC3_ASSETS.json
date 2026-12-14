@@ -1,0 +1,324 @@
+[
+  {
+    "source": "lawn.png",
+    "file": "rc3-lawn.webp",
+    "width": 1368,
+    "height": 912,
+    "size": 264268
+  },
+  {
+    "source": "phone.png",
+    "file": "rc3-phone.webp",
+    "width": 756,
+    "height": 1134,
+    "size": 103006
+  },
+  {
+    "source": "town.png",
+    "file": "rc3-market.webp",
+    "width": 344,
+    "height": 356,
+    "size": 49506
+  },
+  {
+    "source": "town.png",
+    "file": "rc3-lab.webp",
+    "width": 338,
+    "height": 356,
+    "size": 46306
+  },
+  {
+    "source": "town.png",
+    "file": "rc3-closed.webp",
+    "width": 340,
+    "height": 356,
+    "size": 48112
+  },
+  {
+    "source": "town.png",
+    "file": "rc3-market2.webp",
+    "width": 322,
+    "height": 356,
+    "size": 49696
+  },
+  {
+    "source": "town.png",
+    "file": "rc3-lab2.webp",
+    "width": 319,
+    "height": 356,
+    "size": 49482
+  },
+  {
+    "source": "town.png",
+    "file": "rc3-nursery.webp",
+    "width": 337,
+    "height": 356,
+    "size": 50156
+  },
+  {
+    "source": "plots.png",
+    "file": "rc3-bed-1.webp",
+    "width": 252,
+    "height": 177,
+    "size": 17356
+  },
+  {
+    "source": "plots.png",
+    "file": "rc3-bed-2.webp",
+    "width": 252,
+    "height": 169,
+    "size": 14432
+  },
+  {
+    "source": "plots.png",
+    "file": "rc3-bed-3.webp",
+    "width": 252,
+    "height": 166,
+    "size": 14678
+  },
+  {
+    "source": "plots.png",
+    "file": "rc3-bed-4.webp",
+    "width": 252,
+    "height": 176,
+    "size": 16386
+  },
+  {
+    "source": "plots.png",
+    "file": "rc3-bed-5.webp",
+    "width": 252,
+    "height": 174,
+    "size": 17402
+  },
+  {
+    "source": "plots.png",
+    "file": "rc3-grass.webp",
+    "width": 252,
+    "height": 156,
+    "size": 24696
+  },
+  {
+    "source": "plots.png",
+    "file": "rc3-rocks.webp",
+    "width": 252,
+    "height": 185,
+    "size": 25076
+  },
+  {
+    "source": "plots.png",
+    "file": "rc3-stump.webp",
+    "width": 252,
+    "height": 191,
+    "size": 28300
+  },
+  {
+    "source": "plots.png",
+    "file": "rc3-log.webp",
+    "width": 252,
+    "height": 175,
+    "size": 27248
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-book.webp",
+    "width": 128,
+    "height": 102,
+    "size": 7934
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-bag.webp",
+    "width": 128,
+    "height": 124,
+    "size": 8584
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-potion.webp",
+    "width": 110,
+    "height": 128,
+    "size": 7170
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-shop.webp",
+    "width": 128,
+    "height": 123,
+    "size": 9340
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-mail.webp",
+    "width": 113,
+    "height": 128,
+    "size": 6242
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-map.webp",
+    "width": 128,
+    "height": 122,
+    "size": 9076
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-gear.webp",
+    "width": 128,
+    "height": 124,
+    "size": 8496
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-lens.webp",
+    "width": 124,
+    "height": 128,
+    "size": 6686
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-palette.webp",
+    "width": 128,
+    "height": 122,
+    "size": 8370
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-tag.webp",
+    "width": 128,
+    "height": 128,
+    "size": 7866
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-coin.webp",
+    "width": 128,
+    "height": 126,
+    "size": 7700
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-leaf.webp",
+    "width": 120,
+    "height": 128,
+    "size": 7146
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-spade.webp",
+    "width": 118,
+    "height": 128,
+    "size": 5388
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-basket.webp",
+    "width": 122,
+    "height": 128,
+    "size": 10320
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-home.webp",
+    "width": 128,
+    "height": 123,
+    "size": 9536
+  },
+  {
+    "source": "buttons.png",
+    "file": "rc3-chest.webp",
+    "width": 127,
+    "height": 128,
+    "size": 9360
+  },
+  {
+    "source": "landscape.png",
+    "file": "rc3-roses.webp",
+    "width": 246,
+    "height": 193,
+    "size": 27154
+  },
+  {
+    "source": "landscape.png",
+    "file": "rc3-tree.webp",
+    "width": 242,
+    "height": 246,
+    "size": 34032
+  },
+  {
+    "source": "landscape.png",
+    "file": "rc3-fence.webp",
+    "width": 246,
+    "height": 158,
+    "size": 25036
+  },
+  {
+    "source": "landscape.png",
+    "file": "rc3-sun.webp",
+    "width": 246,
+    "height": 200,
+    "size": 29754
+  },
+  {
+    "source": "landscape.png",
+    "file": "rc3-well.webp",
+    "width": 205,
+    "height": 246,
+    "size": 29916
+  },
+  {
+    "source": "landscape.png",
+    "file": "rc3-blue.webp",
+    "width": 246,
+    "height": 231,
+    "size": 29248
+  },
+  {
+    "source": "landscape.png",
+    "file": "rc3-steps.webp",
+    "width": 246,
+    "height": 197,
+    "size": 23642
+  },
+  {
+    "source": "landscape.png",
+    "file": "rc3-path.webp",
+    "width": 246,
+    "height": 180,
+    "size": 22948
+  },
+  {
+    "source": "landscape.png",
+    "file": "rc3-lamp.webp",
+    "width": 192,
+    "height": 246,
+    "size": 29588
+  },
+  {
+    "source": "guide.png",
+    "file": "rc3-friend0.webp",
+    "width": 174,
+    "height": 276,
+    "size": 20908
+  },
+  {
+    "source": "guide.png",
+    "file": "rc3-friend1.webp",
+    "width": 178,
+    "height": 276,
+    "size": 20666
+  },
+  {
+    "source": "guide.png",
+    "file": "rc3-friend2.webp",
+    "width": 177,
+    "height": 276,
+    "size": 20796
+  },
+  {
+    "source": "guide.png",
+    "file": "rc3-bear.webp",
+    "width": 130,
+    "height": 130,
+    "size": 9530
+  }
+]
