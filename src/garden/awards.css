@@ -1,0 +1,12 @@
+.trophies,.decorShop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;margin-top:12px}
+.trophies>div,.decorShop>div{border-radius:16px;background:#d7aa6530;padding:12px 4px;box-shadow:inset 0 0 0 1px #b18b5226;display:flex;flex-direction:column;align-items:center}
+.trophies img:not(.money img),.sample{width:85%;height:clamp(74px,14dvh,120px);margin-bottom:7px;filter:drop-shadow(0 3px 1px #65371229)}
+.trophies .todo>img{filter:grayscale(.85);opacity:.64}
+.trophies .won{color:var(--pine)}
+.decorShop h3{margin:0 0 5px}
+.decorShop .bar{margin-top:auto}
+.landscape{border-radius:18px;height:clamp(100px,25dvh,220px);background:url('/moon.webp') center 20%/cover}
+.landscape.day{background-image:url('/glade.webp')}
+summary{cursor:pointer;min-height:44px;padding:12px;color:var(--pine)}
+.paid .thumb{filter:saturate(.6)}
+@media(max-width:580px){.trophies,.decorShop{grid-template-columns:repeat(2,minmax(0,1fr))}}

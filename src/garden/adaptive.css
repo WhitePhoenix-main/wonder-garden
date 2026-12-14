@@ -1,0 +1,177 @@
+@media(min-aspect-ratio:21/10){
+ .land{background-size:cover}
+ .field{width:46%;left:27%}
+ .early .field,.night .field{width:51%;left:24.5%}
+ .cover{background-position:center 42%}
+}
+@media (max-aspect-ratio:6/5){
+ .land{background-size:cover}
+ .field{left:16%;width:68%;height:43%;top:38%}
+ .early .field,.night .field{left:14%;width:72%;height:36%}
+ .building.nursery{left:6%}.building.market{right:6%}
+ .building{width:25%}
+ .building.lab{width:24%;left:38%}
+ .d0{left:3%}.d1,.d2{right:3%}
+ .side{right:0;top:43%;height:23%;width:15%}
+ footer{width:66%;height:10%}
+ .dockBtn span{padding-inline:.75em}
+ aside{bottom:9%;left:0;height:26%;width:18%}
+ .speech{padding:.83em .45em}
+}
+@media (max-aspect-ratio:1/1){
+ .land{background-image:url('/tall.webp');background-size:100% 100%}
+ .cover{background-size:auto 78%;background-position:45% top;background-repeat:no-repeat;background-color:#314c32}
+ .cover:before{content:'';position:absolute;inset:65% -10% -15%;background:url('/glade.webp') center bottom/cover;mask-image:linear-gradient(transparent,#000 34%)}
+ .cover section{position:absolute;bottom:calc(3dvh + var(--safeB));width:100%;margin:0}
+ .cover h1{font-size:min(15vw,12dvh);line-height:.83;margin-bottom:.3em}
+ .cover .action{min-width:42%;font-size:min(6vw,4dvh)}
+ .cover .bar{margin-top:1dvh}
+ .counter{height:clamp(39px,5dvh,48px);min-width:17%;padding:0 .88em 0 .58em}
+ .counter .money img,.journal>img{width:1.75em;height:1.75em}
+ .building,.building.lab{width:29%;height:20%;top:10%;left:35.5%}
+ .building.market,.building.nursery{width:30%;top:13%;height:18%}
+ .building.market{right:3%;left:auto}.building.nursery{left:3%}
+ .building span{font-size:clamp(12px,2.95vw,19px);min-height:clamp(24px,3.8vw,33px);padding:0 .85em .1em}
+ .field{left:4%;width:92%;top:36%;height:38%}
+ .early .field,.night .field{top:36%;height:35%;width:96%;left:2%}
+ .plot{width:23%;height:22%}
+ .plot .plus{font-size:7vw}
+ .plot .crop.ripe{height:113%}
+ .plot .clock,.plot .level,.plot.expand span{padding:.28em .62em .36em;font-size:clamp(11px,2.6vw,17px)}
+ .early .plot{width:29%;height:36%}
+ .early .plot.expand{width:16%;height:29%;left:93%}
+ .early .plot.expand[data-id=bed-4]{left:7%}
+ .side{top:auto;bottom:12.3%;right:2%;height:11%;width:35%;flex-direction:row}
+ .side .dockBtn{height:100%;width:49%}
+ aside{flex-direction:row;align-items:center;width:61%;height:13%;bottom:11%;left:1%}
+ .leafy{width:38%;height:95%;flex:none}
+ .speech{font-size:clamp(13px,3.3vw,20px);padding:.92em .75em;min-height:58%}
+ footer{width:96%;height:9.6%;gap:0;justify-content:space-between}
+ .dockBtn span{padding:.2em .6em .29em;min-height:24px;font-size:clamp(12px,2.92vw,18px)}
+ .dec{height:8%;width:10%}
+ .d0{left:1%;top:32%}.d1{left:30%;top:26%}.d2{left:60%;top:26%}.d3{right:1%;left:auto;top:32%}.d4{left:28%;top:10%}.d5{left:61%;top:10%}
+ .land:not(.early):not(.night) .d0,.land:not(.early):not(.night) .d3{top:29%;width:8%}
+}
+@media(max-aspect-ratio:3/5){
+ .field{height:min(38dvh,80vw);top:35%}
+ .land.night{background-size:auto 100%}
+ .early .field,.night .field{height:min(33dvh,69vw);top:37%}
+ .early .plot{height:32%}
+ .plot{height:21%}
+ .plot img.soil{height:89%;top:7%}
+ .early .plot img.soil{height:100%;top:0}
+ .plot .clock{bottom:-2%}
+ .building.lab{top:10%;height:18%}
+ .building.market,.building.nursery{top:13%;height:16%}
+ .d0,.d3{top:29%}
+ .cover{background-position:45% top;background-size:auto 73%}
+ .cover:before{inset:61% -10% -18%}
+ .cover section{bottom:calc(5dvh + var(--safeB))}
+ .cover h1{font-size:min(19vw,12dvh);margin-bottom:.49em}
+ .cover .action{min-width:57%}
+}
+@media(max-width:680px){
+ :root{font-size:15px}
+ #shade{padding:calc(1.2dvh + var(--safeT)) 3px calc(1.2dvh + var(--safeB))}
+ #sheet{padding:10px 9px 16px}
+ #sheet:before{border-image-width:15px}
+ .sheetBody{padding:0 7px 6px}
+ .row{flex-wrap:wrap;gap:6px;padding:8px 3px}
+ .row .buttons{max-width:100%;flex:1 1 98%;gap:5px}
+ .row .thumb{width:60px;height:60px}
+ .action,.plain,.tabs button{padding-inline:1em}
+ .tabs button{padding-inline:.72em}
+ .bar,.tabs{gap:4px}
+ .sheetHead{gap:3px;padding:2px 3px 4px}
+ #heading{font-size:clamp(19px,5.6vw,26px);padding:.45em 7.5% .6em}
+ .counter{font-size:clamp(14px,4.1vw,17px);padding-left:.5em;gap:.24em;min-height:39px}
+ header{gap:5px;left:2.5%;right:2%}
+ .badge{right:0}
+}
+@media (max-height:560px) and (min-aspect-ratio:1/1){
+ :root{font-size:14px}
+ header{top:var(--safeT);height:12%;gap:8px}
+ .headBtn img,.counter img{height:33px;width:33px}
+ .counter{font-size:15px;height:36px;min-height:40px;min-width:80px}
+ .building.nursery,.building.market{top:14%;height:23%}
+ .building span,.dockBtn span{font-size:clamp(11px,1.58vw,15px);min-height:19px;padding-inline:.79em}
+ .field{top:38%;height:48%;width:53%;left:23.5%}
+ .plot{height:max(44px,24.5%);width:22.5%}
+ .plot .clock{bottom:-2%;font-size:11px;padding:.2em .68em}
+ .plot .level{font-size:10px}
+ .field .plot .crop{height:101%}
+ .field .plot .crop.small{height:60%}
+ footer{height:14%;bottom:var(--safeB);width:59%}
+ .dockBtn{height:100%}
+ .dockBtn img{height:76%}
+ .dockBtn.central{height:106%}
+ .speech{font-size:clamp(12px,1.87vw,15px);padding:.7em .86em}
+ aside{height:48%;bottom:2%}
+ .side{width:12%;height:35%;top:41%}
+ .badge{font-size:11px}
+ #shade{padding:calc(var(--safeT) + 2px) max(env(safe-area-inset-left),2vw) calc(var(--safeB) + 2px)}
+ #sheet{padding:6px 12px 12px}
+ #sheet:before{border-image-width:14px}
+ .sheetHead{padding-block:3px}
+ #heading{flex:0 1 65%;font-size:23px}
+ .row{padding-block:7px;gap:8px}
+ .row .thumb{height:65px;width:65px}
+ .tabs,.bar{margin:2px auto}
+ .cover .action{padding:.5em 1.13em .72em}
+}
+@media(max-width:365px){
+ .dockBtn span,.building span{font-size:11px}
+ .plot .clock{font-size:10px}
+ .counter{min-width:auto;padding-right:.7em}
+ .counter .money img,.journal>img{width:1.55em}
+ .row .thumb{width:50px}
+ .speech{font-size:12px}
+}
+@media (max-aspect-ratio:1/1){
+ .headBtn img{width:clamp(35px,10vw,62px)}
+ .land.early .plot:not(.expand){top:calc(29% + (var(--y) - 2)*42%)}
+ .early .plot.expand{left:92%}.early .plot.expand[data-id=bed-4]{left:8%}
+ .counter{min-height:44px;background-size:100% 85%}
+ .counter .money,.journal{font-size:clamp(13px,3.8vw,20px)}
+ .counter .money img,.journal>img{margin-left:-.29em}
+ .dockBtn span{padding-inline:.43em}
+}
+@media(min-aspect-ratio:1/1) and (max-height:430px){
+ .field .plot{height:25%;min-height:44px}
+ .early .plot,.night .plot{height:43%}
+ .field .plot img.soil{height:94%;top:3%}
+}
+.sheetHead button{border-radius:50%;background-size:auto 100%;box-shadow:inset 0 0 0 2px #c38a46,0 2px 2px #622e1566}
+.sheetHead button[data-id=back]{font-size:33px;padding-bottom:.17em}
+@media(min-aspect-ratio:1/1){
+ .cover section{margin-right:1%;width:36%}
+ .cover h1{font-size:min(8.15vw,16dvh)}
+}
+.meadow{position:absolute;inset:0;pointer-events:none}
+.wild{position:absolute;object-fit:contain;object-position:center bottom;width:5%;height:8%}
+.w0{bottom:59%;left:10%}
+.w1{bottom:53%;left:18%;rotate:-18deg}
+.w2{bottom:64%;left:26%;width:4%}
+.w3{bottom:63%;left:41%;width:6.5%}
+.w4{bottom:57%;right:19%;width:6%;transform:scaleX(-1)}
+.w5{bottom:61%;right:25%}
+.w6{bottom:54%;right:7%;width:3.1%}
+.w7{bottom:17%;right:12%;width:6%}
+.w8{bottom:59%;left:29%;width:2.6%;animation:bumble 9s ease-in-out infinite}
+.w9,.w10{width:1%;top:3%;left:19%;animation:fall 12s ease-in-out infinite}
+.w10{animation-delay:-5.5s;left:6%;width:1.6%}
+.night .wild{filter:brightness(.88) hue-rotate(27deg)}
+.night .w8{display:none}
+@keyframes bumble{0%,100%{translate:0 0;rotate:4deg}25%{translate:3vw -5dvh;rotate:-6deg}49%{translate:8vw -2dvh;scale:1 1}50%{translate:8vw -2.3dvh;scale:-1 1}75%{translate:5vw -6dvh;rotate:-10deg;scale:-1 1}99%{scale:-1 1}}
+@keyframes fall{0%{opacity:0}10%{opacity:1}28%{translate:5vw 18dvh;rotate:90deg}61%{translate:2vw 37dvh;rotate:230deg;opacity:1}80%,100%{translate:7vw 51dvh;rotate:420deg;opacity:0}}
+@media(max-aspect-ratio:1/1){
+ .wild{width:9%}
+ .w0{left:0;bottom:67%}.w1{left:23%;bottom:64%}.w2{bottom:69%;left:31%}.w3{bottom:68%;left:59%}
+ .w4{bottom:63%;right:22%}.w5{right:1%;bottom:66%}.w6{right:2%;bottom:34%}.w7{right:87%;bottom:30%}
+ .w8{left:29%;bottom:63%;width:5%}.w9,.w10{width:3%}
+ .land:not(.early) .w6,.land:not(.early) .w7{display:none}
+}
+@media(min-aspect-ratio:1/1){
+ .land:not(.early):not(.night) .field .plot .crop{height:94%}
+ .land:not(.early):not(.night) .field .plot .crop.small{height:58%}
+}
