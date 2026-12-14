@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0-rc.1",
+  "packages": [
+    {
+      "mode": "local",
+      "filename": "WonderGarden2-local.zip",
+      "files": 395,
+      "unpacked": 14343722,
+      "bytes": 12962052,
+      "sha256": "045c4ff5a95a7adb2fc4ddcdb198cc3746b3e1371c0c590854c5fd9536244c6c"
+    },
+    {
+      "mode": "basic",
+      "filename": "WonderGarden2-basic.zip",
+      "files": 395,
+      "unpacked": 14343722,
+      "bytes": 12962053,
+      "sha256": "579d0063d41fea72fd4ac3c43732687e7fe5e14b7b53c56315bb64219299511b"
+    },
+    {
+      "mode": "crazy",
+      "filename": "WonderGarden2-crazy.zip",
+      "files": 395,
+      "unpacked": 14346970,
+      "bytes": 12963337,
+      "sha256": "77d731ed381b02fac97135ddea4d76cdc8e6fb7c795202bdff15eda5f43ed806"
+    },
+    {
+      "mode": "yandex",
+      "filename": "WonderGarden2-yandex.zip",
+      "files": 395,
+      "unpacked": 14347985,
+      "bytes": 12963755,
+      "sha256": "7229638457818bda801c48e45e340f1bcccf3c9eeb3015d9505262beeb497e64"
+    }
+  ]
+}
