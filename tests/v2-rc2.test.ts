@@ -4,9 +4,45 @@ import {common} from '../src/v2/domain/model'
 import {addStack,availableFruit} from '../src/v2/domain/economy'
 import {cycleSeconds} from '../src/v2/domain/garden'
 import {bedPage,decorPage,seedsFor} from '../src/v2/ui/pages'
-import {lobby} from '../src/v2/ui/lobby'
+import {lobby,awards,preferences} from '../src/v2/ui/lobby'
+import {lang,language} from '../src/v2/ui/kit'
 
 describe('RC2 player interface',()=>{
+ it('displays the local title and only one icon on the primary menu action',()=>{
+  const previous=lang
+  try{
+   for(const locale of ['ru','en'] as const){
+    language(locale)
+    for(const saved of [true,false]){
+     const html=lobby(newGame(),saved,false)
+     expect(html).toContain(locale==='ru'?'rc2-logo-ru.webp" alt="Сад чудес"':'rc2-logo.webp" alt="Wonder Garden"')
+     expect(html).not.toContain('data-act="language"')
+     const play=html.split('data-act="play"')[1].split('</button>')[0]
+     expect(play.match(/<img /g)).toHaveLength(1)
+     expect(play).toContain('rc2-play.webp')
+     expect(html.match(/rc2-m5-sow.webp/g)?.length??0).toBe(saved?1:0)
+    }
+   }
+  }finally{language(previous)}
+ })
+ it('keeps file operations and destructive actions out of settings',()=>{
+  const cfg={music:true,sound:true,reduced:false,low:false,labels:false,tips:true}
+  for(const playing of [true,false]){
+   const page=preferences(newGame(),playing,cfg)
+   expect(page).not.toMatch(/saveRow|JSON|data-act="(reset|import|export)"/)
+   expect(page.match(/role="switch"/g)).toHaveLength(6)
+   expect(page).toContain('data-act="language"')
+   expect(page).toContain('data-act="guide"')
+  }
+ })
+ it('keeps the correct unlocks and progress together on the awards panel',()=>{
+  const s=newGame()
+  s.achievements.push('a1','a3')
+  const page=awards(s)
+  expect(page.match(/class="card won"/g)).toHaveLength(2)
+  expect(page.match(/class="card locked"/g)).toHaveLength(10)
+  expect(page).toContain('aria-valuenow="2"')
+ })
  it('distinguishes a new garden from a saved one and respects reduced motion',()=>{
   const s=newGame()
   const front=lobby(s,false,true)

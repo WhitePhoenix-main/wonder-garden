@@ -11,8 +11,8 @@ type Building='lab'|'nursery'|'basket'|'helper'
 export type Command=FarmCommand|LabCommand|
  {type:'upgrade',building:Building}|{type:'expand'|'improve',bed:number}|{type:'travel',region:string}|
  {type:'restore',project:string}|{type:'learn',branch:string}|{type:'decorate',id:string,slot:number}|
- {type:'takeDown',id:string}|{type:'daily'}|{type:'reward'}
-if(decorations.length!==30||new Set(decorations.map(d=>d.id)).size!==30||
+ {type:'takeDown',id:string}|{type:'daily'}|{type:'reward',offer?:'coins'|'seeds'}
+if(!Number.isSafeInteger(progress.ad.coins)||progress.ad.coins<=0||decorations.length!==30||new Set(decorations.map(d=>d.id)).size!==30||
  decorations.some(d=>!d.ru||!d.en||!d.art||!Number.isSafeInteger(d.cost)||d.cost<0||!d.cost&&!d.unlock)||
  progress.deliveries.some(d=>!P[d.species]||d.count<=0))throw Error('Invalid garden projects')
 export const count=(s:GameState,region:string)=>s.beds.filter(b=>b.region===region&&b.level).length
@@ -140,7 +140,9 @@ function apply(s:GameState,c:Command){
   case 'reward':
    if(s.ads>=progress.ad.limit||s.active<s.adAt)throw Error('limit')
    s.ads++;s.adAt=s.active+progress.ad.cooldown
-   addSeed(s,common(progress.ad.species),progress.ad.count);return
+   if(c.offer==='coins')s.coins+=progress.ad.coins
+   else addSeed(s,common(progress.ad.species),progress.ad.count)
+   return
   case 'experiment':case 'claim':return lab(s,c)
   default:return farm(s,c)
  }

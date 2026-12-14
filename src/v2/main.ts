@@ -1,7 +1,9 @@
 import './ui/style.css'
 import './ui/shell.css'
 import './ui/chapters.css'
-import {lobby,howTo,awards,preferences} from './ui/lobby'
+import './ui/meadow.css'
+import {coinOffer,dock,resources} from './ui/meadow'
+import {lobby,howTo,awards,preferences,backup,gameTitle} from './ui/lobby'
 import {D,P,type Genome} from './domain/model'
 import {validate} from './content'
 import {dayChange,execute,newGame,tick,decorations,progress,type Command} from './application'
@@ -46,8 +48,8 @@ const entropy=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const primary:Page[]=['garden','lab','market','book','bag']
 function title(page:Page){
  return {guide:t('Как играть','How to play'),awards:t('Достижения','Achievements'),garden:t('Сад','Garden'),lab:t('Селекция','Breeding'),market:t('Рынок','Market'),book:t('Альманах','Almanac'),bag:t('Сумка','Bag'),
- journal:t('Дневник','Journal'),menu:'Wonder Garden',bed:t('Моя грядка','My garden bed'),map:t('Карта','Map'),decor:t('Обустройство','Decorate'),
- settings:t('Настройки','Settings'),helper:t('Листик','Leafy'),nursery:t('Питомник','Nursery'),knowledge:t('Дерево знаний','Knowledge tree'),
+ journal:t('Дневник','Journal'),menu:gameTitle(),bed:t('Моя грядка','My garden bed'),map:t('Карта','Map'),decor:t('Обустройство','Decorate'),
+ backup:t('Копия сада','Backup'),bonus:t('Монеты','Coins'),settings:t('Настройки','Settings'),helper:t('Листик','Leafy'),nursery:t('Питомник','Nursery'),knowledge:t('Дерево знаний','Knowledge tree'),
  offline:t('С возвращением!','Welcome back!'),discovery:t('Результат опыта','Research result')}[page]
 }
 let muted=false,paused=false,ready=false,visibility=()=>{},warning=''
@@ -59,7 +61,8 @@ async function start(){
  const loaded=await store.load()
  let s=loaded?.state??newGame(entropy()),saved=!!loaded,playing=false,hidden=false,offlineAt=loaded?.checkpoint??0
  let page:Page='menu',arg='',bed=12,pick:Genome|undefined,move=-1,fromStorage=0,inspect=false,choose=false,discovered:Genome|undefined,first=false
- let decorFilter=0,step=0,previousInfo:Page='menu',beforeSettings:Page='garden',report='',lastTime=performance.now(),savedAt=0,lastPaint=0,ad=false
+ let beforeBonus:Page='garden'
+ let decorFilter=0,step=0,previousInfo:Page='menu',beforeSettings:Page='garden',beforeBackup:Page='menu',report='',lastTime=performance.now(),savedAt=0,lastPaint=0,ad=false
  let offers:{seed:Genome,cost:number}[]=[]
  const options:Options={labels:cfg.labels,reduced:cfg.reduced,low:cfg.low,gesture:false,selected:[],spot:0,camera:cfg.camera}
  let scene:ReturnType<typeof createWorld>|undefined
@@ -231,21 +234,8 @@ async function start(){
   if(s.regions.length<3)return [t('Путь в ','Path to ')+t(s.regions.length===1?'долину':'лес',s.regions.length===1?'valley':'forest'),'map']
   return [s.projects.length<3?t('Верните свет','Restore the light'):t('Соберите альманах','Complete the book'),s.projects.length<3?'journal':'book']
  }
- const icons=['garden','genetics','shop','book','bag']
- function nav(){
-  return '<nav aria-label="'+t('Разделы','Sections')+'">'+primary.map((id,i)=>{
-   const count=id==='lab'?s.jobs.filter(j=>j.end<=s.time).length:0
-   return btn(id,img(icons[i],55)+'<span>'+title(id)+'</span>'+(count?'<b class="count">'+count+'</b>':''),'',page===id?'primary':'')
-  }).join('')+'</nav>'
- }
- function wallet(){
-  const format=(n:number,key:string)=>{
-   const exact=n.toLocaleString(lang)
-   const compact=n<1000?exact:new Intl.NumberFormat(lang,{notation:'compact',maximumFractionDigits:1}).format(n).replace(/\s/g,'').replace('тыс.','т.')
-   return img(key,25)+'<span title="'+exact+'">'+compact+'</span>'
-  }
-  return btn('market',format(s.coins,'coin'),'sell','money')+btn('knowledge',format(s.leaves,'leaf'),'','money')
- }
+ function nav(){return dock(s,page,title)}
+ function wallet(){return resources(s)}
  function garden(){
   const [goal]=objective()
   const n=s.beds.filter((_,i)=>harvestable(s,i)).length
@@ -254,23 +244,27 @@ async function start(){
   const current=s.placements[s.region+':'+options.spot]
   const placeLabel=current&&current!==options.preview?t('Заменить','Replace'):t('Поставить','Place')
   const cost=decorations.find(d=>d.id===options.preview)?.cost??0
-  const badge=img('rc2-portrait',56)+'<span><b><span class="long">'+t('Виды ','Species ')+'</span>'+s.matured.length+' / '+D.plants.length+'</b>'+meter(s.matured.length,D.plants.length)+'</span>'
+  const badge=img('rc3-bear',56)+'<span title="'+regionName(s.region)+'"><b><span class="long">'+t('Виды ','Species ')+'</span>'+s.matured.length+' / '+D.plants.length+'</b>'+meter(s.matured.length,D.plants.length)+'</span>'
   const plantNow=!n&&!used(s)&&free(s).length>0
   const collect=n?t('Собрать','Harvest')+' '+n:plantNow?t('Посадить','Plant'):t('Корзина','Basket')+' '+used(s)
-  const tool=(id:string,icon:string,label:string,state=false)=>btn(id,img(icon,44)+'<span>'+label+'</span>'+(id==='journal'&&s.pending?'<b class="count">!</b>':''),'',state?'primary':'')
-  return `<header class="hud">${btn('menu',badge,'','profile')}<div class="place">${regionName(s.region)}</div>${wallet()}${btn('map',img('map',38),'','round')}${btn('settings',img('gear',38),'','round')}</header>
-   <div class="goal">${btn('goal',img('mail',39)+'<span>'+goal+'</span>')}${cfg.tips?btn('tips','×','','dismiss'):''}</div>
-   <aside class="tools">${tool('journal','journal',title('journal'))}${tool('decor','hammer',t('Декор','Decor'))}${tool('inspect','m6-lens',t('Осмотр','Inspect'),inspect)}${tool('labels','time',t('Метки','Labels'),options.labels)}</aside>
-   <div class="batch">${btn(n?'all':plantNow?'startSowing':'bag',img(plantNow?'m5-sow':'basket',45)+'<span>'+collect+'</span>','fruit',n||plantNow?'primary':'')}
-   ${quickSale(s)?btn('quick',t('Продать','Sell')+' '+price(quickSale(s)),'','honey'):''}</div>
-   <div class="zoom">${btn('zoom','+','1.25')}${btn('center',img('garden',26))}${btn('zoom','−','.8')}</div>
-   ${mode?'<div class="mode card row"><span>'+esc(mode)+'</span>'+(options.preview?btn('decorate',placeLabel+(owned?'':' '+price(cost)),'','primary',!owned&&s.coins<cost):choose?btn('chosen',t('Сеять','Sow'),'','primary',!options.selected.length):'')+btn('garden','×')+'</div>':''}${nav()}`
+  const tool=(id:string,icon:string,label:string,state=false)=>btn(id,img('rc3-'+icon,62)+'<span>'+label+'</span>'+(id==='journal'&&s.pending?'<b class="count">!</b>':''),'',state?'primary':'')
+  const action='<div class="batch">'+btn(n?'all':plantNow?'startSowing':'bag',img(plantNow?'rc3-spade':'rc3-basket',58)+'<span>'+collect+'</span>','fruit','primary')+
+   (quickSale(s)?btn('quick',t('Продать','Sell')+' '+price(quickSale(s)),'','honey'):'')+'</div>'
+  const cue=!s.stats.planted?'plants/radish-ripe':!s.stats.orders?'rc3-basket':'rc3-potion'
+  return `<header class="hud">${btn('menu',badge,'','profile')}${wallet()}${btn('settings',img('rc3-gear',54),'','round')}</header>
+   <div class="goal">${btn('goal',img(cue,48)+'<span>'+goal+'</span>')}${cfg.tips?btn('tips','×','','dismiss'):''}</div>
+   <aside class="tools post">${tool('journal','mail',title('journal'))}${tool('decor','palette',t('Декор','Decor'))}</aside>
+   <aside class="tools look">${tool('inspect','lens',t('Осмотр','Inspect'),inspect)}${tool('labels','tag',t('Метки','Labels'),options.labels)}</aside>
+   <div class="zoom">${btn('zoom','+','1.25')}${btn('center',img('rc3-home',26))}${btn('zoom','−','.8')}</div>
+   ${mode?'<div class="mode card row"><span>'+esc(mode)+'</span>'+(options.preview?btn('decorate',placeLabel+(owned?'':' '+price(cost)),'','primary',!owned&&s.coins<cost):choose?btn('chosen',t('Сеять','Sow'),'','primary',!options.selected.length):'')+btn('garden','×')+'</div>':''}${dock(s,page,title,action)}`
  }
  function content(){
   switch(page){
    case 'lab':case 'book':return research(view,arg)
    case 'bag':case 'market':case 'nursery':case 'helper':return trade(view,arg)
-   case 'settings':return preferences(s,playing,cfg,store.revision,host.mode==='local')
+   case 'settings':return preferences(s,playing,cfg)
+   case 'backup':return backup(store.warning==='damaged'||store.warning==='future')
+   case 'bonus':return coinOffer(s,host.canReward,ad)
    case 'awards':return awards(s)
    case 'guide':return howTo(step)
    case 'journal':return journal(s)
@@ -283,7 +277,7 @@ async function start(){
     const hint=cfg.tips?objective()[2]:undefined
     return bedPage(s,bed,options.selected,seeds,hint)
    }
-   case 'offline':return '<div class="paper welcome center">'+img('rc2w-leafy0',165)+'<div>'+report+'</div></div>'
+   case 'offline':return '<div class="paper welcome center">'+img('rc3-friend0',165)+'<div>'+report+'</div></div>'
    case 'discovery':{
     const g=discovered!
     return `<div class="paper center celebration">${first?'<h2>'+t('Листик нашёл новый вид!','Leafy discovered a new species!')+'</h2>':''}
@@ -296,6 +290,7 @@ async function start(){
  let lastPage:Page|undefined,prior='',wasWorld=false
  function render(){
   document.documentElement.lang=lang
+  if(document.title!==gameTitle())document.title=gameTitle()
   document.body.classList.toggle('reduced',cfg.reduced)
   document.body.classList.toggle('quiet',!cfg.tips)
   document.body.classList.toggle('placing',!!options.preview)
@@ -305,9 +300,10 @@ async function start(){
   if(visible)world().refresh()
   const notice=store.warning??warning
   const warn=notice?'<div class="warning">'+issueText(notice)+'</div>':''
+  const popup=page==='bonus'||page==='backup'||page==='awards'||page==='guide'||page==='settings'
   const markup=(page==='menu'?lobby(s,saved,!cfg.reduced&&!cfg.low):
-   page==='garden'?garden():`<div class="shade ${page}Bg"><section class="panel ${page}" role="dialog" aria-label="${title(page)}">
-    <header><h1>${title(page)}</h1>${playing?wallet():''}${btn('close','×','','close')}</header><div class="content">${content()}</div></section></div>${playing?nav():''}`)+warn
+   page==='garden'?garden():`<div class="shade ${page}Bg"><section class="panel ${page}${popup?' popup':''}" role="dialog" aria-label="${title(page)}">
+    <header><h1>${title(page)}</h1>${playing&&!popup?wallet():''}${btn('close','×','','close')}</header><div class="content">${content()}</div></section></div>${playing?nav():''}`)+warn
   arg=''
   if(markup===prior)return
   const old=ui.querySelector('.content'),pos=page===lastPage?old?.scrollTop??0:0
@@ -327,7 +323,7 @@ async function start(){
    const a=el.dataset.act!
    if(el.hasAttribute('aria-label'))return
    if(el.classList.contains('profile'))el.ariaLabel=t('Главное меню. Изучено видов ','Main menu. Species studied ')+s.matured.length
-   else if(el.classList.contains('money'))el.ariaLabel=(a==='market'?t('Монеты','Coins')+' '+s.coins:t('Листья','Leaves')+' '+s.leaves)
+   else if(el.classList.contains('money'))el.ariaLabel=(a==='bonus'?t('Получить монеты. Баланс ','Get coins. Balance ')+s.coins:t('Листья','Leaves')+' '+s.leaves)
    else if(a==='zoom')el.ariaLabel=Number(el.dataset.arg)>1?t('Приблизить','Zoom in'):t('Отдалить','Zoom out')
    else if(a==='center'||el.textContent==='×')el.ariaLabel=labels[a]??labels.close
    else if(!el.textContent?.trim()&&labels[a])el.ariaLabel=labels[a]
@@ -371,8 +367,11 @@ async function start(){
   else if([...primary,'guide','awards','helper','nursery','settings','menu','map','journal','knowledge','decor'].includes(a as Page))go(a as Page,x)
   else switch(a){
    case 'play':play();break
+   case 'bonus':beforeBonus=page;go('bonus');break
    case 'reset':confirm(t('Начать новый сад? Текущий прогресс будет заменён.','Start over? Your current garden will be replaced.'),reset);break
    case 'close':{
+    if(page==='bonus'){page=beforeBonus;break}
+    if(page==='backup'){page=beforeBackup;break}
     const next=page==='settings'?beforeSettings:page==='guide'||page==='awards'?previousInfo:'garden'
     if(next==='settings')page=next
     else go(next)
@@ -390,7 +389,15 @@ async function start(){
     else go(next,value)
     break
    }
-   case 'language':language(lang==='ru'?'en':'ru');cfg.lang=lang;savePrefs();break
+   case 'language':{
+    language(lang==='ru'?'en':'ru');cfg.lang=lang;savePrefs()
+    if(param&&host.mode==='local'&&location.protocol!=='file:'){
+     const url=new URL(location.href)
+     url.searchParams.set('lang',lang)
+     history.replaceState(history.state,'',url)
+    }
+    break
+   }
    case 'tips':cfg.tips=false;savePrefs();break
    case 'labels':case 'toggle':{
     const k=(a==='labels'?'labels':x) as 'labels'|'reduced'|'music'|'sound'|'low'|'tips'
@@ -447,17 +454,26 @@ async function start(){
    case 'takeDown':run({type:'takeDown',id:x});break
    case 'reward':
     if(!ad&&host.canReward&&s.active>=s.adAt&&s.ads<progress.ad.limit){
+     const coins=page==='bonus'
+     const garden=s
      ad=true;void host.reward().then(ok=>{
-      if(ok)run({type:'reward'},t('Клубника · +2 семени','Strawberry · +2 seeds'))
+      if(ok&&s===garden){
+       const won=run({type:'reward',offer:coins?'coins':'seeds'},coins?'+'+progress.ad.coins+t(' монет',' coins'):t('Клубника · +2 семени','Strawberry · +2 seeds'))
+       if(won&&coins&&page==='bonus'){
+        page=beforeBonus;render();rewardEffect('[data-act=bonus]','rc3-coin',progress.ad.coins)
+       }
+      }
       else toast(t('Просмотр не завершён','Ad not completed'))
      }).finally(()=>{ad=false;render()})
     }
     break
    case 'export':{
+    if(host.mode!=='local'||page!=='backup')return
     const link=document.createElement('a');link.download='Wonder-Garden-2.json'
     link.href=URL.createObjectURL(new Blob([store.exportData(s)],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);break
    }
    case 'import':{
+    if(host.mode!=='local'||page!=='backup')return
     const input=document.createElement('input');input.type='file';input.accept='.json'
     input.onchange=async()=>{
      const f=input.files?.[0];if(!f)return
@@ -501,6 +517,18 @@ async function start(){
  document.addEventListener('pointerdown',()=>down=true)
  window.addEventListener('pointerup',()=>down=false)
  window.addEventListener('pointercancel',()=>down=false)
+ // Local file transfer is opt-in. Never expose it in the portal builds.
+ function openBackup(){
+  if(location.hash!=='#backup'||confirmAction||page==='backup')return
+  beforeBackup=page
+  go('backup')
+  try{history.replaceState(history.state,'',location.href.split('#')[0])}catch{}
+  render()
+ }
+ if(host.mode==='local'){
+  window.addEventListener('hashchange',openBackup)
+  openBackup()
+ }
  visibility();render();requestAnimationFrame(frame)
  await document.fonts.ready
  host.ready();ready=true;event('ready')

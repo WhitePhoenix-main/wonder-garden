@@ -30,6 +30,7 @@
   "bonus": 20,
   "ad": {
     "cooldown": 600,
+    "coins": 15,
     "limit": 3,
     "species": "strawberry",
     "count": 2

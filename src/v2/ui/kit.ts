@@ -2,7 +2,7 @@ import type {GameState, Genome} from '../domain/model'
 import {P} from '../domain/model'
 import type {Command} from '../application'
 
-export type Page='menu'|'garden'|'lab'|'market'|'book'|'bag'|'journal'|'helper'|'nursery'|'settings'|'knowledge'|'map'|'decor'|'bed'|'offline'|'discovery'|'guide'|'awards'
+export type Page='menu'|'garden'|'lab'|'market'|'book'|'bag'|'journal'|'helper'|'nursery'|'settings'|'knowledge'|'map'|'decor'|'bed'|'offline'|'discovery'|'guide'|'awards'|'backup'|'bonus'
 export interface View {
  s:GameState
  page:Page

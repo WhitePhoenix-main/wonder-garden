@@ -10,9 +10,9 @@ export const free=(s:GameState)=>s.beds.flatMap((b,i)=>b.region===s.region&&b.le
 
 export function bedPage(s:GameState,i:number,selected:number[],seeds:Genome[],suggested?:string){
  const b=s.beds[i],p=b.plant,offer=bedOffer(s,i)
- if(!b.level)return `<div class="paper clearBed center">${img('rc2w-bed-wild',156)}<h2>${t('Расчистить участок','Clear the plot')}</h2><p>${issueText(offer.issue)||t('Здесь появится новая грядка.','Make space for another plant.')}</p>${offer.cost?btn('expand',img('trowel',30)+t('Расчистить','Clear')+' '+price(offer.cost),i,'primary',!!offer.issue):''}</div>`
+ if(!b.level)return `<div class="paper clearBed center">${img('rc3-grass',156)}<h2>${t('Расчистить участок','Clear the plot')}</h2><p>${issueText(offer.issue)||t('Здесь появится новая грядка.','Make space for another plant.')}</p>${offer.cost?btn('expand',img('trowel',30)+t('Расчистить','Clear')+' '+price(offer.cost),i,'primary',!!offer.issue):''}</div>`
  const upgrade=offer.issue==='max'?'':btn('improve',img('up',24)+t('Улучшить','Upgrade')+' '+price(offer.cost),i,'honey',!!offer.issue)
- const head=`<div class="bedLevel">${img('rc2w-bed-'+b.level,74)}<div><h3>${t('Грядка','Bed')} ${b.index+1} · ${roman(b.level)}</h3><small>${t('Рост','Speed')} ×${D.beds.speed[b.level-1]}</small></div>${upgrade}</div>`
+ const head=`<div class="bedLevel">${img('rc3-bed-'+b.level,74)}<div><h3>${t('Грядка','Bed')} ${b.index+1} · ${roman(b.level)}</h3><small>${t('Рост','Speed')} ×${D.beds.speed[b.level-1]}</small></div>${upgrade}</div>`
  if(!p){
   const n=selected.length||1,empty=free(s)
   const rows=seeds.map((g,j)=>{

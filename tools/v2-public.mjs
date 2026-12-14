@@ -10,7 +10,7 @@ export function gardenArt(){
   const retained=['spark','halo','butterfly','buyers20','greenhouse','greenhouse_1','greenhouse_3','greenhouse_4','greenhouse_5',
     'm3-valley','m3-portrait','wood','wood-tall',...[1,2,3,5].map(i=>'chapter25-'+i),...decor.map(d=>d.art)]
   const files=[
-   ...(await readdir(root)).filter(name=>/^rc2[wrt]?-[\w-]+\.webp$/.test(name)),
+   ...(await readdir(root)).filter(name=>/^(?:rc2[rt]?-[\w-]+|rc2w-arch|rc3-[\w-]+)\.webp$/.test(name)),
    ...retained.map(name=>name+'.webp'),
    ...(await readdir(join(root,'plants'))).filter(name=>name.endsWith('.webp')).map(name=>'plants/'+name),
    'Alegreya.woff2','Nunito.ttf','OFL.txt','Alegreya-OFL.txt'

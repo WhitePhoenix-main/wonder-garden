@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import {D,P,type GameState} from '../domain/model'
-import {decorations} from '../application'
+import {decorations,bedOffer} from '../application'
 import {auras,harvestable,remaining,protectedPlant} from '../domain/garden'
 import {art,esc,img,name,plantKey,roman,t,time,trait} from '../ui/kit'
 
@@ -8,39 +8,32 @@ type Camera={z:number,x:number,y:number}
 export type Options={labels:boolean;reduced:boolean;low:boolean;gesture:boolean;selected:number[];preview?:string;spot:number;camera:Camera}
 type Point={x:number,y:number}
 
-// Keep the interactive centres on a single perspective grid. The four mobile
-// rows need 176 px even on short landscape screens. The houses yield first.
+// All hit targets and layout are in CSS pixels. Only the canvas uses a denser
+// backing store, so a change of monitor or orientation cannot offset a tap.
 function geometry(w:number,h:number,insets:CSSStyleDeclaration){
- const desktop=w>=900&&h>=560
- const compact=!desktop&&w/h>=1.04&&h<560
- const portrait=!desktop&&!compact
- const tallTablet=desktop&&h>=w
  const safe=(edge:string)=>parseFloat(insets.getPropertyValue('--safe'+edge))||0
- const nav=portrait?Phaser.Math.Clamp(h*.093,68,85):compact?52:0
- const bottom=h-nav-safe('B')
- const left=(desktop?116:compact?85:0)+safe('L')
- const right=(desktop?w*.1:compact?95:0)+safe('R')
- const usable=w-left-right
- const cx=(w+left-right)/2
- const top=(portrait?100:desktop?Math.max(80,h*(tallTablet?.116:.085)):48)+safe('T')
- const end=bottom-(portrait?110:tallTablet?Math.min(h*.238,316):desktop?94:2)
- const field=Math.min(usable*(portrait||tallTablet?.970:.665),h*(portrait?.94:1.04))
- const spare=end-top-176
- const gap=Math.min(Math.max(0,spare-44),h*(portrait?.027:compact?.018:.032))
- const village=Math.max(44,Math.min(spare-gap,h*(portrait?.164:compact?.222:.265),field*.33))
- const start=top+village+gap
- const pitch=Math.max(44,(end-start)/4)
- const margin=(usable-field)/2
- const wing=Math.min(margin*.88,h*(desktop?.18:.232))
- const side=portrait?Math.max(28,Math.min(usable*.14,(usable-184)*.25)):tallTablet?usable*.157:margin*.51
- const corner=tallTablet?Math.min(166,usable*.201):portrait?Math.min(94,side*1.95):0
- const base=tallTablet?bottom-99-corner*.63:bottom-55
- return {desktop,portrait,compact,top,cx,field,pitch,start,village,
-  bearX:left+side,archX:w-right-side,
-  bearY:corner?base:start+pitch*2.7,
-  archY:corner?base:start+pitch*1.7,
-  bearSize:corner||wing*.92,
-  archSize:corner||wing}
+ const compact=h<560&&w>h
+ const portrait=w<740&&!compact
+ const top=safe('T')+(compact?44:portrait?110:Math.max(58,h*.068))
+ const footer=compact?56:portrait?78:Phaser.Math.Clamp(h*.112,83,120)
+ const bottom=h-safe('B')-footer
+ const room=w-safe('L')-safe('R')
+ const cx=(w+safe('L')-safe('R'))*.5
+ const flank=portrait?Math.max(60,Math.min(room*.26,h*.147)):0
+ const available=bottom-top-flank
+ const village=Math.max(44,Math.min(available-179,room*.324,h*(compact?.22:portrait?.18:.275)))
+ const start=top+village+(compact?3:Math.min(18,h*.013))
+ const pitch=Math.max(44,(bottom-flank-start)/4)
+ const field=Math.min(room*(portrait?.93:compact?.59:.70),pitch*5.96)
+ const margin=(room-field)/2
+ const size=portrait?flank*.87:Math.min(margin*.71,h*.208)
+ const inset=portrait?flank*.68:margin*.53
+ const base=bottom-flank*.46
+ return {portrait,compact,top,cx,field,pitch,start,village,
+  bearX:safe('L')+inset,archX:w-safe('R')-inset,
+  bearY:portrait?base:start+pitch*2.7,
+  archY:portrait?base:start+pitch*1.6,
+  bearSize:size*.81,archSize:size}
 }
 
 export function createWorld(get:()=>GameState,options:Options,action:(a:string,arg:string)=>void){
@@ -49,6 +42,7 @@ export function createWorld(get:()=>GameState,options:Options,action:(a:string,a
  hits.id='targets'
  elem.append(hits)
  let renderer:Meadow|undefined,dirty=true,last='',pending=0,active=true
+ let density=1
  const camera=options.camera
  const clamp=(n:number,v:number)=>Math.max(-v,Math.min(v,n))
  function transform(){
@@ -57,7 +51,7 @@ export function createWorld(get:()=>GameState,options:Options,action:(a:string,a
    camera.x=clamp(camera.x,(camera.z-1)/2);camera.y=clamp(camera.y,(camera.z-1)/2)
    const x=w*(camera.x-(camera.z-1)/2),y=h*(camera.y-(camera.z-1)/2)
    hits.style.transform='translate('+x+'px,'+y+'px) scale('+camera.z+')'
-   renderer?.layer?.setScale(camera.z).setPosition(x,y)
+   renderer?.layer?.setScale(camera.z*density).setPosition(x*density,y*density)
  }
  function zoom(z:number,x=elem.clientWidth/2,y=elem.clientHeight/2){
   const k=Phaser.Math.Clamp(z,1,2.4)/camera.z
@@ -141,25 +135,28 @@ export function createWorld(get:()=>GameState,options:Options,action:(a:string,a
    if(options.reduced)return
    this.motes.forEach((p,i)=>{
     const phase=ms*.001+i*2.399
-    p.setPosition(this.scale.width*(.08+(i*61%84)/100)+Math.cos(phase*.68)*19+Math.sin(phase*.24)*21,
-      this.scale.height*(.18+(i*37%68)/100)+Math.sin(phase*.77)*24)
+    p.setPosition(this.scale.width/density*(.08+(i*61%84)/100)+Math.cos(phase*.68)*19+Math.sin(phase*.24)*21,
+      this.scale.height/density*(.18+(i*37%68)/100)+Math.sin(phase*.77)*24)
     p.alpha=.1+.75*Math.pow(.5+.5*Math.sin(phase*1.55),2)
    })
    this.flames.forEach((p,i)=>{p.alpha=.33+.085*Math.sin(ms*.003+i)+.045*Math.sin(ms*.009+i*2)})
-   const key='rc2w-leafy'+(ms%5500>5200?2:ms%5500>2750?1:0)
+   const key='rc3-friend'+(ms%6500>6100?2:ms%6500>4750?1:0)
    if(this.bear&&this.bear.texture.key!==key&&this.texture(key))this.bear.setTexture(key)
   }
   draw(){
    const s=get(),w=elem.clientWidth,h=elem.clientHeight
    if(!w||!h)return
-   if(w!==this.scale.width||h!==this.scale.height)this.scale.resize(w,h)
+   density=options.low?1:Math.max(1,Math.min(window.devicePixelRatio||1,2,Math.sqrt(2600000/(w*h))))
+   const rw=Math.round(w*density),rh=Math.round(h*density)
+   if(rw!==this.scale.width||rh!==this.scale.height)this.scale.resize(rw,rh)
    const region=s.region,valley=region==='valley',forest=region==='moonwood'
    const {portrait:port,compact:tiny,cx,field,start,pitch,top,village,bearX,bearY,bearSize,archX,archY,archSize}=geometry(w,h,getComputedStyle(elem))
-   const tall=h>w
-   const background=valley?(tall?'m3-portrait':'m3-valley'):forest?(tall?'wood-tall':'wood'):(tall?'rc2w-grove':'rc2w-meadow')
+   const tall=h>w*1.28
+   const background=valley?(tall?'m3-portrait':'m3-valley'):forest?(tall?'wood-tall':'wood'):(tall?'rc3-phone':'rc3-lawn')
    const l=this.layer;l.removeAll(true);this.motes=[];this.flames=[];this.bear=undefined
    function hit(page:string,label:string,x:number,y:number,width:number,height:number,html='',arg='',cls=''){
-    htmls.push(`<button data-world="${page}" ${page==='bed'?'data-bed="'+arg+'"':''} class="hit ${cls}" data-arg="${arg}" aria-label="${esc(label)}" style="left:${x}px;top:${y}px;width:${Math.max(44,width)}px;height:${Math.max(44,height)}px">${html}</button>`)
+    const key=page==='bed'?'data-bed="'+arg+'"':page==='map'?'data-act="map"':''
+    htmls.push(`<button data-world="${page}" ${key} class="hit ${cls}" data-arg="${arg}" aria-label="${esc(label)}" style="left:${x}px;top:${y}px;width:${Math.max(44,width)}px;height:${Math.max(44,height)}px">${html}</button>`)
    }
    const sprite=(key:string,x:number,bottom:number,width:number,height?:number)=>{
     if(!this.texture(key))return
@@ -168,7 +165,16 @@ export function createWorld(get:()=>GameState,options:Options,action:(a:string,a
     l.add(a);return a
    }
    const htmls:string[]=[]
-   sprite(background,w/2,h,w,h)
+   if(this.texture(background)){
+    const bg=this.textures.get(background).getSourceImage()
+    const scale=Math.max(w/bg.width,h/bg.height)
+    sprite(background,w/2,h+(bg.height*scale-h)*.82,bg.width*scale)
+   }
+   const fit=(key:string,x:number,base:number,width:number,height:number)=>{
+    if(!this.texture(key))return
+    const src=this.textures.get(key).getSourceImage()
+    return sprite(key,x,base,Math.min(width,height*src.width/src.height))
+   }
    const shade=(x:number,y:number,width:number,alpha=.5)=>{
     sprite('shade',x,y+width*.11,width*1.22,width*.28)?.setAlpha(alpha)
    }
@@ -177,59 +183,103 @@ export function createWorld(get:()=>GameState,options:Options,action:(a:string,a
     const light=sprite('light',x,y+size*.5,size)
     if(light)this.flames.push(light.setAlpha(.32))
    }
-   const homes=[s.stats.orders<8?'market':'market-2',
-     s.lab<4?'lab':'lab-2',!s.nursery?'ruin':s.nursery<4?'nursery':'nursery-2']
+   const homes=[s.stats.orders<8?'market':'market2',s.lab<4?'lab':'lab2',!s.nursery?'closed':'nursery']
    const titles=[t('Рынок','Market'),t('Лаборатория','Laboratory'),t('Питомник','Nursery')]
+   const interval=Math.min(field*(port?.33:.36),village*1.46)
+   const baseline=top+village
+   const flank=(w-field)*.5
+   function trim(key:string,x:number,base:number,width:number,flip=false){
+    if(width<16)return
+    shade(x,base,width,.34)
+    sprite('rc3-'+key,x,base,width)?.setFlipX(flip)
+   }
    if(!options.low){
-    const hedge=Math.min(field*.22,village*.78)
-    for(const [i,dx] of [-.50,-.18,.18,.50].entries()){
-     sprite(i%2?'rc2w-rose':'rc2w-lupine',cx+dx*field,top+village-17,hedge)?.setFlipX(i>1)
+    const bush=Math.min(interval*.52,village*.54)
+    for(const [i,dx] of [-1.4,-.54,.56,1.4].entries()){
+     trim(['roses','sun','blue','fence'][i],cx+dx*interval,baseline-village*.09,bush,i>1)
+    }
+    if(!port){
+     // A garden walk connects the gate to the nursery without occupying any plot.
+     const reach=Math.min(h*.26,flank*.58)
+     const lane=archX-cx-interval
+     const stone=Math.min(pitch*.8,flank*.38)
+     const steps=Math.ceil(Math.hypot(lane,1.66*pitch)/(stone*.59))
+     for(let i=0;i<=steps;i++){
+      const t=i/steps,ox=Math.sin(t*Math.PI)*lane*.132
+      trim('path',cx+interval+lane*t+ox,baseline+pitch*(.12+1.60*t**1.36),stone*(.89+.12*t),i%2===0)
+     }
+     trim('tree',cx-interval-bush*.98,baseline-village*.17,reach*1.04)
+     trim('roses',cx-interval-bush*1.42,baseline-.03*village,reach*.59)
+     trim('fence',cx+interval+bush*.99,baseline-village*.21,reach*.65)
+     trim('tree',cx+interval+bush*1.58,baseline-village*.18,reach*.87,true)
+     if(flank>h*.308){
+      trim('steps',bearX+reach*.31,bearY-reach*.51,reach*.41)
+      trim('steps',bearX+reach*.1,bearY-reach*.32,reach*.51)
+      trim('well',bearX-reach*.06,start+pitch*1.36,reach*.86)
+      trim('blue',bearX-reach*.44,start+pitch*1.46,reach*.56)
+      trim('lamp',archX+reach*.34,archY+pitch*1.58,reach*.63)
+      trim('sun',archX,archY+pitch*1.81,reach*.61)
+     }else{
+      trim('blue',bearX*.39,bearY+pitch*.91,reach*.81)
+      trim('fence',bearX*.51,bearY+pitch*.02,reach*1.23)
+      trim('lamp',bearX*.64,bearY-pitch*.59,reach*.84)
+     }
+     trim('sun',0,h*.88,reach*1.09)
+     trim('blue',w,h*.87,reach*1.11)
+     trim('roses',w-reach*.47,h*1.03,reach*.79)
+    }else{
+     trim('blue',w*.024,baseline+3,bush*.77)
+     trim('sun',w*.981,baseline+4,bush*.72)
+     trim('roses',w*.052,h-41,bearSize*1.08)
+     trim('fence',w*.91,h-40,bearSize*1.29)
+     trim('steps',archX-archSize*.08,archY+archSize*.52,archSize*.71)
     }
    }
    homes.forEach((key,i)=>{
-    const x=cx+(i-1)*field*(port?.33:.35)
-    const bh=(village-(tiny?7:13))*(i===1?1:.94)
-    const bw=Math.min(field*(port?.327:.348),bh*1.23)
-    const base=top+village-(tiny?7:13)
-    shade(x,base,bw)
-    sprite('rc2w-'+key,x,base,bw,bh)
+    const x=cx+(i-1)*interval
+    const bh=village*(i===1?1:.90)
+    const bw=Math.min(interval*.97,bh*1.1)
+    const base=baseline-(i===1?village*.04:0)
+    shade(x,base,bw,.68)
+    fit('rc3-'+key,x,base,bw,bh)
     const ready=i===1?s.jobs.filter(j=>j.end<=s.time).length:0
-    if(i===1){
-     glow(x,base-bh*.44,bw*.30)
-     if(ready)glow(x,base-bh*.69,bw*.49)
-    }else if(i===2&&s.nursery)glow(x,base-bh*.38,bw*.41)
+    if(ready)glow(x,base-bh*.76,bw*.55)
     const label=titles[i]+(ready?' · '+ready:'')
-    hit(['market','lab','nursery'][i],label,x,top+village/2,
-      Math.max(bw,field*.274),village,`<b class="plaque">${label}</b>`,'','building')
+    const caption=(options.labels||ready)?`<b class="plaque">${label}</b>`:''
+    hit(['market','lab','nursery'][i],label,x,base-bh*.5,bw,bh,caption,'','building')
    })
-   const by=bearY+bearSize*.55
+   const by=bearY+bearSize*.70
    shade(bearX,by,bearSize*.93)
-   this.bear=sprite('rc2w-leafy0',bearX,by,bearSize)
+   this.bear=sprite('rc3-friend0',bearX,by,bearSize)
    if(!options.reduced){
-    this.texture('rc2w-leafy1');this.texture('rc2w-leafy2')
+    this.texture('rc3-friend1');this.texture('rc3-friend2')
    }
-   glow(bearX-bearSize*.385,bearY,bearSize*.43)
-   hit('helper',t('Листик','Leafy'),bearX,bearY,bearSize,bearSize*1.14)
+   glow(bearX-bearSize*.323,bearY+bearSize*.32,bearSize*.34)
+   hit('helper',t('Листик','Leafy'),bearX,bearY,bearSize,bearSize*1.32)
    shade(archX,archY+archSize*.38,archSize,.36)
    sprite('rc2w-arch',archX,archY+archSize*.38,archSize)
    for(const dx of [-.22,.22])glow(archX+dx*archSize,archY-.025*archSize,archSize*.25)
-   hit('map',t('Карта','Map'),archX,archY,archSize,archSize,`<b class="plaque">${t('Карта','Map')}</b>`,'','arch')
+   hit('map',t('Карта','Map'),archX,archY,archSize,archSize,img('rc3-map',70)+(options.labels?`<b class="plaque">${t('Карта','Map')}</b>`:''),'','arch')
    const rows=D.regions.find(r=>r.id===region)!.height
    const gap=pitch*4/rows
    for(const [i,b] of s.beds.entries()){
     if(b.region!==region)continue
     const row=rows-1-Math.floor(b.index/4),col=b.index%4
-    const depth=1+(row-(rows-1)/2)*(port?.015:.037)
+    const depth=1+(row-(rows-1)/2)*(port?.018:.034)
     const x=cx+field*.25*(col-1.5)*depth
     const y=start+(row+.5)*gap
-    const sw=Math.min(field*.229*depth,pitch*2.08)
-    const sh=Math.min(sw*(tall?.665:.508),pitch*.755)
+    const sw=Math.min(field*.238*depth,gap*1.49)
+    const sh=Math.min(sw*.68,gap*.947)
     const p=b.plant
-    const size=Math.min(gap*.89,sw*.753)
-    shade(x,y+sh*.425,sw,.52)
-    const thicket=['bed-wild','rock','log','stump','vine'][(i*3+b.index%4)%5]
-    const plot=sprite('rc2w-'+(b.level?'bed-'+b.level:thicket),x,y+sh/2,sw,sh)
-    if(plot&&!b.level)plot.setFlipX(i%3===0).setAlpha(.90)
+    const size=Math.min(gap*.99,sw*.82)
+    const edge=!b.level&&bedOffer(s,i).issue!=='adjacent'
+    const thicket=['blue','log','grass','rocks','sun','stump','rocks','stump','grass','rocks','blue','log','stump','sun','log','rocks'][b.index]
+    const patch=b.level?1:edge?.84:.77+((i*3)%5)*.064
+    const dx=b.level||edge?0:sw*(i%2?.064:-.05)
+    const base=y+sh*(b.level?.48:edge?.43:.34+(i%3)*.087)
+    shade(x+dx,base,sw*patch,b.level?.59:.36)
+    const plot=fit('rc3-'+(b.level?'bed-'+b.level:edge?'grass':thicket),x+dx,base,sw*patch,sh*patch)
+    if(plot&&!b.level)plot.setFlipX(i%3===0)
     let mark='',text=t('Свободная грядка','Free bed')
     if(p){
      const key=plantKey(p.species,p.readyAt!==null||p.mature&&p.rarity>=2?'ripe':p.mature||p.progress>=.66?'adult':p.progress>=.3?'young':'sprout',p.rarity)
@@ -249,8 +299,10 @@ export function createWorld(get:()=>GameState,options:Options,action:(a:string,a
       const effect=Object.entries(auras(s,i)).filter(([,n])=>n>0).map(([k,n])=>trait(k)+' +'+Math.round(n*100)+'%').join(' ')
       mark+='<small>'+roman(b.level)+' · '+time(remaining(s,i))+(effect?'<br>'+effect:'')+'</small>'
      }
-    }else if(!b.level){mark=img('lock',Phaser.Math.Clamp(sh*.495,19,39));text=t('Расчистить','Expand')}
-    else mark=img('m5-sow',Math.max(22,Math.min(33,sh*.45)))
+    }else if(!b.level){
+     if(edge||options.labels)mark=img('lock',Phaser.Math.Clamp(sh*.35,18,32))
+     text=edge?t('Расчистить','Expand'):t('Сначала откройте соседний участок','Clear a neighbouring plot first')
+    }
     const cls=(p?'planted ':b.level?'free ':'locked ')+(options.selected.includes(i)?'picked ':'')+(!s.stats.planted&&i===12?'guide':'')
     hit('bed',text+' №'+(b.index+1),x,y,sw,Math.max(sh,Math.min(gap*.81,sh+10)),mark,String(i),cls)
    }

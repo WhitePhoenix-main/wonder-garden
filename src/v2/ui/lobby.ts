@@ -2,19 +2,21 @@ import {type GameState,D} from '../domain/model'
 import {btn,img,meter,lang,plant,price,t} from './kit'
 import {achievement} from './pages'
 
+export const gameTitle=()=>t('Сад чудес','Wonder Garden')
+export const logo=()=>t('./rc2-logo-ru.webp','./rc2-logo.webp')
+
 export function lobby(s:GameState,saved:boolean,fx:boolean){
  const plots=s.beds.filter(b=>b.level).length
  const state=t('Грядки ','Beds ')+plots+'/'+s.beds.length+' · '+t('Виды ','Species ')+s.matured.length+'/'+D.plants.length
- const play=img('play',50)+'<span>'+(saved?t('Продолжить','Continue')+'<small>'+state+'</small>':t('Новая игра','New game'))+'</span>'+img('m5-sow',40)
+ const play=img('play',50)+'<span>'+(saved?t('Продолжить','Continue')+'<small>'+state+'</small>':t('Новая игра','New game'))+'</span>'
  return '<div class="menu'+(saved?' saved':'')+'">'+
   (fx?Array.from({length:16},(_,i)=>'<i class="mote" style="--mx:'+((i*37+6)%98)+'%;--my:'+((i*63+17)%78+21)+'%;--duration:'+(1.6+i%8*.25)+'s"></i>').join(''):'')+
-  '<section><h1 class="brand" aria-label="Wonder Garden"></h1>'+btn('play',play,'','primary')+
+  '<section><h1 class="brand"><img src="'+logo()+'" alt="'+gameTitle()+'" draggable="false"></h1>'+btn('play',play,'','primary')+
   (saved?btn('reset',img('m5-sow')+t('Новая игра','New game'))+btn('awards',img('trophy')+t('Достижения','Achievements')):'')+
-  btn('settings',img('gear')+t('Настройки','Settings'))+btn('guide',img('book')+t('Как играть','How to play'))+'</section>'+
-  btn('language',lang==='ru'?'<b>RU</b> / EN':'RU / <b>EN</b>','','language')+'</div>'
+  btn('settings',img('gear')+t('Настройки','Settings'))+btn('guide',img('book')+t('Как играть','How to play'))+'</section></div>'
 }
 
-export function preferences(s:GameState,playing:boolean,cfg:Record<'music'|'sound'|'reduced'|'low'|'labels'|'tips',boolean>,revision:number,local:boolean){
+export function preferences(s:GameState,playing:boolean,cfg:Record<'music'|'sound'|'reduced'|'low'|'labels'|'tips',boolean>){
  const choices=[
   ['music','music',t('Музыка','Music')],['sound','bell',t('Звуки','Sounds')],
   ['reduced','flower',t('Меньше движения','Reduce motion')],['low','leaf',t('Экономная графика','Low graphics')],
@@ -22,18 +24,23 @@ export function preferences(s:GameState,playing:boolean,cfg:Record<'music'|'soun
  ] as const
  const switches=choices.map(([id,art,label])=>
   `<button class="switch" type="button" data-act="toggle" data-arg="${id}" role="switch" aria-checked="${cfg[id]}">${img(art,32)}${label}<i><b>${cfg[id]?img('done',18):'×'}</b></i></button>`).join('')
- const transfer=local?btn('export',t('Скачать JSON','Export JSON'))+btn('import',t('Загрузить JSON','Import JSON')):''
  return `<div class="paper preferences"><div class="row">${btn('language',t('Язык · English','Language · Русский'),'','plum')}${playing?price(s.coins)+img('leaf',26)+s.leaves.toLocaleString(lang):''}</div>
   <div class="switches">${switches}</div>
   <div class="row">${btn('guide',img('book',26)+t('Как играть','How to play'))}${playing?btn('gesture',img('basket',26)+t('Сбор жестом','Swipe harvest'))+btn('center',t('К центру сада','Center garden'))+btn('menu',t('Главное меню','Main menu'),'','primary'):''}</div>
-  <div class="saveRow"><h3>${img('treasure',32)} ${t('Сохранение','Save')} · ${revision}</h3>
-  <div class="row">${transfer}${btn('reset',t('Начать заново','New game'),'','danger')}</div></div></div>`
+ </div>`
+}
+export function backup(protectedSave:boolean){
+ return `<div class="paper center">${img('treasure',76)}<div class="row">
+  ${btn('export',t('Скачать копию','Download a copy'),'','primary')}
+  ${btn('import',t('Восстановить из файла','Restore from file'))}
+  ${protectedSave?btn('reset',t('Новая игра','New game'),'','danger'):''}
+ </div></div>`
 }
 export function awards(s:GameState){
  const icons=['genetics','flower','leaf','star','heart','map','lamp','trophy','book','garden','flaskR2','mail']
- return `<section class="paper honours"><div class="row">${img('trophy',64)}<strong>${s.achievements.length} / ${icons.length}</strong>${meter(s.achievements.length,icons.length)}</div><div class="honourGrid">${icons.map((icon,i)=>{
+ return `<section class="paper honours"><div class="row" role="progressbar" aria-label="${t('Получено достижений','Achievements earned')}" aria-valuenow="${s.achievements.length}" aria-valuemin="0" aria-valuemax="${icons.length}">${img('trophy',64)}<strong>${s.achievements.length} / ${icons.length}</strong>${meter(s.achievements.length,icons.length)}</div><div class="honourGrid">${icons.map((icon,i)=>{
   const done=s.achievements.includes('a'+i)
-  return `<article class="card ${done?'won':'locked'}">${img(icon,56)}<b>${achievement(i)}</b>${img(done?'done':'lock',23)}</article>`
+  return `<article class="card ${done?'won':'locked'}"><span class="medal">${img(icon,56)}${img(done?'done':'lock',23)}</span><b>${achievement(i)}</b></article>`
  }).join('')}</div></section>`
 }
 export function howTo(section:number){
