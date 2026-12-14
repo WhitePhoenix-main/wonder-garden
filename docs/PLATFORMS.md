@@ -61,11 +61,17 @@
 
 Название **Wonder Garden**. Одиночная казуальная игра на HTML5. Управление мышью и касанием. Нет обязательной регистрации, покупок, чата и сторонней аналитики. Перед подачей владелец проверяет уникальность названия в каталогах, права на материалы и заполняет сведения о разработчике и возрастную анкету.
 
+В [черновике Яндекс Игр](https://yandex.ru/dev/games/doc/ru/console/add-new-game/draft) предусмотрены отдельные поля для короткого описания до 70 символов и описания для поиска от 50 до 160 символов. Снимки для нужного языка находятся в `../Stage07/media/ru-desktop`, `ru-mobile`, `en-desktop` и `en-mobile`.
+
 ### RU
 
 **Краткое описание**
 
-Вырасти солнечную клубнику, выведи звёздную орхидею и собери коллекцию редких растений в волшебном саду Листика.
+Скрести клубнику с подсолнухом и собери волшебный гербарий.
+
+**Описание для SEO**
+
+Селекция растений в сказочном саду. Выведи солнечную клубнику, найди звёздную орхидею и открой путь в Лунную долину!
 
 **Об игре**
 
@@ -79,7 +85,11 @@
 
 **Short description**
 
-Grow a Sunberry, breed a Star Orchid and collect rare plants in Leafy’s magical garden.
+Cross a strawberry with a sunflower and grow a magical garden.
+
+**SEO description**
+
+Breed plants in a storybook garden. Grow a Sunberry, discover the Star Orchid and open the path to Moon Valley!
 
 **About the game**
 
