@@ -32,9 +32,15 @@ const option = (label: string, v: string, checked: boolean) => `<option value="$
 const number = (max: number) => Math.min(Math.max(1, max), amount)
 function quantity(max: number) {
   const n = number(max)
+  // The native picker commits before the next button tap. A text input's
+  // blur/change would replace the Buy button while the pointer was down.
+  const amounts = new Set([n, max, Math.ceil(max / 2)])
+  for (let k = 1; k <= max; k += k < 50 ? 1 : 10 ** (Math.floor(Math.log10(k)) - 1) * 5)
+    amounts.add(k)
+  const options = [...amounts].sort((a, b) => a - b).map(x => option(String(x), String(x), x === n))
   return `<div class="wg-step">
     ${btn('t-n', '−', n - 1, '', n <= 1)}
-    <input data-trade="t-n" type="number" inputmode="numeric" min="1" max="${max}" value="${n}" aria-label="${t('Количество', 'Quantity')}">
+    <select data-trade="t-n" aria-label="${t('Количество', 'Quantity')}">${options.join('')}</select>
     ${btn('t-n', '+', n + 1, '', n >= max)}
     ${btn('t-n', t('Все', 'Max'), max, '', n === max)}
   </div>`

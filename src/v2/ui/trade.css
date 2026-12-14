@@ -51,8 +51,7 @@
 .wg-purchase > .btn { min-width: min(230px, 100%); }
 .wg-step { flex-wrap: nowrap; gap: 4px; }
 .wg-step > .btn { padding-inline: 7px; }
-.wg-trade .wg-step > input { text-align: center; width: auto; flex: 1; max-width: 112px; }
-.wg-step > input::-webkit-inner-spin-button { appearance: none; }
+.wg-trade .wg-step > select { text-align: center; width: auto; flex: 1; max-width: 112px; padding-inline: 3px; }
 .wg-filters > input { flex: 1; }
 .wg-filters > select { max-width: 52%; flex: 0 1 auto; }
 .wg-empty {
