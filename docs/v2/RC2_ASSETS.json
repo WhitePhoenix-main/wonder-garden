@@ -1,0 +1,650 @@
+{
+  "rc2-sign": {
+    "sheet": "jeweller.png",
+    "rect": [
+      14,
+      143,
+      529,
+      215
+    ],
+    "width": 480,
+    "height": 195,
+    "bytes": 32692
+  },
+  "rc2-banner": {
+    "sheet": "jeweller.png",
+    "rect": [
+      576,
+      157,
+      532,
+      192
+    ],
+    "width": 480,
+    "height": 173,
+    "bytes": 24382
+  },
+  "rc2-green": {
+    "sheet": "jeweller.png",
+    "rect": [
+      16,
+      467,
+      523,
+      199
+    ],
+    "width": 228,
+    "height": 87,
+    "bytes": 5620
+  },
+  "rc2-cream": {
+    "sheet": "jeweller.png",
+    "rect": [
+      578,
+      467,
+      527,
+      199
+    ],
+    "width": 228,
+    "height": 86,
+    "bytes": 4938
+  },
+  "rc2-red": {
+    "sheet": "jeweller.png",
+    "rect": [
+      15,
+      771,
+      526,
+      203
+    ],
+    "width": 228,
+    "height": 88,
+    "bytes": 5476
+  },
+  "rc2-violet": {
+    "sheet": "jeweller.png",
+    "rect": [
+      578,
+      771,
+      528,
+      203
+    ],
+    "width": 228,
+    "height": 88,
+    "bytes": 5522
+  },
+  "rc2-well": {
+    "sheet": "jeweller.png",
+    "rect": [
+      13,
+      1085,
+      527,
+      184
+    ],
+    "width": 228,
+    "height": 80,
+    "bytes": 4334
+  },
+  "rc2-gold": {
+    "sheet": "jeweller.png",
+    "rect": [
+      579,
+      1084,
+      526,
+      187
+    ],
+    "width": 228,
+    "height": 81,
+    "bytes": 4802
+  },
+  "rc2-frame": {
+    "sheet": "panels.png",
+    "rect": [
+      20,
+      23,
+      587,
+      572
+    ],
+    "width": 208,
+    "height": 203,
+    "bytes": 7196
+  },
+  "rc2-velvet": {
+    "sheet": "panels.png",
+    "rect": [
+      646,
+      23,
+      587,
+      571
+    ],
+    "width": 208,
+    "height": 202,
+    "bytes": 6130
+  },
+  "rc2-wood": {
+    "sheet": "panels.png",
+    "rect": [
+      19,
+      640,
+      588,
+      590
+    ],
+    "width": 207,
+    "height": 208,
+    "bytes": 6734
+  },
+  "rc2-card": {
+    "sheet": "panels.png",
+    "rect": [
+      645,
+      641,
+      590,
+      589
+    ],
+    "width": 208,
+    "height": 208,
+    "bytes": 3682
+  },
+  "rc2-garden": {
+    "sheet": "tokens.png",
+    "rect": [
+      16,
+      16,
+      210,
+      193
+    ],
+    "width": 112,
+    "height": 103,
+    "bytes": 8114
+  },
+  "rc2-genetics": {
+    "sheet": "tokens.png",
+    "rect": [
+      254,
+      22,
+      153,
+      189
+    ],
+    "width": 91,
+    "height": 112,
+    "bytes": 5856
+  },
+  "rc2-shop": {
+    "sheet": "tokens.png",
+    "rect": [
+      429,
+      20,
+      193,
+      187
+    ],
+    "width": 112,
+    "height": 109,
+    "bytes": 8940
+  },
+  "rc2-book": {
+    "sheet": "tokens.png",
+    "rect": [
+      633,
+      34,
+      207,
+      174
+    ],
+    "width": 112,
+    "height": 94,
+    "bytes": 6056
+  },
+  "rc2-bag": {
+    "sheet": "tokens.png",
+    "rect": [
+      853,
+      18,
+      185,
+      190
+    ],
+    "width": 109,
+    "height": 112,
+    "bytes": 6840
+  },
+  "rc2-gear": {
+    "sheet": "tokens.png",
+    "rect": [
+      1055,
+      26,
+      184,
+      180
+    ],
+    "width": 88,
+    "height": 86,
+    "bytes": 5214
+  },
+  "rc2-coin": {
+    "sheet": "tokens.png",
+    "rect": [
+      23,
+      241,
+      188,
+      191
+    ],
+    "width": 87,
+    "height": 88,
+    "bytes": 4734
+  },
+  "rc2-leaf": {
+    "sheet": "tokens.png",
+    "rect": [
+      241,
+      236,
+      166,
+      197
+    ],
+    "width": 74,
+    "height": 88,
+    "bytes": 4150
+  },
+  "rc2-map": {
+    "sheet": "tokens.png",
+    "rect": [
+      420,
+      235,
+      204,
+      194
+    ],
+    "width": 88,
+    "height": 84,
+    "bytes": 5280
+  },
+  "rc2-journal": {
+    "sheet": "tokens.png",
+    "rect": [
+      633,
+      233,
+      188,
+      200
+    ],
+    "width": 83,
+    "height": 88,
+    "bytes": 5370
+  },
+  "rc2-hammer": {
+    "sheet": "tokens.png",
+    "rect": [
+      835,
+      232,
+      189,
+      203
+    ],
+    "width": 82,
+    "height": 88,
+    "bytes": 5412
+  },
+  "rc2-m6-lens": {
+    "sheet": "tokens.png",
+    "rect": [
+      1062,
+      234,
+      173,
+      204
+    ],
+    "width": 75,
+    "height": 88,
+    "bytes": 4014
+  },
+  "rc2-time": {
+    "sheet": "tokens.png",
+    "rect": [
+      38,
+      450,
+      154,
+      199
+    ],
+    "width": 68,
+    "height": 88,
+    "bytes": 5340
+  },
+  "rc2-basket": {
+    "sheet": "tokens.png",
+    "rect": [
+      225,
+      451,
+      185,
+      192
+    ],
+    "width": 85,
+    "height": 88,
+    "bytes": 5758
+  },
+  "rc2-trophy": {
+    "sheet": "tokens.png",
+    "rect": [
+      417,
+      451,
+      199,
+      191
+    ],
+    "width": 88,
+    "height": 84,
+    "bytes": 6392
+  },
+  "rc2-m5-sow": {
+    "sheet": "tokens.png",
+    "rect": [
+      634,
+      474,
+      185,
+      163
+    ],
+    "width": 88,
+    "height": 78,
+    "bytes": 4474
+  },
+  "rc2-star": {
+    "sheet": "tokens.png",
+    "rect": [
+      836,
+      459,
+      194,
+      184
+    ],
+    "width": 88,
+    "height": 83,
+    "bytes": 3988
+  },
+  "rc2-lock": {
+    "sheet": "tokens.png",
+    "rect": [
+      1058,
+      450,
+      164,
+      195
+    ],
+    "width": 74,
+    "height": 88,
+    "bytes": 4542
+  },
+  "rc2-mail": {
+    "sheet": "tokens.png",
+    "rect": [
+      14,
+      675,
+      197,
+      160
+    ],
+    "width": 88,
+    "height": 71,
+    "bytes": 3630
+  },
+  "rc2-trowel": {
+    "sheet": "tokens.png",
+    "rect": [
+      232,
+      661,
+      160,
+      183
+    ],
+    "width": 77,
+    "height": 88,
+    "bytes": 3580
+  },
+  "rc2-shield": {
+    "sheet": "tokens.png",
+    "rect": [
+      425,
+      658,
+      181,
+      190
+    ],
+    "width": 84,
+    "height": 88,
+    "bytes": 4834
+  },
+  "rc2-fruit": {
+    "sheet": "tokens.png",
+    "rect": [
+      632,
+      662,
+      189,
+      181
+    ],
+    "width": 88,
+    "height": 84,
+    "bytes": 5530
+  },
+  "rc2-seed": {
+    "sheet": "tokens.png",
+    "rect": [
+      861,
+      678,
+      135,
+      152
+    ],
+    "width": 78,
+    "height": 88,
+    "bytes": 4110
+  },
+  "rc2-done": {
+    "sheet": "tokens.png",
+    "rect": [
+      1040,
+      672,
+      199,
+      181
+    ],
+    "width": 88,
+    "height": 80,
+    "bytes": 3648
+  },
+  "rc2-play": {
+    "sheet": "tokens.png",
+    "rect": [
+      32,
+      860,
+      152,
+      168
+    ],
+    "width": 80,
+    "height": 88,
+    "bytes": 3316
+  },
+  "rc2-heart": {
+    "sheet": "tokens.png",
+    "rect": [
+      218,
+      868,
+      186,
+      157
+    ],
+    "width": 88,
+    "height": 74,
+    "bytes": 3738
+  },
+  "rc2-up": {
+    "sheet": "tokens.png",
+    "rect": [
+      430,
+      859,
+      158,
+      167
+    ],
+    "width": 83,
+    "height": 88,
+    "bytes": 3354
+  },
+  "rc2-move": {
+    "sheet": "tokens.png",
+    "rect": [
+      626,
+      862,
+      184,
+      172
+    ],
+    "width": 88,
+    "height": 82,
+    "bytes": 4662
+  },
+  "rc2-music": {
+    "sheet": "tokens.png",
+    "rect": [
+      837,
+      859,
+      173,
+      175
+    ],
+    "width": 87,
+    "height": 88,
+    "bytes": 4630
+  },
+  "rc2-bell": {
+    "sheet": "tokens.png",
+    "rect": [
+      1052,
+      853,
+      167,
+      172
+    ],
+    "width": 85,
+    "height": 88,
+    "bytes": 4628
+  },
+  "rc2-seeds": {
+    "sheet": "tokens.png",
+    "rect": [
+      17,
+      1039,
+      189,
+      201
+    ],
+    "width": 83,
+    "height": 88,
+    "bytes": 5238
+  },
+  "rc2-flaskR2": {
+    "sheet": "tokens.png",
+    "rect": [
+      226,
+      1045,
+      165,
+      193
+    ],
+    "width": 75,
+    "height": 88,
+    "bytes": 4244
+  },
+  "rc2-flower": {
+    "sheet": "tokens.png",
+    "rect": [
+      391,
+      1048,
+      204,
+      184
+    ],
+    "width": 88,
+    "height": 79,
+    "bytes": 5136
+  },
+  "rc2-nursery": {
+    "sheet": "tokens.png",
+    "rect": [
+      606,
+      1034,
+      210,
+      199
+    ],
+    "width": 88,
+    "height": 83,
+    "bytes": 5548
+  },
+  "rc2-lamp": {
+    "sheet": "tokens.png",
+    "rect": [
+      836,
+      1034,
+      179,
+      206
+    ],
+    "width": 76,
+    "height": 88,
+    "bytes": 5826
+  },
+  "rc2-treasure": {
+    "sheet": "tokens.png",
+    "rect": [
+      1033,
+      1047,
+      206,
+      193
+    ],
+    "width": 88,
+    "height": 82,
+    "bytes": 5104
+  },
+  "rc2-logo": {
+    "sheet": "titlemark.png",
+    "rect": [
+      3,
+      18,
+      1528,
+      988
+    ],
+    "width": 586,
+    "height": 379,
+    "bytes": 60258
+  },
+  "rc2-portrait": {
+    "sheet": "evening.png",
+    "rect": [
+      1025,
+      227,
+      355,
+      355
+    ],
+    "width": 114,
+    "height": 114,
+    "bytes": 6422
+  },
+  "rc2-evening": {
+    "sheet": "evening.png",
+    "width": 1440,
+    "height": 810,
+    "bytes": 291474
+  },
+  "rc2-phone": {
+    "sheet": "evening.png",
+    "rect": [
+      734,
+      0,
+      755,
+      941
+    ],
+    "width": 674,
+    "height": 840,
+    "bytes": 150784
+  },
+  "rc2-tree": {
+    "sheet": "chapters.png",
+    "rect": [
+      0,
+      0,
+      1254,
+      623
+    ],
+    "width": 1200,
+    "height": 596,
+    "bytes": 185746
+  },
+  "rc2-workshop": {
+    "sheet": "chapters.png",
+    "rect": [
+      0,
+      627,
+      1254,
+      623
+    ],
+    "width": 1200,
+    "height": 596,
+    "bytes": 177900
+  },
+  "rc2-regions": {
+    "sheet": "regions.png",
+    "width": 1366,
+    "height": 769,
+    "bytes": 332822
+  }
+}
