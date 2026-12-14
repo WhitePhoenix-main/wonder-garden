@@ -292,18 +292,25 @@ const riddles: Record<string, [string, string]> = {
 }
 
 const catalogIds = () => section === 'tree' ? catalog.filter(id => P[id].generation > 1) : catalog
+function pageSize() {
+  if (typeof matchMedia === 'undefined') return 6
+  if (matchMedia('(max-height: 520px) and (min-width: 716px)').matches) return 3
+  if (matchMedia('(max-width: 390px) and (max-height: 780px)').matches) return 4
+  return 6
+}
 function entryGrid(s: GameState) {
   const list = catalogIds()
-  const page = Math.floor(list.indexOf(selected) / 6)
-  const pages = Math.ceil(list.length / 6)
-  const entries = list.slice(page * 6, page * 6 + 6).map(id => {
+  const size = pageSize()
+  const page = Math.floor(list.indexOf(selected) / size)
+  const pages = Math.ceil(list.length / size)
+  const entries = list.slice(page * size, (page + 1) * size).map(id => {
     const n = section === 'atlas' ? s.records.filter(key => key.startsWith(id + ':')).length :
       D.recipes.filter(r => r.result === id && s.recipes.includes(r.id)).length
     const total = section === 'atlas' ? G.rarities.length : D.recipes.filter(r => r.result === id).length
     return `<button class="r-entry" type="button" aria-pressed="${selected === id}"
         data-act="r-entry" data-arg="${id}">
       ${plate(s, id, 79)}
-      <b>${entryTitle(s, id)}</b><small>${roman(P[id].generation)} · ${n}/${total}</small>
+      <b>${entryTitle(s, id)}</b><small>${roman(P[id].generation)} · ${revealed(s, id) ? n + '/' + total : trait(P[id].family)}</small>
     </button>`
   }).join('')
   return `<h2>${section === 'tree' ? t('Дерево гибридов', 'Hybrid tree') : t('Гербарий', 'Herbarium')}</h2>
@@ -510,8 +517,9 @@ export function researchAction(v: View, act: string, arg: string): boolean {
     case 'r-entry': selectSpecies(arg); break
     case 'r-turn': {
       const list = catalogIds()
-      const page = Math.floor(list.indexOf(selected) / 6) + Number(arg)
-      if (list[page * 6]) selectSpecies(list[page * 6], false)
+      const size = pageSize()
+      const page = Math.floor(list.indexOf(selected) / size) + Number(arg)
+      if (list[page * size]) selectSpecies(list[page * size], false)
       break
     }
     case 'r-flip': turned = !turned; break

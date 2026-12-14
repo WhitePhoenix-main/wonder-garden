@@ -22,13 +22,13 @@ const medium='greenhouse greenhouse_1 greenhouse_3 greenhouse_4 greenhouse_5 lab
 const large='meadow grove m3-valley m3-portrait lab22 m1-study bazaar20 pantry19 nursery21 m4-moon m1-folio tree24 m3-grove m2-counter'.split(' ')
 for(const key of [...small,...medium,...large])await exportImage(legacy+key+'.webp',key,small.includes(key)?384:medium.includes(key)?620:({meadow:2200,grove:2000,menu:1920}[key]??1366))
 for(const key of ['Alegreya.woff2','Nunito.ttf','OFL.txt','Alegreya-OFL.txt'])await copyFile('garden-art/'+key,root+key)
-async function atlas(src,keys,cols,rows,px,normalize=false){
+async function atlas(src,keys,cols,rows,px,normalize=false,xs,ys){
  const {width,height}=await sharp(src).metadata()
  for(const [i,key] of keys.entries()){
   if(!key)continue
   const x=i%cols,y=Math.floor(i/cols)
-  const left=Math.round(width*x/cols),top=Math.round(height*y/rows)
-  await exportImage(src,key,px,{left,top,width:Math.round(width*(x+1)/cols)-left,height:Math.round(height*(y+1)/rows)-top},normalize)
+  const left=xs?.[x]??Math.round(width*x/cols),top=ys?.[y]??Math.round(height*y/rows)
+  await exportImage(src,key,px,{left,top,width:(xs?.[x+1]??Math.round(width*(x+1)/cols))-left,height:(ys?.[y+1]??Math.round(height*(y+1)/rows))-top},normalize)
  }
 }
 await atlas(legacy+'tools18.webp','move shield nursery up heart fruit time seed trowel shop'.split(' '),4,3,150)
@@ -49,10 +49,8 @@ const set=id=>stages.map(stage=>'plants/'+id+'-'+stage)
 const legend=id=>'plants/'+id+'-legend'
 const model=JSON.parse(await readFile('config/content.v2.json'))
 await atlas(originals+'first.png',[...set('amber_root'),...set('solar_vine'),...model.prototypeSpecies.map(legend),'spark','butterfly','crown','halo'],6,4,210,true)
-if(existsSync(originals+'sheets.json')){
- const extra=JSON.parse(await readFile(originals+'sheets.json'))
- for(const [file,{keys,cols,rows}] of Object.entries(extra))await atlas(originals+file+'.png',keys,cols,rows,215,true)
-}
+const extra=JSON.parse(await readFile('docs/v2/sheets.json'))
+for(const [file,{keys,cols,rows,x,y}] of Object.entries(extra))await atlas(originals+file+'.png',keys,cols,rows,215,true,x,y)
 await writeFile('docs/v2/ASSETS.json',JSON.stringify(registry,null,2))
 console.log(Object.keys(registry).length+' prepared sprites and backgrounds')
 

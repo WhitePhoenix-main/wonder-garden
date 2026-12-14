@@ -7,6 +7,9 @@ import { preview } from '../src/v2/domain/genetics'
 import { orderReady } from '../src/v2/domain/orders'
 import { validState } from '../src/v2/persistence/validation'
 import initial from '../docs/v2/content.v2.json'
+import { writeFileSync, mkdirSync } from 'node:fs'
+import { createStorage } from '../src/v2/persistence/storage'
+import { decorations } from '../src/v2/application'
 
 const strategies = [
   { id: 'breeder', step: 15, seed: 11 },
@@ -201,9 +204,88 @@ function run({ id, step, seed }: typeof strategies[number], budget = Infinity) {
   expect(s.rescued).toBe(false)
   expect(validState(s)).toBe(true)
   if (id === 'offline') expect(metrics.nurseryFruit).toBeGreaterThan(0)
+  return s
 }
 
-it.each(strategies)('V2 full story from starter resources, $id', s => run(s), 30000)
+// Optional endurance run. Start at the end of a regular campaign, then
+// establish pairs of each successive rank. No changes to state outside
+// ordinary commands and the simulation clock, including funding clones.
+if (process.env.GARDEN_COLLECTION === '1') it('grows all 150 records and restores all decorations',()=>{
+  let s=run(strategies[2],5)
+  const act=(command:Command)=>{
+    const r=execute(s,command)
+    if(!r.ok)throw Error(JSON.stringify({command,error:r.error,clock:s.active}))
+    s=r.state
+  }
+  const save=(tag:string)=>{
+    expect(validState(s)).toBe(true)
+    mkdirSync('.cache/v2-end',{recursive:true})
+    writeFileSync('.cache/v2-end/'+tag+'.json',createStorage(false).exportData(s))
+  }
+  save('story')
+  if(!s.helperOptions.sell)act({type:'helperOption',option:'sell',enabled:true})
+  const money=(n:number)=>{
+    for(let i=0;s.coins<n&&i<100;i++)tick(s,100)
+    if(s.coins<n)throw Error('Insufficient income')
+  }
+  const experiment=(ids:number[])=>{
+    const offer=preview(s,ids)
+    money(offer.cost)
+    act({type:'experiment',ids})
+    const job=s.jobs.at(-1)!
+    tick(s,offer.seconds+1)
+    act({type:'claim',id:job.id})
+  }
+  for(const p of D.plants){
+    const species=p.id
+    const beds=()=>s.beds.flatMap(b=>b.plant?.species===species?[b.plant]:[])
+    const pair=(rank:number)=>beds().filter(g=>g.rarity===rank)
+    const place=(rank:number)=>{
+      const pack=s.seeds.find(b=>b.species===species&&b.rarity===rank)
+      const bed=s.beds.findIndex(b=>b.level&&!b.plant)
+      money(p.seedBuyPrice??0)
+      act({type:'plant',beds:[bed],genome:pack??common(species),buy:true})
+      const planted=s.beds[bed].plant!
+      if(p.lifecycle==='single')act({type:'protect',kind:'plant',id:planted.id})
+      tick(s,p.firstGrowthSec*1.12+1)
+    }
+    if(!p.sourceRegion){
+      const parents=D.recipes.find(r=>r.result===species&&r.kind==='main')!.parents
+      for(let i=0;i<32&&total(s.seeds.filter(g=>g.species===species&&g.rarity===0))+pair(0).length<2;i++){
+        experiment(parents.map(parent=>allPlants(s).find(g=>g.species===parent)!.id))
+      }
+    }
+    while(pair(0).length<2)place(0)
+    for(let rank=1;rank<=4;rank++){
+      const count=rank===4?1:2
+      for(let i=0;pair(rank).length<count&&i<24;i++){
+        if(s.seeds.some(g=>g.species===species&&g.rarity===rank))place(rank)
+        else if(rank>=2&&pair(rank).length)experiment([pair(rank)[0].id])
+        else experiment(pair(rank-1).slice(0,2).map(g=>g.id))
+      }
+      expect(pair(rank).length).toBeGreaterThanOrEqual(count)
+    }
+    // Keep a legendary representative. Discarding lower ranks is a
+    // separate, explicitly confirmed choice after checking the almanac.
+    for(const g of beds().filter(g=>g.id!==pair(4)[0].id))act({type:'discard',id:g.id,confirm:true})
+    expect(validState(s)).toBe(true)
+  }
+  for(const [i,d] of decorations.entries()){
+    const region=s.regions[Math.floor(i/10)]
+    if(region!==s.region)act({type:'travel',region})
+    money(d.cost)
+    act({type:'decorate',id:d.id,slot:i%10})
+  }
+  for(const branch of Object.keys(D.knowledge.branches))while(nextNode(s,branch))act({type:'learn',branch})
+  expect(s.records).toHaveLength(150)
+  expect(s.leaves).toBe(595)
+  expect(Object.keys(s.placements)).toHaveLength(30)
+  expect(s.knowledge).toHaveLength(12)
+  save('collection')
+  console.info(JSON.stringify({records:s.records.length,jobs:s.stats.experiments,active:s.active,decor:s.decor.length,leaves:s.leaves}))
+},240000)
+
+it.each(strategies)('V2 full story from starter resources, $id', s => { run(s) }, 30000)
 
 // Optional experiment on configuration copies only. Never edit the checked-in
 // catalog or any player state. Restore prices before the next test can run.
@@ -226,3 +308,4 @@ if (process.env.GARDEN_BALANCE === '1') {
     } finally { D.regions = saved }
   }, 30000)
 }
+

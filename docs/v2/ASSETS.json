@@ -2416,5 +2416,2135 @@
       0.5,
       1
     ]
+  },
+  "plants/lavender-seed": {
+    "source": "valley.png",
+    "rect": {
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 189,
+    "height": 195,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/lavender-fruit": {
+    "source": "valley.png",
+    "rect": {
+      "left": 256,
+      "top": 0,
+      "width": 254,
+      "height": 256
+    },
+    "width": 132,
+    "height": 188,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/lavender-sprout": {
+    "source": "valley.png",
+    "rect": {
+      "left": 510,
+      "top": 0,
+      "width": 252,
+      "height": 256
+    },
+    "width": 136,
+    "height": 90,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/lavender-young": {
+    "source": "valley.png",
+    "rect": {
+      "left": 762,
+      "top": 0,
+      "width": 239,
+      "height": 256
+    },
+    "width": 198,
+    "height": 132,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/lavender-adult": {
+    "source": "valley.png",
+    "rect": {
+      "left": 1001,
+      "top": 0,
+      "width": 255,
+      "height": 256
+    },
+    "width": 207,
+    "height": 173,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/lavender-ripe": {
+    "source": "valley.png",
+    "rect": {
+      "left": 1256,
+      "top": 0,
+      "width": 280,
+      "height": 256
+    },
+    "width": 215,
+    "height": 199,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/water_lily-seed": {
+    "source": "valley.png",
+    "rect": {
+      "left": 0,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 191,
+    "height": 194,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/water_lily-fruit": {
+    "source": "valley.png",
+    "rect": {
+      "left": 256,
+      "top": 256,
+      "width": 254,
+      "height": 256
+    },
+    "width": 194,
+    "height": 144,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/water_lily-sprout": {
+    "source": "valley.png",
+    "rect": {
+      "left": 510,
+      "top": 256,
+      "width": 252,
+      "height": 256
+    },
+    "width": 144,
+    "height": 91,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/water_lily-young": {
+    "source": "valley.png",
+    "rect": {
+      "left": 762,
+      "top": 256,
+      "width": 239,
+      "height": 256
+    },
+    "width": 215,
+    "height": 132,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/water_lily-adult": {
+    "source": "valley.png",
+    "rect": {
+      "left": 1001,
+      "top": 256,
+      "width": 255,
+      "height": 256
+    },
+    "width": 215,
+    "height": 167,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/water_lily-ripe": {
+    "source": "valley.png",
+    "rect": {
+      "left": 1256,
+      "top": 256,
+      "width": 280,
+      "height": 256
+    },
+    "width": 215,
+    "height": 179,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_poppy-seed": {
+    "source": "valley.png",
+    "rect": {
+      "left": 0,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 191,
+    "height": 198,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_poppy-fruit": {
+    "source": "valley.png",
+    "rect": {
+      "left": 256,
+      "top": 512,
+      "width": 254,
+      "height": 256
+    },
+    "width": 186,
+    "height": 159,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_poppy-sprout": {
+    "source": "valley.png",
+    "rect": {
+      "left": 510,
+      "top": 512,
+      "width": 252,
+      "height": 256
+    },
+    "width": 151,
+    "height": 89,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_poppy-young": {
+    "source": "valley.png",
+    "rect": {
+      "left": 762,
+      "top": 512,
+      "width": 239,
+      "height": 256
+    },
+    "width": 211,
+    "height": 149,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_poppy-adult": {
+    "source": "valley.png",
+    "rect": {
+      "left": 1001,
+      "top": 512,
+      "width": 255,
+      "height": 256
+    },
+    "width": 215,
+    "height": 182,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_poppy-ripe": {
+    "source": "valley.png",
+    "rect": {
+      "left": 1256,
+      "top": 512,
+      "width": 280,
+      "height": 256
+    },
+    "width": 215,
+    "height": 189,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/velvet_lavender-seed": {
+    "source": "valley.png",
+    "rect": {
+      "left": 0,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 191,
+    "height": 200,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/velvet_lavender-fruit": {
+    "source": "valley.png",
+    "rect": {
+      "left": 256,
+      "top": 768,
+      "width": 254,
+      "height": 256
+    },
+    "width": 135,
+    "height": 185,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/velvet_lavender-sprout": {
+    "source": "valley.png",
+    "rect": {
+      "left": 510,
+      "top": 768,
+      "width": 252,
+      "height": 256
+    },
+    "width": 139,
+    "height": 91,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/velvet_lavender-young": {
+    "source": "valley.png",
+    "rect": {
+      "left": 762,
+      "top": 768,
+      "width": 239,
+      "height": 256
+    },
+    "width": 201,
+    "height": 135,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/velvet_lavender-adult": {
+    "source": "valley.png",
+    "rect": {
+      "left": 1001,
+      "top": 768,
+      "width": 255,
+      "height": 256
+    },
+    "width": 209,
+    "height": 175,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/velvet_lavender-ripe": {
+    "source": "valley.png",
+    "rect": {
+      "left": 1256,
+      "top": 768,
+      "width": 280,
+      "height": 256
+    },
+    "width": 215,
+    "height": 197,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/dewberry-seed": {
+    "source": "dew.png",
+    "rect": {
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 250
+    },
+    "width": 189,
+    "height": 201,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/dewberry-fruit": {
+    "source": "dew.png",
+    "rect": {
+      "left": 256,
+      "top": 0,
+      "width": 256,
+      "height": 250
+    },
+    "width": 132,
+    "height": 149,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/dewberry-sprout": {
+    "source": "dew.png",
+    "rect": {
+      "left": 512,
+      "top": 0,
+      "width": 218,
+      "height": 250
+    },
+    "width": 149,
+    "height": 95,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/dewberry-young": {
+    "source": "dew.png",
+    "rect": {
+      "left": 730,
+      "top": 0,
+      "width": 238,
+      "height": 250
+    },
+    "width": 202,
+    "height": 148,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/dewberry-adult": {
+    "source": "dew.png",
+    "rect": {
+      "left": 968,
+      "top": 0,
+      "width": 262,
+      "height": 250
+    },
+    "width": 215,
+    "height": 174,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/dewberry-ripe": {
+    "source": "dew.png",
+    "rect": {
+      "left": 1230,
+      "top": 0,
+      "width": 306,
+      "height": 250
+    },
+    "width": 215,
+    "height": 160,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/mirror_lily-seed": {
+    "source": "dew.png",
+    "rect": {
+      "left": 0,
+      "top": 250,
+      "width": 256,
+      "height": 256
+    },
+    "width": 190,
+    "height": 201,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/mirror_lily-fruit": {
+    "source": "dew.png",
+    "rect": {
+      "left": 256,
+      "top": 250,
+      "width": 256,
+      "height": 256
+    },
+    "width": 202,
+    "height": 165,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/mirror_lily-sprout": {
+    "source": "dew.png",
+    "rect": {
+      "left": 512,
+      "top": 250,
+      "width": 218,
+      "height": 256
+    },
+    "width": 162,
+    "height": 101,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/mirror_lily-young": {
+    "source": "dew.png",
+    "rect": {
+      "left": 730,
+      "top": 250,
+      "width": 238,
+      "height": 256
+    },
+    "width": 215,
+    "height": 146,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/mirror_lily-adult": {
+    "source": "dew.png",
+    "rect": {
+      "left": 968,
+      "top": 250,
+      "width": 262,
+      "height": 256
+    },
+    "width": 215,
+    "height": 181,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/mirror_lily-ripe": {
+    "source": "dew.png",
+    "rect": {
+      "left": 1230,
+      "top": 250,
+      "width": 306,
+      "height": 256
+    },
+    "width": 215,
+    "height": 177,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/rainbow_lily-seed": {
+    "source": "dew.png",
+    "rect": {
+      "left": 0,
+      "top": 506,
+      "width": 256,
+      "height": 239
+    },
+    "width": 189,
+    "height": 201,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/rainbow_lily-fruit": {
+    "source": "dew.png",
+    "rect": {
+      "left": 256,
+      "top": 506,
+      "width": 256,
+      "height": 239
+    },
+    "width": 215,
+    "height": 167,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/rainbow_lily-sprout": {
+    "source": "dew.png",
+    "rect": {
+      "left": 512,
+      "top": 506,
+      "width": 218,
+      "height": 239
+    },
+    "width": 160,
+    "height": 105,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/rainbow_lily-young": {
+    "source": "dew.png",
+    "rect": {
+      "left": 730,
+      "top": 506,
+      "width": 238,
+      "height": 239
+    },
+    "width": 215,
+    "height": 155,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/rainbow_lily-adult": {
+    "source": "dew.png",
+    "rect": {
+      "left": 968,
+      "top": 506,
+      "width": 262,
+      "height": 239
+    },
+    "width": 215,
+    "height": 189,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/rainbow_lily-ripe": {
+    "source": "dew.png",
+    "rect": {
+      "left": 1230,
+      "top": 506,
+      "width": 306,
+      "height": 239
+    },
+    "width": 215,
+    "height": 166,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/forest_fern-seed": {
+    "source": "dew.png",
+    "rect": {
+      "left": 0,
+      "top": 745,
+      "width": 256,
+      "height": 279
+    },
+    "width": 189,
+    "height": 200,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/forest_fern-fruit": {
+    "source": "dew.png",
+    "rect": {
+      "left": 256,
+      "top": 745,
+      "width": 256,
+      "height": 279
+    },
+    "width": 144,
+    "height": 172,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/forest_fern-sprout": {
+    "source": "dew.png",
+    "rect": {
+      "left": 512,
+      "top": 745,
+      "width": 218,
+      "height": 279
+    },
+    "width": 130,
+    "height": 94,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/forest_fern-young": {
+    "source": "dew.png",
+    "rect": {
+      "left": 730,
+      "top": 745,
+      "width": 238,
+      "height": 279
+    },
+    "width": 215,
+    "height": 155,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/forest_fern-adult": {
+    "source": "dew.png",
+    "rect": {
+      "left": 968,
+      "top": 745,
+      "width": 262,
+      "height": 279
+    },
+    "width": 215,
+    "height": 184,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/forest_fern-ripe": {
+    "source": "dew.png",
+    "rect": {
+      "left": 1230,
+      "top": 745,
+      "width": 306,
+      "height": 279
+    },
+    "width": 215,
+    "height": 183,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/shadow_violet-seed": {
+    "source": "moon.png",
+    "rect": {
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 253
+    },
+    "width": 173,
+    "height": 196,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/shadow_violet-fruit": {
+    "source": "moon.png",
+    "rect": {
+      "left": 256,
+      "top": 0,
+      "width": 256,
+      "height": 253
+    },
+    "width": 165,
+    "height": 153,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/shadow_violet-sprout": {
+    "source": "moon.png",
+    "rect": {
+      "left": 512,
+      "top": 0,
+      "width": 208,
+      "height": 253
+    },
+    "width": 139,
+    "height": 87,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/shadow_violet-young": {
+    "source": "moon.png",
+    "rect": {
+      "left": 720,
+      "top": 0,
+      "width": 251,
+      "height": 253
+    },
+    "width": 197,
+    "height": 128,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/shadow_violet-adult": {
+    "source": "moon.png",
+    "rect": {
+      "left": 971,
+      "top": 0,
+      "width": 240,
+      "height": 253
+    },
+    "width": 209,
+    "height": 164,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/shadow_violet-ripe": {
+    "source": "moon.png",
+    "rect": {
+      "left": 1211,
+      "top": 0,
+      "width": 325,
+      "height": 253
+    },
+    "width": 215,
+    "height": 178,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_moss-seed": {
+    "source": "moon.png",
+    "rect": {
+      "left": 0,
+      "top": 253,
+      "width": 256,
+      "height": 254
+    },
+    "width": 175,
+    "height": 197,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_moss-fruit": {
+    "source": "moon.png",
+    "rect": {
+      "left": 256,
+      "top": 253,
+      "width": 256,
+      "height": 254
+    },
+    "width": 146,
+    "height": 155,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_moss-sprout": {
+    "source": "moon.png",
+    "rect": {
+      "left": 512,
+      "top": 253,
+      "width": 208,
+      "height": 254
+    },
+    "width": 123,
+    "height": 93,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_moss-young": {
+    "source": "moon.png",
+    "rect": {
+      "left": 720,
+      "top": 253,
+      "width": 251,
+      "height": 254
+    },
+    "width": 186,
+    "height": 129,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_moss-adult": {
+    "source": "moon.png",
+    "rect": {
+      "left": 971,
+      "top": 253,
+      "width": 240,
+      "height": 254
+    },
+    "width": 215,
+    "height": 154,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_moss-ripe": {
+    "source": "moon.png",
+    "rect": {
+      "left": 1211,
+      "top": 253,
+      "width": 325,
+      "height": 254
+    },
+    "width": 215,
+    "height": 165,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/twilight_bell-seed": {
+    "source": "moon.png",
+    "rect": {
+      "left": 0,
+      "top": 507,
+      "width": 256,
+      "height": 245
+    },
+    "width": 179,
+    "height": 200,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/twilight_bell-fruit": {
+    "source": "moon.png",
+    "rect": {
+      "left": 256,
+      "top": 507,
+      "width": 256,
+      "height": 245
+    },
+    "width": 177,
+    "height": 158,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/twilight_bell-sprout": {
+    "source": "moon.png",
+    "rect": {
+      "left": 512,
+      "top": 507,
+      "width": 208,
+      "height": 245
+    },
+    "width": 151,
+    "height": 87,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/twilight_bell-young": {
+    "source": "moon.png",
+    "rect": {
+      "left": 720,
+      "top": 507,
+      "width": 251,
+      "height": 245
+    },
+    "width": 199,
+    "height": 143,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/twilight_bell-adult": {
+    "source": "moon.png",
+    "rect": {
+      "left": 971,
+      "top": 507,
+      "width": 240,
+      "height": 245
+    },
+    "width": 215,
+    "height": 178,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/twilight_bell-ripe": {
+    "source": "moon.png",
+    "rect": {
+      "left": 1211,
+      "top": 507,
+      "width": 325,
+      "height": 245
+    },
+    "width": 215,
+    "height": 173,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/ghost_lily-seed": {
+    "source": "moon.png",
+    "rect": {
+      "left": 0,
+      "top": 752,
+      "width": 256,
+      "height": 272
+    },
+    "width": 175,
+    "height": 195,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/ghost_lily-fruit": {
+    "source": "moon.png",
+    "rect": {
+      "left": 256,
+      "top": 752,
+      "width": 256,
+      "height": 272
+    },
+    "width": 202,
+    "height": 163,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/ghost_lily-sprout": {
+    "source": "moon.png",
+    "rect": {
+      "left": 512,
+      "top": 752,
+      "width": 208,
+      "height": 272
+    },
+    "width": 142,
+    "height": 87,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/ghost_lily-young": {
+    "source": "moon.png",
+    "rect": {
+      "left": 720,
+      "top": 752,
+      "width": 251,
+      "height": 272
+    },
+    "width": 212,
+    "height": 133,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/ghost_lily-adult": {
+    "source": "moon.png",
+    "rect": {
+      "left": 971,
+      "top": 752,
+      "width": 240,
+      "height": 272
+    },
+    "width": 215,
+    "height": 183,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/ghost_lily-ripe": {
+    "source": "moon.png",
+    "rect": {
+      "left": 1211,
+      "top": 752,
+      "width": 325,
+      "height": 272
+    },
+    "width": 215,
+    "height": 168,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moon_fern-seed": {
+    "source": "myth.png",
+    "rect": {
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 186,
+    "height": 206,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moon_fern-fruit": {
+    "source": "myth.png",
+    "rect": {
+      "left": 256,
+      "top": 0,
+      "width": 252,
+      "height": 256
+    },
+    "width": 172,
+    "height": 133,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moon_fern-sprout": {
+    "source": "myth.png",
+    "rect": {
+      "left": 508,
+      "top": 0,
+      "width": 201,
+      "height": 256
+    },
+    "width": 132,
+    "height": 84,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moon_fern-young": {
+    "source": "myth.png",
+    "rect": {
+      "left": 709,
+      "top": 0,
+      "width": 241,
+      "height": 256
+    },
+    "width": 214,
+    "height": 132,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moon_fern-adult": {
+    "source": "myth.png",
+    "rect": {
+      "left": 950,
+      "top": 0,
+      "width": 260,
+      "height": 256
+    },
+    "width": 215,
+    "height": 185,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moon_fern-ripe": {
+    "source": "myth.png",
+    "rect": {
+      "left": 1210,
+      "top": 0,
+      "width": 326,
+      "height": 256
+    },
+    "width": 215,
+    "height": 155,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/glowing_moss-seed": {
+    "source": "myth.png",
+    "rect": {
+      "left": 0,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 186,
+    "height": 206,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/glowing_moss-fruit": {
+    "source": "myth.png",
+    "rect": {
+      "left": 256,
+      "top": 256,
+      "width": 252,
+      "height": 256
+    },
+    "width": 184,
+    "height": 154,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/glowing_moss-sprout": {
+    "source": "myth.png",
+    "rect": {
+      "left": 508,
+      "top": 256,
+      "width": 201,
+      "height": 256
+    },
+    "width": 115,
+    "height": 63,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/glowing_moss-young": {
+    "source": "myth.png",
+    "rect": {
+      "left": 709,
+      "top": 256,
+      "width": 241,
+      "height": 256
+    },
+    "width": 186,
+    "height": 110,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/glowing_moss-adult": {
+    "source": "myth.png",
+    "rect": {
+      "left": 950,
+      "top": 256,
+      "width": 260,
+      "height": 256
+    },
+    "width": 215,
+    "height": 152,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/glowing_moss-ripe": {
+    "source": "myth.png",
+    "rect": {
+      "left": 1210,
+      "top": 256,
+      "width": 326,
+      "height": 256
+    },
+    "width": 215,
+    "height": 150,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/eclipse_flower-seed": {
+    "source": "myth.png",
+    "rect": {
+      "left": 0,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 186,
+    "height": 207,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/eclipse_flower-fruit": {
+    "source": "myth.png",
+    "rect": {
+      "left": 256,
+      "top": 512,
+      "width": 252,
+      "height": 256
+    },
+    "width": 203,
+    "height": 165,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/eclipse_flower-sprout": {
+    "source": "myth.png",
+    "rect": {
+      "left": 508,
+      "top": 512,
+      "width": 201,
+      "height": 256
+    },
+    "width": 147,
+    "height": 80,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/eclipse_flower-young": {
+    "source": "myth.png",
+    "rect": {
+      "left": 709,
+      "top": 512,
+      "width": 241,
+      "height": 256
+    },
+    "width": 215,
+    "height": 140,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/eclipse_flower-adult": {
+    "source": "myth.png",
+    "rect": {
+      "left": 950,
+      "top": 512,
+      "width": 260,
+      "height": 256
+    },
+    "width": 215,
+    "height": 168,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/eclipse_flower-ripe": {
+    "source": "myth.png",
+    "rect": {
+      "left": 1210,
+      "top": 512,
+      "width": 326,
+      "height": 256
+    },
+    "width": 215,
+    "height": 161,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/heart_of_forest-seed": {
+    "source": "myth.png",
+    "rect": {
+      "left": 0,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 186,
+    "height": 207,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/heart_of_forest-fruit": {
+    "source": "myth.png",
+    "rect": {
+      "left": 256,
+      "top": 768,
+      "width": 252,
+      "height": 256
+    },
+    "width": 143,
+    "height": 151,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/heart_of_forest-sprout": {
+    "source": "myth.png",
+    "rect": {
+      "left": 508,
+      "top": 768,
+      "width": 201,
+      "height": 256
+    },
+    "width": 127,
+    "height": 99,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/heart_of_forest-young": {
+    "source": "myth.png",
+    "rect": {
+      "left": 709,
+      "top": 768,
+      "width": 241,
+      "height": 256
+    },
+    "width": 189,
+    "height": 141,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/heart_of_forest-adult": {
+    "source": "myth.png",
+    "rect": {
+      "left": 950,
+      "top": 768,
+      "width": 260,
+      "height": 256
+    },
+    "width": 215,
+    "height": 165,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/heart_of_forest-ripe": {
+    "source": "myth.png",
+    "rect": {
+      "left": 1210,
+      "top": 768,
+      "width": 326,
+      "height": 256
+    },
+    "width": 215,
+    "height": 171,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/blueberry-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 192,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonflower-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 256,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 187,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonberry-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 512,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 196,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/golden_flower-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 768,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 193,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/star_orchid-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 1024,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 192,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_flower-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 1280,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 197,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/lavender-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 0,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 196,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/water_lily-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 256,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 191,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_poppy-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 512,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 200,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/velvet_lavender-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 768,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 197,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/dewberry-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 1024,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 190,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/mirror_lily-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 1280,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 193,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/rainbow_lily-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 0,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 185,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/forest_fern-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 256,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 181,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/shadow_violet-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 512,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 212,
+    "height": 215,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_moss-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 768,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 177,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/twilight_bell-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 1024,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 179,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/ghost_lily-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 1280,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 212,
+    "height": 215,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moon_fern-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 0,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 182,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/glowing_moss-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 256,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 177,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/eclipse_flower-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 512,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 179,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/heart_of_forest-legend": {
+    "source": "legend.png",
+    "rect": {
+      "left": 768,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 177,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "decor2": {
+    "source": "decor.png",
+    "rect": {
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 208,
+    "height": 215,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor3": {
+    "source": "decor.png",
+    "rect": {
+      "left": 256,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 203,
+    "height": 198,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor4": {
+    "source": "decor.png",
+    "rect": {
+      "left": 512,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 165,
+    "height": 215,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor5": {
+    "source": "decor.png",
+    "rect": {
+      "left": 768,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 173,
+    "height": 215,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor8": {
+    "source": "decor.png",
+    "rect": {
+      "left": 1024,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 167,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor9": {
+    "source": "decor.png",
+    "rect": {
+      "left": 1280,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 168,
+    "height": 215,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor10": {
+    "source": "decor.png",
+    "rect": {
+      "left": 0,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 214,
+    "height": 215,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor12": {
+    "source": "decor.png",
+    "rect": {
+      "left": 256,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 174,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor13": {
+    "source": "decor.png",
+    "rect": {
+      "left": 512,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 210,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor14": {
+    "source": "decor.png",
+    "rect": {
+      "left": 768,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 199,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor16": {
+    "source": "decor.png",
+    "rect": {
+      "left": 1024,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 194,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor17": {
+    "source": "decor.png",
+    "rect": {
+      "left": 1280,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 203,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor18": {
+    "source": "decor.png",
+    "rect": {
+      "left": 0,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 158,
+    "height": 215,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor19": {
+    "source": "decor.png",
+    "rect": {
+      "left": 256,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 203,
+    "height": 215,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor20": {
+    "source": "decor.png",
+    "rect": {
+      "left": 512,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 184,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor23": {
+    "source": "decor.png",
+    "rect": {
+      "left": 768,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 151,
+    "height": 215,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor24": {
+    "source": "decor.png",
+    "rect": {
+      "left": 1024,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 205,
+    "height": 215,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor25": {
+    "source": "decor.png",
+    "rect": {
+      "left": 1280,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 207,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor26": {
+    "source": "decor.png",
+    "rect": {
+      "left": 0,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 175,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor27": {
+    "source": "decor.png",
+    "rect": {
+      "left": 256,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 203,
+    "height": 215,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor28": {
+    "source": "decor.png",
+    "rect": {
+      "left": 512,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 187,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "decor29": {
+    "source": "decor.png",
+    "rect": {
+      "left": 768,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 198,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "cottage": {
+    "source": "decor.png",
+    "rect": {
+      "left": 1024,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 194,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "house": {
+    "source": "decor.png",
+    "rect": {
+      "left": 1280,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 215,
+    "height": 204,
+    "anchor": [
+      0.5,
+      1
+    ]
   }
 }
