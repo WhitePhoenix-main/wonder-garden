@@ -4,7 +4,12 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 
-const dir=resolve('../WonderGardenV2/RC2')
+import {release,releaseDir} from './v2-output.mjs'
+const current=process.argv.includes('--current')
+const dir=current?resolve(releaseDir):resolve('../WonderGardenV2/RC2')
+const version=current?release:'RC2'
+const previous='RC'+(Number(version.slice(2))-1)
+const older=previous==='RC1'?'../F':'../'+previous+'/F'
 const screens={
  menu:'Меню',garden:'Сад',nursery:'Питомник',market:'Рынок',lab:'Селекция',book:'Альманах',bag:'Сумка',helper:'Листик',
  bed:'Посев',planted:'Рост',care:'Уход',journal:'Дневник',map:'Карта',knowledge:'Знания',decor:'Декор',settings:'Настройки',
@@ -12,7 +17,7 @@ const screens={
 }
 const views={1366:768,1920:1080,1024:768,390:844,360:640,844:390}
 const audit=JSON.parse(await readFile(join(dir,'F/audit.json'),'utf8'))
-const before=JSON.parse(await readFile(join(dir,'../F/audit.json'),'utf8'))
+const before=JSON.parse(await readFile(join(dir,older,'audit.json'),'utf8'))
 const pairs=before.log.map(e=>e.tag+'-'+e.label)
 const expected=Object.keys(screens).length*2*Object.keys(views).length
 assert.equal(audit.log.length,expected)
@@ -21,7 +26,7 @@ for(const entry of audit.log){
  assert.ok(screens[entry.label])
  const key=entry.tag+'-'+entry.label
  await access(join(dir,'F',key+'.jpg'))
- if(pairs.includes(key))await access(join(dir,'../F',key+'.jpg'))
+ if(pairs.includes(key))await access(join(dir,older,key+'.jpg'))
 }
 const html=`<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,22 +47,22 @@ figure img{max-width:100%;max-height:68vh;display:block;margin:auto;border-radiu
 figcaption{padding:4px 0 9px;font-size:18px}footer{margin-top:15px;justify-content:center;gap:17px;font-size:14px;color:#dac4cb}
 @media(max-width:825px){main{grid-template-columns:1fr}#state{margin:0}nav{flex-wrap:nowrap;overflow-x:auto}nav button{white-space:nowrap}header img{display:none}}
 </style></head>
-<body><header><img src="builds/portable/rc2-portrait.webp" alt=""><h1>Wonder Garden 2.0 · До и после</h1>
-<a class="play" href="builds/portable/index.html?lang=ru">Играть в RC2</a></header>
+<body><header><img src="builds/portable/${current?'rc3-bear':'rc2-portrait'}.webp" alt=""><h1>Wonder Garden 2.0 · До и после</h1>
+<a class="play" href="builds/portable/index.html?lang=ru">Играть в ${version}</a></header>
 <div class="tools"><button id="prev" aria-label="Предыдущий экран">←</button><button id="next" aria-label="Следующий экран">→</button>
 <select aria-label="Разрешение" id="size">${[1366,390,844,360,1024,1920].map(w=>'<option value="'+w+'">'+w+' × '+views[w]+'</option>').join('')}</select>
 <select aria-label="Язык" id="lang"><option value="ru">Русский</option><option value="en">English</option></select>
-<label><input type="checkbox" checked id="compare"> Сравнить с RC1</label><span id="state"></span></div>
+<label><input type="checkbox" checked id="compare"> Сравнить с ${previous}</label><span id="state"></span></div>
 <nav>${Object.entries(screens).map(([id,title])=>'<button data-id="'+id+'">'+title+'</button>').join('')}</nav>
-<main><figure><figcaption>RC1 · До переработки</figcaption><a id="old"><img alt="RC1"></a></figure>
-<figure class="new"><figcaption>RC2 · Новый интерфейс</figcaption><a id="fresh"><img alt="RC2"></a></figure></main>
+<main><figure><figcaption>${previous} · До переработки</figcaption><a id="old"><img alt="${previous}"></a></figure>
+<figure class="new"><figcaption>${version} · Новый интерфейс</figcaption><a id="fresh"><img alt="${version}"></a></figure></main>
 <footer><span>Снимки из Chrome. Нажмите на кадр, чтобы открыть его в исходном размере.</span>
 <a href="endgame/1366-moonwood.jpg">Лунный лес</a><a href="endgame/1366-nursery.jpg">Питомник в игре</a>
 <a href="journey/local-ru-1366-ending/17-restored.png">Финал</a><a href="builds/manifest.json">Сборки</a></footer>
 <script>
 const find=s=>document.querySelector(s),buttons=[...document.querySelectorAll('nav button')],pairs=new Set(${JSON.stringify(pairs)})
 const size=find('#size'),lang=find('#lang'),compare=find('#compare')
-let pos=Math.max(0,buttons.findIndex(b=>b.dataset.id===location.hash.slice(1)))
+let pos=Math.max(0,buttons.findIndex(b=>b.dataset.id===(location.hash.slice(1)||'garden')))
 function loadFrame(id,url){const a=find(id);a.href=url;a.firstElementChild.src=url}
 function render(){
  const b=buttons[pos],key=lang.value+'-'+size.value+'-'+b.dataset.id
@@ -66,7 +71,7 @@ function render(){
  find('figure').hidden=!both
  find('main').classList.toggle('single',!both)
  find('#state').textContent=(pos+1)+' / '+buttons.length+' · '+b.textContent+(!pairs.has(key)?' · новый кадр':'')
- if(both)loadFrame('#old','../F/'+key+'.jpg')
+ if(both)loadFrame('#old','${older}/'+key+'.jpg')
  loadFrame('#fresh','F/'+key+'.jpg')
 }
 function go(i){pos=(i+buttons.length)%buttons.length;render();buttons[pos].scrollIntoView({block:'nearest',inline:'nearest'})}
@@ -91,6 +96,8 @@ try{
  await page.evaluate(()=>Promise.all([...document.images].map(img=>img.decode())))
  assert.ok((await page.locator('#old img').getAttribute('src')).endsWith('en-360-nursery.jpg'))
  await page.locator('[data-id=guide]').click()
+ assert.equal(await page.locator('#old').isVisible(),pairs.includes('en-360-guide'))
+ await page.locator('#compare').uncheck()
  assert.equal(await page.locator('#old').isVisible(),false)
  await page.locator('.play').click()
  await page.locator('[data-act=play]').waitFor()

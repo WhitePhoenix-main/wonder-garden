@@ -1,3 +1,4 @@
+import {releaseDir} from './v2-output.mjs'
 // Reads the real endgame saved by the optional 150-entry domain walkthrough.
 // Use the public confirmation UI, without changing game data in the browser.
 import {chromium} from 'playwright'
@@ -5,7 +6,7 @@ import {preview} from 'vite'
 import {resolve,join} from 'node:path'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const dir=resolve('../WonderGardenV2/RC2/endgame')
+const dir=resolve(releaseDir,'endgame')
 await mkdir(dir,{recursive:true})
 const server=await preview({configFile:resolve('vite.v2.mjs'),preview:{host:'127.0.0.1',port:5535}})
 const b=await chromium.launch({channel:'chrome'})
@@ -34,7 +35,7 @@ try{
    await p.screenshot({path:join(dir,width+'-'+label+'.jpg'),quality:91})
   }
   await p.goto(server.resolvedUrls.local[0]+'?lang='+([844,390,1920].includes(width)?'en':'ru'))
-  await press('[data-act=settings]')
+  await p.goto(p.url()+'#backup')
   const [dialog]=await Promise.all([p.waitForEvent('filechooser'),press('[data-act=import]')])
   await dialog.setFiles(resolve('.cache/v2-end/collection.json'))
   await press('[data-act=yes]')

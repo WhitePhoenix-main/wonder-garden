@@ -1,15 +1,16 @@
+import {releaseDir,release} from './v2-output.mjs'
 // Profile the real local production build. No clock overrides or state injection.
 // Only count Phaser canvas frames from the test harness, never in the shipped app.
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { resolve } from 'node:path'
 import { mkdir, writeFile, readdir, readFile } from 'node:fs/promises'
-import { cpus, platform, release } from 'node:os'
+import { cpus, platform, release as osVersion } from 'node:os'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
 const views = [[1366, 768], [1920, 1080], [1024, 768], [390, 844], [844, 390], [360, 640]]
-const out = resolve('../WonderGardenV2/RC2')
+const out = resolve(releaseDir)
 const assets = resolve('dist-v2/local/assets')
 const bundle = (await readdir(assets)).find(name => /^index-.*\.js$/.test(name))
 assert.ok(bundle, 'Build the local production version first')
@@ -106,7 +107,7 @@ async function profile(browser, width, height) {
       new MutationObserver((_, observer) => {
         if (!marks.menu && document.querySelector('[data-act=play]')) marks.menu = performance.now()
         if (marks.input && document.querySelector('#world[data-loaded=true] [data-bed="12"]') &&
-            document.querySelector('nav [data-act=garden]')) {
+            document.querySelector('nav.playDock .batch [data-act=startSowing]')) {
           marks.ready = performance.now()
           observer.disconnect()
         }
@@ -138,7 +139,8 @@ async function profile(browser, width, height) {
     assert.equal(menu.canvas,false)
     assert.equal(menu.images.filter(n=>/^rc2-(phone|evening)\.webp$/.test(n)).length,1)
     assert.ok(menu.images.includes(width/height<=.8?'rc2-phone.webp':'rc2-evening.webp'))
-    assert.ok(!menu.images.some(n=>n.startsWith('rc2w-')))
+    assert.ok(!menu.images.some(n=>n.startsWith('rc2w-')||n.startsWith('rc3-')))
+    assert.equal(menu.images.filter(n=>/^rc2-logo(-ru)?\.webp$/.test(n)).length,1)
     await press('[data-act=play]')
     await page.waitForFunction(() => window.loadMarks.ready)
     await page.evaluate(async () => {
@@ -161,7 +163,7 @@ async function profile(browser, width, height) {
     let late
     if (includeLate) {
       await press('[data-act=labels]')
-      await press('[data-act=settings]')
+      await page.goto(page.url()+'#backup')
       const [input] = await Promise.all([page.waitForEvent('filechooser'), press('[data-act=import]')])
       await input.setFiles(resolve('.cache/v2-end/collection.json'))
       await press('[data-act=yes]')
@@ -221,7 +223,7 @@ function markdown(report) {
       ...report.results.map(({width,height,late}) => '| ' + [width + '×' + height, late.visiblePlants, late.fps, late.p95FrameMs, late.heapMiB, late.longTasks].join(' | ') + ' |')
     ] : []),
     '',
-    'Меню измерено от начала навигации до появления кнопки входа. Сад измерен до доступности грядок и завершения загрузки спрайтов сцены после входа. Время от клика исключает навигацию и ожидание Playwright. Полный журнал лежит в `../WonderGardenV2/RC2/perf.json`, включая FCP, время декодирования DOM-изображений и суммарный объём передачи ресурсов к этому моменту.',
+    'Меню измерено от начала навигации до появления кнопки входа. Сад измерен до доступности грядок и завершения загрузки спрайтов сцены после входа. Время от клика исключает навигацию и ожидание Playwright. Полный журнал лежит в `../WonderGardenV2/'+release+'/perf.json`, включая FCP, время декодирования DOM-изображений и суммарный объём передачи ресурсов к этому моменту.',
     '',
     'Сначала измеряется открытый пустой сад с анимациями. Затем обычными командами интерфейса засеиваются четыре грядки редисом. В активном замере трижды переключаются метки, камера увеличивается и возвращается. Длительность каждого окна от 3,5 секунды. Часы, сохранения и ресурсы не подменяются.',
     '',
@@ -238,7 +240,7 @@ try {
     { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' })
   const report = {
     measuredAt: new Date().toISOString(), bundle, sha256, chrome: browser.version(),
-    os: platform() + ' ' + release(), cpu: cpus()[0]?.model, dpr: 1, results: []
+    os: platform() + ' ' + osVersion(), cpu: cpus()[0]?.model, dpr: 1, results: []
   }
   for (const [width, height] of views) {
     const value = await profile(browser, width, height)
@@ -247,7 +249,7 @@ try {
   }
   await mkdir(out, { recursive: true })
   await writeFile(resolve(out, 'perf.json'), JSON.stringify(report, null, 2) + '\n')
-  await writeFile(resolve('docs/v2/PERF_RC2.md'), markdown(report))
+  await writeFile(resolve('docs/v2/PERF_'+release+'.md'), markdown(report))
 } finally {
   await browser?.close()
   await server.close()

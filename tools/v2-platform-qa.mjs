@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { gunzipSync } from 'node:zlib'
+import progress from '../config/progress.v2.json' with {type:'json'}
 
 const root = fileURLToPath(new URL('../dist-v2/', import.meta.url))
 const key = 'wonder-garden.save.v2'
@@ -75,7 +76,7 @@ async function checkPackage(mode) {
   console.log(mode, files.length, 'files,', bytes, 'uncompressed bytes')
 }
 
-async function exercise(browser, mode, disconnected = false) {
+async function exercise(browser, mode, disconnected = false, coins = false) {
   const page = await browser.newPage({ viewport: { width: 907, height: 510 }, serviceWorkers: 'block' })
   page.setDefaultTimeout(12_000)
   const requests = [], errors = []
@@ -98,7 +99,11 @@ async function exercise(browser, mode, disconnected = false) {
   await page.goto(origin + '/embed/index.html')
   if (sdk && !disconnected) await page.waitForFunction(() => window.qa?.calls.includes('ready'))
   await button('play').click()
-  await page.locator('nav [data-act="market"]').click()
+  if(coins){
+    await button('bonus').click()
+    await page.locator('.coinOffer').waitFor()
+    assert.match(await page.locator('.coinOffer h2').innerText(),new RegExp('^\\+'+progress.ad.coins))
+  }else await page.locator('nav [data-act="market"]').click()
   assert.deepEqual(requests, sdk ? [sdk] : [])
   if (!sdk || disconnected) {
     assert.equal(await button('reward').count(), 0)
@@ -113,6 +118,7 @@ async function exercise(browser, mode, disconnected = false) {
     } else await page.evaluate(() => window.qa.mute({ muteAudio: false }))
     await button('reward').click()
     await page.waitForFunction(() => window.qa.calls.includes('rewarded'))
+    if(coins)assert.equal(await page.locator('.coinOffer').count(),1)
     await page.evaluate(() => { window.qa.fail = false })
     await button('reward').click()
     await page.waitForFunction(k => {
@@ -125,7 +131,15 @@ async function exercise(browser, mode, disconnected = false) {
       gunzipSync(Buffer.from(payload.slice('wg2:gzip:1:'.length), 'base64')).toString() : payload
     const { state } = JSON.parse(raw)
     assert.equal(state.ads, 1)
-    assert.equal(state.seeds.find(item => item.species === 'strawberry').count, 3)
+    assert.equal(state.seeds.find(item => item.species === 'strawberry').count, coins ? 1 : 3)
+    assert.equal(state.coins,30+(coins ? progress.ad.coins : 0))
+    if(coins){
+      await button('bonus').click()
+      assert.equal(await button('reward').count(),0)
+      await button('close').click()
+      await page.locator('nav [data-act="market"]').click()
+      assert.equal(await button('reward').count(),0)
+    }
     assert.equal(calls.filter(s => s === 'ready').length, 1)
     assert.equal(calls.filter(s => s === 'rewarded').length, 2)
     assert.ok(calls.indexOf('start') > calls.indexOf('ready'))
@@ -134,7 +148,7 @@ async function exercise(browser, mode, disconnected = false) {
   }
   assert.deepEqual(errors, [])
   await page.close()
-  console.log(mode, disconnected ? 'blocked SDK' : 'browser', 'PASS')
+  console.log(mode, disconnected ? 'blocked SDK' : 'browser',coins?'coin offer':'seeds', 'PASS')
 }
 
 const modes = process.argv.slice(2)
@@ -145,6 +159,10 @@ try {
     assert.ok(['local', 'basic', 'crazy', 'yandex'].includes(mode))
     await checkPackage(mode)
     await exercise(browser, mode)
-    if (mode === 'crazy' || mode === 'yandex') await exercise(browser, mode, true)
+    await exercise(browser, mode,false,true)
+    if (mode === 'crazy' || mode === 'yandex'){
+      await exercise(browser, mode, true)
+      await exercise(browser, mode, true,true)
+    }
   }
 } finally { await browser.close() }

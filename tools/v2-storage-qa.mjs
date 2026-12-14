@@ -1,3 +1,4 @@
+import {releaseDir} from './v2-output.mjs'
 // pnpm build && node tools/v2-storage-qa.mjs
 // node tools/v2-storage-qa.mjs --dev
 // Each run owns a fresh local origin and temporary browser profiles. Only the
@@ -15,7 +16,7 @@ const legacy = 'wonder-garden.save.v1'
 const options = { configFile: resolve('vite.v2.mjs'), logLevel: 'error' }
 const listen = { host: '127.0.0.1', port: dev ? 5493 : 5494 }
 const server = dev ? await createServer({ ...options, server: listen }) : await preview({ ...options, preview: listen })
-const out = resolve('../WonderGardenV2/RC2/storage')
+const out = resolve(releaseDir,'storage')
 const report = { build: dev ? 'dev' : 'local', browser: '', checks: [], errors: [] }
 let browser
 
@@ -78,7 +79,7 @@ try {
   assert.ok((await saved(secondary)).revision > start.revision)
   report.checks.push('second tab cannot write, reload after handoff')
 
-  await click(secondary, 'settings')
+  await secondary.goto(secondary.url() + '#backup')
   const exported = await download(secondary)
   assert.equal(exported.state.rng, start.state.rng)
   assert.equal(exported.state.stats.planted, 0)
@@ -86,7 +87,7 @@ try {
   await plant(secondary)
   const planted = await saved(secondary)
   assert.equal(planted.state.stats.planted, 1)
-  await click(secondary, 'settings')
+  await secondary.goto(secondary.url() + '#backup')
   await upload(secondary, exported, 'cancel')
   assert.equal((await saved(secondary)).state.stats.planted, 1)
   const bad = structuredClone(exported)
@@ -127,7 +128,7 @@ try {
     const guarded = await open(profile)
     assert.match(await warning(guarded), message)
     await click(guarded, 'play')
-    await click(guarded, 'settings')
+    await guarded.goto(guarded.url() + '#backup')
     assert.deepEqual(await download(guarded), { primary: raw, backup: 'corrupted backup' })
     await click(guarded, 'reset')
     await click(guarded, 'cancel')
@@ -147,7 +148,7 @@ try {
   assert.match(await warning(memory), /memory/i)
   await click(memory, 'play')
   await plant(memory)
-  await click(memory, 'settings')
+  await memory.goto(memory.url() + '#backup')
   assert.equal((await download(memory)).state.stats.planted, 1)
   await denied.close()
   report.checks.push('storage denied, in-memory play and export')

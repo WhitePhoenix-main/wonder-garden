@@ -1,3 +1,4 @@
+import {releaseDir} from './v2-output.mjs'
 // A new browser profile, real UI input and read-only inspections of persisted
 // snapshots. Playwright's clock advances wall time, never resources or RNG.
 import assert from 'node:assert/strict'
@@ -20,7 +21,7 @@ const lang = process.argv.includes('--en') ? 'en' : 'ru'
 const key = dev ? 'wonder-garden.dev.v2' : 'wonder-garden.save.v2'
 const viewport = landscape ? {width:844,height:390} : small ? {width:360,height:640}
   : touch ? {width:390,height:844} : {width:1366,height:768}
-const out = resolve('../WonderGardenV2/RC2/journey', [dev ? 'dev' : 'local',lang,viewport.width].join('-')
+const out = resolve(releaseDir,'journey', [dev ? 'dev' : 'local',lang,viewport.width].join('-')
   + (ending ? '-ending' : forest ? '-forest' : valley ? '-valley' : ''))
 await mkdir(out, {recursive:true})
 const options = {configFile:resolve('vite.v2.mjs'), logLevel:'error'}

@@ -1,3 +1,4 @@
+import {releaseDir} from './v2-output.mjs'
 import { build } from 'vite'
 import sharp from 'sharp'
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib'
@@ -9,7 +10,7 @@ import assert from 'node:assert/strict'
 
 // vite.v2.mjs resolves project paths relative to the working directory.
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
-const output = resolve('../WonderGardenV2/RC2/builds')
+const output = resolve(releaseDir,'builds')
 const version = JSON.parse(await readFile('package.json', 'utf8')).version
 const built = process.argv.includes('--built')
 

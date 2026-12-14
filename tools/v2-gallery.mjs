@@ -1,3 +1,4 @@
+import {releaseDir} from './v2-output.mjs'
 import {chromium} from 'playwright'
 import {preview} from 'vite'
 import {resolve,join} from 'node:path'
@@ -6,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 const phase=process.argv[2]||'F'
 const small=process.argv.includes('--short')
 const file=process.argv.includes('--file')
-const out=resolve('../WonderGardenV2/RC2',phase)
+const out=resolve(releaseDir,phase)
 await mkdir(out,{recursive:true})
 const server=file?null:await preview({configFile:resolve('vite.v2.mjs'),preview:{host:'127.0.0.1',port:5496}})
 const root=server?.resolvedUrls.local[0]??pathToFileURL(resolve(process.env.WG_PORTABLE_DIR||'dist-v2/local','index.html')).href

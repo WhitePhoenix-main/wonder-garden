@@ -1,7 +1,7 @@
 {
   "name": "wonder-garden",
   "private": true,
-  "version": "2.0.0-rc.2",
+  "version": "2.0.0-rc.3",
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=22.13.0",
@@ -16,6 +16,7 @@
     "preview": "vite preview --config vite.v2.mjs --host 127.0.0.1",
     "balance:report": "node tools/v2-balance.mjs",
     "qa": "node tools/v2-journey.mjs --ending --inspect && node tools/v2-storage-qa.mjs",
+    "qa:menu": "node tools/v2-menu-qa.mjs",
     "qa:portable": "node tools/v2-gallery.mjs Portable --file --short",
     "qa:portals": "node tools/v2-platform-qa.mjs",
     "qa:perf": "node tools/v2-perf.mjs",
