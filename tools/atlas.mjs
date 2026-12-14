@@ -3,6 +3,7 @@ import sharp from 'sharp'
 import path from 'node:path'
 const source=process.argv[2]||'../Stage07/art'
 const sheets={
+ meadow:'meadow_grass poppies steps rock bee petal',
  seals:'seal1 seal2 seal3 seal4 seal5 seal6 seal7 seal8',
  paint:'radish strawberry blueberry sunflower clover moonflower solar_strawberry moonberry honey_clover golden_flower crystal_flower star_orchid',
  props:'nursery stall tower bed bench lantern flower_arch sakura fountain apiary magic_lantern statue',
@@ -19,8 +20,8 @@ for(const [id,names] of Object.entries(sheets)){
  const pic=sharp(path.join(source,id+'.png'))
  const {width:w,height:h,hasAlpha}=await pic.metadata()
  if(!hasAlpha)throw Error('Missing transparent channel')
- const columns=id==='mascot'||id==='frames'?2:4
- const rows=id==='mascot'||id==='seals'?2:3
+ const columns=id==='meadow'?3:id==='mascot'||id==='frames'?2:4
+ const rows=id==='meadow'||id==='mascot'||id==='seals'?2:3
  const ys=id==='icons'?[0,387,731,h]:id==='mascot'?[0,607,h]:id==='paint'?[0,357,711,h]:Array.from({length:rows+1},(_,i)=>Math.round(h*i/rows))
  for(const [i,name] of names.split(' ').entries()){
   const x=i%columns,y=Math.floor(i/columns)
@@ -34,7 +35,7 @@ for(const [id,names] of Object.entries(sheets)){
    if(tile.data[(j*width+k)*4+3]<55)continue
    l=Math.min(l,k);r=Math.max(r,k);t=Math.min(t,j);b=Math.max(b,j)
   }
-  const size=({seals:172,icons:160,frames:500,mascot:390,props:328,paint:240,sprouts:166})[id]
+  const size=({meadow:206,seals:172,icons:160,frames:500,mascot:390,props:328,paint:240,sprouts:166})[id]
   await save(sharp(tile.data,{raw}).extract({left:l,top:t,width:r-l+1,height:b-t+1}).resize({width:size,height:size,fit:'inside',withoutEnlargement:true}),name)
  }
 }
