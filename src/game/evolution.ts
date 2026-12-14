@@ -96,9 +96,13 @@ export function evolve(state:GameState,command:Exclude<EvolutionCommand,{type:'b
       state.activeIsland=command.island
       return ok('IslandChanged')
     case 'protectPlant':
+      // A harvested plant may have been cleared. Its surviving lots still carry
+      // the original lock, so the player must be able to release it from the bag.
       if (!state.nursery.some(p=>p.id===command.id) &&
           !state.plots.some(p=>p.plant?.id===command.id && p.plant.lives>0) &&
-          !state.passive.beds.some(b=>b.plant?.id===command.id)) return fail('stalePlant')
+          !state.passive.beds.some(b=>b.plant?.id===command.id) &&
+          (command.enabled || !state.basket.some(b=>b.lots.some(l=>l.origin?.specimen===command.id && l.origin.protected))))
+        return fail('stalePlant')
       state.protectedPlants=setFlag(state.protectedPlants,command.id,command.enabled)
       for (const batch of state.basket) for (const lot of batch.lots) {
         if (lot.origin?.specimen===command.id) lot.origin.protected=command.enabled
