@@ -1,0 +1,9 @@
+[
+  {"id":"sun","species":["solar_strawberry"],"traits":[],"clean":false,"rank":0,"need":1,"coins":55,"leaves":5},
+  {"id":"grove","species":["strawberry","blueberry","moonberry","solar_strawberry"],"traits":[],"clean":true,"rank":0,"need":4,"coins":140,"leaves":10},
+  {"id":"dew","species":[],"traits":["early"],"clean":false,"rank":1,"need":2,"coins":250,"leaves":15},
+  {"id":"pollen","species":["sunflower","clover","honey_clover","golden_flower","crystal_flower"],"traits":["aura"],"clean":false,"rank":1,"need":1,"coins":350,"leaves":20},
+  {"id":"gem","species":["moonberry","crystal_flower","star_orchid"],"traits":[],"clean":true,"rank":2,"need":2,"coins":740,"leaves":30},
+  {"id":"twins","species":[],"traits":["seedy","stable"],"clean":false,"rank":3,"need":1,"coins":1150,"leaves":40},
+  {"id":"royal","species":[],"traits":[],"clean":true,"rank":4,"need":3,"coins":2200,"leaves":60}
+]

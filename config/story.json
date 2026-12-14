@@ -1,0 +1,14 @@
+{
+  "sunlight": { "fraction": 0.35, "cooldown": 45, "rewardCooldown": 240 },
+  "invitation": { "species": 3, "plots": 4, "greenhouse": 1 },
+  "letters": {
+    "parcel":   { "goal": 1,  "coins": 25,  "seeds": { "strawberry": 1 } },
+    "sunrise":  { "goal": 1,  "coins": 0,   "seeds": { "sunflower": 1 } },
+    "gold":     { "goal": 1,  "coins": 60,  "seeds": { "blueberry": 1 } },
+    "branches": { "goal": 3,  "coins": 120, "seeds": {} },
+    "orchard":  { "goal": 3,  "coins": 90,  "seeds": {} },
+    "rainbow":  { "goal": 20, "coins": 250, "seeds": {} },
+    "valley":   { "goal": 1,  "coins": 350, "seeds": {} },
+    "crown":    { "goal": 60, "coins": 0,   "seeds": {} }
+  }
+}

@@ -18,6 +18,9 @@ export function isProtectedPlant(state:GameState,plant:Plant):boolean {
 }
 
 export function isValuablePlant(state:GameState,plant:Plant):boolean {
+  // Don't lose the last harvest of a living tutorial parent to group harvest or automation.
+  if (plant.lives===1 && !state.revealed.length && state.story?.received.includes('parcel') &&
+      (plant.species==='strawberry'||plant.species==='sunflower')) return true
   return rarities.indexOf(plant.rarity)>=rarities.indexOf('rare') || isProtectedPlant(state,plant)
 }
 

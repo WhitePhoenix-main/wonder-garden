@@ -17,6 +17,10 @@ function profile(v:Record<string,unknown>, species:Species,current:boolean):bool
   return rarities.slice(0,3).some(r=>r===v.rarity) && (v.rarity==='common'?v.plus===null:positives.slice(0,4).some(t=>t===v.plus)) &&
     (v.minus===null || negatives.some(t=>t===v.minus)) && compatible(v as unknown as Profile)
 }
+import { letterIds } from '../game/story'
+import { folios } from '../game/folios'
+import { story } from '../game/config'
+
 export const legacyBalanceVersion = 1
 const previousCapacity = [15,30,60,120]
 const previousLives: Record<Species, number> = {
@@ -166,6 +170,17 @@ function validate(v: unknown,version:6|7|8|9|10|11|12|13|14|15|typeof saveVersio
       !finite(v.playTime) || !integer(v.nextId) || !integer(v.coins) || typeof v.sold !== 'boolean' ||
       (v.lang !== 'ru' && v.lang !== 'en') || !Array.isArray(v.planted) || !v.planted.every(isSpecies) ||
       !research && !v.planted.includes('radish') || new Set(v.planted).size !== v.planted.length) return false
+  if (v.story!==undefined) {
+    const entry=v.story
+    if(!record(entry) || entry.version!==1 || !Array.isArray(entry.received) ||
+      !entry.received.every(id=>letterIds.includes(id)) ||
+      new Set(entry.received).size!==entry.received.length || !finite(entry.sunAt) ||
+      entry.sunAt<0 || entry.sunAt>v.playTime+story.sunlight.cooldown) return false
+    if(entry.folios!==undefined && (!Array.isArray(entry.folios) ||
+      !entry.folios.every(id=>folios.some(p=>p.id===id)) || new Set(entry.folios).size!==entry.folios.length))return false
+    if(entry.adAt!==undefined && (!finite(entry.adAt)||entry.adAt<0||
+      entry.adAt>v.playTime+story.sunlight.rewardCooldown))return false
+  }
   if (!integer(v.helperLevel) || v.helperLevel >= (current ? helperLevels.length : 4) || typeof v.autoSell !== 'boolean' ||
       !finite(v.harvestRemaining) || !finite(v.sellRemaining)) return false
   const interval = helperLevels[v.helperLevel].intervalSec

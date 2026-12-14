@@ -1,3 +1,4 @@
+import story from '../../config/story.json'
 import crossing from '../../config/crossing.json'
 import balance from '../../config/balance.json'
 import island from '../../config/island.json'
@@ -249,7 +250,12 @@ export const breedingRecipe=(id:string)=>breedingRecipes.find(recipe=>recipe.id=
 requireConfig(positiveInteger(crossing.introSlots) && crossing.consumeParents===false &&
   breedingRecipe(crossing.guidedRecipe) && probability(crossing.hybridChanceCap) &&
   crossing.hybridChanceCap>0, 'directed crossing')
-export { crossing }
+requireConfig(positiveInteger(story.sunlight.cooldown) && story.sunlight.fraction>0 &&
+  story.sunlight.fraction<=1 && Object.values(story.invitation).every(positiveInteger) &&
+  Object.values(story.letters).every(row=>positiveInteger(row.goal) && nonnegativeInteger(row.coins) &&
+    Object.entries(row.seeds).every(([species,n])=>isSpecies(species) && !isHybrid(species) && positiveInteger(n))),
+  'garden letters and sunlight')
+export { crossing, story }
 export const auras = balance.auras
 for (const aura of auras) {
   requireConfig(isSpecies(aura.source) && ['growth','price','propagation'].includes(aura.kind), `aura ${aura.source} kind`)

@@ -198,7 +198,10 @@ export interface TradingPolicy {
   reserveOrders:boolean
 }
 
+export type Letter = keyof typeof import('../../config/story.json')['letters']
 export interface GameState {
+  /** Optional v1 extension. A pre-Stage 07 garden has no rewards claimed. */
+  story?: {version:1; received:Letter[]; sunAt:number; folios?:string[]; adAt?:number}
   passive:PassiveState
   trading:TradingPolicy
   schemaVersion: typeof saveVersion
@@ -282,6 +285,10 @@ export type EvolutionCommand =
   | {type:'setAutomation';settings:GameState['automation']}
   | {type:'bulk';commands:BulkItem[]}
 export type Command =
+  | {type:'bindFolio'; id:string}
+  | {type:'rewardSun'}
+  | {type:'receiveLetter'; id:Letter}
+  | {type:'shine'; plot:number; expectedId:number}
   | {type:'buyDevelopment'; upgrade:DevelopmentUpgrade}
   | EvolutionCommand
   | BulkItem

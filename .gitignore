@@ -29,3 +29,8 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 Desktop.ini
+/greenfield/build/
+/greenfield/portal/
+/greenfield/reports/
+/greenfield/*.zip
+/release/

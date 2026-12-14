@@ -1,3 +1,6 @@
+import { receiveLetter, shine } from './story'
+import { bindFolio } from './folios'
+import { story } from './config'
 import { measure, observeDraft, commitObservation } from './analytics'
 import type { BedLevel, BreedingOutcome, Command, GameState, IslandId, Result } from './model'
 import { adjacent, autoSellOffer, basketLevels, bedLevels, helperLevels, isHybrid, plotCount, speciesIds, speciesInfo } from './config'
@@ -65,6 +68,15 @@ function gardenBatch(state:GameState,island:IslandId,kind:'harvest'|'cleanup'):R
 
 function apply(state:GameState,command:Command):Result {
   switch (command.type) {
+    case 'bindFolio': return bindFolio(state,command.id)
+    case 'rewardSun':
+      if (!state.story || state.story.sunAt<=state.playTime || (state.story.adAt??0)>state.playTime)
+        return failure('sunRest')
+      state.story.sunAt=state.playTime
+      state.story.adAt=state.playTime+story.sunlight.rewardCooldown
+      return success('Reward')
+    case 'receiveLetter': return receiveLetter(state,command.id)
+    case 'shine': return shine(state,command.plot,command.expectedId)
     case 'buyDevelopment': return buyDevelopment(state,command.upgrade)
     case 'bulk': {
       if (!command.commands.length || command.commands.length>256) return failure('invalidQuantity')

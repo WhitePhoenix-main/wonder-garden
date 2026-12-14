@@ -1,6 +1,6 @@
 import { canonical, common, plantStats, stockCount, validGenome } from './genetics'
 import type { Hybrid, IslandId, Profile, GameState, ResearchState, Species } from './model'
-import { adjacent, auras, balance, basketLevels, bedLevels, breedingRecipe, breedingTier, crossing, evolution, island, isHybrid, isSpecies, plotCount, plotIndices, plotIsland, speciesInfo, valley } from './config'
+import { adjacent, auras, balance, story, basketLevels, bedLevels, breedingRecipe, breedingTier, crossing, evolution, island, isHybrid, isSpecies, plotCount, plotIndices, plotIsland, speciesInfo, valley } from './config'
 import { harvestSaleValue } from './pricing'
 import { developmentEffect, type DevelopmentState } from './development'
 import { harmonyGrowth } from './decor'
@@ -84,7 +84,12 @@ export function auraApplies(target:Species, source:Species, aura:(typeof auras)[
 export function researchStatus(state:GameState,result:Hybrid,recipeId=result+':main') {
   const recipe=breedingRecipe(recipeId)!
   const parents=[recipe.primary,...recipe.neighbors]
-  const progress=tierProgress(state,result)
+  const tier=tierProgress(state,result)
+  // The letter grants access to this one recipe, without unlocking the rest of tier II.
+  const required=recipe.id===crossing.guidedRecipe && state.story?.received.includes('parcel')
+    ? story.invitation : tier.required
+  const progress={...tier,required,unlocked:tier.current.species>=required.species &&
+    tier.current.plots>=required.plots && tier.current.greenhouse>=required.greenhouse}
   const record=state.research.recipes[recipe.id]
   const studied=parents.every(id=>state.planted.includes(id))
   const observed=studied || Boolean(record) || Boolean(state.research.recipeClues?.includes(recipe.id))

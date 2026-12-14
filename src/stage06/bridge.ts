@@ -21,8 +21,9 @@ import * as g19 from '../game/commands'
 import * as g20 from '../game/simulation'
 import * as g21 from '../game/journal'
 import * as g22 from '../game/offline'
+import * as story from '../game/story'
 import { gardenAudio } from '../runtime/audio'
-export const WG = Object.assign({}, g0, g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20, g21, g22, { gardenAudio, productionStatus: g10.productionStatus, automationProductionStatus: g18.productionStatus })
+export const WG = Object.assign({}, g0, g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20, g21, g22, story, { gardenAudio, productionStatus: g10.productionStatus, automationProductionStatus: g18.productionStatus })
 export { createPersistence } from '../persistence/storage'
 export { parseSave } from '../persistence/migration'
 export { validState } from '../persistence/validation'

@@ -1,7 +1,7 @@
 {
   "name": "wonder-garden",
   "private": true,
-  "version": "0.10.0",
+  "version": "0.11.0",
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=22.13.0",
@@ -13,7 +13,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "balance:report": "node tools/report-stage07.mjs",
+    "qa": "node tools/qa-garden.mjs",
+    "package": "node tools/package-garden.mjs"
   },
   "dependencies": {
     "phaser": "3.90.0"
@@ -22,6 +25,8 @@
     "@types/node": "22.15.30",
     "typescript": "5.8.3",
     "vite": "6.4.1",
-    "vitest": "3.2.6"
+    "vitest": "3.2.6",
+    "playwright": "1.58.2",
+    "sharp": "0.34.5"
   }
 }
