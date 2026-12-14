@@ -1,6 +1,6 @@
 import { developmentEffect, type DevelopmentState } from './development'
 import { speciesInfo, valueScale } from './config'
-import { rules, traits } from './genetics'
+import { rules, traits, stockCount } from './genetics'
 import { marketQuote } from './market'
 import { rarities, type GameState, type HarvestBatch, type Profile, type Species } from './model'
 
@@ -24,6 +24,10 @@ export function seedSaleValue(species:Species,profile:Profile,state?:PricingStat
   return base*(1+(state ? developmentEffect(state,'trade') : 0)/100)
 }
 
-export function seedPackSaleValue(species:Species,profile:Profile,count:number,state:PricingState):number {
-  return Math.round(count*seedSaleValue(species,profile,state))
+export function seedPackSaleValue(species:Species,profile:Profile,count:number,state:GameState):number {
+  // At a fixed quote, two partial sales must earn exactly one whole-pack sale.
+  // A hypothetical price lookup can ask about more stock than we currently hold.
+  const available=Math.max(count,stockCount(state,species,profile))
+  const unit=seedSaleValue(species,profile,state)
+  return Math.round(available*unit)-Math.round((available-count)*unit)
 }
