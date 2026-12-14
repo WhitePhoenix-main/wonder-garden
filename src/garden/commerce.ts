@@ -24,6 +24,7 @@ function view(s:GameState) {
 const intro = (pic:string, heading:string, text:string, actions='') => row(pic,heading,text,actions,'countertop')
 const fold = (id:string,label:string,contents:string) =>
   `<details data-fold="shop-${id}"><summary>${label}</summary>${contents}</details>`
+const countdown=(id:string,n:number)=>'<span data-clock="'+id+'">'+time(n)+'</span>'
 const level = (n:number) => ['','I','II','III','IV','V'][n]
 const marketTabs = (v:View) => tab(v,[
   ['market',t('Продать','Sell')],['store',t('Купить','Buy')],['orders',t('Заказы','Orders')]
@@ -91,7 +92,7 @@ function market(v:View) {
     (crops>n?tip(t('Останется в корзине ','Left in basket ')+(crops-n)):'')+
     (!s.sold?tip(t('Первая продажа принесёт письмо с семенами.','Your first sale comes with a letter and seeds.')):'')+
     bar(nav(v,'fruit',t('Разобрать урожай','Sort crops')),nav(v,'bag',t('Продать семена','Sell seeds')))+
-    (s.sold ? fold('rates',line(t('Цены обновятся через ','Prices update in ')+time(s.market.remaining),
+    (s.sold ? fold('rates',line(t('Цены обновятся через ','Prices update in ')+countdown('market',s.market.remaining),
       desired.length&&t('В цене — ','Premium crops — ')+desired.map(name).join(', ')),
       tip(t('Крупные поставки снижают цену. Она восстановится, когда товар раскупят.','Large deliveries depress prices until buyers use up stock.'))+quotes)+
       (s.autoSell?bar(nav(v,'helper',t('Настроить продажи','Sale rules'))):'')+stall(v)+basketUpgrade(v):'')
@@ -126,7 +127,7 @@ function orders(v:View) {
   const slots=g.evolution.orderSlots[s.stallLevel-1]
   const offers=s.orders.map(order=>({order,...g.orderQuote(s,order)})).sort((a,b)=>Number(b.complete)-Number(a.complete))
   return marketTabs(v)+intro('mail',t('Доставлено ','Delivered ')+s.ordersCompleted,
-    line(s.orders.length<slots&&t('Новый заказ через ','Next order in ')+time(s.orderRefreshAt-s.playTime),
+    line(s.orders.length<slots&&t('Новый заказ через ','Next order in ')+countdown('orders',s.orderRefreshAt-s.playTime),
       held?t('Резерв для заказов включён','Holding stock for orders'):t('Награда фиксирована','Rewards are fixed')),
     s.stallLevel>=4 ? toggle(v,{type:'setTrading',settings:{...s.trading,reserveOrders:!held}},t('Резерв','Hold'),held,'hold') : '')+
     offers.map(({order,complete,lines,marketValue,bonus})=>{
@@ -412,7 +413,7 @@ function production(v:View) {
     const {available,reason}=g.productionStatus(s,slot)
     const current={
       idle:plant?t('Пауза','Paused'):t('Свободна','Empty'),protected:t('Под защитой','Protected'),
-      full:t('Забери урожай','Collect stock'), growing:plant?time(g.productionSecondsLeft(s,plant)):'',
+      full:t('Забери урожай','Collect stock'), growing:plant?countdown(String(slot),g.productionSecondsLeft(s,plant)):'',
       reserve:t('Семена в резерве','Seeds reserved'), empty:t('Нужны семена','Needs seeds'), ready:t('Начинаем посев','Starting')
     }[reason]
     const id=plant?.species??a?.species
@@ -470,7 +471,7 @@ function selling(v:View) {
   if(!s.autoSell) return stall(v)
   const policy=s.trading, a=s.automation
   const reason={
-    disabled:t('Продажи выключены','Sales off'), ready:t('Продажа через ','Selling in ')+time(s.sellRemaining),
+    disabled:t('Продажи выключены','Sales off'), ready:t('Продажа через ','Selling in ')+countdown('sell',s.sellRemaining),
     reserve:t('Семена отложены','Holding seeds'), price:t('Жду лучшую цену','Waiting for a better price'),
     order:t('Жду отправки заказа','Awaiting delivery'),protected:t('Запас под защитой','Protected stock'),
     breeding:t('Урожай для селекции','Saved for breeding'),empty:t('Жду урожай','Awaiting crops')

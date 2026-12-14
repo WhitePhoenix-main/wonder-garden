@@ -10,7 +10,7 @@ function nextStep(v:View){
  const hint=(text:string,page:Page='guide',id='')=>({text,page,id})
  const empty=g.plotIndices(s.activeIsland).find(i=>s.plots[i].open&&!s.plots[i].plant)??-1
  const seed=(id:Species)=>hint(({
-  radish:t('Посади редис','Plant a radish'),strawberry:t('Посади клубнику','Plant a strawberry'),
+  blueberry:t('Посади чернику','Plant blueberries'),radish:t('Посади редис','Plant a radish'),strawberry:t('Посади клубнику','Plant a strawberry'),
   sunflower:t('Посади подсолнух','Plant a sunflower'),solar_strawberry:t('Посади солнечную клубнику','Plant a sunberry')
  } as Partial<Record<Species,string>>)[id]??name(id),'seed','bed-'+empty)
  if(v.target||v.returning||v.move!==undefined)return hint(t('Выбери грядку','Pick a bed'),'field')
@@ -27,6 +27,12 @@ function nextStep(v:View){
   if(g.letters(s).some(l=>l.ready))return hint(t('Тебе письмо с семенами!','Seeds in the mail!'),'mail','mail')
   if(s.crosses.some(c=>!c.collected))return hint(t('Проверь первый опыт','Check your experiment'),'lab','lab')
   const missing=(['strawberry','sunflower'] as const).find(id=>!g.crossSpecimens(s,g.crossing.guidedRecipe).some(p=>p.species===id&&p.lives))
+  const cost=g.evolution.experiments[0].cost
+  if(s.coins<cost&&!(missing&&s.seeds[missing])&&!s.crosses.some(c=>!c.collected)){
+   if(g.basketCount(s))return hint(t('Продай плоды для опыта','Sell crops to fund the cross'),'market','market')
+   if(g.gardenBatchTargets(s,'green','harvest').length)return hint(t('Собери урожай для продажи','Harvest a crop to sell'),'fruit','gather')
+   if(empty>=0&&s.seeds.radish)return seed('radish')
+  }
   if(missing&&empty>=0)return seed(missing)
   if(missing){
    const spent=s.plots.findIndex(b=>b.plant?.lives===0)
@@ -35,12 +41,24 @@ function nextStep(v:View){
   }
   return hint(t('Скрести клубнику с подсолнухом','Cross strawberry and sunflower'),'lab','lab')
  }
+ if(s.seeds.solar_strawberry&&!s.planted.includes('solar_strawberry')&&empty<0){
+  const spent=s.plots.findIndex(b=>b.plant?.lives===0)
+  return spent>=0?hint(t('Освободи место для гибрида','Make space for your hybrid'),'plot','bed-'+spent):hint(t('Перенеси родителя в питомник','Store a parent in the nursery'),'nursery','nursery')
+ }
  if(s.seeds.solar_strawberry&&!s.planted.includes('solar_strawberry')&&empty>=0)return seed('solar_strawberry')
  if(portfolio(s).some(x=>x.complete&&!x.paid))return hint(t('Собери страницу гербария','Bind a herbarium page'),'folios','book')
  if(g.letters(s).some(l=>l.ready))return hint(t('Загляни в почту!','Check your mail!'),'mail','mail')
  if(!s.development.purchased.length&&s.development.leaves>=g.developmentUpgrades.soil.cost)return hint(t('Улучши почву за листья','Spend leaves on better soil'),'grow','grow')
  if(s.plots.filter(p=>p.open).length===4&&s.coins>=g.balance.expansionCosts[0])return hint(t('Расширь сад','Expand your garden'),'grow','grow')
- if(s.greenhouseLevel<2)return hint(t('Сохрани пару для опытов','Store a pair for research'),'nursery','nursery')
+ if(s.crosses.some(c=>!c.collected&&c.readyAt<=g.greenhouseTime(s)))return hint(t('Забери семя из башни','Collect your seed'),'lab','lab')
+ if(s.greenhouseLevel<2){
+  if(!s.planted.includes('blueberry')&&empty>=0&&s.seeds.blueberry)return seed('blueberry')
+  if(s.coins>=g.evolution.greenhouseCosts[1])return hint(t('Улучши питомник','Upgrade the nursery'),'nursery','nursery')
+  if(s.orders.some(o=>g.orderQuote(s,o).complete))return hint(t('Доставь готовый заказ','Deliver an order'),'orders','market')
+  if(g.basketCount(s))return hint(t('Продать урожай или взять семена?','Sell the crop or save seeds?'),'fruit','bag')
+  if(!s.revealed.includes('moonberry'))return hint(t('Найди рецепт лунной ягоды','Find the moonberry recipe'),'lab','lab')
+  return hint(t('Копим на питомник','Save up for the nursery'),'orders','market')
+ }
  if(!s.achievements.includes('foundRare'))return hint(t('Попробуй получить редкий сорт','Find a rare variety'),'study','lab')
  return hint(t('Какой сорт ищем?','What shall we breed?'),'folios','book')
 }
@@ -99,7 +117,7 @@ export function field(v:View){
    const caption=p?!p.lives?t('Убрать','Clear'):ready?(s.sold||g.isValuablePlant(s,p)?t('Осмотр','Inspect'):t('Собрать','Harvest')):time(g.secondsLeft(s,i)):''
    const matches=moving&&(!p||(v.move!==undefined&&p.lives))
    return btn(img('bed','soil')+(p?img(pic,'crop '+p.rarity+(ready?' ripe':'')+(pic==='sprout'||pic==='seed'?' small':'')):'<b class="plus">+</b>')+
-    (caption?`<span class="clock ${ready?'ripe':''}" data-left="${i}">${caption}</span>`:'')+
+    (caption&&(!ready||!s.sold)?`<span class="clock ${ready?'ripe':''}" data-left="${i}">${caption}</span>`:'')+
     (locked?img('lock','protect'):'')+(b.level>1||v.labels?`<i class="level">${v.labels?'#'+(i+1)+' · ':''}${['','I','II','III','IV','V'][b.level]}</i>`:''),
     ()=>tapBed(v,i),'plot'+focus('bed-'+i)+(matches?' point':''),'bed-'+i,line(t('Грядка','Bed')+' '+(i+1),p?name(p.species):t('Посадить','Plant'),caption),pos)
  }).join('')
@@ -112,6 +130,8 @@ export function field(v:View){
  const collect=btn(img('basket')+'<span>'+ (harvest?t('Собрать','Harvest'):clean?t('Убрать','Clear'):t('Урожай','Crops'))+'</span>'+badge(harvest||clean),()=>harvest||clean?v.run({type:active,island:zone}):v.go('fruit'),'dockBtn central','gather')
  const talk=btn(hint.text,()=>{
    if(hint.id.startsWith('bed-'))tapBed(v,+hint.id.slice(4))
+   else if(hint.id==='gather')v.run({type:'gatherReady',island:zone})
+   else if(hint.page==='lab'&&s.revealed.length&&!s.revealed.includes('moonberry')&&!s.crosses.some(c=>!c.collected))openRecipe(v,'moonberry')
    else if(hint.page==='lab'&&!s.revealed.length)openRecipe(v,'solar_strawberry')
    else v.go(hint.page)
  },'speech','hint')

@@ -25,7 +25,7 @@ let lastFocus=''
 function notify(text:string){
  clearTimeout(toast)
  message.textContent=text
- toast=window.setTimeout(()=>message.textContent='',3000)
+ toast=window.setTimeout(()=>message.textContent='',2350)
 }
 function warn(code:string){
  const messages:Record<string,string>={
@@ -114,6 +114,7 @@ function drawWorld(){
  blink=''
 }
 function render(redraw:boolean){
+ dirtyPanel=false
  const {page}=v,was=visible
  const changed=was!==page
  visible=page
@@ -221,6 +222,20 @@ function setting(key:string){
   queue(true)
  }
 }
+function updateCounters(s:GameState){
+ for(const el of sheet.querySelectorAll<HTMLElement>('[data-clock]')){
+  const id=el.dataset.clock!
+  const p=s.passive.beds[Number(id)]?.plant
+  const n=id==='orders'?s.orderRefreshAt-s.playTime:id==='market'?s.market.remaining:
+   id==='sell'?s.sellRemaining:p?g.productionSecondsLeft(s,p):0
+  if(p){
+   const meter=el.closest('.row')?.querySelector('progress')
+   if(meter)meter.value=p.progress
+  }
+  el.textContent=time(n)
+ }
+}
+let dirtyPanel=false
 function tick(){
  if(!active)return
  const now=performance.now(),dt=Math.max(0,Math.min(1,(now-last)/1000))
@@ -237,10 +252,12 @@ function tick(){
  if(events.length||green!==s.development.leaves||s.playTime-savedAt>=6)persist()
  if(events.length)audio.play(events,s.muted,true)
  if(page==='field'&&update)queue(true)
- else if(page!=='field'&&!sheet.querySelector('input:focus,select:focus')&&performance.now()>touchUntil&&(
-  (page==='plant'&&(changed||light||s.plots[v.plot]?.plant?.readySince!==null&&!!sheet.querySelector('[data-growth]')||!g.sunlightDelay(s)&&!!sheet.querySelector('[data-sun]')))||
-  (['orders','market','production','helper'].includes(page)&&sec!==Math.floor(s.playTime))||
-  (events.length&&page!=='discovery')||(changed&&['lab','study','parents'].includes(page))))queue()
+ else if(page!=='field'){
+  dirtyPanel ||= (page==='plant'&&(changed||light))||
+    (events.length>0&&page!=='discovery')||(changed&&['lab','study','parents','helper'].includes(page))
+  if(dirtyPanel&&!sheet.querySelector('input:focus,select:focus')&&now>touchUntil)queue()
+  if(sec!==Math.floor(s.playTime))updateCounters(s)
+ }
  for(const node of sheet.querySelectorAll<HTMLElement>('[data-growth]'))node.textContent=time(g.secondsLeft(s,v.plot))
  for(const node of sheet.querySelectorAll<HTMLElement>('[data-sun]'))node.textContent=time(g.sunlightDelay(s))
  for(const node of world.querySelectorAll<HTMLElement>('[data-left]:not(.ripe)')){
@@ -264,6 +281,7 @@ function listen(){
   if(el===shade){close();return}
   const button=el.closest<HTMLButtonElement>('button[data-act]')
   if(!button||button.disabled||!button.isConnected)return
+  message.textContent=''
   touched=true;sync();audio.play(['Touch'],v.s.muted);activate(button)
  })
  document.addEventListener('contextmenu',e=>e.preventDefault())

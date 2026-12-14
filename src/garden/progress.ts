@@ -34,15 +34,23 @@ function medals(v:View){
  const complete=(id:string)=>s.achievements.includes(id)
  const n=Object.keys(goals).filter(complete).length
  const chapter=g.journal(s)
+ const next=g.evolution.rankRequirements[s.rank+1]
+ const state:Record<string,[string,number]>={
+  species:[t('виды','species'),s.planted.length],plots:[t('грядки','beds'),chapter.cleared],
+  bridge:[t('долина','valley'),Number(s.plots.length>g.plotCount)],collection:[t('отметки','stamps'),s.collection.length],
+  orders:[t('заказы','orders'),s.ordersCompleted]
+ }
+ const goal=next?Object.entries(next).map(([k,n])=>state[k][0]+' '+Math.min(Number(n),state[k][1])+'/'+Number(n)).join(' · '):''
  const labels=[
   t('Первый урожай|Клубника|Пятая грядка|Подсолнечник','First harvest|Strawberry|Fifth bed|Sunflower'),
-  t('Солнечная клубника|Питомник открыт|Посев гибрида|Свои семена','Sunberry|Nursery unlocked|Plant a hybrid|Extract seeds'),
+  t('Солнечная клубника|Питомник открыт|Посев гибрида|Семена из гибрида','Sunberry|Nursery unlocked|Plant a hybrid|Extract hybrid seeds'),
   t('Нанять Листика|Автопродажа|Украшение|Восемь грядок','Hire Leafy|Auto-sale|Decoration|Eight beds'),
   t('Лунная ягода|Золотой цветок|Медовый клевер|Кристальный цветок','Moonberry|Golden flower|Honey clover|Crystal flower'),
   t('Грядка III|Звёздная орхидея|Все виды|Вся поляна','Bed III|Star orchid|All species|Full glade')
  ]
  return row('seal8',t('Достижения','Achievements')+' · '+n+'/'+Object.keys(goals).length,
   t('Ранг сада ','Garden rank ')+(s.rank+1)+' · '+s.collection.length+'/60'+meter(n,Object.keys(goals).length))+
+  (goal?tip(t('Следующий ранг · ','Next rank · ')+goal):'')+
   '<details><summary>'+t('Главы журнала','Garden chapters')+'</summary>'+
   chapter.chapters.map((goals,i)=>row(['radish','solar_strawberry','leafy1','moonberry','star_orchid'][i],
    t('Глава ','Chapter ')+(i+1),labels[i].split('|').map((l,j)=>(goals[j]?'✓ ':'')+l).join(' · '))).join('')+'</details>'+

@@ -175,3 +175,51 @@
  .land:not(.early):not(.night) .field .plot .crop{height:94%}
  .land:not(.early):not(.night) .field .plot .crop.small{height:58%}
 }
+/* A ripe plant is recognizable by its fruit. Keep labels out of the next row. */
+.land:not(.night):not(.early) .field .plot img.soil{height:83%;top:9%}
+.land:not(.night):not(.early) .field .plot .crop{height:88%;bottom:28%}
+.land:not(.night):not(.early) .field .plot .crop.small{height:54%;bottom:35%}
+.land:not(.night):not(.early) .field .plot .clock{left:auto;right:0;translate:0;bottom:16%;font-size:clamp(10px,1.6dvh,15px);padding:.25em .6em .38em}
+.land:not(.night):not(.early) .field .expand span{bottom:15%;padding:.22em .58em .36em}
+.land:not(.night):not(.early) .field .expand img{height:51%;margin-top:-17%}
+.land:not(.night):not(.early) .field .plot .level{bottom:24%;left:0;translate:0}
+.land:not(.night):not(.early) .field .plot .protect{bottom:56%;height:28%}
+@media (max-aspect-ratio:1/1){
+ .land:not(.early):not(.night) .field{top:36%;height:37%}
+ .land:not(.early):not(.night) .d0,.land:not(.early):not(.night) .d3{top:28%}
+ .land:not(.early):not(.night) .d1,.land:not(.early):not(.night) .d2{top:25%}
+ .land:not(.night):not(.early) .field .plot .clock{bottom:9%}
+ .land:not(.night):not(.early) .field .plot .crop{height:95%;bottom:28%}
+ .land:not(.night):not(.early) .field .plot .crop.small{height:59%;bottom:30%}
+ #message{top:calc(10dvh + var(--safeT))}
+}
+#shade:not([hidden])~#message{top:auto;bottom:calc(2.4dvh + var(--safeB));font-size:clamp(14px,1.36vw,20px)}
+@media(max-height:360px) and (orientation:landscape){
+ .land:not(.night):not(.early) .field .plot .crop{height:76%}
+ .land:not(.night):not(.early) .field .plot img.soil{height:72%}
+}
+/* The valley has two rows. Widen the gap along the path for the first two beds. */
+@media(max-aspect-ratio:1/1){
+ .land.night .field{height:min(27dvh,53vw);top:41%;width:95%;left:2.5%}
+ .night .plot{height:39%}
+ .night .plot img.soil{height:80%;top:10%}
+ .night .plot .crop{height:103%;bottom:32%}
+ .night .plot .crop.small{height:70%}
+ .night .plot .clock{left:76%;bottom:6%}
+ .night .plot.expand span{bottom:4%}
+ .land.night .d0,.land.night .d3{top:29%}
+ .land.night .d4,.land.night .d5{top:8%}
+}
+@media(min-aspect-ratio:1/1){
+ .night .plot img.soil{height:82%;top:9%}
+ .night .plot .crop{height:95%;bottom:30%}
+ .night .plot .crop.small{height:67%}
+}
+.land:not(.night):not(.early) .field .expand:not(:hover) img{filter:drop-shadow(0 1px 2px #4c391767)}
+@media(max-width:365px){.land .dockBtn span{padding-inline:.34em}}
+#sheet[data-page=confirm]{max-width:530px}
+#sheet[data-page=confirm] h3{text-wrap:balance;padding:0 10px 12px}
+#sheet[data-page=plant],#sheet[data-page=plot],#sheet[data-page=settings]{max-width:660px}
+@media(max-height:500px) and (orientation:landscape){
+ #sheet[data-page=plant],#sheet[data-page=plot],#sheet[data-page=settings]{max-width:760px}
+}
