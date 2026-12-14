@@ -1,0 +1,242 @@
+[
+  {
+    "id": "d0",
+    "ru": "Янтарный фонарь",
+    "en": "Amber lantern",
+    "art": "lantern",
+    "cost": 60,
+    "unlock": ""
+  },
+  {
+    "id": "d1",
+    "ru": "Лунный светильник",
+    "en": "Moonlight",
+    "art": "magic_lantern",
+    "cost": 100,
+    "unlock": ""
+  },
+  {
+    "id": "d2",
+    "ru": "Пень со свечами",
+    "en": "Candle stump",
+    "art": "decor2",
+    "cost": 140,
+    "unlock": ""
+  },
+  {
+    "id": "d3",
+    "ru": "Светлячки в банке",
+    "en": "Jar of fireflies",
+    "art": "decor3",
+    "cost": 180,
+    "unlock": ""
+  },
+  {
+    "id": "d4",
+    "ru": "Кристальная лампа",
+    "en": "Crystal lamp",
+    "art": "decor4",
+    "cost": 220,
+    "unlock": ""
+  },
+  {
+    "id": "d5",
+    "ru": "Звёздный маяк",
+    "en": "Star beacon",
+    "art": "decor5",
+    "cost": 0,
+    "unlock": "a4"
+  },
+  {
+    "id": "d6",
+    "ru": "Скамья",
+    "en": "Garden bench",
+    "art": "bench",
+    "cost": 300,
+    "unlock": ""
+  },
+  {
+    "id": "d7",
+    "ru": "Пасека",
+    "en": "Beehive",
+    "art": "apiary",
+    "cost": 340,
+    "unlock": ""
+  },
+  {
+    "id": "d8",
+    "ru": "Столик для двоих",
+    "en": "Tea for two",
+    "art": "decor8",
+    "cost": 380,
+    "unlock": ""
+  },
+  {
+    "id": "d9",
+    "ru": "Скворечник",
+    "en": "Birdhouse",
+    "art": "decor9",
+    "cost": 420,
+    "unlock": ""
+  },
+  {
+    "id": "d10",
+    "ru": "Цветочная тележка",
+    "en": "Flower cart",
+    "art": "decor10",
+    "cost": 0,
+    "unlock": "a2"
+  },
+  {
+    "id": "d11",
+    "ru": "Фонтан",
+    "en": "Fountain",
+    "art": "fountain",
+    "cost": 500,
+    "unlock": ""
+  },
+  {
+    "id": "d12",
+    "ru": "Пруд с лилиями",
+    "en": "Lily pond",
+    "art": "decor12",
+    "cost": 540,
+    "unlock": ""
+  },
+  {
+    "id": "d13",
+    "ru": "Каскад",
+    "en": "Cascade",
+    "art": "decor13",
+    "cost": 580,
+    "unlock": ""
+  },
+  {
+    "id": "d14",
+    "ru": "Купальня птиц",
+    "en": "Bird bath",
+    "art": "decor14",
+    "cost": 620,
+    "unlock": ""
+  },
+  {
+    "id": "d15",
+    "ru": "Вишня",
+    "en": "Cherry tree",
+    "art": "sakura",
+    "cost": 660,
+    "unlock": ""
+  },
+  {
+    "id": "d16",
+    "ru": "Серебряная ива",
+    "en": "Silver willow",
+    "art": "decor16",
+    "cost": 0,
+    "unlock": "a5"
+  },
+  {
+    "id": "d17",
+    "ru": "Медовая сирень",
+    "en": "Honey lilac",
+    "art": "decor17",
+    "cost": 740,
+    "unlock": ""
+  },
+  {
+    "id": "d18",
+    "ru": "Тисовый заяц",
+    "en": "Topiary hare",
+    "art": "decor18",
+    "cost": 780,
+    "unlock": ""
+  },
+  {
+    "id": "d19",
+    "ru": "Звёздная ель",
+    "en": "Star fir",
+    "art": "decor19",
+    "cost": 820,
+    "unlock": ""
+  },
+  {
+    "id": "d20",
+    "ru": "Голубая гортензия",
+    "en": "Blue hydrangea",
+    "art": "decor20",
+    "cost": 0,
+    "unlock": "a6"
+  },
+  {
+    "id": "d21",
+    "ru": "Арка роз",
+    "en": "Rose arch",
+    "art": "flower_arch",
+    "cost": 900,
+    "unlock": ""
+  },
+  {
+    "id": "d22",
+    "ru": "Хранитель",
+    "en": "Guardian",
+    "art": "statue",
+    "cost": 940,
+    "unlock": ""
+  },
+  {
+    "id": "d23",
+    "ru": "Хрустальный лис",
+    "en": "Crystal fox",
+    "art": "decor23",
+    "cost": 0,
+    "unlock": "a3"
+  },
+  {
+    "id": "d24",
+    "ru": "Лунная беседка",
+    "en": "Moon pavilion",
+    "art": "decor24",
+    "cost": 0,
+    "unlock": "a7"
+  },
+  {
+    "id": "d25",
+    "ru": "Арка глициний",
+    "en": "Wisteria arch",
+    "art": "decor25",
+    "cost": 1060,
+    "unlock": ""
+  },
+  {
+    "id": "d26",
+    "ru": "Грибной круг",
+    "en": "Fairy ring",
+    "art": "decor26",
+    "cost": 0,
+    "unlock": "a1"
+  },
+  {
+    "id": "d27",
+    "ru": "Звёздный обелиск",
+    "en": "Star Obelisk",
+    "art": "decor27",
+    "cost": 0,
+    "unlock": "star_obelisk"
+  },
+  {
+    "id": "d28",
+    "ru": "Лунные врата",
+    "en": "Moon Gate",
+    "art": "decor28",
+    "cost": 0,
+    "unlock": "moon_gate"
+  },
+  {
+    "id": "d29",
+    "ru": "Древо жизни",
+    "en": "Tree of Life",
+    "art": "decor29",
+    "cost": 0,
+    "unlock": "life_tree"
+  }
+]

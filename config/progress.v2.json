@@ -1,0 +1,37 @@
+{
+  "deliveries": [
+    {
+      "species": "solar_strawberry",
+      "count": 12
+    },
+    {
+      "species": "moonflower",
+      "count": 12
+    },
+    {
+      "species": "forest_fern",
+      "count": 15
+    }
+  ],
+  "tasks": [
+    {
+      "amount": 3,
+      "reward": 15
+    },
+    {
+      "amount": 1,
+      "reward": 25
+    },
+    {
+      "amount": 1,
+      "reward": 15
+    }
+  ],
+  "bonus": 20,
+  "ad": {
+    "cooldown": 600,
+    "limit": 3,
+    "species": "strawberry",
+    "count": 2
+  }
+}
