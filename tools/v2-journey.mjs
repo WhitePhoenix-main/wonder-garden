@@ -20,7 +20,7 @@ const lang = process.argv.includes('--en') ? 'en' : 'ru'
 const key = dev ? 'wonder-garden.dev.v2' : 'wonder-garden.save.v2'
 const viewport = landscape ? {width:844,height:390} : small ? {width:360,height:640}
   : touch ? {width:390,height:844} : {width:1366,height:768}
-const out = resolve('../WonderGardenV2/journey', [dev ? 'dev' : 'local',lang,viewport.width].join('-')
+const out = resolve('../WonderGardenV2/RC2/journey', [dev ? 'dev' : 'local',lang,viewport.width].join('-')
   + (ending ? '-ending' : forest ? '-forest' : valley ? '-valley' : ''))
 await mkdir(out, {recursive:true})
 const options = {configFile:resolve('vite.v2.mjs'), logLevel:'error'}
@@ -385,7 +385,10 @@ try {
   assert.equal(before.beds[8].plant.protected,true)
   assert.equal(before.beds[8].plant.readyAt,null)
   await page.goto('about:blank')
-  await page.clock.fastForward(30*60*1000)
+  // Compare both reloads at exactly the same instant. An active Leafy can
+  // otherwise harvest another, unrelated plant while a screenshot is written.
+  const resumeAt=await page.evaluate(()=>Date.now()+30*60*1000)
+  await page.clock.pauseAt(new Date(resumeAt))
   await page.goto(url)
   await click('play')
   const back = await saved()
@@ -412,6 +415,8 @@ try {
   assert.deepEqual(final.seeds,back.seeds)
   assert.deepEqual(final.records,back.records)
   assert.deepEqual(final.recipes,back.recipes)
+  assert.equal(final.active,back.active)
+  await page.clock.resume()
   if (valley) await adventure()
   assert.equal(await page.evaluate(() => localStorage.getItem('wonder-garden.save.v1')),null)
   assert.deepEqual(errors,[])

@@ -1,14 +1,15 @@
 import { build } from 'vite'
+import sharp from 'sharp'
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { join, relative, resolve, sep } from 'node:path'
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, writeFile, lstat, realpath } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
 // vite.v2.mjs resolves project paths relative to the working directory.
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
-const output = resolve('../WonderGardenV2/builds')
+const output = resolve('../WonderGardenV2/RC2/builds')
 const version = JSON.parse(await readFile('package.json', 'utf8')).version
 const built = process.argv.includes('--built')
 
@@ -91,11 +92,15 @@ async function make(mode) {
 
   const dir = resolve('dist-v2', mode)
   const files = new Map()
+  const realDir = await realpath(dir)
   for (const item of await readdir(dir, { recursive: true, withFileTypes: true })) {
     if (item.isDirectory()) continue
     const path = join(item.parentPath, item.name)
     const name = relative(dir, path).split(sep).join('/')
-    assert(item.isFile(), name)
+    // On OneDrive a regular cloud-backed file can be a reparse point in
+    // readdir. Check the actual entry, and reject links or escaped paths.
+    assert((await lstat(path)).isFile(), name)
+    assert.equal(await realpath(path),join(realDir,name),name)
     assert(/^[A-Za-z0-9._/-]+$/.test(name) && !name.startsWith('/') && !name.includes('..'), name)
     assert(!/(?:^|[/.\-_])(?:dev|v1|classic|debug)(?:[/.\-_]|$)/i.test(name), name)
     assert(!/\.(?:map|tsx?|zip|vue|md)$/i.test(name), name)
@@ -106,6 +111,15 @@ async function make(mode) {
   const unpacked = entries.reduce((sum,[,data]) => sum + data.length, 0)
   assert(unpacked <= 20_000_000 && entries.length <= 1500, mode + ' exceeds the mobile distribution budget')
 
+  let imageBytes=0,maxSide=0
+  for(const [name,data] of entries){
+    if(!name.endsWith('.webp'))continue
+    const {width,height}=await sharp(data).metadata()
+    maxSide=Math.max(maxSide,width,height)
+    assert(Math.max(width,height)<=1440,name+' exceeds background limit')
+    assert(data.length<400000,name+' exceeds texture size budget')
+    imageBytes+=data.length
+  }
   const html = files.get('index.html')?.toString()
   assert(html, mode + ' needs index.html in the ZIP root')
   const script = html.match(/<script\b[^>]*\bsrc="\.\/(assets\/[\w.-]+\.js)"/)?.[1]
@@ -127,7 +141,7 @@ async function make(mode) {
   assert(zip.length <= 20_000_000, filename + ' exceeds the mobile distribution budget')
   verify(zip, entries)
   await writeFile(join(output, filename), zip)
-  return { mode, filename, files: entries.length, unpacked, bytes: zip.length,
+  return { mode, filename, files: entries.length, imageBytes, maxSide, unpacked, bytes: zip.length,
     sha256: createHash('sha256').update(zip).digest('hex') }
 }
 

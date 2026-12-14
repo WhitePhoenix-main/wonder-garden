@@ -6,10 +6,10 @@ import {pathToFileURL} from 'node:url'
 const phase=process.argv[2]||'F'
 const small=process.argv.includes('--short')
 const file=process.argv.includes('--file')
-const out=resolve('../WonderGardenV2',phase)
+const out=resolve('../WonderGardenV2/RC2',phase)
 await mkdir(out,{recursive:true})
 const server=file?null:await preview({configFile:resolve('vite.v2.mjs'),preview:{host:'127.0.0.1',port:5496}})
-const root=server?.resolvedUrls.local[0]??pathToFileURL(resolve('dist-v2/local/index.html')).href
+const root=server?.resolvedUrls.local[0]??pathToFileURL(resolve(process.env.WG_PORTABLE_DIR||'dist-v2/local','index.html')).href
 const browser=await chromium.launch({channel:'chrome'})
 const log=[],errors=[]
 const views=[[1366,768],[390,844],[844,390],[360,640],[1024,768],[1920,1080]]
@@ -28,7 +28,7 @@ try{
    await (touch?el.tap():el.click())
   }
   async function snap(label){
-   await p.waitForTimeout(145)
+   await p.waitForTimeout(205)
    const result=await p.evaluate(async()=>{
     await document.fonts.ready
     await Promise.all([...document.images].map(i=>i.decode().catch(()=>null)))
@@ -46,6 +46,7 @@ try{
   await p.goto(root+'?lang='+lang)
   await p.locator('[data-act=play]').waitFor()
   await snap('menu')
+  await press('[data-act=guide]');await snap('guide');await press('[data-act=close]')
   await press('[data-act=play]')
   await p.waitForSelector('#world[data-loaded=true] [data-bed="12"]')
   await snap('garden')
@@ -53,6 +54,10 @@ try{
   await press('[data-act=plant]')
   await p.waitForSelector('[data-bed="12"].planted')
   await snap('planted')
+  await press('[data-bed="12"]');await snap('care');await press('[data-act=close]')
+  await press('[data-act=menu]');await snap('saved')
+  await press('[data-act=awards]');await snap('awards');await press('[data-act=close]')
+  await press('[data-act=play]')
   for(const id of ['lab','market','book','bag']){
    await press('nav [data-act='+id+']')
    await snap(id)
@@ -72,4 +77,3 @@ try{
  await browser.close();await server?.close()
 }
 if(errors.length||log.some(e=>e.tiny.length||e.overflow.length||e.blocked.length||e.broken.length))process.exitCode=1
-

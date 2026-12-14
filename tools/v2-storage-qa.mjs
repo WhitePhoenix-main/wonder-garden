@@ -15,7 +15,7 @@ const legacy = 'wonder-garden.save.v1'
 const options = { configFile: resolve('vite.v2.mjs'), logLevel: 'error' }
 const listen = { host: '127.0.0.1', port: dev ? 5493 : 5494 }
 const server = dev ? await createServer({ ...options, server: listen }) : await preview({ ...options, preview: listen })
-const out = resolve('../WonderGardenV2/storage')
+const out = resolve('../WonderGardenV2/RC2/storage')
 const report = { build: dev ? 'dev' : 'local', browser: '', checks: [], errors: [] }
 let browser
 

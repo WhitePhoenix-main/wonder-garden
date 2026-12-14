@@ -5,7 +5,7 @@ import {preview} from 'vite'
 import {resolve,join} from 'node:path'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const dir=resolve('../WonderGardenV2/endgame')
+const dir=resolve('../WonderGardenV2/RC2/endgame')
 await mkdir(dir,{recursive:true})
 const server=await preview({configFile:resolve('vite.v2.mjs'),preview:{host:'127.0.0.1',port:5535}})
 const b=await chromium.launch({channel:'chrome'})
@@ -19,7 +19,7 @@ try{
   p.on('console',m=>{if(m.type()==='error')issues.push(m.text())})
   const press=async sel=>{const target=p.locator(sel).first();await(touch?target.tap():target.click())}
   const shot=async label=>{
-   await p.waitForTimeout(140)
+   await p.waitForTimeout(205)
    const check=await p.evaluate(async()=>{
     await Promise.all([...document.images].map(i=>i.decode()))
     const tiny=[...document.querySelectorAll('#ui button,#ui input,#ui select')].filter(e=>e.getClientRects().length&&(e.offsetWidth<44||e.offsetHeight<44)).map(e=>[e.dataset.act,e.offsetWidth,e.offsetHeight])
@@ -53,7 +53,7 @@ try{
     await press('[data-act=r-entry]')
     for(const rank of [2,3,4]){
      await press('[data-act=r-rank][data-arg="'+rank+'"]')
-     await p.locator('.r-stages .rank'+rank).waitFor()
+     await p.locator('.r-mount figure .rank'+rank).waitFor()
      await shot('record-'+rank)
     }
    }

@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
 const views = [[1366, 768], [1920, 1080], [1024, 768], [390, 844], [844, 390], [360, 640]]
-const out = resolve('../WonderGardenV2')
+const out = resolve('../WonderGardenV2/RC2')
 const assets = resolve('dist-v2/local/assets')
 const bundle = (await readdir(assets)).find(name => /^index-.*\.js$/.test(name))
 assert.ok(bundle, 'Build the local production version first')
@@ -121,6 +121,24 @@ async function profile(browser, width, height) {
       else await button.click()
     }
     await page.goto(url, { waitUntil: 'domcontentloaded' })
+    await page.locator('.menu .brand').waitFor()
+    await page.waitForLoadState('load')
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>/rc2-(evening|phone)\.webp$/.test(r.name)))
+    const menu=await page.evaluate(()=>{
+      const requests=performance.getEntriesByType('resource')
+      const images=requests.filter(r=>r.name.endsWith('.webp'))
+      return {
+        bytes:requests.reduce((n,r)=>n+r.transferSize,0),
+        imageBytes:images.reduce((n,r)=>n+r.encodedBodySize,0),
+        images:images.map(r=>r.name.split('/').pop()),
+        canvas:!!document.querySelector('#world canvas')
+      }
+    })
+    assert.equal(menu.canvas,false)
+    assert.equal(menu.images.filter(n=>/^rc2-(phone|evening)\.webp$/.test(n)).length,1)
+    assert.ok(menu.images.includes(width/height<=.8?'rc2-phone.webp':'rc2-evening.webp'))
+    assert.ok(!menu.images.some(n=>n.startsWith('rc2w-')))
     await press('[data-act=play]')
     await page.waitForFunction(() => window.loadMarks.ready)
     await page.evaluate(async () => {
@@ -161,7 +179,7 @@ async function profile(browser, width, height) {
       width, height, touch, menuMs: round(startup.menu), clickMs: round(startup.input),
       gardenMs: round(startup.ready), fromClickMs: round(startup.ready - startup.input),
       domImagesReadyMs: round(startup.imagesReady), fcpMs: startup.fcp == null ? null : round(startup.fcp),
-      transferBytes: startup.transfer, idle, active, late
+      transferBytes: startup.transfer, menu, idle, active, late
     }
   } finally { await page.close() }
 }
@@ -188,6 +206,12 @@ function markdown(report) {
     '| Окно | Меню, мс | Сад, мс | От клика, мс | Покой, FPS | Действия, FPS | p95 кадра при действиях, мс | JS до, МиБ | JS после, МиБ | Долгие задачи при действиях |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ...rows.map(r => '| ' + r + ' |'),
+    '',
+    'Сетевые размеры в байтах по Resource Timing на локальном сервере. Столбец графики учитывает тела WebP. Остальные столбцы включают ресурсы со служебными заголовками, без документа HTML. Перед входом проверены выбор единственного фона и отсутствие текстур Phaser.',
+    '',
+    '| Окно | WebP меню | Все ресурсы меню | До сада включительно |',
+    '|---|---:|---:|---:|',
+    ...report.results.map(r=>'| '+[r.width+'×'+r.height,r.menu.imageBytes,r.menu.bytes,r.transferBytes].join(' | ')+' |'),
     ...(includeLate ? [
       '',
       'Дополнительная проба с коллекцией 150/150. Штатный импорт файла, заработанного доменным сценарием, затем переход из Лунного леса в Сумеречный сад и те же действия с камерой и метками. Все земли открыты, часть грядок свободна.',
@@ -197,7 +221,7 @@ function markdown(report) {
       ...report.results.map(({width,height,late}) => '| ' + [width + '×' + height, late.visiblePlants, late.fps, late.p95FrameMs, late.heapMiB, late.longTasks].join(' | ') + ' |')
     ] : []),
     '',
-    'Меню измерено от начала навигации до появления кнопки входа. Сад измерен до доступности грядок и завершения загрузки спрайтов сцены после входа. Время от клика исключает навигацию и ожидание Playwright. Полный журнал лежит в `../WonderGardenV2/perf.json`, включая FCP, время декодирования DOM-изображений и суммарный объём передачи ресурсов к этому моменту.',
+    'Меню измерено от начала навигации до появления кнопки входа. Сад измерен до доступности грядок и завершения загрузки спрайтов сцены после входа. Время от клика исключает навигацию и ожидание Playwright. Полный журнал лежит в `../WonderGardenV2/RC2/perf.json`, включая FCP, время декодирования DOM-изображений и суммарный объём передачи ресурсов к этому моменту.',
     '',
     'Сначала измеряется открытый пустой сад с анимациями. Затем обычными командами интерфейса засеиваются четыре грядки редисом. В активном замере трижды переключаются метки, камера увеличивается и возвращается. Длительность каждого окна от 3,5 секунды. Часы, сохранения и ресурсы не подменяются.',
     '',
@@ -223,7 +247,7 @@ try {
   }
   await mkdir(out, { recursive: true })
   await writeFile(resolve(out, 'perf.json'), JSON.stringify(report, null, 2) + '\n')
-  await writeFile(resolve('docs/v2/PERF.md'), markdown(report))
+  await writeFile(resolve('docs/v2/PERF_RC2.md'), markdown(report))
 } finally {
   await browser?.close()
   await server.close()
