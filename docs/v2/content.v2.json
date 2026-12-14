@@ -1,0 +1,1697 @@
+{
+  "schema": "wonder-garden-v2-content",
+  "version": "0.1.0-design-baseline",
+  "status": "provisional; not playtested",
+  "families": [
+    "earth",
+    "solar",
+    "lunar",
+    "water",
+    "forest",
+    "crystal",
+    "fire",
+    "shadow",
+    "astral"
+  ],
+  "plants": [
+    {
+      "id": "radish",
+      "index": 1,
+      "name": {
+        "ru": "Редис",
+        "en": "Radish"
+      },
+      "generation": 1,
+      "family": "earth",
+      "sourceRegion": "twilight",
+      "firstGrowthSec": 15,
+      "regrowthSec": 0,
+      "lifecycle": "single",
+      "fruitCount": 3,
+      "fruitPrice": 4,
+      "seedBuyPrice": 6
+    },
+    {
+      "id": "strawberry",
+      "index": 2,
+      "name": {
+        "ru": "Клубника",
+        "en": "Strawberry"
+      },
+      "generation": 1,
+      "family": "earth",
+      "sourceRegion": "twilight",
+      "firstGrowthSec": 30,
+      "regrowthSec": 25,
+      "lifecycle": "perennial",
+      "fruitCount": 2,
+      "fruitPrice": 6,
+      "seedBuyPrice": 30
+    },
+    {
+      "id": "sunflower",
+      "index": 3,
+      "name": {
+        "ru": "Подсолнечник",
+        "en": "Sunflower"
+      },
+      "generation": 1,
+      "family": "solar",
+      "sourceRegion": "twilight",
+      "firstGrowthSec": 40,
+      "regrowthSec": 0,
+      "lifecycle": "single",
+      "fruitCount": 3,
+      "fruitPrice": 15,
+      "seedBuyPrice": 24,
+      "aura": {
+        "kind": "growth",
+        "percent": 10,
+        "targets": "all"
+      }
+    },
+    {
+      "id": "clover",
+      "index": 4,
+      "name": {
+        "ru": "Клевер",
+        "en": "Clover"
+      },
+      "generation": 1,
+      "family": "earth",
+      "sourceRegion": "twilight",
+      "firstGrowthSec": 45,
+      "regrowthSec": 40,
+      "lifecycle": "perennial",
+      "fruitCount": 2,
+      "fruitPrice": 10,
+      "seedBuyPrice": 45,
+      "aura": {
+        "kind": "quality",
+        "percent": 8,
+        "targets": "all"
+      }
+    },
+    {
+      "id": "blueberry",
+      "index": 5,
+      "name": {
+        "ru": "Черника",
+        "en": "Blueberry"
+      },
+      "generation": 1,
+      "family": "earth",
+      "sourceRegion": "valley",
+      "firstGrowthSec": 60,
+      "regrowthSec": 50,
+      "lifecycle": "perennial",
+      "fruitCount": 3,
+      "fruitPrice": 12,
+      "seedBuyPrice": 100
+    },
+    {
+      "id": "lavender",
+      "index": 6,
+      "name": {
+        "ru": "Лаванда",
+        "en": "Lavender"
+      },
+      "generation": 1,
+      "family": "forest",
+      "sourceRegion": "valley",
+      "firstGrowthSec": 60,
+      "regrowthSec": 45,
+      "lifecycle": "perennial",
+      "fruitCount": 2,
+      "fruitPrice": 14,
+      "seedBuyPrice": 110,
+      "aura": {
+        "kind": "fertility",
+        "percent": 10,
+        "targets": "all"
+      }
+    },
+    {
+      "id": "water_lily",
+      "index": 7,
+      "name": {
+        "ru": "Кувшинка",
+        "en": "Water Lily"
+      },
+      "generation": 1,
+      "family": "water",
+      "sourceRegion": "valley",
+      "firstGrowthSec": 75,
+      "regrowthSec": 60,
+      "lifecycle": "perennial",
+      "fruitCount": 3,
+      "fruitPrice": 15,
+      "seedBuyPrice": 130,
+      "aura": {
+        "kind": "growth",
+        "percent": 12,
+        "targets": [
+          "water"
+        ]
+      }
+    },
+    {
+      "id": "amber_poppy",
+      "index": 8,
+      "name": {
+        "ru": "Янтарный мак",
+        "en": "Amber Poppy"
+      },
+      "generation": 1,
+      "family": "fire",
+      "sourceRegion": "valley",
+      "firstGrowthSec": 60,
+      "regrowthSec": 0,
+      "lifecycle": "single",
+      "fruitCount": 4,
+      "fruitPrice": 25,
+      "seedBuyPrice": 52
+    },
+    {
+      "id": "moonflower",
+      "index": 9,
+      "name": {
+        "ru": "Лунный цветок",
+        "en": "Moonflower"
+      },
+      "generation": 1,
+      "family": "lunar",
+      "sourceRegion": "moonwood",
+      "firstGrowthSec": 90,
+      "regrowthSec": 75,
+      "lifecycle": "perennial",
+      "fruitCount": 3,
+      "fruitPrice": 23,
+      "seedBuyPrice": 240
+    },
+    {
+      "id": "forest_fern",
+      "index": 10,
+      "name": {
+        "ru": "Лесной папоротник",
+        "en": "Forest Fern"
+      },
+      "generation": 1,
+      "family": "forest",
+      "sourceRegion": "moonwood",
+      "firstGrowthSec": 75,
+      "regrowthSec": 60,
+      "lifecycle": "perennial",
+      "fruitCount": 3,
+      "fruitPrice": 18,
+      "seedBuyPrice": 200,
+      "aura": {
+        "kind": "regrowth",
+        "percent": 10,
+        "targets": [
+          "forest"
+        ]
+      }
+    },
+    {
+      "id": "shadow_violet",
+      "index": 11,
+      "name": {
+        "ru": "Теневая фиалка",
+        "en": "Shadow Violet"
+      },
+      "generation": 1,
+      "family": "shadow",
+      "sourceRegion": "moonwood",
+      "firstGrowthSec": 90,
+      "regrowthSec": 70,
+      "lifecycle": "perennial",
+      "fruitCount": 3,
+      "fruitPrice": 26,
+      "seedBuyPrice": 260
+    },
+    {
+      "id": "crystal_moss",
+      "index": 12,
+      "name": {
+        "ru": "Кристальный мох",
+        "en": "Crystal Moss"
+      },
+      "generation": 1,
+      "family": "crystal",
+      "sourceRegion": "moonwood",
+      "firstGrowthSec": 120,
+      "regrowthSec": 90,
+      "lifecycle": "perennial",
+      "fruitCount": 3,
+      "fruitPrice": 24,
+      "seedBuyPrice": 300,
+      "aura": {
+        "kind": "growth",
+        "percent": 12,
+        "targets": [
+          "crystal"
+        ]
+      }
+    },
+    {
+      "id": "solar_strawberry",
+      "index": 13,
+      "name": {
+        "ru": "Солнечная клубника",
+        "en": "Sunberry"
+      },
+      "generation": 2,
+      "family": "solar",
+      "sourceRegion": null,
+      "firstGrowthSec": 120,
+      "regrowthSec": 80,
+      "lifecycle": "perennial",
+      "fruitCount": 3,
+      "fruitPrice": 16,
+      "seedBuyPrice": null
+    },
+    {
+      "id": "honey_clover",
+      "index": 14,
+      "name": {
+        "ru": "Медовый клевер",
+        "en": "Honey Clover"
+      },
+      "generation": 2,
+      "family": "solar",
+      "sourceRegion": null,
+      "firstGrowthSec": 120,
+      "regrowthSec": 90,
+      "lifecycle": "perennial",
+      "fruitCount": 3,
+      "fruitPrice": 15,
+      "seedBuyPrice": null,
+      "aura": {
+        "kind": "fertility",
+        "percent": 15,
+        "targets": "all"
+      }
+    },
+    {
+      "id": "amber_root",
+      "index": 15,
+      "name": {
+        "ru": "Янтарный корень",
+        "en": "Amber Root"
+      },
+      "generation": 2,
+      "family": "earth",
+      "sourceRegion": null,
+      "firstGrowthSec": 120,
+      "regrowthSec": 0,
+      "lifecycle": "single",
+      "fruitCount": 5,
+      "fruitPrice": 28,
+      "seedBuyPrice": null
+    },
+    {
+      "id": "velvet_lavender",
+      "index": 16,
+      "name": {
+        "ru": "Бархатная лаванда",
+        "en": "Velvet Lavender"
+      },
+      "generation": 2,
+      "family": "forest",
+      "sourceRegion": null,
+      "firstGrowthSec": 150,
+      "regrowthSec": 100,
+      "lifecycle": "perennial",
+      "fruitCount": 3,
+      "fruitPrice": 20,
+      "seedBuyPrice": null
+    },
+    {
+      "id": "dewberry",
+      "index": 17,
+      "name": {
+        "ru": "Росная ягода",
+        "en": "Dewberry"
+      },
+      "generation": 2,
+      "family": "water",
+      "sourceRegion": null,
+      "firstGrowthSec": 150,
+      "regrowthSec": 100,
+      "lifecycle": "perennial",
+      "fruitCount": 4,
+      "fruitPrice": 22,
+      "seedBuyPrice": null
+    },
+    {
+      "id": "golden_flower",
+      "index": 18,
+      "name": {
+        "ru": "Золотой цветок",
+        "en": "Golden Flower"
+      },
+      "generation": 2,
+      "family": "solar",
+      "sourceRegion": null,
+      "firstGrowthSec": 180,
+      "regrowthSec": 0,
+      "lifecycle": "single",
+      "fruitCount": 5,
+      "fruitPrice": 38,
+      "seedBuyPrice": null,
+      "aura": {
+        "kind": "quality",
+        "percent": 15,
+        "targets": "all"
+      }
+    },
+    {
+      "id": "mirror_lily",
+      "index": 19,
+      "name": {
+        "ru": "Зеркальная лилия",
+        "en": "Mirror Lily"
+      },
+      "generation": 2,
+      "family": "water",
+      "sourceRegion": null,
+      "firstGrowthSec": 180,
+      "regrowthSec": 120,
+      "lifecycle": "perennial",
+      "fruitCount": 3,
+      "fruitPrice": 26,
+      "seedBuyPrice": null,
+      "aura": {
+        "kind": "regrowth",
+        "percent": 18,
+        "targets": [
+          "water"
+        ]
+      }
+    },
+    {
+      "id": "moonberry",
+      "index": 20,
+      "name": {
+        "ru": "Лунная ягода",
+        "en": "Moonberry"
+      },
+      "generation": 2,
+      "family": "lunar",
+      "sourceRegion": null,
+      "firstGrowthSec": 180,
+      "regrowthSec": 120,
+      "lifecycle": "perennial",
+      "fruitCount": 3,
+      "fruitPrice": 33,
+      "seedBuyPrice": null
+    },
+    {
+      "id": "twilight_bell",
+      "index": 21,
+      "name": {
+        "ru": "Сумеречный колокольчик",
+        "en": "Twilight Bell"
+      },
+      "generation": 2,
+      "family": "shadow",
+      "sourceRegion": null,
+      "firstGrowthSec": 180,
+      "regrowthSec": 120,
+      "lifecycle": "perennial",
+      "fruitCount": 3,
+      "fruitPrice": 28,
+      "seedBuyPrice": null,
+      "aura": {
+        "kind": "quality",
+        "percent": 18,
+        "targets": [
+          "lunar",
+          "shadow"
+        ]
+      }
+    },
+    {
+      "id": "solar_vine",
+      "index": 22,
+      "name": {
+        "ru": "Солнечная лоза",
+        "en": "Sunvine"
+      },
+      "generation": 3,
+      "family": "solar",
+      "sourceRegion": null,
+      "firstGrowthSec": 300,
+      "regrowthSec": 180,
+      "lifecycle": "perennial",
+      "fruitCount": 4,
+      "fruitPrice": 48,
+      "seedBuyPrice": null
+    },
+    {
+      "id": "rainbow_lily",
+      "index": 23,
+      "name": {
+        "ru": "Радужная лилия",
+        "en": "Rainbow Lily"
+      },
+      "generation": 3,
+      "family": "water",
+      "sourceRegion": null,
+      "firstGrowthSec": 360,
+      "regrowthSec": 240,
+      "lifecycle": "perennial",
+      "fruitCount": 4,
+      "fruitPrice": 48,
+      "seedBuyPrice": null,
+      "aura": {
+        "kind": "fertility",
+        "percent": 20,
+        "targets": "all"
+      }
+    },
+    {
+      "id": "crystal_flower",
+      "index": 24,
+      "name": {
+        "ru": "Кристальный цветок",
+        "en": "Crystal Flower"
+      },
+      "generation": 3,
+      "family": "crystal",
+      "sourceRegion": null,
+      "firstGrowthSec": 480,
+      "regrowthSec": 0,
+      "lifecycle": "single",
+      "fruitCount": 7,
+      "fruitPrice": 70,
+      "seedBuyPrice": null,
+      "aura": {
+        "kind": "growth",
+        "percent": 25,
+        "targets": "hybrid"
+      }
+    },
+    {
+      "id": "ghost_lily",
+      "index": 25,
+      "name": {
+        "ru": "Призрачная лилия",
+        "en": "Ghost Lily"
+      },
+      "generation": 3,
+      "family": "shadow",
+      "sourceRegion": null,
+      "firstGrowthSec": 420,
+      "regrowthSec": 240,
+      "lifecycle": "perennial",
+      "fruitCount": 4,
+      "fruitPrice": 65,
+      "seedBuyPrice": null
+    },
+    {
+      "id": "moon_fern",
+      "index": 26,
+      "name": {
+        "ru": "Лунный папоротник",
+        "en": "Moon Fern"
+      },
+      "generation": 3,
+      "family": "lunar",
+      "sourceRegion": null,
+      "firstGrowthSec": 360,
+      "regrowthSec": 240,
+      "lifecycle": "perennial",
+      "fruitCount": 4,
+      "fruitPrice": 58,
+      "seedBuyPrice": null,
+      "aura": {
+        "kind": "regrowth",
+        "percent": 22,
+        "targets": [
+          "lunar",
+          "shadow"
+        ]
+      }
+    },
+    {
+      "id": "glowing_moss",
+      "index": 27,
+      "name": {
+        "ru": "Сияющий мох",
+        "en": "Glowing Moss"
+      },
+      "generation": 3,
+      "family": "crystal",
+      "sourceRegion": null,
+      "firstGrowthSec": 480,
+      "regrowthSec": 300,
+      "lifecycle": "perennial",
+      "fruitCount": 4,
+      "fruitPrice": 65,
+      "seedBuyPrice": null,
+      "aura": {
+        "kind": "growth",
+        "percent": 20,
+        "targets": "generation3plus"
+      }
+    },
+    {
+      "id": "star_orchid",
+      "index": 28,
+      "name": {
+        "ru": "Звёздная орхидея",
+        "en": "Star Orchid"
+      },
+      "generation": 4,
+      "family": "astral",
+      "sourceRegion": null,
+      "firstGrowthSec": 900,
+      "regrowthSec": 600,
+      "lifecycle": "perennial",
+      "fruitCount": 4,
+      "fruitPrice": 150,
+      "seedBuyPrice": null,
+      "aura": {
+        "kind": "growth",
+        "percent": 30,
+        "targets": "all"
+      }
+    },
+    {
+      "id": "eclipse_flower",
+      "index": 29,
+      "name": {
+        "ru": "Цветок затмения",
+        "en": "Eclipse Flower"
+      },
+      "generation": 4,
+      "family": "shadow",
+      "sourceRegion": null,
+      "firstGrowthSec": 1080,
+      "regrowthSec": 720,
+      "lifecycle": "perennial",
+      "fruitCount": 5,
+      "fruitPrice": 180,
+      "seedBuyPrice": null,
+      "aura": {
+        "kind": "quality",
+        "percent": 25,
+        "targets": "all"
+      }
+    },
+    {
+      "id": "heart_of_forest",
+      "index": 30,
+      "name": {
+        "ru": "Сердце леса",
+        "en": "Heart of the Forest"
+      },
+      "generation": 4,
+      "family": "forest",
+      "sourceRegion": null,
+      "firstGrowthSec": 1200,
+      "regrowthSec": 900,
+      "lifecycle": "perennial",
+      "fruitCount": 5,
+      "fruitPrice": 190,
+      "seedBuyPrice": null,
+      "aura": {
+        "kind": "fertility",
+        "percent": 30,
+        "targets": "all"
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "solar_strawberry:main",
+      "parents": [
+        "strawberry",
+        "sunflower"
+      ],
+      "result": "solar_strawberry",
+      "kind": "main",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "honey_clover:main",
+      "parents": [
+        "clover",
+        "sunflower"
+      ],
+      "result": "honey_clover",
+      "kind": "main",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "amber_root:main",
+      "parents": [
+        "radish",
+        "sunflower"
+      ],
+      "result": "amber_root",
+      "kind": "main",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "velvet_lavender:main",
+      "parents": [
+        "clover",
+        "lavender"
+      ],
+      "result": "velvet_lavender",
+      "kind": "main",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "dewberry:main",
+      "parents": [
+        "blueberry",
+        "water_lily"
+      ],
+      "result": "dewberry",
+      "kind": "main",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "golden_flower:main",
+      "parents": [
+        "amber_poppy",
+        "sunflower"
+      ],
+      "result": "golden_flower",
+      "kind": "main",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "mirror_lily:main",
+      "parents": [
+        "lavender",
+        "water_lily"
+      ],
+      "result": "mirror_lily",
+      "kind": "main",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "moonberry:main",
+      "parents": [
+        "moonflower",
+        "strawberry"
+      ],
+      "result": "moonberry",
+      "kind": "main",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "twilight_bell:main",
+      "parents": [
+        "moonflower",
+        "shadow_violet"
+      ],
+      "result": "twilight_bell",
+      "kind": "main",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "solar_vine:main",
+      "parents": [
+        "honey_clover",
+        "solar_strawberry"
+      ],
+      "result": "solar_vine",
+      "kind": "main",
+      "minLabLevel": 3,
+      "cost": 180,
+      "durationSec": 180
+    },
+    {
+      "id": "rainbow_lily:main",
+      "parents": [
+        "dewberry",
+        "mirror_lily"
+      ],
+      "result": "rainbow_lily",
+      "kind": "main",
+      "minLabLevel": 3,
+      "cost": 180,
+      "durationSec": 180
+    },
+    {
+      "id": "crystal_flower:main",
+      "parents": [
+        "golden_flower",
+        "moonberry"
+      ],
+      "result": "crystal_flower",
+      "kind": "main",
+      "minLabLevel": 3,
+      "cost": 180,
+      "durationSec": 180
+    },
+    {
+      "id": "ghost_lily:main",
+      "parents": [
+        "mirror_lily",
+        "twilight_bell"
+      ],
+      "result": "ghost_lily",
+      "kind": "main",
+      "minLabLevel": 3,
+      "cost": 180,
+      "durationSec": 180
+    },
+    {
+      "id": "moon_fern:main",
+      "parents": [
+        "forest_fern",
+        "moonberry"
+      ],
+      "result": "moon_fern",
+      "kind": "main",
+      "minLabLevel": 3,
+      "cost": 180,
+      "durationSec": 180
+    },
+    {
+      "id": "glowing_moss:main",
+      "parents": [
+        "crystal_moss",
+        "golden_flower"
+      ],
+      "result": "glowing_moss",
+      "kind": "main",
+      "minLabLevel": 3,
+      "cost": 180,
+      "durationSec": 180
+    },
+    {
+      "id": "star_orchid:main",
+      "parents": [
+        "crystal_flower",
+        "honey_clover",
+        "solar_strawberry"
+      ],
+      "result": "star_orchid",
+      "kind": "main",
+      "minLabLevel": 5,
+      "cost": 500,
+      "durationSec": 600
+    },
+    {
+      "id": "eclipse_flower:main",
+      "parents": [
+        "ghost_lily",
+        "solar_vine"
+      ],
+      "result": "eclipse_flower",
+      "kind": "main",
+      "minLabLevel": 5,
+      "cost": 500,
+      "durationSec": 600
+    },
+    {
+      "id": "heart_of_forest:main",
+      "parents": [
+        "glowing_moss",
+        "moon_fern",
+        "velvet_lavender"
+      ],
+      "result": "heart_of_forest",
+      "kind": "main",
+      "minLabLevel": 5,
+      "cost": 500,
+      "durationSec": 600
+    },
+    {
+      "id": "honey_clover:alternate",
+      "parents": [
+        "amber_poppy",
+        "clover"
+      ],
+      "result": "honey_clover",
+      "kind": "alternate",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "amber_root:alternate",
+      "parents": [
+        "amber_poppy",
+        "radish"
+      ],
+      "result": "amber_root",
+      "kind": "alternate",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "velvet_lavender:alternate",
+      "parents": [
+        "forest_fern",
+        "lavender"
+      ],
+      "result": "velvet_lavender",
+      "kind": "alternate",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "dewberry:alternate",
+      "parents": [
+        "strawberry",
+        "water_lily"
+      ],
+      "result": "dewberry",
+      "kind": "alternate",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "golden_flower:alternate",
+      "parents": [
+        "blueberry",
+        "moonflower"
+      ],
+      "result": "golden_flower",
+      "kind": "alternate",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "mirror_lily:alternate",
+      "parents": [
+        "moonflower",
+        "water_lily"
+      ],
+      "result": "mirror_lily",
+      "kind": "alternate",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "moonberry:alternate",
+      "parents": [
+        "blueberry",
+        "shadow_violet"
+      ],
+      "result": "moonberry",
+      "kind": "alternate",
+      "minLabLevel": 1,
+      "cost": 60,
+      "durationSec": 45
+    },
+    {
+      "id": "solar_vine:alternate",
+      "parents": [
+        "lavender",
+        "solar_strawberry"
+      ],
+      "result": "solar_vine",
+      "kind": "alternate",
+      "minLabLevel": 3,
+      "cost": 180,
+      "durationSec": 180
+    },
+    {
+      "id": "rainbow_lily:alternate",
+      "parents": [
+        "mirror_lily",
+        "velvet_lavender"
+      ],
+      "result": "rainbow_lily",
+      "kind": "alternate",
+      "minLabLevel": 3,
+      "cost": 180,
+      "durationSec": 180
+    },
+    {
+      "id": "crystal_flower:alternate",
+      "parents": [
+        "crystal_moss",
+        "honey_clover",
+        "moonberry"
+      ],
+      "result": "crystal_flower",
+      "kind": "alternate",
+      "minLabLevel": 4,
+      "cost": 180,
+      "durationSec": 180
+    },
+    {
+      "id": "ghost_lily:alternate",
+      "parents": [
+        "twilight_bell",
+        "water_lily"
+      ],
+      "result": "ghost_lily",
+      "kind": "alternate",
+      "minLabLevel": 3,
+      "cost": 180,
+      "durationSec": 180
+    },
+    {
+      "id": "star_orchid:alternate",
+      "parents": [
+        "crystal_flower",
+        "golden_flower",
+        "moonberry"
+      ],
+      "result": "star_orchid",
+      "kind": "alternate",
+      "minLabLevel": 5,
+      "cost": 500,
+      "durationSec": 600
+    }
+  ],
+  "starter": {
+    "coins": 30,
+    "leaves": 0,
+    "seeds": {
+      "radish": 2,
+      "strawberry": 1
+    },
+    "region": "twilight",
+    "openPlots": [
+      8,
+      9,
+      12,
+      13
+    ],
+    "labLevel": 0,
+    "nurseryLevel": 0,
+    "helperLevel": 0,
+    "inventoryFruitCapacity": 120
+  },
+  "regions": [
+    {
+      "id": "twilight",
+      "width": 4,
+      "height": 4,
+      "startOpen": [
+        8,
+        9,
+        12,
+        13
+      ],
+      "unlockCosts": [
+        60,
+        90,
+        125,
+        170,
+        230,
+        300,
+        390,
+        500,
+        640,
+        800,
+        1000,
+        1250
+      ]
+    },
+    {
+      "id": "valley",
+      "width": 4,
+      "height": 3,
+      "startOpen": [
+        5,
+        6,
+        9,
+        10
+      ],
+      "unlockCosts": [
+        300,
+        400,
+        520,
+        680,
+        850,
+        1050,
+        1300,
+        1600
+      ],
+      "gate": {
+        "previous": "twilight",
+        "naturalMatured": 4,
+        "hybridMatured": 3,
+        "previousPlotsOpen": 8,
+        "labLevel": 2,
+        "cost": 650
+      }
+    },
+    {
+      "id": "moonwood",
+      "width": 4,
+      "height": 3,
+      "startOpen": [
+        5,
+        6,
+        9,
+        10
+      ],
+      "unlockCosts": [
+        600,
+        800,
+        1000,
+        1250,
+        1550,
+        1900,
+        2300,
+        2800
+      ],
+      "gate": {
+        "totalMatured": 10,
+        "valleyNaturalMatured": 3,
+        "generation3Matured": 1,
+        "previous": "valley",
+        "previousPlotsOpen": 6,
+        "labLevel": 3,
+        "cost": 1600
+      }
+    }
+  ],
+  "beds": {
+    "speed": [
+      1,
+      1.15,
+      1.3,
+      1.45,
+      1.6
+    ],
+    "upgradeCosts": [
+      0,
+      60,
+      160,
+      350,
+      750
+    ]
+  },
+  "inventory": {
+    "fruitCapacity": [
+      120,
+      300,
+      800,
+      2000,
+      5000
+    ],
+    "upgradeCosts": [
+      0,
+      80,
+      250,
+      650,
+      1500
+    ],
+    "seedCapacity": null,
+    "decorCapacity": null
+  },
+  "genetics": {
+    "rarities": [
+      "common",
+      "uncommon",
+      "rare",
+      "epic",
+      "legendary"
+    ],
+    "positiveSlots": [
+      0,
+      1,
+      1,
+      2,
+      3
+    ],
+    "fruitPriceMultiplier": [
+      1,
+      1.1,
+      1.2,
+      1.32,
+      1.45
+    ],
+    "seedPriceMultiplier": [
+      1,
+      1.35,
+      1.7,
+      2.05,
+      2.45
+    ],
+    "rarityMatrix": [
+      [
+        [
+          70,
+          30,
+          0,
+          0,
+          0
+        ],
+        [
+          55,
+          45,
+          0,
+          0,
+          0
+        ],
+        [
+          40,
+          47,
+          13,
+          0,
+          0
+        ],
+        [
+          34,
+          37,
+          24,
+          5,
+          0
+        ],
+        [
+          30,
+          33,
+          25,
+          10,
+          2
+        ]
+      ],
+      [
+        [
+          55,
+          45,
+          0,
+          0,
+          0
+        ],
+        [
+          15,
+          65,
+          20,
+          0,
+          0
+        ],
+        [
+          10,
+          53,
+          37,
+          0,
+          0
+        ],
+        [
+          8,
+          38,
+          40,
+          14,
+          0
+        ],
+        [
+          6,
+          29,
+          39,
+          22,
+          4
+        ]
+      ],
+      [
+        [
+          40,
+          47,
+          13,
+          0,
+          0
+        ],
+        [
+          10,
+          53,
+          37,
+          0,
+          0
+        ],
+        [
+          0,
+          20,
+          68,
+          12,
+          0
+        ],
+        [
+          0,
+          10,
+          48,
+          40,
+          2
+        ],
+        [
+          0,
+          8,
+          38,
+          43,
+          11
+        ]
+      ],
+      [
+        [
+          34,
+          37,
+          24,
+          5,
+          0
+        ],
+        [
+          8,
+          38,
+          40,
+          14,
+          0
+        ],
+        [
+          0,
+          10,
+          48,
+          40,
+          2
+        ],
+        [
+          0,
+          0,
+          25,
+          70,
+          5
+        ],
+        [
+          0,
+          0,
+          14,
+          41,
+          45
+        ]
+      ],
+      [
+        [
+          30,
+          33,
+          25,
+          10,
+          2
+        ],
+        [
+          6,
+          29,
+          39,
+          22,
+          4
+        ],
+        [
+          0,
+          8,
+          38,
+          43,
+          11
+        ],
+        [
+          0,
+          0,
+          14,
+          41,
+          45
+        ],
+        [
+          0,
+          0,
+          0,
+          30,
+          70
+        ]
+      ]
+    ],
+    "hybridBaseWeights": [
+      70,
+      20,
+      8,
+      1.8,
+      0.2
+    ],
+    "hybridParentWeight": 0.75,
+    "guaranteeAt": [
+      0,
+      5,
+      6,
+      8,
+      10
+    ],
+    "inheritedTraitChance": 0.8,
+    "labVInheritanceChance": 0.9,
+    "defectChance": [
+      0.1,
+      0.35,
+      0.6
+    ],
+    "traitStrength": {
+      "early": [
+        -0.05,
+        -0.1
+      ],
+      "rebloom": [
+        -0.05,
+        -0.15
+      ],
+      "fruitful": [
+        0.1,
+        0.2
+      ],
+      "seedy": [
+        0.1,
+        0.2
+      ],
+      "quality": [
+        0.1,
+        0.2
+      ],
+      "stable": [
+        0.85,
+        0.9
+      ],
+      "aura": [
+        0.1,
+        0.2
+      ]
+    },
+    "defectEffect": {
+      "slow": 0.1,
+      "weak_bloom": 0.1,
+      "unfruitful": -0.1,
+      "small": -0.1,
+      "sparse": -0.1
+    },
+    "traitConflicts": [
+      [
+        "early",
+        "slow"
+      ],
+      [
+        "rebloom",
+        "weak_bloom"
+      ],
+      [
+        "fruitful",
+        "unfruitful"
+      ],
+      [
+        "quality",
+        "small"
+      ],
+      [
+        "seedy",
+        "sparse"
+      ]
+    ]
+  },
+  "seeds": {
+    "ordinaryHarvestChance": 0.2,
+    "firstHybridHarvestGuaranteed": true,
+    "fruitPerExtraction": 2,
+    "seedTraitPrice": 0.15,
+    "seedDefectPenalty": 0.15,
+    "firstDiscoveryNoRareCopy": true
+  },
+  "lab": {
+    "levelCosts": [
+      0,
+      120,
+      260,
+      650,
+      1200,
+      2200
+    ],
+    "slots": [
+      0,
+      1,
+      1,
+      2,
+      3,
+      4
+    ],
+    "guidedRecipe": "solar_strawberry:main",
+    "guidedCost": 45,
+    "guidedDurationSec": 20,
+    "geneticsCosts": [
+      45,
+      90,
+      220,
+      550
+    ],
+    "geneticsDurationSec": [
+      30,
+      60,
+      90,
+      120
+    ],
+    "cloneCosts": [
+      150,
+      350,
+      700,
+      1400
+    ],
+    "cloneDurationSec": [
+      60,
+      90,
+      120,
+      180
+    ],
+    "cloneMinRarity": "rare"
+  },
+  "knowledge": {
+    "firstSpecies": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "firstRarity": [
+      0,
+      2,
+      4,
+      6,
+      10
+    ],
+    "branchCosts": [
+      15,
+      30,
+      50
+    ],
+    "branches": {
+      "botany": [
+        {
+          "id": "soil",
+          "rateBonus": 0.05
+        },
+        {
+          "id": "yield",
+          "yieldBonus": 0.05
+        },
+        {
+          "id": "rebloom",
+          "rateBonus": 0.1
+        }
+      ],
+      "genetics": [
+        {
+          "id": "inherit",
+          "chanceBonus": 0.05
+        },
+        {
+          "id": "fertility",
+          "seedBonus": 0.1
+        },
+        {
+          "id": "clean",
+          "defectChanceMultiplier": 0.8
+        }
+      ],
+      "trade": [
+        {
+          "id": "orders",
+          "rewardBonus": 0.05
+        },
+        {
+          "id": "sales",
+          "priceBonus": 0.03
+        },
+        {
+          "id": "storage",
+          "capacityBonus": 0.2
+        }
+      ],
+      "harmony": [
+        {
+          "id": "auras",
+          "strengthBonus": 0.1
+        },
+        {
+          "id": "helper",
+          "intervalMultiplier": 0.9
+        },
+        {
+          "id": "nursery",
+          "rateBonus": 0.1
+        }
+      ]
+    }
+  },
+  "helper": {
+    "levelCosts": [
+      0,
+      0,
+      150,
+      450,
+      1000,
+      2200
+    ],
+    "bedsPerTick": [
+      0,
+      4,
+      8,
+      16,
+      24,
+      40
+    ],
+    "intervalSec": [
+      0,
+      20,
+      15,
+      10,
+      10,
+      10
+    ],
+    "replantMinLevel": 2,
+    "sellMinLevel": 3,
+    "extractMinLevel": 3,
+    "multiRegionMinLevel": 4,
+    "allRegionMinLevel": 5
+  },
+  "nursery": {
+    "levelCosts": [
+      0,
+      0,
+      450,
+      900,
+      1600,
+      2800
+    ],
+    "storagePlants": [
+      0,
+      6,
+      12,
+      18,
+      24,
+      36
+    ],
+    "productionBeds": [
+      0,
+      0,
+      2,
+      3,
+      4,
+      6
+    ],
+    "offlineHours": [
+      0,
+      0,
+      2,
+      4,
+      6,
+      8
+    ],
+    "fruitCapacity": [
+      0,
+      0,
+      220,
+      600,
+      1200,
+      2400
+    ],
+    "seedCapacity": [
+      0,
+      0,
+      73,
+      200,
+      400,
+      800
+    ],
+    "cycleMultiplier": 6
+  },
+  "orders": {
+    "activeReservationLimit": 1,
+    "rewardMultiplierRange": [
+      1.25,
+      1.5
+    ],
+    "refreshSec": 60,
+    "slotsByRegion": [
+      3,
+      4,
+      5
+    ]
+  },
+  "projects": [
+    {
+      "id": "star_obelisk",
+      "species": "star_orchid",
+      "cost": 3500
+    },
+    {
+      "id": "moon_gate",
+      "species": "eclipse_flower",
+      "cost": 4000
+    },
+    {
+      "id": "life_tree",
+      "species": "heart_of_forest",
+      "cost": 4500
+    }
+  ],
+  "metrics": {
+    "firstMinute": 0.85,
+    "firstSale": 0.75,
+    "firstExperiment": 0.55,
+    "firstHybridGrown": 0.45,
+    "firstSessionMedianMinutes": [
+      10,
+      15
+    ],
+    "D1": 0.25,
+    "D7": 0.08,
+    "D30": 0.03
+  },
+  "prototypeSpecies": [
+    "radish",
+    "strawberry",
+    "sunflower",
+    "clover",
+    "solar_strawberry",
+    "honey_clover",
+    "amber_root",
+    "solar_vine"
+  ]
+}

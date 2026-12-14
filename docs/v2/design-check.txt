@@ -1,0 +1,51 @@
+PASS: static design invariants (catalog, recipes, rarity weights, reachable species gates, beds, knowledge).
+Accessible species with available lab levels: twilight L2=7, twilight+valley L3=17, all L5=30.
+Note: reachability excludes economy, timing, storage and live-parent availability; it is not a playthrough.
+Knowledge: 315 species + 660 rarity, total 975; full tree 380.
+
+BASE PRODUCTION, ordinary L1, ideal immediate service, no bonuses (coins/min):
+radish                  24.00
+strawberry              28.80
+sunflower               31.50
+clover                  30.00
+blueberry               43.20
+lavender                37.33
+water_lily              45.00
+amber_poppy             48.00
+moonflower              55.20
+forest_fern             54.00
+shadow_violet           66.86
+crystal_moss            48.00
+solar_strawberry        36.00
+honey_clover            30.00
+amber_root              42.00
+velvet_lavender         36.00
+dewberry                52.80
+golden_flower           38.00
+mirror_lily             39.00
+moonberry               49.50
+twilight_bell           42.00
+solar_vine              64.00
+rainbow_lily            48.00
+crystal_flower          43.75
+ghost_lily              65.00
+moon_fern               58.00
+glowing_moss            52.00
+star_orchid             60.00
+eclipse_flower          75.00
+heart_of_forest         63.33
+
+TOY FIRST-HYBRID ROUTE (seconds; operations exclude UI navigation; grouped assumes one action per batch):
+visit=15s, claim=210s, mature=330s, next visit=330s, individual operations=125, hypothetical batch operations=69, remaining=183 coins
+visit=30s, claim=270s, mature=390s, next visit=390s, individual operations=91, hypothetical batch operations=46, remaining=123 coins
+visit=45s, claim=405s, mature=525s, next visit=540s, individual operations=85, hypothetical batch operations=43, remaining=99 coins
+visit=60s, claim=540s, mature=660s, next visit=660s, individual operations=79, hypothetical batch operations=40, remaining=75 coins
+
+Direct first region gate costs = 1640 coins (excludes seeds/other upgrades).
+8 mature ordinary strawberry beds = 230.4 coins/min theoretical; gate-only equivalent = 7.1 min.
+Nursery L2 max mature strawberry output: 192 fruits = 1152 coin gross value
+Nursery L3 max mature strawberry output: 576 fruits = 3456 coin gross value
+Nursery L4 max mature strawberry output: 1152 fruits = 6912 coin gross value
+Nursery L5 max mature strawberry output: 2304 fruits = 13824 coin gross value
+
+OPEN: full economy simulation, balance of auras and all genetics, NPC order exploits, offline strategy, actual UX, device performance and platform compliance.
