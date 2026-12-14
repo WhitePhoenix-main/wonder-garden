@@ -24,7 +24,9 @@ try{
     await Promise.all([...document.images].map(i=>i.decode()))
     const tiny=[...document.querySelectorAll('#ui button,#ui input,#ui select')].filter(e=>e.getClientRects().length&&(e.offsetWidth<44||e.offsetHeight<44)).map(e=>[e.dataset.act,e.offsetWidth,e.offsetHeight])
     const overflow=[...document.querySelectorAll('.panel,.content,nav,.card,.grid,.row,.tabs,.hud,.btn')].filter(e=>e.scrollWidth>e.clientWidth+4).map(e=>[e.className,e.scrollWidth-e.clientWidth])
-    const blocked=document.querySelector('.panel')?[]:[...document.querySelectorAll('[data-bed]')].filter(el=>{const b=el.getBoundingClientRect();return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('[data-bed]')!==el}).map(b=>b.dataset.bed)
+    const targets=document.body.classList.contains('placing')?'[data-world=spot]':'[data-bed]'
+    const blocked=document.querySelector('.panel')?[]:[...document.querySelectorAll(targets)].filter(el=>{const b=el.getBoundingClientRect();return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest(targets)!==el}).map(b=>b.dataset.arg)
+    if(document.body.classList.contains('placing')&&document.querySelectorAll(targets).length!==10)blocked.push('missing slot')
     return {tiny,overflow,blocked}
    })
    log.push({width,label,...check})
@@ -47,6 +49,14 @@ try{
   await press('[data-act=labels]')
   for(const name of ['lab','book','bag','market']){
    await press('nav [data-act='+name+']');await shot(name)
+   if(name==='book'){
+    await press('[data-act=r-entry]')
+    for(const rank of [2,3,4]){
+     await press('[data-act=r-rank][data-arg="'+rank+'"]')
+     await p.locator('.r-stages .rank'+rank).waitFor()
+     await shot('record-'+rank)
+    }
+   }
   }
   await press('nav [data-act=garden]')
   for(const name of ['helper','nursery','knowledge','journal','decor']){

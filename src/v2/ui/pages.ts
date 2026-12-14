@@ -7,14 +7,14 @@ import {issueText} from './messages'
 
 export const seedsFor=(s:GameState):Genome[]=>[...s.seeds,...D.plants.filter(p=>s.regions.includes(p.sourceRegion??'')&&!seedCount(s,common(p.id))).map(p=>common(p.id))]
 export const free=(s:GameState)=>s.beds.flatMap((b,i)=>b.region===s.region&&b.level&&!b.plant?[i]:[])
-export function bedPage(s:GameState,i:number,selected:number[]){
+export function bedPage(s:GameState,i:number,selected:number[],seeds:Genome[]){
  const b=s.beds[i],p=b.plant,offer=bedOffer(s,i)
  const upgrade=offer.issue==='max'?'':btn('improve',img('up',24)+t('Улучшить','Upgrade')+' '+price(offer.cost),i,'',!!offer.issue)
  if(!b.level)return `<div class="center">${img('thicket_1',160)}<h2>${t('Расчистить участок','Clear the plot')}</h2><p>${issueText(offer.issue)||t('Здесь появится новая грядка.','Make space for another plant.')}</p>${offer.cost?btn('expand',img('trowel',30)+price(offer.cost),i,'primary',!!offer.issue):''}</div>`
  const head=`<div class="row"><strong>${t('Грядка','Bed')} ${b.index+1} · ${roman(b.level)} · ×${D.beds.speed[b.level-1]}</strong>${upgrade}</div>`
  if(!p){
   const n=selected.length||1,empty=free(s)
-  const rows=seedsFor(s).map((g,j)=>{
+  const rows=seeds.map((g,j)=>{
    const stock=seedCount(s,g),cost=costToPlant(s,g,n)
    const d=P[g.species]
    return `<article class="card sow-card"><div class="row">${plant(g.species,'ripe',68,g.rarity)}<div><strong>${name(g.species)}</strong><small>${time(d.firstGrowthSec)} · ${t('запас','stock')} ${stock}</small>${g.rarity||g.defect?'<small>'+genome(g)+'</small>':''}</div></div>

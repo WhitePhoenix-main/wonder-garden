@@ -1,7 +1,6 @@
 // Offline production step. The game ships the resulting WebPs, not the source sheets.
 import sharp from 'sharp'
 import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises'
-import {existsSync} from 'node:fs'
 const root='public/art/v2/',legacy='public/art/stage06/',originals='../WonderGardenV2/art/'
 await mkdir(root+'plants',{recursive:true})
 const registry={}
@@ -11,7 +10,8 @@ async function exportImage(src,key,px=256,rect,normalize=false){
  if(normalize){
   const {data,info}=await image.ensureAlpha().raw().toBuffer({resolveWithObject:true})
   const {width,height}=info
-  for(let i=3;i<data.length;i+=4)data[i]=Math.min(255,Math.max(0,Math.round((data[i]-108)*2.12)))
+  const floor=src.endsWith('first.png')||src.endsWith('rare.png')?155:108
+  for(let i=3;i<data.length;i+=4)data[i]=Math.min(255,Math.max(0,Math.round((data[i]-floor)*255/(228-floor))))
   image=sharp(data,{raw:{width,height,channels:4}}).trim({background:'#00000000',threshold:12})
  }
  const result=await image.resize(px,px,{fit:'inside',withoutEnlargement:true}).webp({quality:px>1024?86:90,alphaQuality:94}).toFile(root+key+'.webp')

@@ -209,12 +209,12 @@
 .r-entry small { margin-top: auto; color: #663849 }
 .r-entry .botanical, .r-entry .art, .r-node .botanical, .r-node .art { max-width: 100%; object-fit: contain }
 .r-pager { margin-top: 8px; width: 100%; justify-content: space-between }
-.r-stages { gap: 1px; align-items: end; margin: 4px 0 }
+.r-stages { gap: 1px; align-items: center; margin: 4px 0; flex-wrap: nowrap; width: 100% }
 .r-stages .botanical { flex: 0 1 auto; min-width: 0; max-width: 25% }
 .r-line { font-weight: 800; font-size: 14px; color: #64394c; margin: 2px 0 5px }
 .r-stats { display: grid; gap: 4px; font-weight: 800 }
 .r-ranks { margin: 8px 0; gap: 4px 8px; font-weight: 700; font-size: 13px }
-.r-ranks .r-seen { font-weight: 900; color: var(--moss) }
+.r-ranks .btn { padding-inline: 10px; font-size: 13px }
 .r-verse { font: italic 19px/1.2 Alegreya, Georgia, serif; text-wrap: balance }
 .r-stemma {
   display: grid;

@@ -226,5 +226,58 @@
     ],
     "cols": 6,
     "rows": 4
+  },
+  "rare": {
+    "keys": [
+      "plants/radish-rare",
+      "plants/strawberry-rare",
+      "plants/sunflower-rare",
+      "plants/clover-rare",
+      "plants/blueberry-rare",
+      "plants/lavender-rare",
+      "plants/water_lily-rare",
+      "plants/amber_poppy-rare",
+      "plants/moonflower-rare",
+      "plants/forest_fern-rare",
+      "plants/shadow_violet-rare",
+      "plants/crystal_moss-rare",
+      "plants/solar_strawberry-rare",
+      "plants/honey_clover-rare",
+      "plants/amber_root-rare",
+      "plants/velvet_lavender-rare",
+      "plants/dewberry-rare",
+      "plants/golden_flower-rare",
+      "plants/mirror_lily-rare",
+      "plants/moonberry-rare",
+      "plants/twilight_bell-rare",
+      "plants/solar_vine-rare",
+      "plants/rainbow_lily-rare",
+      "plants/crystal_flower-rare",
+      "plants/ghost_lily-rare",
+      "plants/moon_fern-rare",
+      "plants/glowing_moss-rare",
+      "plants/star_orchid-rare",
+      "plants/eclipse_flower-rare",
+      "plants/heart_of_forest-rare"
+    ],
+    "cols": 6,
+    "rows": 5,
+    "x": [
+      0,
+      231,
+      459,
+      686,
+      915,
+      1143,
+      1374
+    ],
+    "y": [
+      0,
+      229,
+      450,
+      674,
+      895,
+      1145
+    ]
   }
 }

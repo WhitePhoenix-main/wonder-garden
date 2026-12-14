@@ -144,7 +144,7 @@ export function createWorld(get:()=>GameState,options:Options,action:(a:string,a
     const d=decorations.find(d=>d.id===id)
     const size=Math.min(w*(port?.108:.058),h*(port?.052:.096))
     if(d&&(!options.preview||options.preview!==id||options.spot===i))sprite(d.art,w*px,h*py,size)
-    if(options.preview)hit('spot',String(i+1),w*px,h*py-size*.35,size,size,String(i+1),String(i),'spot'+(options.spot===i?' picked':''))
+    if(options.preview)hit('spot',t('Место ','Position ')+(i+1),w*px,h*py-size*.35,size,size,'<b>'+(i+1)+'</b>',String(i),'spot'+(options.spot===i?' picked':''))
    })
    const rows=D.regions.find(r=>r.id===region)!.height
    for(const [i,b] of s.beds.entries()){
@@ -159,7 +159,7 @@ export function createWorld(get:()=>GameState,options:Options,action:(a:string,a
     sprite(b.level?'bed_'+b.level:'thicket_'+(i%3+1),x,y+sh/2,sw,sh)
     let mark='',text=t('Свободная грядка','Free bed')
     if(p){
-     const key=plantKey(p.species,p.readyAt!==null?'ripe':p.mature||p.progress>=.66?'adult':p.progress>=.3?'young':'sprout',p.rarity)
+     const key=plantKey(p.species,p.readyAt!==null||p.mature&&p.rarity>=2?'ripe':p.mature||p.progress>=.66?'adult':p.progress>=.3?'young':'sprout',p.rarity)
      if(this.texture(key)){
       const source=this.textures.get(key).getSourceImage()
       const a=source.width/source.height

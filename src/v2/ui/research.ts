@@ -19,6 +19,7 @@ let showFilters = false
 let showOdds = false
 let section: Section = 'atlas'
 let selected = catalog[0]
+let shownRank = -1
 let turned = false
 let formula = 0
 let hints = 0
@@ -39,6 +40,7 @@ function setMode(m: Mode) {
 
 function selectSpecies(species: string, right = true) {
   selected = species
+  shownRank = -1
   turned = right
   hints = formula = 0
 }
@@ -332,10 +334,12 @@ function entry(s: GameState, id: string) {
   const seen = revealed(s, id)
   const record = (rank: number) => s.records.includes(id + ':' + rank)
   const stage = s.matured.includes(id) ? t('Изучено', 'Studied') : '+' + D.knowledge.firstSpecies[p.generation - 1] + img('leaf', 23)
-  const ranks = G.rarities.map((_, i) => `<span class="${record(i) ? 'r-seen' : ''}">
-    ${record(i) ? '✓ ' : ''}${rarity(i)}${i && !record(i) ? ' +' + D.knowledge.firstRarity[i] + img('leaf', 16) : ''}</span>`).join('')
+  const rank = record(shownRank) ? shownRank : G.rarities.reduce((best, _, i) => record(i) ? i : best, 0)
+  const ranks = G.rarities.map((_, i) => record(i)
+    ? btn('r-rank', rarity(i), i, rank === i ? 'primary' : '')
+    : `<span>${rarity(i)}${i ? ' +' + D.knowledge.firstRarity[i] + img('leaf', 16) : ''}</span>`).join('')
   const artStages = seen ? `<div class="r-stages">${plant(id, 'seed', 46)} ${plant(id, 'sprout', 54)}
-    ${plant(id, 'young', 64)} ${plate(s, id, 104)} ${plant(id, 'fruit', 58)}</div>` : img('m1-sealed', 112)
+    ${plant(id, 'young', 64)} ${plant(id, 'ripe', 112, rank)} ${plant(id, 'fruit', 58)}</div>` : img('m1-sealed', 112)
   return `<h2>${entryTitle(s, id)}</h2>
     <div class="r-line">${roman(p.generation)} · ${trait(p.family)} · ${stage}</div>
     ${artStages}
@@ -515,6 +519,9 @@ export function researchAction(v: View, act: string, arg: string): boolean {
       selectSpecies(catalogIds().includes(selected) ? selected : catalogIds()[0], false)
       break
     case 'r-entry': selectSpecies(arg); break
+    case 'r-rank':
+      if (s.records.includes(selected + ':' + arg)) shownRank = Number(arg)
+      break
     case 'r-turn': {
       const list = catalogIds()
       const size = pageSize()

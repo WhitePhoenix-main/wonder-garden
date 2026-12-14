@@ -172,3 +172,49 @@ nav img{width:auto;height:clamp(28px,5.3vh,59px)}
  .btn.logo{font-size:15px}
 }
 
+
+.money{white-space:nowrap;overflow-wrap:normal;flex:none}
+.panel header{flex-shrink:0}
+.btn.money img{flex:none}
+#ui:has(.mode) :is(.hud,.goal,.tools,.batch,.zoom){display:none}
+.mode{top:calc(var(--safeT) + 6px);bottom:auto;flex-wrap:nowrap;padding:5px 8px;max-width:96vw;text-align:center;border-color:#ffc968;background:#fff2cf;box-shadow:0 4px 11px #24112188}
+.mode>.btn{flex:none}
+.mode>.btn:last-child{padding:0;font-size:23px}
+.placing .hit:not(.spot){visibility:hidden}
+.hit.spot{color:#fff3cb;background:#26153123;box-shadow:0 2px 6px #3516239e;z-index:4}
+.hit.spot b{position:absolute;bottom:-4px;right:-2px;border-radius:20px;padding:2px 5px;background:#472203;font-size:13px}
+.hit.spot.picked{background:none;box-shadow:0 0 0 2px #fff3a2,0 0 13px 5px #ffae00}
+.hit.spot.picked b{background:#386116}
+.rewardFx{position:fixed;pointer-events:none;z-index:6;transform:translate(-50%,-50%);animation:reward .92s ease-out both;font:1000 20px/1 Nunito;color:#fff4af;white-space:nowrap;filter:drop-shadow(0 2px 2px #491f0c) drop-shadow(0 0 3px #371510)}
+@keyframes reward{0%{scale:.68;opacity:0}18%{scale:1.04;opacity:1}72%{opacity:1}100%{translate:0 -68px;opacity:0}}
+.panel.knowledge,.panel:is(.helper,.nursery):has(.wg-trade>.wg-empty:only-child){background:#24142952}
+.panel:is(.helper,.nursery):has(.wg-trade>.wg-empty:only-child) .content,.panel.knowledge .content{display:grid;align-items:safe center}
+.panel:is(.helper,.nursery) .wg-trade>.wg-empty:only-child{padding:clamp(12px,4vh,36px);background:#fff0d3 url('/paper.webp') center/cover;box-shadow:0 10px 24px #39142299}
+.panel:is(.helper,.nursery) .wg-trade>.wg-empty:only-child img{width:clamp(92px,22vh,192px);height:clamp(92px,22vh,192px)}
+.branches article h2{color:#fff4c4;text-shadow:0 2px 2px #32180b,0 0 5px #461b00;padding:8px 11px 11px;border-image:url('/badge.webp') 24 74 fill / 19px 36px}
+.branches .btn{box-shadow:0 5px 12px #2913236b;border-radius:17px}
+.chapter{height:clamp(112px,21vh,224px)}
+#toast:not(:empty){top:auto;bottom:calc(var(--safeB) + var(--nav) + 11px);font-size:15px}
+@media(max-aspect-ratio:104/100){
+ .building .plaque{top:auto;bottom:1%;font-size:clamp(13px,3.55vw,19px);padding:.38em .8em .48em}
+ .money img{width:20px;height:20px}
+ .btn.money{padding-inline:6px;min-width:50px}
+ .panel header .money{font-size:13px;padding-inline:5px}
+ .panel h1{font-size:clamp(17px,5vw,25px);overflow-wrap:anywhere}
+ .hit small{font-size:10px;overflow-wrap:anywhere}
+ .mode .btn{padding-inline:9px}
+}
+@media(max-height:430px){
+ .panel:is(.discovery,.offline) .content{padding:3px 8px 6px}
+ .panel:is(.discovery,.offline) :is(h2,p){margin:3px 0;font-size:16px}
+ .panel:is(.discovery,.offline) h2{font-size:19px}
+ .panel.discovery .botanical,.panel.discovery .center>.art,.panel.offline .center>.art{width:66px!important;height:66px!important}
+ .panel:is(.helper,.nursery) .wg-trade>.wg-empty:only-child{grid-template-columns:92px 1fr;gap:4px;padding:9px;max-width:580px}
+ .panel:is(.helper,.nursery) .wg-trade>.wg-empty:only-child img{grid-row:1/4;align-self:center}
+ .mode{top:var(--safeT)}
+ .chapter{height:62px}
+}
+
+@media(min-aspect-ratio:104/100) and (max-height:440px){
+ .building .plaque{top:12%;font-size:13px}
+}
