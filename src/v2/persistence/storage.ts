@@ -141,7 +141,7 @@ export function createStorage(dev: boolean, access: Access = () => localStorage,
       }
       // Keep the exact previous garden, advancing its wall checkpoint to prevent paying
       // a recovered offline interval twice. A failed primary write leaves it authoritative.
-      const prior = parseSave(observed)
+      const prior = parseSave(observed) ?? parseSave(backup)
       if (prior) {
         const previous = JSON.stringify({ ...prior, checkpoint: Math.max(prior.checkpoint, next.checkpoint) })
         store.setItem(backupKey, previous)
@@ -153,7 +153,7 @@ export function createStorage(dev: boolean, access: Access = () => localStorage,
       checkpoint = next.checkpoint
       protectedSource = quarantine = false
       warning = null
-      if (!prior && (!parseSave(backup) || replace)) {
+      if (!prior) {
         try {
           store.setItem(backupKey, raw)
           backup = raw

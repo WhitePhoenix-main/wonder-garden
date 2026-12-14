@@ -1,0 +1,31 @@
+import {t} from './kit'
+const issues:Record<string,[string,string]>={
+ coins:['Не хватает монет. Продайте урожай или выполните заказ.','Sell crops or fill an order to earn more coins.'],
+ leaves:['Изучайте новые виды и редкости для получения листьев.','Grow new species and rarities to earn leaves.'],
+ occupied:['Грядка занята.','This bed is occupied.'],quantity:['Недостаточно свободных предметов.','Not enough unreserved items.'],
+ locked:['Сначала выполните условия открытия.','Complete the requirements first.'],max:['Достигнут высший уровень.','Maximum level reached.'],
+ full:['Корзина полна. Продайте часть урожая.','Basket full. Sell some fruit.'],busy:['Родитель занят в опыте.','A parent is busy.'],
+ stale:['Состояние уже изменилось.','This item has changed.'],notReady:['Ещё не созрело.','Not ready yet.'],
+ protected:['Под защитой. Откройте карточку растения.','Protected. Inspect this plant first.'],order:['Соберите всё для заказа.','Collect all the items for this order.'],
+ seeds:['Мало семян. Загляните на рынок.','Not enough seeds. Visit the market.'],empty:['Здесь пока пусто.','Nothing here yet.'],
+ limit:['Достигнут предел.','Limit reached.'],storage:['Нужно свободное место в питомнике.','You need a free nursery space.'],
+ nursery1:['Восстановите лабораторию.','Restore the laboratory.'],nursery2:['Вырастите 2 гибрида и откройте 8 грядок в первом саду.','Grow 2 hybrids and open 8 beds in the first garden.'],
+ helper1:['Выполните первый заказ.','Fill your first order.'],
+ lab1:['Продайте урожай и вырастите два разных вида.','Sell crops and grow two different species.'],
+ lab2:['Вырастите гибрид II поколения.','Grow a generation II hybrid.'],
+ lab3:['Вырастите три вида II поколения.','Grow three generation II species.'],
+ lab4:['Изучите 10 видов и вырастите гибрид III поколения.','Study 10 species and grow a generation III hybrid.'],
+ lab5:['Откройте Лунный лес и вырастите три вида III поколения.','Reach Moonwood and grow three generation III species.'],
+ adjacent:['Выберите участок рядом с открытой грядкой.','Choose a plot next to an open bed.'],
+ parents:['Нужны разные взрослые экземпляры.','Select distinct mature plants.'],incompatible:['Нет совместимого рецепта.','No compatible recipe.'],
+ slots:['Все места заняты. Заберите готовый опыт.','All slots are busy. Collect a completed experiment.'],
+ cloneRare:['Для клонирования нужен редкий экземпляр или выше.','Cloning requires a rare or better specimen.'],
+ labLevel:['Улучшите лабораторию.','Upgrade the lab.'],
+ sdk:['Сервисы площадки недоступны.','Platform services unavailable.'],cloud:['Не удалось обновить облачное сохранение.','Cloud save could not be updated.'],
+ unavailable:['Хранилище недоступно. Прогресс только в памяти.','Storage unavailable. Progress is in memory only.'],
+ invalid:['Данные не прошли проверку.','Invalid data.'],future:['Сохранение другой версии защищено от записи.','Save from another version is write-protected.'],
+ damaged:['Повреждённое сохранение защищено от перезаписи.','Damaged save is write-protected.'],
+ recovered:['Сад восстановлен из резервной копии.','Garden restored from a backup.'],
+ otherTab:['Сад открыт в другой вкладке. Здесь изменения не сохранятся.','Garden open in another tab. Changes here will not be saved.']
+}
+export const issueText=(id:string)=>id?issues[id]?t(...issues[id]):t('Действие недоступно','Action unavailable'):''

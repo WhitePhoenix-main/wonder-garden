@@ -231,9 +231,65 @@ describe('V2 trading and automation', () => {
     expect(s.coins).toBe(coins)
     expect(s.beds[9].plant).toBeNull()
   })
+
+  it('respects disabled beds, selected second region and all-region coverage at levels III to V', () => {
+    const s = createState(71)
+    s.regions = D.regions.map(r => r.id)
+    for (const i of [8, 9, 21, 33]) {
+      s.beds[i].level = 1
+      put(s,i,strawberry)
+    }
+    farm(s,{type:'bedAuto',bed:9,auto:false,replant:null})
+    s.helper = 3
+    s.helperAt = 30
+    advance(s,30)
+    const cycles = () => [8,9,21,33].map(i=>s.beds[i].plant!.cycle)
+    expect(cycles()).toEqual([2,1,1,1])
+    s.helper = 4
+    farm(s,{type:'secondRegion',region:'moonwood'})
+    advance(s,10)
+    expect(cycles()).toEqual([2,1,1,2])
+    s.helper = 5
+    advance(s,10)
+    expect(cycles()).toEqual([2,1,2,2])
+  })
+
+  it('does not spend a reserved or rare lot to replant empty beds', () => {
+    const s = createState()
+    s.helper = 3
+    s.helperAt = 10
+    s.seeds = []
+    s.beds[8].replant = s.beds[9].replant = radish.species
+    s.helperOptions.extract = s.helperOptions.replant = s.helperOptions.sell = true
+    const g = {...radish,rarity:2,traits:['early']}
+    addStack(s,s.fruit,radish,5,fruitPrice(radish))
+    addStack(s,s.fruit,g,4,fruitPrice(g))
+    farm(s,{type:'reserve',id:s.orders[0].id})
+    advance(s,10)
+    expect(s.beds[8].plant?.rarity).toBe(0)
+    expect(s.beds[9].plant).toBeNull()
+    expect(used(s)).toBe(3)
+    expect(orderReady(s,s.orders[0])).toBe(true)
+    expect(s.coins).toBe(30 + Math.round(4 * fruitPrice(g) / 1000))
+  })
 })
 
 describe('V2 event-driven nursery', () => {
+  it.each([2,3,4,5])('respects production caps at level %i without carrying over excess time', level => {
+    const s = production(level)
+    const p = put(s,8,strawberry)
+    advance(s,30)
+    farm(s,{type:'harvestAll'})
+    farm(s,{type:'produce',id:p.id,slot:0,mode:'fruit'})
+    advance(s,86400,true)
+    const n = Math.floor(D.nursery.offlineHours[level] * 3600 / 150) * 2
+    expect(total(s.bufferFruit)).toBe(n)
+    advance(s,149)
+    expect(total(s.bufferFruit)).toBe(n)
+    advance(s,1)
+    expect(total(s.bufferFruit)).toBe(n+2)
+  })
+
   it.each([0, -30, 1800, 7200, 14400, 28800, 86400])('limits growth and offline production at %d seconds', seconds => {
     const s = production()
     const p = put(s, 8, strawberry)
@@ -336,14 +392,17 @@ describe('V2 controlled balance assays (isolated fixtures, not a playthrough)', 
       ['shadow_violet','moon_fern'], ['shadow_violet','eclipse_flower'], ['amber_poppy','heart_of_forest']
     ].map(([plant,source]) => {
       const effect = (step:number) => {
-        const bare = oneHour(plant,1,step)
+        // A mature strawberry contributes no aura but consumes the same
+        // two harvest rolls as the experimental neighbour.
+        const bare = oneHour(plant,1,step,'strawberry')
         const aided = oneHour(plant,1,step,source)
         return {base:bare.coins, boosted:aided.coins, cycles:aided.harvests - bare.harvests}
       }
       return {plant,source,exact:effect(0),regular:effect(10)}
     })
     expect(results[0].exact.cycles).toBeGreaterThan(0)
-    expect(results[2].regular.cycles).toBeGreaterThan(0)
+    expect(results[2].exact.cycles).toBeGreaterThan(0)
+    expect(results[3].regular.cycles).toBeGreaterThan(0)
     expect(results[4].exact.boosted).toBeGreaterThan(results[4].exact.base)
     if (process.env.GARDEN_BALANCE === '1') console.info(JSON.stringify(results))
   })

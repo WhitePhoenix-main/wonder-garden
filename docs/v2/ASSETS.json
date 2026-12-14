@@ -1,0 +1,2420 @@
+{
+  "bear": {
+    "source": "bear.webp",
+    "width": 315,
+    "height": 384,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "cheer": {
+    "source": "cheer.webp",
+    "width": 324,
+    "height": 384,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "smile": {
+    "source": "smile.webp",
+    "width": 315,
+    "height": 384,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "bed_0": {
+    "source": "bed_0.webp",
+    "width": 384,
+    "height": 161,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "bed_1": {
+    "source": "bed_1.webp",
+    "width": 384,
+    "height": 123,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "bed_2": {
+    "source": "bed_2.webp",
+    "width": 384,
+    "height": 128,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "bed_3": {
+    "source": "bed_3.webp",
+    "width": 384,
+    "height": 130,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "bed_4": {
+    "source": "bed_4.webp",
+    "width": 384,
+    "height": 128,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "bed_5": {
+    "source": "bed_5.webp",
+    "width": 384,
+    "height": 127,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "thicket_1": {
+    "source": "thicket_1.webp",
+    "width": 384,
+    "height": 151,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "thicket_2": {
+    "source": "thicket_2.webp",
+    "width": 384,
+    "height": 151,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "thicket_3": {
+    "source": "thicket_3.webp",
+    "width": 384,
+    "height": 151,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "gate": {
+    "source": "gate.webp",
+    "width": 384,
+    "height": 302,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "lock": {
+    "source": "lock.webp",
+    "width": 128,
+    "height": 152,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "badge": {
+    "source": "badge.webp",
+    "width": 384,
+    "height": 63,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "green17": {
+    "source": "green17.webp",
+    "width": 384,
+    "height": 136,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "tab17": {
+    "source": "tab17.webp",
+    "width": 384,
+    "height": 136,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "tile17": {
+    "source": "tile17.webp",
+    "width": 216,
+    "height": 211,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "quest17": {
+    "source": "quest17.webp",
+    "width": 384,
+    "height": 111,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "well17": {
+    "source": "well17.webp",
+    "width": 352,
+    "height": 88,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "active": {
+    "source": "active.webp",
+    "width": 384,
+    "height": 69,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "cream": {
+    "source": "cream.webp",
+    "width": 384,
+    "height": 73,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "title": {
+    "source": "title.webp",
+    "width": 384,
+    "height": 76,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m1-sealed": {
+    "source": "m1-sealed.webp",
+    "width": 270,
+    "height": 267,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m1-leafy": {
+    "source": "m1-leafy.webp",
+    "width": 384,
+    "height": 216,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "flaskR2": {
+    "source": "flaskR2.webp",
+    "width": 379,
+    "height": 384,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "leaf": {
+    "source": "leaf.webp",
+    "width": 137,
+    "height": 152,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "coin": {
+    "source": "coin.webp",
+    "width": 152,
+    "height": 151,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "basket": {
+    "source": "basket.webp",
+    "width": 148,
+    "height": 152,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "hammer": {
+    "source": "hammer.webp",
+    "width": 134,
+    "height": 152,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "genetics": {
+    "source": "genetics.webp",
+    "width": 111,
+    "height": 152,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "bag": {
+    "source": "bag.webp",
+    "width": 152,
+    "height": 148,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "book": {
+    "source": "book.webp",
+    "width": 152,
+    "height": 110,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "gear": {
+    "source": "gear.webp",
+    "width": 152,
+    "height": 148,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "journal": {
+    "source": "journal.webp",
+    "width": 151,
+    "height": 152,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "garden": {
+    "source": "garden.webp",
+    "width": 152,
+    "height": 131,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "map": {
+    "source": "map.webp",
+    "width": 152,
+    "height": 131,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "seeds": {
+    "source": "seeds.webp",
+    "width": 133,
+    "height": 152,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "trophy": {
+    "source": "trophy.webp",
+    "width": 152,
+    "height": 145,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m6-lens": {
+    "source": "m6-lens.webp",
+    "width": 195,
+    "height": 196,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m5-sow": {
+    "source": "m5-sow.webp",
+    "width": 195,
+    "height": 196,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m2-cherry": {
+    "source": "m2-cherry.webp",
+    "width": 384,
+    "height": 136,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "lantern": {
+    "source": "lantern.webp",
+    "width": 248,
+    "height": 384,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "magic_lantern": {
+    "source": "magic_lantern.webp",
+    "width": 239,
+    "height": 384,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "bench": {
+    "source": "bench.webp",
+    "width": 384,
+    "height": 276,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "apiary": {
+    "source": "apiary.webp",
+    "width": 332,
+    "height": 384,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "fountain": {
+    "source": "fountain.webp",
+    "width": 384,
+    "height": 375,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "sakura": {
+    "source": "sakura.webp",
+    "width": 384,
+    "height": 347,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "flower_arch": {
+    "source": "flower_arch.webp",
+    "width": 384,
+    "height": 367,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "statue": {
+    "source": "statue.webp",
+    "width": 384,
+    "height": 374,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m1-berry": {
+    "source": "m1-berry.webp",
+    "width": 177,
+    "height": 180,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m2-round-moss": {
+    "source": "m2-round-moss.webp",
+    "width": 152,
+    "height": 152,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "greenhouse": {
+    "source": "greenhouse.webp",
+    "width": 620,
+    "height": 462,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "greenhouse_1": {
+    "source": "greenhouse_1.webp",
+    "width": 619,
+    "height": 475,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "greenhouse_3": {
+    "source": "greenhouse_3.webp",
+    "width": 620,
+    "height": 469,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "greenhouse_4": {
+    "source": "greenhouse_4.webp",
+    "width": 620,
+    "height": 492,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "greenhouse_5": {
+    "source": "greenhouse_5.webp",
+    "width": 620,
+    "height": 481,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "laboratory": {
+    "source": "laboratory.webp",
+    "width": 620,
+    "height": 469,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "stall": {
+    "source": "stall.webp",
+    "width": 620,
+    "height": 413,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "stall_1": {
+    "source": "stall_1.webp",
+    "width": 573,
+    "height": 382,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "stall_3": {
+    "source": "stall_3.webp",
+    "width": 620,
+    "height": 439,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "stall_4": {
+    "source": "stall_4.webp",
+    "width": 620,
+    "height": 448,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "stall_5": {
+    "source": "stall_5.webp",
+    "width": 620,
+    "height": 425,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "ruin": {
+    "source": "ruin.webp",
+    "width": 586,
+    "height": 457,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "frame18": {
+    "source": "frame18.webp",
+    "width": 620,
+    "height": 620,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "buyers20": {
+    "source": "buyers20.webp",
+    "width": 620,
+    "height": 413,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "wares20": {
+    "source": "wares20.webp",
+    "width": 608,
+    "height": 304,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m2-cubby": {
+    "source": "m2-cubby.webp",
+    "width": 534,
+    "height": 356,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "chapter25-1": {
+    "source": "chapter25-1.webp",
+    "width": 620,
+    "height": 120,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "chapter25-2": {
+    "source": "chapter25-2.webp",
+    "width": 620,
+    "height": 120,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "chapter25-3": {
+    "source": "chapter25-3.webp",
+    "width": 620,
+    "height": 120,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "chapter25-4": {
+    "source": "chapter25-4.webp",
+    "width": 620,
+    "height": 120,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "chapter25-5": {
+    "source": "chapter25-5.webp",
+    "width": 620,
+    "height": 120,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "meadow": {
+    "source": "meadow.webp",
+    "width": 1672,
+    "height": 941,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grove": {
+    "source": "grove.webp",
+    "width": 853,
+    "height": 1844,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m3-valley": {
+    "source": "m3-valley.webp",
+    "width": 1366,
+    "height": 769,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m3-portrait": {
+    "source": "m3-portrait.webp",
+    "width": 630,
+    "height": 1366,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "lab22": {
+    "source": "lab22.webp",
+    "width": 1366,
+    "height": 769,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m1-study": {
+    "source": "m1-study.webp",
+    "width": 1366,
+    "height": 769,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "bazaar20": {
+    "source": "bazaar20.webp",
+    "width": 1366,
+    "height": 768,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "pantry19": {
+    "source": "pantry19.webp",
+    "width": 1366,
+    "height": 768,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "nursery21": {
+    "source": "nursery21.webp",
+    "width": 1366,
+    "height": 768,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m4-moon": {
+    "source": "m4-moon.webp",
+    "width": 1260,
+    "height": 840,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m1-folio": {
+    "source": "m1-folio.webp",
+    "width": 1366,
+    "height": 683,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "tree24": {
+    "source": "tree24.webp",
+    "width": 1366,
+    "height": 911,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m3-grove": {
+    "source": "m3-grove.webp",
+    "width": 800,
+    "height": 600,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "m2-counter": {
+    "source": "m2-counter.webp",
+    "width": 1366,
+    "height": 455,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "move": {
+    "source": "tools18.webp",
+    "rect": {
+      "left": 0,
+      "top": 0,
+      "width": 160,
+      "height": 160
+    },
+    "width": 150,
+    "height": 150,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "shield": {
+    "source": "tools18.webp",
+    "rect": {
+      "left": 160,
+      "top": 0,
+      "width": 160,
+      "height": 160
+    },
+    "width": 150,
+    "height": 150,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "nursery": {
+    "source": "tools18.webp",
+    "rect": {
+      "left": 320,
+      "top": 0,
+      "width": 160,
+      "height": 160
+    },
+    "width": 150,
+    "height": 150,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "up": {
+    "source": "tools18.webp",
+    "rect": {
+      "left": 480,
+      "top": 0,
+      "width": 160,
+      "height": 160
+    },
+    "width": 150,
+    "height": 150,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "heart": {
+    "source": "tools18.webp",
+    "rect": {
+      "left": 0,
+      "top": 160,
+      "width": 160,
+      "height": 160
+    },
+    "width": 150,
+    "height": 150,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "fruit": {
+    "source": "tools18.webp",
+    "rect": {
+      "left": 160,
+      "top": 160,
+      "width": 160,
+      "height": 160
+    },
+    "width": 150,
+    "height": 150,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "time": {
+    "source": "tools18.webp",
+    "rect": {
+      "left": 320,
+      "top": 160,
+      "width": 160,
+      "height": 160
+    },
+    "width": 150,
+    "height": 150,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "seed": {
+    "source": "tools18.webp",
+    "rect": {
+      "left": 480,
+      "top": 160,
+      "width": 160,
+      "height": 160
+    },
+    "width": 150,
+    "height": 150,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "trowel": {
+    "source": "tools18.webp",
+    "rect": {
+      "left": 0,
+      "top": 320,
+      "width": 160,
+      "height": 160
+    },
+    "width": 150,
+    "height": 150,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "shop": {
+    "source": "tools18.webp",
+    "rect": {
+      "left": 160,
+      "top": 320,
+      "width": 160,
+      "height": 160
+    },
+    "width": 150,
+    "height": 150,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "done": {
+    "source": "m2-stamps.webp",
+    "rect": {
+      "left": 0,
+      "top": 0,
+      "width": 240,
+      "height": 240
+    },
+    "width": 140,
+    "height": 140,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "quill": {
+    "source": "m2-stamps.webp",
+    "rect": {
+      "left": 240,
+      "top": 0,
+      "width": 240,
+      "height": 240
+    },
+    "width": 140,
+    "height": 140,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "mail": {
+    "source": "m2-stamps.webp",
+    "rect": {
+      "left": 0,
+      "top": 240,
+      "width": 240,
+      "height": 240
+    },
+    "width": 140,
+    "height": 140,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "award": {
+    "source": "m2-stamps.webp",
+    "rect": {
+      "left": 240,
+      "top": 240,
+      "width": 240,
+      "height": 240
+    },
+    "width": 140,
+    "height": 140,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grass0": {
+    "source": "verge.webp",
+    "rect": {
+      "left": 8,
+      "top": 37,
+      "width": 240,
+      "height": 76
+    },
+    "width": 145,
+    "height": 46,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grass1": {
+    "source": "verge.webp",
+    "rect": {
+      "left": 260,
+      "top": 29,
+      "width": 245,
+      "height": 87
+    },
+    "width": 145,
+    "height": 51,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grass2": {
+    "source": "verge.webp",
+    "rect": {
+      "left": 516,
+      "top": 31,
+      "width": 243,
+      "height": 84
+    },
+    "width": 145,
+    "height": 50,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grass3": {
+    "source": "verge.webp",
+    "rect": {
+      "left": 8,
+      "top": 151,
+      "width": 233,
+      "height": 88
+    },
+    "width": 145,
+    "height": 55,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grass4": {
+    "source": "verge.webp",
+    "rect": {
+      "left": 261,
+      "top": 144,
+      "width": 242,
+      "height": 96
+    },
+    "width": 145,
+    "height": 58,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grass5": {
+    "source": "verge.webp",
+    "rect": {
+      "left": 516,
+      "top": 153,
+      "width": 246,
+      "height": 85
+    },
+    "width": 145,
+    "height": 50,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grass6": {
+    "source": "verge.webp",
+    "rect": {
+      "left": 5,
+      "top": 279,
+      "width": 243,
+      "height": 82
+    },
+    "width": 145,
+    "height": 49,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grass7": {
+    "source": "verge.webp",
+    "rect": {
+      "left": 258,
+      "top": 266,
+      "width": 246,
+      "height": 97
+    },
+    "width": 145,
+    "height": 57,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grass8": {
+    "source": "verge.webp",
+    "rect": {
+      "left": 516,
+      "top": 276,
+      "width": 248,
+      "height": 83
+    },
+    "width": 145,
+    "height": 49,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grass9": {
+    "source": "verge.webp",
+    "rect": {
+      "left": 13,
+      "top": 390,
+      "width": 231,
+      "height": 105
+    },
+    "width": 145,
+    "height": 66,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grass10": {
+    "source": "verge.webp",
+    "rect": {
+      "left": 259,
+      "top": 384,
+      "width": 238,
+      "height": 110
+    },
+    "width": 145,
+    "height": 67,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "grass11": {
+    "source": "verge.webp",
+    "rect": {
+      "left": 508,
+      "top": 400,
+      "width": 251,
+      "height": 92
+    },
+    "width": 145,
+    "height": 53,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "menu": {
+    "source": "menu.png",
+    "width": 1672,
+    "height": 941,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "wood": {
+    "source": "moon.webp",
+    "width": 1672,
+    "height": 941,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "wood-tall": {
+    "source": "moon.webp",
+    "rect": {
+      "left": 484,
+      "top": 0,
+      "width": 702,
+      "height": 941
+    },
+    "width": 702,
+    "height": 941,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "paper": {
+    "source": "frame18.webp",
+    "rect": {
+      "left": 180,
+      "top": 172,
+      "width": 410,
+      "height": 410
+    },
+    "width": 410,
+    "height": 410,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "leafy0": {
+    "source": "leafyStrip.webp",
+    "rect": {
+      "left": 4,
+      "top": 4,
+      "width": 584,
+      "height": 687
+    },
+    "width": 306,
+    "height": 360,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "leafy1": {
+    "source": "leafyStrip.webp",
+    "rect": {
+      "left": 596,
+      "top": 4,
+      "width": 584,
+      "height": 687
+    },
+    "width": 306,
+    "height": 360,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "leafy2": {
+    "source": "leafyStrip.webp",
+    "rect": {
+      "left": 1188,
+      "top": 4,
+      "width": 584,
+      "height": 687
+    },
+    "width": 306,
+    "height": 360,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "plants/radish-seed": {
+    "source": "packets19.webp",
+    "rect": {
+      "left": 0,
+      "top": 0,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/strawberry-seed": {
+    "source": "packets19.webp",
+    "rect": {
+      "left": 208,
+      "top": 0,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/sunflower-seed": {
+    "source": "packets19.webp",
+    "rect": {
+      "left": 416,
+      "top": 0,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/blueberry-seed": {
+    "source": "packets19.webp",
+    "rect": {
+      "left": 624,
+      "top": 0,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonflower-seed": {
+    "source": "packets19.webp",
+    "rect": {
+      "left": 0,
+      "top": 208,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/clover-seed": {
+    "source": "packets19.webp",
+    "rect": {
+      "left": 208,
+      "top": 208,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_strawberry-seed": {
+    "source": "packets19.webp",
+    "rect": {
+      "left": 416,
+      "top": 208,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonberry-seed": {
+    "source": "packets19.webp",
+    "rect": {
+      "left": 624,
+      "top": 208,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/honey_clover-seed": {
+    "source": "packets19.webp",
+    "rect": {
+      "left": 0,
+      "top": 416,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/star_orchid-seed": {
+    "source": "packets19.webp",
+    "rect": {
+      "left": 208,
+      "top": 416,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_flower-seed": {
+    "source": "packets19.webp",
+    "rect": {
+      "left": 416,
+      "top": 416,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/golden_flower-seed": {
+    "source": "packets19.webp",
+    "rect": {
+      "left": 624,
+      "top": 416,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/radish-fruit": {
+    "source": "produce19.webp",
+    "rect": {
+      "left": 0,
+      "top": 0,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/strawberry-fruit": {
+    "source": "produce19.webp",
+    "rect": {
+      "left": 208,
+      "top": 0,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/sunflower-fruit": {
+    "source": "produce19.webp",
+    "rect": {
+      "left": 416,
+      "top": 0,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/blueberry-fruit": {
+    "source": "produce19.webp",
+    "rect": {
+      "left": 624,
+      "top": 0,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonflower-fruit": {
+    "source": "produce19.webp",
+    "rect": {
+      "left": 0,
+      "top": 208,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/clover-fruit": {
+    "source": "produce19.webp",
+    "rect": {
+      "left": 208,
+      "top": 208,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_strawberry-fruit": {
+    "source": "produce19.webp",
+    "rect": {
+      "left": 416,
+      "top": 208,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonberry-fruit": {
+    "source": "produce19.webp",
+    "rect": {
+      "left": 624,
+      "top": 208,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/honey_clover-fruit": {
+    "source": "produce19.webp",
+    "rect": {
+      "left": 0,
+      "top": 416,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/star_orchid-fruit": {
+    "source": "produce19.webp",
+    "rect": {
+      "left": 208,
+      "top": 416,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_flower-fruit": {
+    "source": "produce19.webp",
+    "rect": {
+      "left": 416,
+      "top": 416,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/golden_flower-fruit": {
+    "source": "produce19.webp",
+    "rect": {
+      "left": 624,
+      "top": 416,
+      "width": 208,
+      "height": 208
+    },
+    "width": 180,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/radish-ripe": {
+    "source": "radish.webp",
+    "width": 205,
+    "height": 156,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/radish-adult": {
+    "source": "radish_b.webp",
+    "width": 205,
+    "height": 125,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/radish-young": {
+    "source": "radish_v.webp",
+    "width": 205,
+    "height": 113,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/radish-sprout": {
+    "source": "sprout.webp",
+    "width": 205,
+    "height": 137,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/strawberry-ripe": {
+    "source": "strawberry.webp",
+    "width": 205,
+    "height": 153,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/strawberry-adult": {
+    "source": "strawberry_b.webp",
+    "width": 205,
+    "height": 129,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/strawberry-young": {
+    "source": "strawberry_v.webp",
+    "width": 205,
+    "height": 115,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/strawberry-sprout": {
+    "source": "sprout.webp",
+    "width": 205,
+    "height": 137,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/sunflower-ripe": {
+    "source": "sunflower.webp",
+    "width": 205,
+    "height": 178,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/sunflower-adult": {
+    "source": "sunflower_b.webp",
+    "width": 205,
+    "height": 150,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/sunflower-young": {
+    "source": "sunflower_v.webp",
+    "width": 205,
+    "height": 113,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/sunflower-sprout": {
+    "source": "sprout.webp",
+    "width": 205,
+    "height": 137,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/blueberry-ripe": {
+    "source": "blueberry.webp",
+    "width": 205,
+    "height": 152,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/blueberry-adult": {
+    "source": "blueberry_b.webp",
+    "width": 205,
+    "height": 120,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/blueberry-young": {
+    "source": "blueberry_v.webp",
+    "width": 205,
+    "height": 108,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/blueberry-sprout": {
+    "source": "sprout.webp",
+    "width": 205,
+    "height": 137,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonflower-ripe": {
+    "source": "moonflower.webp",
+    "width": 205,
+    "height": 167,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonflower-adult": {
+    "source": "moonflower_b.webp",
+    "width": 205,
+    "height": 131,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonflower-young": {
+    "source": "moonflower_v.webp",
+    "width": 205,
+    "height": 107,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonflower-sprout": {
+    "source": "sprout.webp",
+    "width": 205,
+    "height": 137,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/clover-ripe": {
+    "source": "clover.webp",
+    "width": 205,
+    "height": 175,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/clover-adult": {
+    "source": "clover_b.webp",
+    "width": 205,
+    "height": 145,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/clover-young": {
+    "source": "clover_v.webp",
+    "width": 205,
+    "height": 124,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/clover-sprout": {
+    "source": "sprout.webp",
+    "width": 205,
+    "height": 137,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_strawberry-ripe": {
+    "source": "solar_strawberry.webp",
+    "width": 205,
+    "height": 157,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_strawberry-adult": {
+    "source": "solar_strawberry_b.webp",
+    "width": 205,
+    "height": 126,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_strawberry-young": {
+    "source": "solar_strawberry_v.webp",
+    "width": 205,
+    "height": 120,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_strawberry-sprout": {
+    "source": "sprout.webp",
+    "width": 205,
+    "height": 137,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonberry-ripe": {
+    "source": "moonberry.webp",
+    "width": 205,
+    "height": 143,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonberry-adult": {
+    "source": "moonberry_b.webp",
+    "width": 205,
+    "height": 115,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonberry-young": {
+    "source": "moonberry_v.webp",
+    "width": 205,
+    "height": 103,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/moonberry-sprout": {
+    "source": "sprout.webp",
+    "width": 205,
+    "height": 137,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/honey_clover-ripe": {
+    "source": "honey_clover.webp",
+    "width": 205,
+    "height": 160,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/honey_clover-adult": {
+    "source": "honey_clover_b.webp",
+    "width": 205,
+    "height": 117,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/honey_clover-young": {
+    "source": "honey_clover_v.webp",
+    "width": 205,
+    "height": 112,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/honey_clover-sprout": {
+    "source": "sprout.webp",
+    "width": 205,
+    "height": 137,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/star_orchid-ripe": {
+    "source": "star_orchid.webp",
+    "width": 205,
+    "height": 164,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/star_orchid-adult": {
+    "source": "star_orchid_b.webp",
+    "width": 205,
+    "height": 116,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/star_orchid-young": {
+    "source": "star_orchid_v.webp",
+    "width": 205,
+    "height": 93,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/star_orchid-sprout": {
+    "source": "sprout.webp",
+    "width": 205,
+    "height": 137,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_flower-ripe": {
+    "source": "crystal_flower.webp",
+    "width": 205,
+    "height": 163,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_flower-adult": {
+    "source": "crystal_flower_b.webp",
+    "width": 205,
+    "height": 133,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_flower-young": {
+    "source": "crystal_flower_v.webp",
+    "width": 205,
+    "height": 97,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/crystal_flower-sprout": {
+    "source": "sprout.webp",
+    "width": 205,
+    "height": 137,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/golden_flower-ripe": {
+    "source": "golden_flower.webp",
+    "width": 205,
+    "height": 160,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/golden_flower-adult": {
+    "source": "golden_flower_b.webp",
+    "width": 205,
+    "height": 124,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/golden_flower-young": {
+    "source": "golden_flower_v.webp",
+    "width": 205,
+    "height": 99,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/golden_flower-sprout": {
+    "source": "sprout.webp",
+    "width": 205,
+    "height": 137,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_root-seed": {
+    "source": "first.png",
+    "rect": {
+      "left": 0,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 182,
+    "height": 165,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_root-fruit": {
+    "source": "first.png",
+    "rect": {
+      "left": 256,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 177,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_root-sprout": {
+    "source": "first.png",
+    "rect": {
+      "left": 512,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 121,
+    "height": 80,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_root-young": {
+    "source": "first.png",
+    "rect": {
+      "left": 768,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 178,
+    "height": 130,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_root-adult": {
+    "source": "first.png",
+    "rect": {
+      "left": 1024,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 161,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_root-ripe": {
+    "source": "first.png",
+    "rect": {
+      "left": 1280,
+      "top": 0,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 176,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_vine-seed": {
+    "source": "first.png",
+    "rect": {
+      "left": 0,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 184,
+    "height": 171,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_vine-fruit": {
+    "source": "first.png",
+    "rect": {
+      "left": 256,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 166,
+    "height": 194,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_vine-sprout": {
+    "source": "first.png",
+    "rect": {
+      "left": 512,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 129,
+    "height": 118,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_vine-young": {
+    "source": "first.png",
+    "rect": {
+      "left": 768,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 137,
+    "height": 168,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_vine-adult": {
+    "source": "first.png",
+    "rect": {
+      "left": 1024,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 165,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_vine-ripe": {
+    "source": "first.png",
+    "rect": {
+      "left": 1280,
+      "top": 256,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 179,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/radish-legend": {
+    "source": "first.png",
+    "rect": {
+      "left": 0,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/strawberry-legend": {
+    "source": "first.png",
+    "rect": {
+      "left": 256,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 183,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/sunflower-legend": {
+    "source": "first.png",
+    "rect": {
+      "left": 512,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 194,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/clover-legend": {
+    "source": "first.png",
+    "rect": {
+      "left": 768,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 179,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_strawberry-legend": {
+    "source": "first.png",
+    "rect": {
+      "left": 1024,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 171,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/honey_clover-legend": {
+    "source": "first.png",
+    "rect": {
+      "left": 1280,
+      "top": 512,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 176,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/amber_root-legend": {
+    "source": "first.png",
+    "rect": {
+      "left": 0,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 189,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "plants/solar_vine-legend": {
+    "source": "first.png",
+    "rect": {
+      "left": 256,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 180,
+    "anchor": [
+      0.5,
+      0.9
+    ]
+  },
+  "spark": {
+    "source": "first.png",
+    "rect": {
+      "left": 512,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 123,
+    "height": 121,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "butterfly": {
+    "source": "first.png",
+    "rect": {
+      "left": 768,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 172,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "crown": {
+    "source": "first.png",
+    "rect": {
+      "left": 1024,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 114,
+    "anchor": [
+      0.5,
+      1
+    ]
+  },
+  "halo": {
+    "source": "first.png",
+    "rect": {
+      "left": 1280,
+      "top": 768,
+      "width": 256,
+      "height": 256
+    },
+    "width": 210,
+    "height": 188,
+    "anchor": [
+      0.5,
+      1
+    ]
+  }
+}

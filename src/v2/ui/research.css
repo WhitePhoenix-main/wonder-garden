@@ -1,0 +1,335 @@
+.panel.lab, .panel.book { background: #29153935 }
+.r-lab, .r-book, .r-restore {
+  --ink: #442617;
+  --mulberry: #753b5e;
+  --moss: #285033;
+  --trim: #c18b48;
+  color: var(--ink);
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.r-lab, .r-book { display: flex; flex-direction: column; min-height: 100%; gap: 12px }
+.r-book { height: 100% }
+.r-lab h2, .r-book h2, .r-restore h2, .r-lab h3 {
+  color: var(--mulberry);
+  font: bold clamp(22px, 2vw, 29px)/1.07 Alegreya, Georgia, serif;
+  margin: 0 0 8px;
+  text-wrap: balance;
+  text-shadow: 0 1px #fff7da;
+}
+.r-lab h3 { font-size: 21px; margin: 0 }
+.r-lab p, .r-restore p, .r-book p { margin: 8px 0; text-wrap: pretty }
+.r-actions, .r-head, .r-jobs, .r-job, .r-line, .r-ranks, .r-stages, .r-children, .r-shelf-head {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.r-head, .r-shelf-head { justify-content: space-between }
+.r-lab .r-actions .btn, .r-book .r-actions .btn { flex: 0 1 auto; min-width: 44px }
+.r-restore {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 100%;
+  padding: clamp(8px, 4vh, 36px) 2px;
+}
+.r-restore > .card { width: min(415px, 100%); padding: 22px 18px }
+.r-building { filter: drop-shadow(0 10px 8px #2c152c99) }
+.r-building .art { width: clamp(120px, 25vw, 215px); height: auto }
+.r-steps { display: grid; gap: 6px; justify-content: center; margin: 14px 0; text-align: left; color: var(--moss) }
+.r-restore .r-hint { margin: 14px 0; font: italic 19px/1.2 Alegreya, Georgia, serif }
+.r-job.card { display: flex; flex: 1 1 310px; padding: 6px 12px; text-align: left }
+.r-job > span:not(.botanical) { flex: 1 1 120px }
+.r-lab small, .r-book small { font-size: 13px; font-weight: 700; display: block }
+.r-job strong { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; color: var(--mulberry) }
+.r-blocked.card { margin: auto; max-width: 440px; padding: 22px }
+.r-blocked .r-actions { margin-top: 15px }
+.r-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(335px, .92fr);
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+}
+.r-bench { display: grid; min-width: 0; gap: 12px; align-content: center }
+.r-flasks {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  color: #ffe4a8;
+  font: bold 24px/1 Alegreya, Georgia, serif;
+  text-shadow: 0 1px 3px #24132e;
+}
+.r-tray, .r-entry, .r-node, .r-specimen {
+  display: flex;
+  position: relative;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.r-tray {
+  flex-direction: column;
+  gap: 4px;
+  flex: 0 1 126px;
+  color: #fff3cc;
+  font: 800 14px/1.14 Nunito, sans-serif;
+  text-shadow: 0 1px 2px #160f1f;
+  background: #291539da;
+  border: 2px solid #e8ba6e;
+  box-shadow: inset 0 0 10px #d4944c55, 0 3px 4px #230d2899;
+}
+.r-tray.vacant { border-style: dashed; background-color: #271336ba }
+.r-tray .botanical, .r-tray > .art { max-width: 100%; object-fit: contain; flex-shrink: 0 }
+.r-book .botanical > img, .r-lab .botanical > img { width: 100%; height: 100%; object-fit: contain }
+.r-result { background: #4c2655de; box-shadow: 0 0 18px #f8c54d88 }
+.r-plan.card { padding: 12px; font-size: 15px }
+.r-plan > b { display: block; text-wrap: balance; margin: 0 0 7px }
+.r-odds { display: flex; flex-wrap: wrap; gap: 5px 10px; align-items: center; justify-content: center; margin-top: 10px; font-size: 14px }
+.r-odds b { color: var(--mulberry) }
+.r-odds p { margin: 0; flex-basis: 100%; font-size: 14px }
+.r-next, .r-total {
+  background: #312038eb;
+  border: 1px solid #e3ae61;
+  color: #fff3c9;
+  border-radius: 15px;
+  display: inline-block;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  text-wrap: pretty;
+}
+.r-shelf.card { min-width: 0; padding: 12px; display: block }
+.r-shelf-head { margin: 0 0 8px }
+.r-grid, .r-filters {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  max-height: clamp(178px, 39vh, 344px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+}
+.r-filters { max-height: none; margin-bottom: 5px; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.r-filters select {
+  font: 800 14px/1.1 Nunito, sans-serif;
+  color: var(--ink);
+  background: #fff1c8;
+  min-height: 44px;
+  border: 1px solid var(--trim);
+  border-radius: 12px;
+  padding: 4px;
+  max-width: 100%;
+}
+.r-specimen {
+  cursor: pointer;
+  gap: 6px;
+  background-color: #fff4d5a6;
+  border-color: #a76e3d80;
+  text-align: left;
+  font-size: 14px;
+}
+.r-specimen > span:not(.botanical) { flex: 1 1 auto; min-width: 0 }
+.r-specimen .botanical { flex: 0 0 auto; max-width: 40% }
+.r-specimen small { font-size: 12px; margin-top: 4px }
+.r-specimen:disabled { filter: saturate(.35); cursor: default }
+.r-entry[aria-pressed=true], .r-specimen[aria-pressed=true] {
+  background-color: #ffeda6d9;
+  box-shadow: inset 0 0 0 2px #8e5344;
+  border-color: #eea64e;
+  color: #5a2945;
+}
+.r-entry[aria-pressed=true] b, .r-specimen[aria-pressed=true] b { text-decoration: underline; text-underline-offset: 3px }
+.r-lab button:focus-visible, .r-book button:focus-visible, .r-filters select:focus-visible { outline: 3px solid #7d4594; outline-offset: -2px }
+@media (hover: hover) {
+  .r-tray:not(div):hover, .r-node:hover, .r-entry:hover, .r-specimen:not(:disabled):hover {
+    cursor: pointer;
+    box-shadow: inset 0 0 0 2px #e6a14c;
+    border-color: #8e5344;
+  }
+}
+.r-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 390px;
+  flex: 1;
+  padding: 3.8% 4.4% 4%;
+  gap: 7%;
+  background: #ffe4ae url('/m1-folio.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 6px 5px #1e0e25aa);
+}
+.r-single { display: none }
+.r-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  max-height: min(54dvh, 435px);
+  padding: 4px;
+  overflow: auto;
+  scrollbar-color: #ad6d43 #f1cf92;
+  scrollbar-width: thin;
+}
+.r-page > * { flex: none; max-width: 100% }
+.r-page h2 { margin: 0 0 6px }
+.r-page .art { vertical-align: middle; object-fit: contain }
+.r-entries {
+  display: grid;
+  width: 100%;
+  gap: 5px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.r-entry, .r-node {
+  font: 800 14px/1.1 Nunito, sans-serif;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+.r-entry { min-height: 126px; background: #f2ce844f; border-color: #ae764357; padding: 6px 3px }
+.r-entry b, .r-node b, .r-tray b { max-width: 100%; text-wrap: balance; hyphens: auto }
+.r-entry small { margin-top: auto; color: #663849 }
+.r-entry .botanical, .r-entry .art, .r-node .botanical, .r-node .art { max-width: 100%; object-fit: contain }
+.r-pager { margin-top: 8px; width: 100%; justify-content: space-between }
+.r-stages { gap: 1px; align-items: end; margin: 4px 0 }
+.r-stages .botanical { flex: 0 1 auto; min-width: 0; max-width: 25% }
+.r-line { font-weight: 800; font-size: 14px; color: #64394c; margin: 2px 0 5px }
+.r-stats { display: grid; gap: 4px; font-weight: 800 }
+.r-ranks { margin: 8px 0; gap: 4px 8px; font-weight: 700; font-size: 13px }
+.r-ranks .r-seen { font-weight: 900; color: var(--moss) }
+.r-verse { font: italic 19px/1.2 Alegreya, Georgia, serif; text-wrap: balance }
+.r-stemma {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  position: relative;
+  width: 100%;
+  padding-bottom: 9px;
+  margin-bottom: 9px;
+}
+.r-stemma::after {
+  content: '';
+  position: absolute;
+  inset: auto calc(50% / var(--n)) 0;
+  height: 9px;
+  border: 2px solid #946536;
+  border-top: 0;
+  border-radius: 0 0 7px 7px;
+}
+.r-root { flex-direction: row; margin-bottom: 4px }
+.r-root::before {
+  content: '';
+  position: absolute;
+  height: 9px;
+  width: 2px;
+  top: -10px;
+  background-color: #946536;
+}
+.r-children { margin-bottom: 4px }
+.r-trait {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-align: left;
+  align-items: center;
+  gap: 1px 8px;
+  padding: 5px 2px;
+  border-bottom: 1px solid #a477424d;
+}
+.r-trait span { color: var(--moss); font-weight: 900 }
+.r-trait small { grid-column: 1 / -1 }
+@media (max-width: 850px) {
+  .r-head { justify-content: center }
+  .r-head .btn, .r-book .btn { font-size: 14px; padding-inline: 8px }
+  .r-work { grid-template-columns: 1fr 1fr }
+  .r-grid { grid-template-columns: 1fr }
+  .r-tray { font-size: 13px; padding: 4px 2px }
+  .r-flasks { font-size: 18px; gap: 2px }
+  .r-entry, .r-node { font-size: 13px }
+  .r-spread { gap: 5%; min-height: 355px }
+  .r-page { max-height: max(285px, 52dvh) }
+  .r-entry { min-height: 110px }
+}
+@media (max-width: 715px) {
+  .r-book { height: auto; gap: 6px }
+  .r-work { display: flex; flex-direction: column; align-items: stretch }
+  .r-lab { gap: 8px }
+  .r-bench { gap: 6px }
+  .r-lab .btn, .r-ranks { font-size: 13px; padding-inline: 8px }
+  .r-grid { max-height: none; grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); padding: 0 }
+  .r-book .r-head, .r-lab .r-head { gap: 4px }
+  .r-book .r-head .r-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px }
+  .r-head .r-actions { flex: 1 1 100%; gap: 2px }
+  .r-head .r-actions .btn { flex: 1; padding-inline: 5px; font-size: 13px }
+  .r-restore { flex-direction: column; padding: 3px 0; gap: 4px }
+  .r-restore .card { padding: 16px 12px }
+  .r-building .art { width: min(29vw, 124px) }
+  .r-total { padding: 4px 10px }
+  .r-spread {
+    min-height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    background-size: 200% 100%;
+    background-position: left center;
+    padding: 8% 4% 8% 7%;
+  }
+  .r-spread.r-turned { background-position: right center; padding-inline: 4% 7% }
+  .r-spread.r-turned .r-page:first-child, .r-spread:not(.r-turned) .r-page:last-child { display: none }
+  .r-page { overflow: visible; max-height: none }
+  .r-single { display: block }
+  .r-tray .botanical, .r-tray > .art { height: 57px !important }
+  .r-plan.card, .r-shelf.card { padding: 10px }
+  .r-pager { justify-content: center }
+  .r-specimen { gap: 9px; font-size: 15px }
+  .r-specimen small { font-size: 13px }
+}
+@media (max-width: 390px) {
+  .r-entry { font-size: 12px; min-height: 102px; padding: 4px 1px; hyphens: auto }
+  .r-entries { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .r-entry .art, .r-entry .botanical { height: 58px !important }
+  .r-tray small { font-size: 11px }
+  .r-tray { font-size: 12px; hyphens: auto }
+  .r-trait, .r-plan.card, .r-stats { font-size: 14px }
+}
+@media (min-width: 380px) and (max-width: 715px) {
+  .r-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .r-specimen { flex-direction: column; font-size: 14px; gap: 3px; text-align: center }
+  .r-specimen > span:not(.botanical) { max-width: 100% }
+  .r-specimen .botanical { height: 48px !important }
+  .r-specimen small { font-size: 12px; margin-top: 2px }
+}
+@media (max-height: 520px) and (min-width: 716px) {
+  .r-restore { padding: 3px }
+  .r-restore > .card { max-width: 66%; padding: 10px 14px }
+  .r-building > .art { width: 148px }
+  .r-lab, .r-bench { gap: 5px }
+  .r-lab .r-head { justify-content: space-between }
+  .r-shelf.card, .r-plan.card { padding: 6px }
+  .r-grid { max-height: 121px; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)) }
+  .r-specimen { gap: 4px; padding: 4px; font-size: 13px }
+  .r-specimen .botanical { max-width: 33% }
+  .r-tray { gap: 3px; padding: 3px }
+  .r-tray .botanical, .r-tray > .art { height: 45px !important }
+  .r-tray small { display: none }
+  .r-plan b { font-size: 13px; margin-bottom: 4px }
+  .r-plan .btn { font-size: 13px }
+  .r-page { max-height: none }
+  .r-spread { min-height: 200px; padding-block: 2.5%; grid-template-rows: minmax(0, 1fr) }
+  .r-book { gap: 6px }
+}

@@ -96,8 +96,9 @@ async function exercise(browser, mode, disconnected = false) {
   })
   const button = act => page.locator('[data-act="' + act + '"]:visible').first()
   await page.goto(origin + '/embed/index.html')
+  if (sdk && !disconnected) await page.waitForFunction(() => window.qa?.calls.includes('ready'))
   await button('play').click()
-  await button('market').click()
+  await page.locator('nav [data-act="market"]').click()
   assert.deepEqual(requests, sdk ? [sdk] : [])
   if (!sdk || disconnected) {
     assert.equal(await button('reward').count(), 0)
@@ -118,7 +119,7 @@ async function exercise(browser, mode, disconnected = false) {
       const raw = window.qa.data.gardenV2 ?? window.qa.data[k]
       return raw && (raw.startsWith('wg2:gzip:1:') || JSON.parse(raw).state.ads > 0)
     }, key)
-    const { data, calls } = await page.evaluate(() => window.qa)
+    const { data, calls } = await page.evaluate(() => ({ data: window.qa.data, calls: window.qa.calls }))
     const payload = data.gardenV2 ?? data[key]
     const raw = payload.startsWith('wg2:gzip:1:') ?
       gunzipSync(Buffer.from(payload.slice('wg2:gzip:1:'.length), 'base64')).toString() : payload

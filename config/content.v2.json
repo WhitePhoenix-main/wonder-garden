@@ -1,7 +1,7 @@
 {
   "schema": "wonder-garden-v2-content",
-  "version": "0.1.0-design-baseline",
-  "status": "provisional; not playtested",
+  "version": "0.2.0-playtest",
+  "status": "internal balance pass",
   "families": [
     "earth",
     "solar",
@@ -1023,16 +1023,16 @@
       "unlockCosts": [
         60,
         90,
-        125,
-        170,
-        230,
-        300,
-        390,
-        500,
-        640,
-        800,
-        1000,
-        1250
+        225,
+        306,
+        414,
+        540,
+        702,
+        900,
+        1152,
+        1440,
+        1800,
+        2250
       ]
     },
     {
@@ -1046,14 +1046,14 @@
         10
       ],
       "unlockCosts": [
-        300,
-        400,
-        520,
-        680,
-        850,
-        1050,
-        1300,
-        1600
+        900,
+        1200,
+        1560,
+        2040,
+        2550,
+        3150,
+        3900,
+        4800
       ],
       "gate": {
         "previous": "twilight",
@@ -1061,7 +1061,7 @@
         "hybridMatured": 3,
         "previousPlotsOpen": 8,
         "labLevel": 2,
-        "cost": 650
+        "cost": 3600
       }
     },
     {
@@ -1075,14 +1075,14 @@
         10
       ],
       "unlockCosts": [
-        600,
-        800,
-        1000,
-        1250,
-        1550,
-        1900,
-        2300,
-        2800
+        900,
+        1200,
+        1500,
+        1875,
+        2325,
+        2850,
+        3450,
+        4200
       ],
       "gate": {
         "totalMatured": 10,
@@ -1091,7 +1091,7 @@
         "previous": "valley",
         "previousPlotsOpen": 6,
         "labLevel": 3,
-        "cost": 1600
+        "cost": 14000
       }
     }
   ],

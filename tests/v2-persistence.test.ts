@@ -55,6 +55,7 @@ describe('V2 snapshots', () => {
     expect(next.save(s, 1800200)).toBe(true)
     expect(JSON.parse(access().getItem(key + '.recovery')!).primary).toBe('{')
     expect(parseSave(access().getItem(backup))?.state).toEqual(s)
+    expect(parseSave(access().getItem(backup))?.checkpoint).toBe(1800200)
   })
 
   it.each([['{', 'damaged'], ['{"schemaVersion":2}', 'future'], ['{"schemaVersion":1,"contentVersion":"9"}', 'future']])(
