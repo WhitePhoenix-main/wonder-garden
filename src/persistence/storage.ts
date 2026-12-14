@@ -5,7 +5,7 @@ import { catchUp } from '../game/offline'
 
 const primary = 'wonder-garden.save.v1'
 
-export function createPersistence(access: () => Storage, key = primary) {
+export function createPersistence(access: () => Pick<Storage,'getItem'|'setItem'>, key = primary) {
   const backupKey = key + '.backup'
   let warning: string|null = null
   let hasGarden = false
