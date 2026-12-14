@@ -16,6 +16,9 @@
     "preview": "vite preview --host 127.0.0.1",
     "balance:report": "node tools/report-stage07.mjs",
     "qa": "node tools/qa-garden.mjs",
+    "qa:portable": "node tools/qa-portable.mjs",
+    "qa:portals": "node tools/qa-portals.mjs",
+    "gallery": "node tools/gallery.mjs",
     "package": "node tools/package-garden.mjs"
   },
   "dependencies": {

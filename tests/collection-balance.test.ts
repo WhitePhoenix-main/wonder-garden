@@ -1,4 +1,5 @@
 import {it,expect} from 'vitest'
+import {mkdirSync,writeFileSync} from 'node:fs'
 import {advance,canRecoverGarden,execute,initialState} from '../src/game'
 import {adjacent,bedLevels,balance,evolution,market,recipes,speciesIds,speciesInfo} from '../src/game/config'
 import {baseIds,rarities,type Command,type Profile,type Species} from '../src/game/model'
@@ -151,6 +152,11 @@ it('funds all five rarities of all species and all seven folios through public c
   const restored=parseSave(JSON.stringify(s))
   if (!restored||restored==='future')throw Error('Mature garden did not reload')
   expect(restored).toEqual(s)
+  // Optional input to tools/qa-portals.mjs, never a production save.
+  if (process.env.WG_PORTAL_FIXTURE === '1') {
+    mkdirSync('.cache',{recursive:true})
+    writeFileSync('.cache/qa-portals.json',JSON.stringify(restored))
+  }
   reject(restored,{type:'receiveLetter',id:'crown'},'letterLocked')
   reject(restored,{type:'bindFolio',id:'royal'},'letterLocked')
 },30000)
